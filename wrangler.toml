@@ -1,5 +1,5 @@
 # Neta App on Cloudflare Pages (static app + Pages Functions under /api).
-# Fully separate from all STS products: own Pages project, D1 database and R2 bucket.
+# Separate from all STS products: own Pages project, D1 database and R2 bucket (only the WhatsApp sender is shared, see below).
 name = "neta-app"
 pages_build_output_dir = "dist"
 compatibility_date = "2026-11-01"
@@ -9,6 +9,11 @@ compatibility_flags = ["nodejs_compat"]
 APP_NAME = "Neta App"
 # Accounts allowed to claim platform admin (with the ADMIN_SETUP_KEY secret). Comma-separated.
 ADMIN_EMAILS = "connect@sagartechsolutions.in"
+# One-time codes on WhatsApp: sent from the STS WhatsApp number (Sagar's choice, the one shared piece with STS),
+# with its approved authentication template. The access token is the WA_TOKEN secret, set by Sagar in Cloudflare.
+WA_PHONE_ID = "1348733721665036"
+WA_TEMPLATE = "sts_login_code"
+WA_TEMPLATE_LANG = "mr"
 
 [[d1_databases]]
 binding = "DB"
