@@ -2,7 +2,9 @@
 // Every entry was checked against the official source named in its sourceNote on the checkedOn date.
 import { type FundScheme } from './types';
 import { CORE_LEGISLATORS } from './funds/coreLegislators';
+import { CORE_DISTRICT_PLAN } from './funds/coreDistrictPlan';
 
 export const FUNDS_CORE: FundScheme[] = [
   ...CORE_LEGISLATORS,
+  ...CORE_DISTRICT_PLAN,
 ];
