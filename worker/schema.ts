@@ -145,4 +145,18 @@ CREATE INDEX officers_office ON officers(office_id);
 CREATE INDEX ledger_office ON ledger_entries(office_id, entry_date);
 `,
   },
+  {
+    id: 2,
+    sql: `
+ALTER TABLE offices ADD COLUMN public_code TEXT;
+ALTER TABLE offices ADD COLUMN public_enabled INTEGER NOT NULL DEFAULT 0;
+CREATE UNIQUE INDEX offices_public_code ON offices(public_code);
+CREATE TABLE public_submissions (
+  id TEXT PRIMARY KEY, office_id TEXT NOT NULL, ip_hash TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX public_submissions_ip ON public_submissions(ip_hash, created_at);
+CREATE INDEX public_submissions_office ON public_submissions(office_id, created_at);
+`,
+  },
 ];

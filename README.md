@@ -20,6 +20,21 @@ Live: https://neta.sagartechsolutions.in
 - Cash book: tracker only (no money held or moved), cash and bank side by side, separate books; leader and accountant only
 - Tijori: private ledger encrypted in the browser with the user's PIN (AES-GCM, PBKDF2). The server stores ciphertext only. Forgotten PIN means the data cannot be recovered.
 
+## Phase 2 and 3 modules
+
+Config-driven in `shared/modules.ts` (tables and columns are created automatically):
+donations and vargani, staff salaries, vehicles and travel, election expense register (ECI categories, bills),
+booths, surveys, schemes and beneficiaries, camps and melas, media and press, hoardings, relief work,
+assembly/parliament work (MLA, MLC, MP, Minister), party work, legal cases, archive and achievements,
+personal and family (leader only).
+
+Also: WhatsApp messages to lists (one tap per person, CSV export), reports with an AI-written public work report,
+a public citizen complaint link with QR code (rate-limited, no login), and a "due in 14 days" panel
+(hearings, hoarding permissions, renewals, work deadlines, follow-ups).
+
+Not built on purpose: real payments or wallets, government portal logins, voter-roll data.
+Needs outside accounts first: bulk WhatsApp Business API / SMS (DLT), Android/iOS store apps.
+
 ## Stack
 
 - React + Vite + Tailwind (static, `dist/`)

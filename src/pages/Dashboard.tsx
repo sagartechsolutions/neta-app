@@ -5,6 +5,7 @@ import { api, fmtDate, fmtDateTime, inr, label } from '../lib/api';
 import { useOffice, useSession } from '../lib/session';
 
 type Summary = {
+  deadlines: { kind: string; title: string; due: string; path: string }[];
   issues: { status: string; n: number }[];
   visitorsToday: number;
   works: { status: string; n: number; sanctioned: number; spent: number }[];
@@ -83,6 +84,22 @@ export function Dashboard() {
               )}
             </div>
           </div>
+
+          {s.deadlines.length > 0 && (
+            <div className="card mt-4 p-4">
+              <h3 className="mb-2 font-semibold">Due in the next 14 days</h3>
+              <ul className="divide-y divide-slate-100">
+                {s.deadlines.map((d, i) => (
+                  <li key={i}>
+                    <Link to={`${base}/${['legal', 'hoardings', 'family'].includes(d.path) ? 'm/' + d.path : d.path}`} className="flex items-center justify-between gap-2 py-2 text-sm hover:text-brand-700">
+                      <span className="truncate"><span className="text-xs text-slate-400">{d.kind}</span> {d.title}</span>
+                      <span className="shrink-0 text-xs font-medium text-amber-700">{fmtDate(d.due)}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
 
           <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
             {[['issues', '+ New issue'], ['darbar', '+ Darbar visitor'], ['ai', '✦ Draft a letter'], ['tasks', '+ Task']].map(([to, l]) => (

@@ -10,6 +10,8 @@ import { CitizensPage, DarbarPage, DocumentsPage, EventsPage, KaryakartasPage, L
 import { AiPage, LettersPage } from './pages/Ai';
 import { TijoriPage } from './pages/Tijori';
 import { SettingsPage, TeamPage } from './pages/Team';
+import { ModuleRoute } from './pages/ModulePage';
+import { CitizenLinkPage, MessagesPage, PublicPortal, ReportsPage } from './pages/Outreach';
 
 function Home() {
   const { me } = useSession();
@@ -19,6 +21,8 @@ function Home() {
 
 function Routed() {
   const { me, loading } = useSession();
+  const pub = location.pathname.match(/^\/p\/([\w-]+)$/);
+  if (pub) return <PublicPortal code={pub[1]} />;
   if (loading) return <Spinner />;
   if (!me?.user) return <AuthPage />;
   return (
@@ -43,6 +47,10 @@ function Routed() {
         <Route path="tijori" element={<TijoriPage />} />
         <Route path="team" element={<TeamPage />} />
         <Route path="settings" element={<SettingsPage />} />
+        <Route path="reports" element={<ReportsPage />} />
+        <Route path="messages" element={<MessagesPage />} />
+        <Route path="citizen-link" element={<CitizenLinkPage />} />
+        <Route path="m/:moduleId" element={<ModuleRoute />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

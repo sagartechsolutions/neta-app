@@ -1,4 +1,5 @@
 import type { Role } from './lib';
+import { MODULES, columnsOf } from '../shared/modules';
 
 // Office-scoped record types exposed through the generic CRUD API.
 // `fields` is the whitelist of columns a client may write.
@@ -122,6 +123,16 @@ export const RESOURCES: Record<string, ResourceDef> = {
     filters: ['book', 'mode', 'direction'],
   },
 };
+
+for (const m of MODULES) {
+  RESOURCES[m.id] = {
+    table: m.table,
+    fields: columnsOf(m).map((c) => c.name),
+    required: m.fields.filter((f) => f.required).map((f) => f.key),
+    read: m.read, write: m.write, remove: m.remove,
+    order: m.order, search: m.search, filters: m.filters,
+  };
+}
 
 export function allowed(rule: Role[] | 'all', role: Role): boolean {
   return rule === 'all' || rule.includes(role);

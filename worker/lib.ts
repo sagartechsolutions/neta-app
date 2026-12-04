@@ -1,4 +1,5 @@
 import { MIGRATIONS } from './schema';
+import { MODULES, columnsOf } from '../shared/modules';
 
 export type Env = {
   DB: D1Database;
@@ -78,7 +79,43 @@ export async function ensureSchema(db: D1Database) {
       .filter(Boolean)
       .map((s) => db.prepare(s));
     stmts.push(db.prepare("INSERT INTO _migrations (id, applied_at) VALUES (?, datetime('now'))").bind(m.id));
-    await db.batch(stmts);
+    try {
+      await db.batch(stmts);
+    } catch (e) {
+      // Another request may have applied it at the same moment.
+      const again = await db.prepare('SELECT 1 FROM _migrations WHERE id = ?').bind(m.id).first();
+      if (!again) throw e;
+    }
   }
+  await syncModuleTables(db);
   migrated = true;
+}
+
+// Creates tables for config-driven modules and adds any new columns. Never drops anything.
+async function syncModuleTables(db: D1Database) {
+  const signature = await sha256(JSON.stringify(MODULES.map((m) => [m.table, columnsOf(m)])));
+  await db.prepare('CREATE TABLE IF NOT EXISTS _meta (k TEXT PRIMARY KEY, v TEXT)').run();
+  const prev = await db.prepare("SELECT v FROM _meta WHERE k = 'modules'").first<{ v: string }>();
+  if (prev?.v === signature) return;
+  const existing = await db.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name LIKE 'm\\_%' ESCAPE '\\'").all<{ name: string }>();
+  const have = new Set(existing.results.map((r) => r.name));
+  for (const m of MODULES) {
+    const cols = columnsOf(m);
+    if (!have.has(m.table)) {
+      await db.batch([
+        db.prepare(`CREATE TABLE IF NOT EXISTS ${m.table} (
+          id TEXT PRIMARY KEY, office_id TEXT NOT NULL REFERENCES offices(id) ON DELETE CASCADE,
+          ${cols.map((c) => `${c.name} ${c.type}`).join(', ')},
+          created_by TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now')), updated_at TEXT)`),
+        db.prepare(`CREATE INDEX IF NOT EXISTS ${m.table}_office ON ${m.table}(office_id)`),
+      ]);
+      continue;
+    }
+    const info = await db.prepare(`PRAGMA table_info(${m.table})`).all<{ name: string }>();
+    const present = new Set(info.results.map((r) => r.name));
+    for (const c of cols) {
+      if (!present.has(c.name)) await db.prepare(`ALTER TABLE ${m.table} ADD COLUMN ${c.name} ${c.type}`).run();
+    }
+  }
+  await db.prepare("INSERT INTO _meta (k, v) VALUES ('modules', ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v").bind(signature).run();
 }

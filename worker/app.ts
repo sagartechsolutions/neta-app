@@ -15,6 +15,7 @@ const SESSION_DAYS = 30;
 const COOKIE = 'neta_sid';
 const LEVELS = ['sarpanch', 'gram_panchayat_member', 'panchayat_samiti', 'zilla_parishad', 'corporator', 'mayor', 'mla', 'mlc', 'mp', 'minister', 'party_office_bearer', 'other'];
 const AI_DAILY_LIMIT = 100;
+const CATEGORY_SET = new Set(['water', 'roads', 'electricity', 'drainage_sanitation', 'health_medical_aid', 'education_admission', 'land_revenue', 'police', 'certificates_documents', 'pension_schemes', 'housing', 'agriculture', 'employment', 'personal_help', 'other']);
 
 const app = new Hono<{ Bindings: Env; Variables: Vars }>().basePath('/api');
 
@@ -116,9 +117,45 @@ app.get('/auth/me', async (c) => {
   return c.json({ user, offices: offices.results, appName: c.env.APP_NAME || 'Neta App' });
 });
 
+// ---------- Public citizen portal (no login) ----------
+app.get('/public/:code', async (c) => {
+  const o = await c.env.DB.prepare('SELECT name, leader_name, level, constituency, district, state FROM offices WHERE public_code = ? AND public_enabled = 1')
+    .bind(c.req.param('code')).first();
+  if (!o) throw new HttpError(404, 'This link is not active');
+  return c.json({ office: o });
+});
+
+app.post('/public/:code/issue', async (c) => {
+  const o = await c.env.DB.prepare('SELECT id FROM offices WHERE public_code = ? AND public_enabled = 1').bind(c.req.param('code')).first<{ id: string }>();
+  if (!o) throw new HttpError(404, 'This link is not active');
+  const b = await body(c);
+  if (b.website) return c.json({ ok: true, ref_no: 'ISS-00000' }); // honeypot field for bots
+  const name = str(b.name, 120), phone = str(b.phone, 20), title = str(b.title, 200);
+  if (!name || !title) throw bad('Please enter your name and your problem');
+  if (!phone || !/^[6-9]\d{9}$/.test(phone.replace(/\D/g, '').slice(-10))) throw bad('Please enter a valid 10-digit mobile number');
+  const ip = c.req.header('cf-connecting-ip') || 'unknown';
+  const ipHash = await sha256(ip + ':' + o.id);
+  const since = new Date(Date.now() - 864e5).toISOString().replace('T', ' ').slice(0, 19);
+  const [byIp, byOffice] = await c.env.DB.batch([
+    c.env.DB.prepare('SELECT COUNT(*) n FROM public_submissions WHERE ip_hash = ? AND created_at > ?').bind(ipHash, since),
+    c.env.DB.prepare('SELECT COUNT(*) n FROM public_submissions WHERE office_id = ? AND created_at > ?').bind(o.id, since),
+  ]);
+  if (((byIp.results[0] as { n: number }).n ?? 0) >= 5) throw new HttpError(429, 'Too many requests from this device today. Please call the office.');
+  if (((byOffice.results[0] as { n: number }).n ?? 0) >= 300) throw new HttpError(429, 'The office is receiving too many requests right now. Please try tomorrow.');
+  const n = await c.env.DB.prepare("SELECT COALESCE(MAX(CAST(substr(ref_no, 5) AS INTEGER)), 0) n FROM issues WHERE office_id = ?").bind(o.id).first<{ n: number }>();
+  const ref = 'ISS-' + String((n?.n ?? 0) + 1).padStart(5, '0');
+  await c.env.DB.batch([
+    c.env.DB.prepare(`INSERT INTO issues (id, office_id, ref_no, title, description, category, source, priority, status, citizen_name, citizen_phone, area)
+      VALUES (?, ?, ?, ?, ?, ?, 'citizen_portal', 'normal', 'new', ?, ?, ?)`)
+      .bind(newId(), o.id, ref, title, str(b.description, 4000), CATEGORY_SET.has(String(b.category)) ? String(b.category) : 'other', name, phone, str(b.area, 120)),
+    c.env.DB.prepare('INSERT INTO public_submissions (id, office_id, ip_hash) VALUES (?, ?, ?)').bind(newId(), o.id, ipHash),
+  ]);
+  return c.json({ ok: true, ref_no: ref });
+});
+
 // Everything below needs a signed-in user.
 app.use('*', async (c, next) => {
-  if (c.req.path.startsWith('/api/auth/')) return next();
+  if (c.req.path.startsWith('/api/auth/') || c.req.path.startsWith('/api/public/')) return next();
   const user = await currentUser(c);
   if (!user) throw new HttpError(401, 'Please log in');
   c.set('user', user);
@@ -199,6 +236,16 @@ app.post('/o/:officeId/join-code', async (c) => {
   return c.json({ join_code: code });
 });
 
+app.post('/o/:officeId/public', async (c) => {
+  need(c, ['leader', 'pa']);
+  const b = await body(c);
+  const id = c.get('office').id;
+  const cur = await c.env.DB.prepare('SELECT public_code FROM offices WHERE id = ?').bind(id).first<{ public_code: string | null }>();
+  const code = !cur?.public_code || b.regenerate ? randomToken(9) : cur.public_code;
+  await c.env.DB.prepare('UPDATE offices SET public_enabled = ?, public_code = ? WHERE id = ?').bind(b.enabled ? 1 : 0, code, id).run();
+  return c.json({ public_enabled: b.enabled ? 1 : 0, public_code: code });
+});
+
 app.get('/o/:officeId/members', async (c) => {
   const r = await c.env.DB.prepare(
     `SELECT m.user_id, u.full_name, u.email, u.phone, m.role, m.area, m.active FROM office_members m JOIN users u ON u.id = m.user_id
@@ -251,10 +298,54 @@ app.get('/o/:officeId/summary', async (c) => {
     ledger = r.results;
   }
   const recent = await q("SELECT id, ref_no, title, status, priority, created_at FROM issues WHERE office_id = ? AND status NOT IN ('resolved','closed','rejected') ORDER BY CASE priority WHEN 'urgent' THEN 0 WHEN 'high' THEN 1 ELSE 2 END, created_at DESC LIMIT 6").all();
+  const soon = new Date(Date.now() + 14 * 864e5).toISOString().slice(0, 10);
+  const dl: unknown[] = [];
+  const dq = async (sql: string, roles: Role[] | 'all') => {
+    if (roles !== 'all' && !roles.includes(role)) return;
+    const r = await c.env.DB.prepare(sql).bind(id, today, soon).all();
+    dl.push(...r.results);
+  };
+  await dq("SELECT 'Hearing' kind, title, next_hearing due, 'legal' path FROM m_legal_cases WHERE office_id = ? AND status <> 'disposed' AND next_hearing BETWEEN ? AND ?", ['leader', 'pa']);
+  await dq("SELECT 'Hoarding permission ends' kind, location title, expiry_date due, 'hoardings' path FROM m_hoardings WHERE office_id = ? AND status = 'up' AND expiry_date BETWEEN ? AND ?", ['leader', 'pa', 'staff']);
+  await dq("SELECT 'Renewal' kind, title, due_date due, 'family' path FROM m_family WHERE office_id = ? AND due_date BETWEEN ? AND ?", ['leader']);
+  await dq("SELECT 'Work deadline' kind, title, end_date due, 'works' path FROM works WHERE office_id = ? AND status NOT IN ('completed') AND end_date BETWEEN ? AND ?", 'all');
+  await dq("SELECT 'Follow-up' kind, title, due_date due, 'issues' path FROM issues WHERE office_id = ? AND status IN ('new','in_progress','with_department') AND due_date BETWEEN ? AND ?", 'all');
+  (dl as { due: string }[]).sort((a, b) => a.due.localeCompare(b.due));
   return c.json({
+    deadlines: dl.slice(0, 10),
     issues: issues.results, visitorsToday: (visitorsToday.results[0] as { n: number })?.n ?? 0,
     works: works.results, openTasks: (tasks.results[0] as { n: number })?.n ?? 0,
     upcoming: events.results, ledger, openIssues: recent.results,
+  });
+});
+
+// ---------- Work report ----------
+app.get('/o/:officeId/report', async (c) => {
+  need(c, ['leader', 'pa', 'staff']);
+  const id = c.get('office').id;
+  const from = c.req.query('from') || '2000-01-01';
+  const to = c.req.query('to') || '2999-12-31';
+  const toEnd = to + ' 23:59:59';
+  const q = (sql: string, ...p: unknown[]) => c.env.DB.prepare(sql).bind(id, ...p);
+  const r = await c.env.DB.batch([
+    q('SELECT COUNT(*) n FROM issues WHERE office_id = ? AND created_at BETWEEN ? AND ?', from, toEnd),
+    q("SELECT COUNT(*) n FROM issues WHERE office_id = ? AND status IN ('resolved','closed') AND COALESCE(updated_at, created_at) BETWEEN ? AND ?", from, toEnd),
+    q("SELECT category, COUNT(*) n, SUM(CASE WHEN status IN ('resolved','closed') THEN 1 ELSE 0 END) solved FROM issues WHERE office_id = ? AND created_at BETWEEN ? AND ? GROUP BY category ORDER BY n DESC", from, toEnd),
+    q("SELECT title, location, fund_source, sanctioned_amount, status, progress FROM works WHERE office_id = ? AND (status = 'completed' OR status = 'in_progress') ORDER BY status, sanctioned_amount DESC LIMIT 50"),
+    q("SELECT COUNT(*) n, COALESCE(SUM(sanctioned_amount),0) amt FROM works WHERE office_id = ? AND status = 'completed'"),
+    q('SELECT COUNT(*) n FROM visitors WHERE office_id = ? AND visit_date BETWEEN ? AND ?', from, to),
+    q('SELECT COUNT(*) n, COALESCE(SUM(beneficiaries),0) people FROM m_camps WHERE office_id = ? AND camp_date BETWEEN ? AND ?', from, to),
+    q("SELECT COUNT(*) n, COALESCE(SUM(benefit_amount),0) amt FROM m_scheme_cases WHERE office_id = ? AND status = 'benefit_received'"),
+    q('SELECT COUNT(*) n FROM events WHERE office_id = ? AND starts_at BETWEEN ? AND ?', from, toEnd),
+    q('SELECT COUNT(*) n FROM m_assembly WHERE office_id = ? AND item_date BETWEEN ? AND ?', from, to),
+  ]);
+  const one = (i: number) => r[i].results[0] as Record<string, number>;
+  const office = await c.env.DB.prepare('SELECT name, leader_name, level, constituency, district, state, party FROM offices WHERE id = ?').bind(id).first();
+  return c.json({
+    office, from, to,
+    issuesReceived: one(0).n, issuesSolved: one(1).n, byCategory: r[2].results,
+    works: r[3].results, worksCompleted: one(4),
+    visitors: one(5).n, camps: one(6), schemes: one(7), events: one(8).n, assemblyItems: one(9).n,
   });
 });
 
@@ -271,7 +362,7 @@ app.get('/o/:officeId/ledger-summary', async (c) => {
 // ---------- Files (R2) ----------
 const MAX_FILE = 15 * 1024 * 1024;
 app.post('/o/:officeId/files', async (c) => {
-  need(c, ['leader', 'pa', 'staff']);
+  need(c, ['leader', 'pa', 'staff', 'accountant']);
   const form = await c.req.formData();
   const file = form.get('file');
   if (!(file instanceof File)) throw bad('No file');
@@ -299,7 +390,7 @@ app.get('/o/:officeId/files/*', async (c) => {
 app.post('/o/:officeId/ai', async (c) => {
   const b = await body(c);
   const task = String(b.task ?? '') as AiTask;
-  if (!['letter', 'summary', 'translate', 'speech', 'reply', 'ask'].includes(task)) throw bad('Unknown task');
+  if (!['letter', 'summary', 'translate', 'speech', 'reply', 'ask', 'minutes', 'press_release', 'report'].includes(task)) throw bad('Unknown task');
   const input = str(b.input, 12000);
   if (!input) throw bad('Please type what you need');
   const id = c.get('office').id;
@@ -455,8 +546,8 @@ app.delete('/o/:officeId/r/:resource/:id', async (c) => {
   const d = def(c);
   need(c, d.remove);
   const id = c.req.param('id'), officeId = c.get('office').id;
-  if (d.table === 'documents') {
-    const row = await c.env.DB.prepare('SELECT file_key FROM documents WHERE id = ? AND office_id = ?').bind(id, officeId).first<{ file_key: string | null }>();
+  if (d.fields.includes('file_key')) {
+    const row = await c.env.DB.prepare(`SELECT file_key FROM ${d.table} WHERE id = ? AND office_id = ?`).bind(id, officeId).first<{ file_key: string | null }>();
     if (row?.file_key?.startsWith(officeId + '/')) await c.env.DOCS.delete(row.file_key);
   }
   await c.env.DB.prepare(`DELETE FROM ${d.table} WHERE id = ? AND office_id = ?`).bind(id, officeId).run();

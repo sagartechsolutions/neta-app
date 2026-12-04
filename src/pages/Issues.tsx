@@ -8,7 +8,7 @@ import { useOffice, useSession } from '../lib/session';
 export const ISSUE_STATUS = ['new', 'in_progress', 'with_department', 'resolved', 'closed', 'rejected'];
 export const PRIORITY = ['low', 'normal', 'high', 'urgent'];
 export const CATEGORIES = ['water', 'roads', 'electricity', 'drainage_sanitation', 'health_medical_aid', 'education_admission', 'land_revenue', 'police', 'certificates_documents', 'pension_schemes', 'housing', 'agriculture', 'employment', 'personal_help', 'other'];
-const SOURCES = ['walk_in', 'janata_darbar', 'phone', 'whatsapp', 'letter', 'field_visit', 'social_media', 'other'];
+const SOURCES = ['walk_in', 'citizen_portal', 'janata_darbar', 'phone', 'whatsapp', 'letter', 'field_visit', 'social_media', 'other'];
 
 export const ISSUE_FIELDS: Field[] = [
   { key: 'title', label: 'Issue in short', required: true, full: true },

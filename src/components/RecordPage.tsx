@@ -6,7 +6,7 @@ import { Chip, Empty, ErrorNote, Modal, PageHeader, Spinner } from './ui';
 export type Field = {
   key: string;
   label: string;
-  type?: 'text' | 'textarea' | 'number' | 'date' | 'datetime' | 'select' | 'checkbox' | 'tel' | 'email' | 'file';
+  type?: 'text' | 'textarea' | 'number' | 'date' | 'datetime' | 'select' | 'checkbox' | 'tel' | 'email' | 'file' | 'url';
   options?: string[];
   required?: boolean;
   placeholder?: string;

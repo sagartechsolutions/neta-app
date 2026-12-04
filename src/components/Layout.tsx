@@ -3,8 +3,9 @@ import { NavLink, Outlet, useNavigate, useParams, Navigate } from 'react-router-
 import { api, type Role } from '../lib/api';
 import { OfficeContext, useSession } from '../lib/session';
 import { APP_NAME } from '../config';
+import { MODULES } from '../../shared/modules';
 
-type NavItem = { to: string; label: string; icon: string; roles?: Role[] };
+type NavItem = { to: string; label: string; icon: string; roles?: Role[]; levels?: string[] };
 const NAV: { group: string; items: NavItem[] }[] = [
   { group: 'Office', items: [
     { to: '', label: 'Dashboard', icon: '◧' },
@@ -12,6 +13,7 @@ const NAV: { group: string; items: NavItem[] }[] = [
     { to: 'darbar', label: 'Janata Darbar', icon: '☰' },
     { to: 'tasks', label: 'Tasks', icon: '✓' },
     { to: 'events', label: 'Calendar & events', icon: '◷' },
+    { to: 'reports', label: 'Reports', icon: '▤', roles: ['leader', 'pa', 'staff'] },
   ] },
   { group: 'Work', items: [
     { to: 'works', label: 'Development works', icon: '⚒' },
@@ -29,7 +31,20 @@ const NAV: { group: string; items: NavItem[] }[] = [
     { to: 'ledger', label: 'Cash book', icon: '₹', roles: ['leader', 'accountant'] },
     { to: 'tijori', label: 'Tijori', icon: '🔒' },
   ] },
+  { group: 'Election', items: [] },
+  { group: 'Outreach', items: [
+    { to: 'messages', label: 'Messages', icon: '💬', roles: ['leader', 'pa', 'staff'] },
+    { to: 'citizen-link', label: 'Citizen complaint link', icon: '▣', roles: ['leader', 'pa'] },
+  ] },
+  { group: 'Assembly & party', items: [] },
+  { group: 'Personal', items: [] },
 ];
+for (const m of MODULES) {
+  const g = NAV.find((x) => x.group === m.group)!;
+  const items = g.items;
+  const item = { to: `m/${m.id}`, label: m.title, icon: m.icon, roles: m.read === 'all' ? undefined : m.read, levels: m.levels };
+  if (m.group === 'Finance') items.splice(items.length - 1, 0, item); else items.push(item);
+}
 
 export function Layout() {
   const { officeId } = useParams();
@@ -62,7 +77,7 @@ export function Layout() {
         </div>
       )}
       {NAV.map((g) => {
-        const items = g.items.filter((i) => !i.roles || i.roles.includes(office.role));
+        const items = g.items.filter((i) => (!i.roles || i.roles.includes(office.role)) && (!i.levels || i.levels.includes(office.level)));
         if (!items.length) return null;
         return (
           <div key={g.group}>

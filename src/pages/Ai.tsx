@@ -11,6 +11,8 @@ const TASKS = [
   { k: 'summary', l: 'Summarise', ph: 'Paste a GR, circular, news item or long letter to summarise.' },
   { k: 'translate', l: 'Translate', ph: 'Paste text to translate into the language selected above.' },
   { k: 'speech', l: 'Speech / social post', ph: 'e.g. 2-minute speech for inauguration of the new water tank in Wadgaon.' },
+  { k: 'minutes', l: 'Meeting minutes', ph: 'Paste rough notes from the meeting: who came, what was discussed, what was decided.' },
+  { k: 'press_release', l: 'Press release', ph: 'e.g. Inauguration of the new primary health centre at Wadgaon on 10 Dec by MLA, cost Rs 1.2 crore, 30 beds, serves 12 villages.' },
   { k: 'ask', l: 'Ask anything', ph: 'e.g. What documents are needed for a caste validity certificate in Maharashtra?' },
 ];
 
