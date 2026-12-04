@@ -182,7 +182,7 @@ export function Dashboard() {
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             <Stat icon={<Flag size={18} />} label={TX.openIssues[L]} value={open}
               hint={s.overdueIssues
-                ? <span className="font-medium text-red-600">{T(`${s.overdueIssues} past follow-up date`, `${s.overdueIssues} चा पाठपुरावा बाकी`, `${s.overdueIssues} का फॉलो-अप बाकी`)[L]}</span>
+                ? <span className="font-medium text-red-600">{T(`${s.overdueIssues} past follow-up date`, `मुदत उलटलेल्या: ${s.overdueIssues}`, `तारीख निकल चुकी: ${s.overdueIssues}`)[L]}</span>
                 : T(`${n(['new'])} new · ${n(['resolved', 'closed'])} solved`, `${n(['new'])} नवीन · ${n(['resolved', 'closed'])} सोडवल्या`, `${n(['new'])} नई · ${n(['resolved', 'closed'])} हल`)[L]}
               tone={s.overdueIssues ? 'red' : 'brand'} onClick={() => nav(`${base}/issues${s.overdueIssues ? '?tab=overdue' : ''}`)} />
             <Stat icon={<UsersRound size={18} />} tone="sky" label={TX.darbarToday[L]} value={s.visitorsToday}

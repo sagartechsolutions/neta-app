@@ -179,10 +179,20 @@ export function Spinner({ label }: { label?: string }) {
 }
 
 export function Tabs<T extends string>({ value, onChange, items }: { value: T; onChange: (v: T) => void; items: { k: T; l: ReactNode; n?: number }[] }) {
+  // On a narrow phone the row scrolls sideways: keep the chosen tab in sight (the page itself is not moved).
+  const row = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = row.current;
+    const on = el?.querySelector<HTMLElement>('[data-on]');
+    if (!el || !on) return;
+    const box = el.getBoundingClientRect(), b = on.getBoundingClientRect();
+    if (b.left < box.left + 4) el.scrollLeft += b.left - box.left - 12;
+    else if (b.right > box.right - 4) el.scrollLeft += b.right - box.right + 12;
+  }, [value]);
   return (
-    <div className="no-scrollbar -mx-1 mb-3 flex gap-1 overflow-x-auto px-1">
+    <div ref={row} className="no-scrollbar -mx-1 mb-3 flex gap-1 overflow-x-auto px-1">
       {items.map((i) => (
-        <button key={i.k} onClick={() => onChange(i.k)}
+        <button key={i.k} onClick={() => onChange(i.k)} data-on={value === i.k ? '' : undefined}
           className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium transition pointer-coarse:min-h-10 ${value === i.k ? 'bg-white text-brand-700 shadow-sm ring-1 ring-slate-200' : 'text-slate-600 hover:bg-white/70'}`}>
           {i.l}
           {i.n !== undefined && <span className={`rounded-full px-1.5 text-[11px] ${value === i.k ? 'bg-brand-100 text-brand-800' : 'bg-slate-200 text-slate-600'}`}>{i.n}</span>}
@@ -197,7 +207,7 @@ export function Segmented<T extends string>({ value, onChange, items, size }: { 
     <div className="inline-flex max-w-full rounded-lg bg-slate-100 p-0.5">
       {items.map((i) => (
         <button type="button" key={i.k} onClick={() => onChange(i.k)}
-          className={`inline-flex items-center justify-center rounded-md ${size === 'sm' ? 'px-2 py-0.5 text-xs pointer-coarse:min-h-8 pointer-coarse:px-2.5' : 'px-3 py-1 text-sm pointer-coarse:min-h-9'} font-medium transition ${value === i.k ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-800'}`}>
+          className={`inline-flex items-center justify-center rounded-md ${size === 'sm' ? 'px-2 py-0.5 text-xs pointer-coarse:min-h-10 pointer-coarse:px-2.5' : 'px-3 py-1 text-sm pointer-coarse:min-h-10'} font-medium transition ${value === i.k ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-800'}`}>
           {i.l}
         </button>
       ))}
