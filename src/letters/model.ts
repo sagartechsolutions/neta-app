@@ -1,0 +1,173 @@
+import { formatDate, todayIso, type DateStyle, type Lang } from '../lib/format';
+import type { OfficeRef } from '../lib/api';
+import { lhFor, type OfficeProfile } from '../lib/profile';
+import { PARTS, fill, tplById, type Template, type TplKind } from './templates';
+
+// Everything on a letter is editable. Parts marked *_auto follow the template until the user edits them by hand.
+export type LetterDoc = {
+  template_id: string | null;
+  kind: TplKind;
+  lang: Lang;
+  values: Record<string, string>;
+  ref_no: string;
+  date: string;
+  date_style: DateStyle;
+  dev_digits: boolean;
+  place: string;
+  to: string; to_auto: boolean;
+  subject: string; subject_auto: boolean;
+  reference: string;
+  heading: string; heading_auto: boolean;
+  salutation: string; salutation_auto: boolean;
+  body: string; body_auto: boolean;
+  closing: string; closing_auto: boolean;
+  sign_name: string;
+  sign_designation: string;
+  cc: string;
+  enclosures: string;
+  show_letterhead: boolean;
+  show_signature: boolean;
+  show_stamp: boolean;
+  font_size: number;
+  issue_id?: string | null;
+};
+
+export type CustomTpl = { id: string; name: string; category?: string | null; lang?: string | null; subject?: string | null; body: string };
+
+/** Template values that are dates are shown in the letter's date style. */
+export function displayValues(t: Template | undefined, d: Pick<LetterDoc, 'values' | 'lang' | 'date_style' | 'dev_digits'>, office: OfficeRef, profile: OfficeProfile, dateText: string) {
+  const v: Record<string, string> = { ...d.values };
+  for (const f of t?.fields ?? []) {
+    if (f.type === 'date' && v[f.key]) v[f.key] = formatDate(v[f.key], d.lang, d.date_style === 'long_day' ? 'long' : d.date_style, d.dev_digits);
+    if (f.type === 'number' && v[f.key] && f.key.includes('cost')) v[f.key] = Number(v[f.key]).toLocaleString('en-IN');
+  }
+  const lh = lhFor(profile, office, d.lang);
+  v.leader_name = lh.name;
+  v.designation = lh.designation;
+  v.constituency = office.constituency ?? '';
+  v.office_name = office.name;
+  v.phone = profile.phone || office.phone || '';
+  v.date = dateText;
+  return v;
+}
+
+/** Recompute the parts that still follow the template. */
+export function applyTemplate(d: LetterDoc, office: OfficeRef, profile: OfficeProfile, custom?: CustomTpl[]): LetterDoc {
+  const L = d.lang;
+  const dateText = formatDate(d.date, L, d.date_style, d.dev_digits);
+  if (d.template_id?.startsWith('custom:')) return d;
+  const t = tplById(d.template_id);
+  const vals = displayValues(t, d, office, profile, dateText);
+  const out = { ...d };
+  if (out.subject_auto) out.subject = t ? fill(t.subject[L], vals, L) : out.subject;
+  if (out.body_auto) out.body = t ? fill(t.body[L], vals, L) : out.body;
+  if (out.to_auto) out.to = t?.to ? fill(t.to[L], vals, L) : '';
+  if (out.heading_auto) out.heading = t?.heading?.[L] ?? '';
+  if (out.salutation_auto) out.salutation = t?.salutation?.[L] ?? (t?.kind && t.kind !== 'letter' ? '' : PARTS[L].salutation);
+  if (out.closing_auto) out.closing = t?.closing?.[L] ?? (t?.kind && t.kind !== 'letter' ? '' : PARTS[L].closing);
+  void custom;
+  return out;
+}
+
+export function newDoc(office: OfficeRef, profile: OfficeProfile, opts: { template_id?: string | null; lang?: Lang; values?: Record<string, string>; issue_id?: string | null } = {}): LetterDoc {
+  const lang = opts.lang ?? profile.default_lang ?? 'mr';
+  const t = tplById(opts.template_id ?? 'general');
+  const lh = lhFor(profile, office, lang);
+  const d: LetterDoc = {
+    template_id: t?.id ?? 'general',
+    kind: t?.kind ?? 'letter',
+    lang,
+    values: opts.values ?? {},
+    ref_no: '',
+    date: todayIso(),
+    date_style: (profile.date_style as DateStyle) || 'dmy_slash',
+    dev_digits: !!profile.dev_digits,
+    place: '',
+    to: '', to_auto: true,
+    subject: '', subject_auto: true,
+    reference: '',
+    heading: '', heading_auto: true,
+    salutation: '', salutation_auto: true,
+    body: '', body_auto: true,
+    closing: '', closing_auto: true,
+    sign_name: lh.name,
+    sign_designation: [lh.designation, lh.line2].filter(Boolean).join(', '),
+    cc: '',
+    enclosures: '',
+    show_letterhead: true,
+    show_signature: false,
+    show_stamp: false,
+    font_size: 12.5,
+    issue_id: opts.issue_id ?? null,
+  };
+  return applyTemplate(d, office, profile);
+}
+
+/** When the language changes, follow-the-template parts are rewritten and the signature lines switch language. */
+export function switchLang(d: LetterDoc, lang: Lang, office: OfficeRef, profile: OfficeProfile): LetterDoc {
+  const oldLh = lhFor(profile, office, d.lang);
+  const lh = lhFor(profile, office, lang);
+  const oldSign = [oldLh.designation, oldLh.line2].filter(Boolean).join(', ');
+  return applyTemplate({
+    ...d, lang,
+    sign_name: d.sign_name === oldLh.name ? lh.name : d.sign_name,
+    sign_designation: d.sign_designation === oldSign ? [lh.designation, lh.line2].filter(Boolean).join(', ') : d.sign_designation,
+  }, office, profile);
+}
+
+export function parseDoc(row: Record<string, unknown>, office: OfficeRef, profile: OfficeProfile): LetterDoc {
+  let saved: Partial<LetterDoc> = {};
+  try { saved = row.data ? JSON.parse(String(row.data)) : {}; } catch { /* old letter */ }
+  const base = newDoc(office, profile, { template_id: (row.template_id as string) ?? saved.template_id ?? 'general', lang: ((row.lang as Lang) ?? saved.lang ?? 'mr') });
+  const d: LetterDoc = {
+    ...base,
+    ...saved,
+    ref_no: String(saved.ref_no || row.ref_no || ''),
+    date: String(row.letter_date ?? saved.date ?? base.date),
+    issue_id: (row.issue_id as string) ?? saved.issue_id ?? null,
+  };
+  if (!row.data) {
+    // Letter made before the letter studio: keep its text exactly.
+    Object.assign(d, { template_id: 'general', subject: String(row.subject ?? ''), body: String(row.body ?? ''), to: String(row.addressed_to ?? ''), subject_auto: false, body_auto: false, to_auto: false });
+  }
+  return d;
+}
+
+export function docToRow(d: LetterDoc) {
+  return {
+    lang: d.lang,
+    addressed_to: d.to.split('\n').map((s) => s.trim()).filter(Boolean).join(', ').slice(0, 900),
+    subject: d.subject || '(no subject)',
+    body: plainText(d),
+    template_id: d.template_id,
+    letter_date: d.date,
+    issue_id: d.issue_id ?? null,
+    data: d,
+  };
+}
+
+/** Plain text of the letter, for copying, WhatsApp and search. */
+export function plainText(d: LetterDoc): string {
+  const P = PARTS[d.lang];
+  const date = formatDate(d.date, d.lang, d.date_style, d.dev_digits);
+  const lines: string[] = [];
+  if (d.heading) lines.push(d.heading, '');
+  if (d.ref_no || d.kind === 'letter') lines.push(`${P.ref}: ${d.ref_no || '____'}    ${P.date}: ${date}`, '');
+  if (d.to) lines.push(P.to, d.to, '');
+  if (d.subject && d.kind !== 'certificate') lines.push(`${P.subject}: ${d.subject}`);
+  if (d.reference) lines.push(`${P.reference}: ${d.reference}`);
+  if (d.subject || d.reference) lines.push('');
+  if (d.salutation) lines.push(d.salutation, '');
+  lines.push(d.body, '');
+  if (d.closing) lines.push(d.closing);
+  lines.push('', d.sign_name, d.sign_designation);
+  if (d.kind !== 'letter') lines.push(`${P.place}: ${d.place}`, `${P.date}: ${date}`);
+  if (d.enclosures) lines.push('', `${P.enclosures}: ${d.enclosures}`);
+  if (d.cc) lines.push('', `${P.cc}:`, d.cc);
+  return lines.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+}
+
+export const blanksIn = (d: LetterDoc) => {
+  const all = [d.to, d.subject, d.body, d.reference].join('\n').match(/\[[^\]\n]{1,60}\]/g) ?? [];
+  return [...new Set(all)];
+};

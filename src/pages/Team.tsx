@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { ErrorNote, PageHeader, Spinner } from '../components/ui';
 import { api, label, type Row } from '../lib/api';
 import { useOffice, useSession } from '../lib/session';
-import { LEVELS, ROLE_INFO, STATES } from '../config';
+import { ROLE_INFO } from '../config';
 
 export function TeamPage() {
   const { base, can, office } = useOffice();
@@ -104,67 +104,6 @@ export function TeamPage() {
           <div className="mt-4 grid gap-1 text-xs text-slate-500">{Object.entries(ROLE_INFO).map(([k, v]) => <div key={k}>• {v}</div>)}</div>
         </>
       )}
-    </div>
-  );
-}
-
-export function SettingsPage() {
-  const { base, can } = useOffice();
-  const { me, refresh, t } = useSession();
-  const [o, setO] = useState<Row | null>(null);
-  const [p, setP] = useState({ full_name: me?.user?.full_name ?? '', phone: me?.user?.phone ?? '' });
-  const [msg, setMsg] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  useEffect(() => { api.get<{ office: Row }>(`${base}/info`).then((r) => setO(r.office)).catch((e) => setError(e.message)); }, [base]);
-
-  async function saveOffice(e: React.FormEvent) {
-    e.preventDefault();
-    try { await api.patch(`${base}/info`, o); await refresh(); setMsg('Office details saved'); } catch (err) { setError((err as Error).message); }
-  }
-  async function saveMe(e: React.FormEvent) {
-    e.preventDefault();
-    try { await api.patch('/me', p); await refresh(); setMsg('Profile saved'); } catch (err) { setError((err as Error).message); }
-  }
-  const field = (k: string, l: string) => (
-    <div><label className="label">{l}</label><input className="input" disabled={!can(['leader'])} value={String(o?.[k] ?? '')} onChange={(e) => setO({ ...o!, [k]: e.target.value })} /></div>
-  );
-
-  return (
-    <div>
-      <PageHeader title={t('Settings')} />
-      <ErrorNote error={error} />
-      {msg && <div className="mb-3 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{msg}</div>}
-      <div className="grid gap-4 lg:grid-cols-2">
-        <form onSubmit={saveMe} className="card space-y-3 p-5">
-          <h3 className="font-semibold">My profile</h3>
-          <div><label className="label">Name</label><input className="input" value={p.full_name} onChange={(e) => setP({ ...p, full_name: e.target.value })} /></div>
-          <div><label className="label">Mobile</label><input className="input" value={p.phone} onChange={(e) => setP({ ...p, phone: e.target.value })} /></div>
-          <div className="text-xs text-slate-500">Email: {me?.user?.email}</div>
-          <button className="btn-primary">Save profile</button>
-        </form>
-        {o && (
-          <form onSubmit={saveOffice} className="card grid grid-cols-1 gap-3 p-5 sm:grid-cols-2">
-            <h3 className="font-semibold sm:col-span-2">Office details {!can(['leader']) && <span className="text-xs font-normal text-slate-500">(only the leader can edit)</span>}</h3>
-            <div className="sm:col-span-2">{field('name', 'Office name')}</div>
-            {field('leader_name', "Leader's name")}
-            <div><label className="label">Position</label>
-              <select className="input" disabled={!can(['leader'])} value={String(o.level)} onChange={(e) => setO({ ...o, level: e.target.value })}>
-                {LEVELS.map((l) => <option key={l} value={l}>{label(l)}</option>)}
-              </select>
-            </div>
-            <div><label className="label">State</label>
-              <select className="input" disabled={!can(['leader'])} value={String(o.state)} onChange={(e) => setO({ ...o, state: e.target.value })}>
-                {STATES.map((s) => <option key={s}>{s}</option>)}
-              </select>
-            </div>
-            {field('district', 'District')}
-            {field('constituency', 'Constituency / ward / village')}
-            {field('party', 'Party')}
-            {field('phone', 'Office phone')}
-            {can(['leader']) && <div className="sm:col-span-2"><button className="btn-primary">Save office</button></div>}
-          </form>
-        )}
-      </div>
     </div>
   );
 }

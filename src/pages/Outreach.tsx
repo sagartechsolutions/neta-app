@@ -1,8 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import QRCode from 'qrcode';
-import { ErrorNote, PageHeader, Spinner, Stat } from '../components/ui';
+import { ErrorNote, PageHeader, Segmented, Spinner, Stat, printContent } from '../components/ui';
 import { api, fmtDate, inr, label, type Row } from '../lib/api';
 import { useOffice, useSession } from '../lib/session';
+import { useBrand } from '../lib/brand';
+import { lhFor } from '../lib/profile';
+import { GREETINGS, fillGreeting } from '../lib/greetings';
+import type { Lang } from '../lib/format';
+import { Letterhead } from '../letters/Sheet';
 import { APP_NAME } from '../config';
 
 // ---------- Messages: WhatsApp one by one, or export the list ----------
@@ -15,6 +20,10 @@ export function MessagesPage() {
   const [text, setText] = useState('');
   const [sent, setSent] = useState<Set<string>>(new Set());
   const [error, setError] = useState<string | null>(null);
+  const { lang: ui } = useSession();
+  const { profile, office } = useBrand();
+  const [gLang, setGLang] = useState<Lang>(ui === 'hi' ? 'hi' : ui === 'en' ? 'en' : 'mr');
+  const leader = lhFor(profile, office, gLang).name || office.leader_name;
 
   useEffect(() => {
     setRows(null);
@@ -24,7 +33,7 @@ export function MessagesPage() {
   const areas = useMemo(() => [...new Set((rows ?? []).map((r) => String(r.village_ward ?? '')).filter(Boolean))].sort(), [rows]);
   const list = (rows ?? []).filter((r) => r.phone && (!area || r.village_ward === area));
   const phone10 = (p: unknown) => String(p).replace(/\D/g, '').slice(-10);
-  const personal = (r: Row) => text.replace(/\{name\}/g, String(r.name ?? ''));
+  const personal = (r: Row) => fillGreeting(text, String(r.name ?? ''), leader);
 
   function exportCsv() {
     const csv = 'name,phone,village_ward\n' + list.map((r) => [r.name, phone10(r.phone), r.village_ward ?? ''].map((x) => `"${String(x).replace(/"/g, '""')}"`).join(',')).join('\n');
@@ -52,6 +61,18 @@ export function MessagesPage() {
             <select className="input" value={area} onChange={(e) => setArea(e.target.value)}>
               <option value="">All</option>
               {areas.map((a) => <option key={a}>{a}</option>)}
+            </select>
+          </div>
+          <div>
+            <div className="mb-1 flex items-center justify-between gap-2">
+              <label className="label mb-0">Ready messages</label>
+              <Segmented size="sm" value={gLang} onChange={setGLang} items={[{ k: 'mr', l: 'मराठी' }, { k: 'hi', l: 'हिंदी' }, { k: 'en', l: 'EN' }]} />
+            </div>
+            <select className="input" value="" onChange={(e) => { const g = GREETINGS.find((x) => x.id === e.target.value); if (g) setText(g.text[gLang]); }}>
+              <option value="">Choose a greeting or notice…</option>
+              {(['personal', 'festival', 'national', 'office'] as const).map((grp) => (
+                <optgroup key={grp} label={label(grp)}>{GREETINGS.filter((g) => g.group === grp).map((g) => <option key={g.id} value={g.id}>{g.title[gLang]}</option>)}</optgroup>
+              ))}
             </select>
           </div>
           <div>
@@ -129,7 +150,7 @@ export function ReportsPage() {
         actions={<>
           <input type="date" className="input w-auto" value={from} onChange={(e) => setFrom(e.target.value)} />
           <input type="date" className="input w-auto" value={to} onChange={(e) => setTo(e.target.value)} />
-          <button className="btn-outline" onClick={() => window.print()}>Print</button>
+          <button className="btn-outline" disabled={!r} onClick={() => r && printContent(<ReportSheet r={r} ai={ai} />)}>Print</button>
         </>} />
       <ErrorNote error={error} />
       {!r ? <Spinner /> : (
@@ -178,6 +199,39 @@ export function ReportsPage() {
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+function ReportSheet({ r, ai }: { r: Report; ai: string }) {
+  const { profile, img, office } = useBrand();
+  const cell = { padding: '4px 8px', borderBottom: '1px solid #ddd' };
+  const stats: [string, string | number][] = [
+    ['Issues received', r.issuesReceived], ['Issues solved', r.issuesSolved], ['People met at Janata Darbar', r.visitors], ['Events', r.events],
+    ['Works completed (all time)', `${r.worksCompleted.n} (${inr(r.worksCompleted.amt)})`], ['Camps held', `${r.camps.n} (${r.camps.people} people)`],
+    ['Scheme benefits delivered', `${r.schemes.n} (${inr(r.schemes.amt)})`],
+  ];
+  return (
+    <div className="sheet" style={{ fontFamily: 'var(--font-sans)', fontSize: '10.5pt', lineHeight: 1.5 }}>
+      <Letterhead profile={profile} office={office} lang="en" img={img} />
+      <h2 style={{ fontSize: '15pt', fontWeight: 700, margin: '0 0 2px' }}>Work report</h2>
+      <div style={{ color: '#555', marginBottom: 12 }}>{fmtDate(r.from)} to {fmtDate(r.to)}</div>
+      <table style={{ width: '100%', borderCollapse: 'collapse', marginBottom: 14 }}><tbody>
+        {stats.map(([k, v]) => <tr key={k}><td style={cell}>{k}</td><td style={{ ...cell, textAlign: 'right', fontWeight: 600 }}>{v}</td></tr>)}
+      </tbody></table>
+      {r.byCategory.length > 0 && (<>
+        <h3 style={{ fontWeight: 700, margin: '8px 0 4px' }}>Issues by type</h3>
+        <table style={{ width: '100%', borderCollapse: 'collapse', marginBottom: 14 }}><tbody>
+          {r.byCategory.map((c) => <tr key={c.category}><td style={cell}>{label(c.category)}</td><td style={{ ...cell, textAlign: 'right' }}>{c.n} received</td><td style={{ ...cell, textAlign: 'right' }}>{c.solved} solved</td></tr>)}
+        </tbody></table>
+      </>)}
+      {r.works.length > 0 && (<>
+        <h3 style={{ fontWeight: 700, margin: '8px 0 4px' }}>Development works</h3>
+        <table style={{ width: '100%', borderCollapse: 'collapse', marginBottom: 14 }}><tbody>
+          {r.works.map((w, i) => <tr key={i}><td style={cell}>{String(w.title)}<div style={{ fontSize: '9pt', color: '#666' }}>{[w.location, w.fund_source].filter(Boolean).join(' · ')}</div></td><td style={cell}>{label(w.status)}</td><td style={{ ...cell, textAlign: 'right' }}>{inr(w.sanctioned_amount)}</td></tr>)}
+        </tbody></table>
+      </>)}
+      {ai && <div style={{ whiteSpace: 'pre-wrap', fontFamily: 'var(--font-serif)', fontSize: '11.5pt', marginTop: 10 }}>{ai}</div>}
     </div>
   );
 }
@@ -242,7 +296,14 @@ export function PublicPortal({ code }: { code: string }) {
   const [done, setDone] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [mode, setMode] = useState<'new' | 'status'>('new');
+  const [chk, setChk] = useState({ ref: '', phone: '' });
+  const [status, setStatus] = useState<Record<string, string> | null>(null);
   useEffect(() => { api.get<{ office: Record<string, string> }>(`/public/${code}`).then((r) => setOffice(r.office)).catch((e) => setError(e.message)); }, [code]);
+  async function check(e: React.FormEvent) {
+    e.preventDefault(); setBusy(true); setError(null); setStatus(null);
+    try { const r = await api.get<{ issue: Record<string, string> }>(`/public/${code}/status?ref=${encodeURIComponent(chk.ref.trim())}&phone=${encodeURIComponent(chk.phone)}`); setStatus(r.issue); } catch (err) { setError((err as Error).message); } finally { setBusy(false); }
+  }
   const set = (k: string) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setF({ ...f, [k]: e.target.value });
 
   async function submit(e: React.FormEvent) {
@@ -260,7 +321,24 @@ export function PublicPortal({ code }: { code: string }) {
               <p className="text-sm text-slate-600">{label(office.level)} · {[office.constituency, office.district].filter(Boolean).join(', ')}</p>
               <p className="mt-2 text-sm">तुमची समस्या / शिकायत / Your problem</p>
             </div>
-            {done ? (
+            <div className="mb-3 flex justify-center">
+              <Segmented value={mode} onChange={(m) => { setMode(m); setError(null); }} items={[{ k: 'new', l: 'New complaint / नवीन तक्रार' }, { k: 'status', l: 'Check status / स्थिती' }]} />
+            </div>
+            {mode === 'status' ? (
+              <form onSubmit={check} className="card space-y-3 p-5">
+                <ErrorNote error={error} />
+                <div><label className="label">Reference no. / संदर्भ क्रमांक</label><input className="input uppercase" required placeholder="ISS-00012" value={chk.ref} onChange={(e) => setChk({ ...chk, ref: e.target.value })} /></div>
+                <div><label className="label">Last 4 digits of mobile / मोबाईलचे शेवटचे ४ अंक</label><input className="input" required inputMode="numeric" maxLength={4} value={chk.phone} onChange={(e) => setChk({ ...chk, phone: e.target.value })} /></div>
+                <button className="btn-primary w-full" disabled={busy}>{busy ? 'Checking…' : 'Check / तपासा'}</button>
+                {status && (
+                  <div className="rounded-lg bg-slate-50 p-3 text-sm">
+                    <div className="font-medium">{status.ref_no}: {status.title}</div>
+                    <div className="mt-1">Status / स्थिती: <b>{label(status.status)}</b></div>
+                    <div className="text-xs text-slate-500">Received {fmtDate(status.created_at)}{status.resolved_at ? ` · resolved ${fmtDate(status.resolved_at)}` : status.updated_at ? ` · last update ${fmtDate(status.updated_at)}` : ''}</div>
+                  </div>
+                )}
+              </form>
+            ) : done ? (
               <div className="card p-6 text-center">
                 <div className="text-3xl">✓</div>
                 <p className="mt-2 font-medium">Received. धन्यवाद!</p>

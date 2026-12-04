@@ -7,9 +7,12 @@ export type Env = {
   AI?: Ai;
   ANTHROPIC_API_KEY?: string;
   APP_NAME?: string;
+  // Comma-separated emails allowed to claim platform admin, plus the secret one-time setup key.
+  ADMIN_EMAILS?: string;
+  ADMIN_SETUP_KEY?: string;
 };
 
-export type User = { id: string; email: string; full_name: string; phone: string | null; lang: string };
+export type User = { id: string; email: string; full_name: string; phone: string | null; lang: string; is_admin?: number };
 
 export const ROLES = ['leader', 'pa', 'staff', 'associate', 'accountant'] as const;
 export type Role = (typeof ROLES)[number];

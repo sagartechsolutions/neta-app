@@ -7,6 +7,8 @@ compatibility_flags = ["nodejs_compat"]
 
 [vars]
 APP_NAME = "Neta App"
+# Accounts allowed to claim platform admin (with the ADMIN_SETUP_KEY secret). Comma-separated.
+ADMIN_EMAILS = "connect@sagartechsolutions.in"
 
 [[d1_databases]]
 binding = "DB"

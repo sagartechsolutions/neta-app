@@ -1,7 +1,10 @@
 import Anthropic from '@anthropic-ai/sdk';
-import type { Env } from './lib';
+import { type Env, b64 } from './lib';
 
-export type AiTask = 'letter' | 'summary' | 'translate' | 'speech' | 'reply' | 'ask' | 'minutes' | 'press_release' | 'report';
+// AI is optional everywhere in the app: letters, greetings and text reading work without it.
+// It is used only when a user presses an AI button, and each office has a daily limit.
+export const AI_TASKS = ['letter', 'summary', 'translate', 'speech', 'reply', 'ask', 'minutes', 'press_release', 'report', 'improve', 'fix_ocr'] as const;
+export type AiTask = (typeof AI_TASKS)[number];
 
 const LANG: Record<string, string> = { en: 'English', mr: 'Marathi (Devanagari script)', hi: 'Hindi (Devanagari script)' };
 
@@ -15,6 +18,8 @@ const TASKS: Record<AiTask, string> = {
   minutes: 'Turn the rough meeting notes into clean minutes: meeting title, date and place if given, people present, points discussed, decisions, and an action list with who does what by when.',
   press_release: 'Write a press release for local newspapers: headline, place and date line, 3-5 short factual paragraphs, one quote from the leader, and contact line. Only use facts given by the user.',
   report: 'Write a clear, factual work report (karyahval) for the public from the statistics given as JSON. Use headings and short paragraphs or simple lists, thank the people, and do not exaggerate or add numbers that are not in the data.',
+  improve: 'Improve the letter or text given by the user: correct grammar and spelling, make the tone formal and respectful, and keep every fact, name, date, number and reference exactly as given. Keep the same structure (To, Subject, body, closing). Output only the improved text.',
+  fix_ocr: 'The text below was read from a scanned paper by a machine and has reading mistakes. Correct obvious character and spelling errors, rejoin broken lines into proper paragraphs, and keep the original language, wording, names, numbers and dates exactly. Do not add, translate, summarise or explain anything. If a word is unreadable write [?]. Output only the corrected text.',
   ask: 'Answer the question helpfully for an Indian elected representative\'s office. If it concerns government rules, GRs, schemes or laws, say clearly that the user must verify with the official source (for Maharashtra GRs: gr.maharashtra.gov.in) and do not invent GR numbers or dates.',
 };
 
@@ -23,7 +28,9 @@ function systemPrompt(task: AiTask, lang: string, office: Record<string, string>
     'You are the office assistant inside a private office-management app used by an Indian elected representative and their staff.',
     `Office: ${office.name ?? ''}. Leader: ${office.leader_name ?? ''} (${(office.level ?? '').replace(/_/g, ' ')}), ${[office.constituency, office.district, office.state].filter(Boolean).join(', ')}.${office.party ? ' Party: ' + office.party + '.' : ''}`,
     `Task: ${TASKS[task]}`,
-    `Write the output in ${LANG[lang] ?? 'Marathi'}${task === 'translate' ? ' (this is the target language)' : ''}.`,
+    task === 'fix_ocr' || task === 'improve'
+      ? 'Keep the output in the same language as the input text.'
+      : `Write the output in ${LANG[lang] ?? 'Marathi'}${task === 'translate' ? ' (this is the target language)' : ''}.`,
     'Never invent facts, GR numbers, case numbers or amounts that the user did not give; leave a clear [placeholder] instead.',
     'Return plain text only, no markdown formatting symbols.',
   ].join('\n');
@@ -37,7 +44,7 @@ export async function runAi(env: Env, task: AiTask, input: string, lang: string,
     try {
       const res = await client.beta.messages.create({
         model: 'claude-opus-5-5',
-        max_tokens: 8000,
+        max_tokens: 16000,
         betas: ['server-side-fallback-2026-07-01'],
         fallbacks: 'default',
         output_config: { effort: 'low' },
@@ -66,4 +73,57 @@ export async function runAi(env: Env, task: AiTask, input: string, lang: string,
     max_tokens: 2500,
   } as never)) as { response?: string };
   return (out.response ?? '').trim();
+}
+
+const OCR_PROMPT = (lang: string) =>
+  `Read all the text in this photo of a document exactly as written, in its original language and script (it is most likely ${LANG[lang] ?? 'Marathi'} and/or English). ` +
+  'Keep line breaks and paragraph order, keep tables as lines with " | " between cells, and keep numbers, dates and names exactly. ' +
+  'Do not translate, summarise or explain. If a word cannot be read, write [?]. Output only the text.';
+
+export async function runVisionOcr(env: Env, image: Uint8Array, mime: string, lang: string): Promise<string> {
+  const media = (['image/jpeg', 'image/png', 'image/webp', 'image/gif'].includes(mime) ? mime : 'image/jpeg') as 'image/jpeg';
+  if (env.ANTHROPIC_API_KEY) {
+    const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });
+    try {
+      const res = await client.beta.messages.create({
+        model: 'claude-opus-5-5',
+        max_tokens: 16000,
+        betas: ['server-side-fallback-2026-07-01'],
+        fallbacks: 'default',
+        output_config: { effort: 'low' },
+        messages: [{
+          role: 'user',
+          content: [
+            { type: 'image', source: { type: 'base64', media_type: media, data: b64(image) } },
+            { type: 'text', text: OCR_PROMPT(lang) },
+          ],
+        }],
+      } as Anthropic.Beta.MessageCreateParamsNonStreaming);
+      if (res.stop_reason === 'refusal') return '';
+      return res.content.flatMap((b) => (b.type === 'text' ? [b.text] : [])).join('\n').trim();
+    } catch (err) {
+      if (err instanceof Anthropic.RateLimitError) throw new Error('AI is busy right now, please try again in a minute.');
+      if (err instanceof Anthropic.APIError) {
+        console.error('Claude API error', err.status, err.message);
+        if (!env.AI) throw new Error('AI service error. Please try again.');
+      } else {
+        throw err;
+      }
+    }
+  }
+  if (!env.AI) throw new Error('AI is not configured yet.');
+  const model = '@cf/meta/llama-3.2-11b-vision-instruct' as keyof AiModels;
+  const input = { messages: [{ role: 'user', content: OCR_PROMPT(lang) }], image: Array.from(image), max_tokens: 2500 } as never;
+  try {
+    const out = (await env.AI.run(model, input)) as { response?: string };
+    return (out.response ?? '').trim();
+  } catch (e) {
+    // This model needs a one-time licence acceptance on the account; accept and retry once.
+    if (String((e as Error).message).toLowerCase().includes('agree')) {
+      await env.AI.run(model, { prompt: 'agree' } as never).catch(() => {});
+      const out = (await env.AI.run(model, input)) as { response?: string };
+      return (out.response ?? '').trim();
+    }
+    throw e;
+  }
 }

@@ -1,49 +1,95 @@
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
+import { AlertTriangle, CheckCircle2, Inbox, Loader2, X } from 'lucide-react';
 
-export function Modal({ title, onClose, children, wide }: { title: string; onClose: () => void; children: ReactNode; wide?: boolean }) {
+export function Modal({ title, onClose, children, wide, size, footer }: {
+  title: ReactNode; onClose: () => void; children: ReactNode; wide?: boolean; size?: 'md' | 'lg' | 'xl' | 'full'; footer?: ReactNode;
+}) {
   useEffect(() => {
     const h = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
     window.addEventListener('keydown', h);
     return () => window.removeEventListener('keydown', h);
   }, [onClose]);
-  return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/40 p-0 sm:items-center sm:p-4" onMouseDown={onClose}>
+  const w = size === 'full' ? 'sm:max-w-[min(96vw,1400px)]' : size === 'xl' ? 'sm:max-w-5xl' : size === 'lg' || wide ? 'sm:max-w-3xl' : 'sm:max-w-lg';
+  return createPortal(
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/50 p-0 backdrop-blur-[2px] sm:items-center sm:p-4" onMouseDown={onClose}>
       <div
-        className={`max-h-[92vh] w-full overflow-y-auto rounded-t-2xl bg-white shadow-xl sm:rounded-2xl ${wide ? 'sm:max-w-3xl' : 'sm:max-w-lg'}`}
+        className={`flex max-h-[94vh] w-full flex-col overflow-hidden rounded-t-2xl bg-white shadow-2xl sm:rounded-2xl ${w}`}
         onMouseDown={(e) => e.stopPropagation()}
-        role="dialog"
-        aria-modal="true"
-        aria-label={title}
+        role="dialog" aria-modal="true"
       >
-        <div className="sticky top-0 flex items-center justify-between border-b border-slate-100 bg-white px-5 py-3">
-          <h2 className="text-base font-semibold">{title}</h2>
-          <button className="btn-ghost px-2" onClick={onClose} aria-label="Close">✕</button>
+        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-slate-100 px-5 py-3">
+          <h2 className="min-w-0 truncate text-base font-semibold text-slate-900">{title}</h2>
+          <button className="btn-ghost -mr-2 px-2" onClick={onClose} aria-label="Close"><X size={18} /></button>
         </div>
-        <div className="p-5">{children}</div>
+        <div className="min-h-0 flex-1 overflow-y-auto p-5">{children}</div>
+        {footer && <div className="shrink-0 border-t border-slate-100 bg-slate-50/70 px-5 py-3">{footer}</div>}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 
-export function PageHeader({ title, subtitle, actions }: { title: string; subtitle?: string; actions?: ReactNode }) {
+/** Side panel for record details. */
+export function Drawer({ title, subtitle, onClose, children, actions, width = 'max-w-2xl' }: {
+  title: ReactNode; subtitle?: ReactNode; onClose: () => void; children: ReactNode; actions?: ReactNode; width?: string;
+}) {
+  useEffect(() => {
+    const h = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    window.addEventListener('keydown', h);
+    return () => window.removeEventListener('keydown', h);
+  }, [onClose]);
+  return createPortal(
+    <div className="fixed inset-0 z-40 flex justify-end bg-slate-900/40" onMouseDown={onClose}>
+      <aside className={`flex h-full w-full ${width} flex-col bg-white shadow-2xl`} onMouseDown={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
+        <div className="flex shrink-0 items-start justify-between gap-3 border-b border-slate-100 px-5 py-4">
+          <div className="min-w-0">
+            <h2 className="text-lg font-semibold leading-snug text-slate-900">{title}</h2>
+            {subtitle && <div className="mt-0.5 text-sm text-slate-500">{subtitle}</div>}
+          </div>
+          <button className="btn-ghost -mr-2 px-2" onClick={onClose} aria-label="Close"><X size={18} /></button>
+        </div>
+        {actions && <div className="flex shrink-0 flex-wrap gap-2 border-b border-slate-100 bg-slate-50/70 px-5 py-2.5">{actions}</div>}
+        <div className="min-h-0 flex-1 overflow-y-auto p-5">{children}</div>
+      </aside>
+    </div>,
+    document.body,
+  );
+}
+
+export function PageHeader({ title, subtitle, actions, icon }: { title: ReactNode; subtitle?: ReactNode; actions?: ReactNode; icon?: ReactNode }) {
   return (
     <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-      <div>
-        <h1 className="text-xl font-semibold text-slate-900">{title}</h1>
-        {subtitle && <p className="mt-0.5 text-sm text-slate-500">{subtitle}</p>}
+      <div className="flex min-w-0 items-center gap-3">
+        {icon && <div className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-700 sm:flex">{icon}</div>}
+        <div className="min-w-0">
+          <h1 className="text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">{title}</h1>
+          {subtitle && <p className="mt-0.5 max-w-3xl text-sm text-slate-500">{subtitle}</p>}
+        </div>
       </div>
-      {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
+      {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </div>
   );
 }
 
-export function Empty({ children }: { children: ReactNode }) {
-  return <div className="card px-6 py-12 text-center text-sm text-slate-500">{children}</div>;
+export function Empty({ children, icon, action }: { children: ReactNode; icon?: ReactNode; action?: ReactNode }) {
+  return (
+    <div className="card flex flex-col items-center gap-3 px-6 py-14 text-center text-sm text-slate-500">
+      <div className="flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-400">{icon ?? <Inbox size={22} />}</div>
+      <div className="max-w-md">{children}</div>
+      {action}
+    </div>
+  );
 }
 
 export function ErrorNote({ error }: { error: string | null }) {
   if (!error) return null;
-  return <div className="mb-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>;
+  return <div className="mb-3 flex items-start gap-2 rounded-lg border border-red-100 bg-red-50 px-3 py-2 text-sm text-red-700"><AlertTriangle size={16} className="mt-0.5 shrink-0" />{error}</div>;
+}
+
+export function Note({ children, tone = 'info' }: { children: ReactNode; tone?: 'info' | 'warn' | 'ok' }) {
+  const c = tone === 'warn' ? 'border-amber-200 bg-amber-50 text-amber-900' : tone === 'ok' ? 'border-emerald-200 bg-emerald-50 text-emerald-900' : 'border-brand-100 bg-brand-50 text-brand-900';
+  return <div className={`rounded-lg border px-3 py-2 text-sm ${c}`}>{children}</div>;
 }
 
 const tones: Record<string, string> = {
@@ -71,24 +117,182 @@ const tones: Record<string, string> = {
   bank: 'bg-sky-100 text-sky-800',
   pending: 'bg-amber-100 text-amber-800',
   verified: 'bg-emerald-100 text-emerald-800',
+  draft: 'bg-slate-100 text-slate-700',
+  final: 'bg-sky-100 text-sky-800',
+  sent: 'bg-emerald-100 text-emerald-800',
+  waiting: 'bg-amber-100 text-amber-800',
+  meeting: 'bg-sky-100 text-sky-800',
+  done: 'bg-emerald-100 text-emerald-800',
+  left: 'bg-slate-200 text-slate-600',
+  inward: 'bg-sky-100 text-sky-800',
+  outward: 'bg-violet-100 text-violet-800',
+  internal: 'bg-slate-100 text-slate-700',
+  overdue: 'bg-red-100 text-red-700',
+  suspended: 'bg-red-100 text-red-700',
+  active: 'bg-emerald-100 text-emerald-800',
 };
 
-export function Chip({ value }: { value: unknown }) {
+export function Chip({ value, text }: { value: unknown; text?: string }) {
   if (value === null || value === undefined || value === '') return null;
   const v = String(value);
-  return <span className={`chip ${tones[v] ?? 'bg-slate-100 text-slate-700'}`}>{v.replace(/_/g, ' ')}</span>;
+  return <span className={`chip ${tones[v] ?? 'bg-slate-100 text-slate-700'}`}>{text ?? v.replace(/_/g, ' ')}</span>;
 }
 
-export function Stat({ label, value, hint }: { label: string; value: ReactNode; hint?: string }) {
+export function Stat({ label, value, hint, icon, tone, onClick }: {
+  label: ReactNode; value: ReactNode; hint?: ReactNode; icon?: ReactNode; tone?: 'brand' | 'red' | 'amber' | 'green' | 'sky' | 'violet'; onClick?: () => void;
+}) {
+  const t = {
+    brand: 'bg-brand-50 text-brand-700', red: 'bg-red-50 text-red-600', amber: 'bg-amber-50 text-amber-700',
+    green: 'bg-emerald-50 text-emerald-700', sky: 'bg-sky-50 text-sky-700', violet: 'bg-violet-50 text-violet-700',
+  }[tone ?? 'brand'];
+  const Comp = onClick ? 'button' : 'div';
   return (
-    <div className="card p-4">
-      <div className="text-xs font-medium text-slate-500">{label}</div>
-      <div className="mt-1 text-2xl font-semibold text-slate-900">{value}</div>
-      {hint && <div className="mt-0.5 text-xs text-slate-500">{hint}</div>}
+    <Comp onClick={onClick} className={`card flex w-full items-start gap-3 p-4 text-left ${onClick ? 'transition hover:border-brand-200 hover:shadow-sm' : ''}`}>
+      {icon && <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${t}`}>{icon}</div>}
+      <div className="min-w-0">
+        <div className="line-clamp-2 text-xs font-medium leading-snug text-slate-500">{label}</div>
+        <div className="mt-0.5 text-2xl font-semibold tracking-tight text-slate-900">{value}</div>
+        {hint && <div className="mt-0.5 line-clamp-2 text-xs text-slate-500">{hint}</div>}
+      </div>
+    </Comp>
+  );
+}
+
+export function Spinner({ label = 'Loading…' }: { label?: string }) {
+  return <div className="flex items-center justify-center gap-2 py-10 text-sm text-slate-400"><Loader2 size={16} className="animate-spin" />{label}</div>;
+}
+
+export function Tabs<T extends string>({ value, onChange, items }: { value: T; onChange: (v: T) => void; items: { k: T; l: ReactNode; n?: number }[] }) {
+  return (
+    <div className="no-scrollbar -mx-1 mb-3 flex gap-1 overflow-x-auto px-1">
+      {items.map((i) => (
+        <button key={i.k} onClick={() => onChange(i.k)}
+          className={`flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition ${value === i.k ? 'bg-white text-brand-700 shadow-sm ring-1 ring-slate-200' : 'text-slate-600 hover:bg-white/70'}`}>
+          {i.l}
+          {i.n !== undefined && <span className={`rounded-full px-1.5 text-[11px] ${value === i.k ? 'bg-brand-100 text-brand-800' : 'bg-slate-200 text-slate-600'}`}>{i.n}</span>}
+        </button>
+      ))}
     </div>
   );
 }
 
-export function Spinner() {
-  return <div className="py-10 text-center text-sm text-slate-400">Loading…</div>;
+export function Segmented<T extends string>({ value, onChange, items, size }: { value: T; onChange: (v: T) => void; items: { k: T; l: ReactNode }[]; size?: 'sm' }) {
+  return (
+    <div className="inline-flex rounded-lg bg-slate-100 p-0.5">
+      {items.map((i) => (
+        <button type="button" key={i.k} onClick={() => onChange(i.k)}
+          className={`rounded-md ${size === 'sm' ? 'px-2 py-0.5 text-xs' : 'px-3 py-1 text-sm'} font-medium transition ${value === i.k ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-800'}`}>
+          {i.l}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** Small dropdown menu. */
+export function Menu({ button, children, align = 'right' }: { button: (open: () => void) => ReactNode; children: (close: () => void) => ReactNode; align?: 'left' | 'right' }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const h = (e: MouseEvent) => { if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false); };
+    const k = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    document.addEventListener('mousedown', h);
+    document.addEventListener('keydown', k);
+    return () => { document.removeEventListener('mousedown', h); document.removeEventListener('keydown', k); };
+  }, [open]);
+  return (
+    <div className="relative" ref={ref}>
+      {button(() => setOpen((o) => !o))}
+      {open && (
+        <div className={`absolute z-30 mt-1 min-w-52 overflow-hidden rounded-xl border border-slate-200 bg-white py-1 shadow-xl ${align === 'right' ? 'right-0' : 'left-0'}`}>
+          {children(() => setOpen(false))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function MenuItem({ icon, children, onClick, href, danger }: { icon?: ReactNode; children: ReactNode; onClick?: () => void; href?: string; danger?: boolean }) {
+  const cls = `flex w-full items-center gap-2.5 px-3 py-2 text-left text-sm ${danger ? 'text-red-600 hover:bg-red-50' : 'text-slate-700 hover:bg-slate-50'}`;
+  if (href) return <a className={cls} href={href} target="_blank" rel="noreferrer" onClick={onClick}>{icon}{children}</a>;
+  return <button type="button" className={cls} onClick={onClick}>{icon}{children}</button>;
+}
+
+// ---------- Toasts ----------
+type ToastMsg = { id: number; text: string; tone: 'ok' | 'error' };
+let push: ((t: ToastMsg) => void) | null = null;
+let seq = 0;
+export function toast(text: string, tone: 'ok' | 'error' = 'ok') { push?.({ id: ++seq, text, tone }); }
+
+export function Toaster() {
+  const [items, setItems] = useState<ToastMsg[]>([]);
+  useEffect(() => {
+    push = (t) => {
+      setItems((x) => [...x, t]);
+      setTimeout(() => setItems((x) => x.filter((i) => i.id !== t.id)), t.tone === 'error' ? 6000 : 3000);
+    };
+    return () => { push = null; };
+  }, []);
+  return createPortal(
+    <div className="no-print pointer-events-none fixed inset-x-0 bottom-20 z-[60] flex flex-col items-center gap-2 px-4 lg:bottom-6">
+      {items.map((t) => (
+        <div key={t.id} className={`pointer-events-auto flex max-w-md items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium text-white shadow-lg ${t.tone === 'error' ? 'bg-red-600' : 'bg-slate-900'}`}>
+          {t.tone === 'error' ? <AlertTriangle size={16} /> : <CheckCircle2 size={16} className="text-emerald-400" />}
+          {t.text}
+        </div>
+      ))}
+    </div>,
+    document.body,
+  );
+}
+
+export function KV({ k, v }: { k: ReactNode; v: ReactNode }) {
+  if (v === null || v === undefined || v === '') return null;
+  return (
+    <div className="grid grid-cols-[minmax(7rem,35%)_1fr] gap-3 py-1.5 text-sm">
+      <div className="text-slate-500">{k}</div>
+      <div className="min-w-0 whitespace-pre-wrap break-words text-slate-900">{v}</div>
+    </div>
+  );
+}
+
+/** Renders children into the print-only root, so window.print() prints just this content. */
+export function PrintPortal({ children }: { children: ReactNode }) {
+  const [el] = useState(() => {
+    const d = document.createElement('div');
+    d.className = 'print-only';
+    return d;
+  });
+  useEffect(() => {
+    document.body.appendChild(el);
+    return () => { el.remove(); };
+  }, [el]);
+  return createPortal(children, el);
+}
+
+// ---------- Printing ----------
+// One print host in the app. printContent() renders the given content into it, waits for images and fonts, then prints.
+let setPrint: ((n: ReactNode) => void) | null = null;
+export function printContent(node: ReactNode) {
+  if (!setPrint) return;
+  setPrint(node);
+  setTimeout(async () => {
+    const host = document.querySelector('.print-only');
+    const imgs = Array.from(host?.querySelectorAll('img') ?? []);
+    await Promise.all(imgs.map((i) => (i.complete ? null : new Promise((r) => { i.onload = r; i.onerror = r; }))));
+    await document.fonts?.ready;
+    window.print();
+  }, 80);
+}
+export function PrintHost() {
+  const [node, setNode] = useState<ReactNode>(null);
+  useEffect(() => {
+    setPrint = setNode;
+    const after = () => setNode(null);
+    window.addEventListener('afterprint', after);
+    return () => { setPrint = null; window.removeEventListener('afterprint', after); };
+  }, []);
+  if (!node) return null;
+  return <PrintPortal>{node}</PrintPortal>;
 }

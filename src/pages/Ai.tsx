@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { RecordPage } from '../components/RecordPage';
-import { ErrorNote, Modal, PageHeader } from '../components/ui';
-import { api, fmtDate, type Row } from '../lib/api';
+import { ErrorNote, PageHeader } from '../components/ui';
+import { api } from '../lib/api';
 import { useOffice, useSession } from '../lib/session';
 
 const TASKS = [
@@ -27,14 +26,16 @@ export function AiPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
+  const [left, setLeft] = useState<number | null>(null);
   const cur = TASKS.find((x) => x.k === task)!;
 
   async function run(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true); setError(null); setSaved(false);
     try {
-      const r = await api.post<{ text: string }>(`${base}/ai`, { task, lang, input });
+      const r = await api.post<{ text: string; left: number }>(`${base}/ai`, { task, lang, input });
       setOut(r.text);
+      setLeft(r.left);
     } catch (err) { setError((err as Error).message); } finally { setBusy(false); }
   }
 
@@ -47,6 +48,11 @@ export function AiPage() {
   return (
     <div>
       <PageHeader title={t('AI assistant')} subtitle="Drafts in Marathi, Hindi or English. Always read and correct before you sign or send." />
+      <div className="mb-4 flex flex-wrap items-center gap-2 rounded-xl border border-brand-100 bg-brand-50 px-4 py-3 text-sm text-brand-900">
+        <span>For common letters, certificates and notices, the ready formats in <b>Letters</b> are faster and need no AI.</span>
+        <button className="btn-soft btn-sm ml-auto" onClick={() => nav(`${base}/letters/new`)}>Open letter formats</button>
+        <button className="btn-soft btn-sm" onClick={() => nav(`${base}/scan`)}>Scan & read a paper</button>
+      </div>
       <div className="grid gap-4 lg:grid-cols-2">
         <form onSubmit={run} className="card space-y-3 p-4">
           <div className="flex flex-wrap gap-1.5">
@@ -67,7 +73,10 @@ export function AiPage() {
             <textarea className="input min-h-48" required placeholder={cur.ph} value={input} onChange={(e) => setInput(e.target.value)} />
           </div>
           <ErrorNote error={error} />
-          <button className="btn-primary" disabled={busy}>{busy ? 'Writing…' : '✦ Generate'}</button>
+          <div className="flex items-center gap-3">
+            <button className="btn-primary" disabled={busy}>{busy ? 'Writing…' : '✦ Generate'}</button>
+            {left !== null && <span className="text-xs text-slate-500">{left} AI requests left today</span>}
+          </div>
         </form>
         <div className="card flex flex-col p-4">
           <div className="mb-2 flex items-center justify-between">
@@ -87,52 +96,4 @@ export function AiPage() {
       </div>
     </div>
   );
-}
-
-export function LettersPage() {
-  const { t } = useSession();
-  const nav = useNavigate();
-  const { base } = useOffice();
-  const [printing, setPrinting] = useState<Row | null>(null);
-  return (
-    <>
-      <RecordPage
-        resource="letters" title={t('Letters')} singular="Letter"
-        subtitle="Your letter drafts and final copies. Print on your letterhead."
-        canWrite={['leader', 'pa', 'staff']}
-        extraActions={<button className="btn-outline" onClick={() => nav(`${base}/ai`)}>✦ Draft with AI</button>}
-        fields={[
-          { key: 'addressed_to', label: 'To' },
-          { key: 'lang', label: 'Language', type: 'select', options: ['mr', 'hi', 'en'], required: true, default: () => 'mr' },
-          { key: 'subject', label: 'Subject', required: true, full: true },
-          { key: 'body', label: 'Letter', type: 'textarea', required: true },
-          { key: 'status', label: 'Status', type: 'select', options: ['draft', 'final', 'sent'], required: true, default: () => 'draft' },
-        ]}
-        columns={[
-          { key: 'created_at', label: 'Date', render: (r) => fmtDate(r.created_at) },
-          { key: 'subject', label: 'Subject', render: (r) => <div><div className="font-medium">{String(r.subject)}</div><div className="text-xs text-slate-500">{String(r.addressed_to ?? '')}</div></div> },
-          { key: 'status', label: 'Status', chip: true },
-        ]}
-        rowActions={(r) => <button className="btn-outline text-xs" onClick={() => setPrinting(r)}>Print</button>}
-      />
-      {printing && (
-        <Modal title="Print letter" onClose={() => setPrinting(null)} wide>
-          <div id="print-area" className="whitespace-pre-wrap font-serif text-[15px] leading-relaxed">{String(printing.body)}</div>
-          <div className="no-print mt-4 flex justify-end gap-2">
-            <button className="btn-primary" onClick={() => printLetter(String(printing.body))}>Print</button>
-          </div>
-        </Modal>
-      )}
-    </>
-  );
-}
-
-function printLetter(body: string) {
-  const w = window.open('', '_blank', 'width=800,height=900');
-  if (!w) return;
-  const esc = body.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]!);
-  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Letter</title><style>body{font-family:'Noto Serif Devanagari',Georgia,serif;font-size:15px;line-height:1.7;margin:30mm 22mm 20mm;white-space:pre-wrap}</style></head><body>${esc}</body></html>`);
-  w.document.close();
-  w.focus();
-  w.print();
 }

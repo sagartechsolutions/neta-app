@@ -159,4 +159,68 @@ CREATE INDEX public_submissions_ip ON public_submissions(ip_hash, created_at);
 CREATE INDEX public_submissions_office ON public_submissions(office_id, created_at);
 `,
   },
+  {
+    id: 3,
+    sql: `
+ALTER TABLE users ADD COLUMN is_admin INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE users ADD COLUMN disabled INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE users ADD COLUMN last_login_at TEXT;
+ALTER TABLE offices ADD COLUMN profile TEXT;
+ALTER TABLE offices ADD COLUMN plan TEXT NOT NULL DEFAULT 'pilot';
+ALTER TABLE offices ADD COLUMN plan_until TEXT;
+ALTER TABLE offices ADD COLUMN suspended INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE offices ADD COLUMN admin_notes TEXT;
+ALTER TABLE letters ADD COLUMN template_id TEXT;
+ALTER TABLE letters ADD COLUMN ref_no TEXT;
+ALTER TABLE letters ADD COLUMN letter_date TEXT;
+ALTER TABLE letters ADD COLUMN data TEXT;
+ALTER TABLE letters ADD COLUMN issue_id TEXT;
+ALTER TABLE letters ADD COLUMN document_id TEXT;
+CREATE TABLE letter_templates (
+  id TEXT PRIMARY KEY, office_id TEXT NOT NULL REFERENCES offices(id) ON DELETE CASCADE,
+  name TEXT NOT NULL, category TEXT, lang TEXT DEFAULT 'mr', subject TEXT, body TEXT NOT NULL,
+  created_by TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now')), updated_at TEXT
+);
+CREATE INDEX letter_templates_office ON letter_templates(office_id);
+CREATE TABLE attachments (
+  id TEXT PRIMARY KEY, office_id TEXT NOT NULL REFERENCES offices(id) ON DELETE CASCADE,
+  resource TEXT NOT NULL, record_id TEXT NOT NULL, file_key TEXT NOT NULL, file_name TEXT, mime TEXT, size INTEGER,
+  kind TEXT DEFAULT 'file', caption TEXT, ocr_text TEXT,
+  created_by TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now')), updated_at TEXT
+);
+CREATE INDEX attachments_record ON attachments(office_id, resource, record_id);
+CREATE TABLE counters (
+  office_id TEXT NOT NULL, name TEXT NOT NULL, period TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (office_id, name, period)
+);
+ALTER TABLE citizens ADD COLUMN dob TEXT;
+ALTER TABLE citizens ADD COLUMN anniversary TEXT;
+ALTER TABLE citizens ADD COLUMN email TEXT;
+ALTER TABLE citizens ADD COLUMN gender TEXT;
+ALTER TABLE citizens ADD COLUMN occupation TEXT;
+ALTER TABLE karyakartas ADD COLUMN dob TEXT;
+ALTER TABLE visitors ADD COLUMN token_no INTEGER;
+ALTER TABLE visitors ADD COLUMN visit_status TEXT DEFAULT 'waiting';
+ALTER TABLE visitors ADD COLUMN category TEXT;
+ALTER TABLE issues ADD COLUMN resolved_at TEXT;
+ALTER TABLE documents ADD COLUMN ocr_text TEXT;
+ALTER TABLE documents ADD COLUMN due_date TEXT;
+ALTER TABLE documents ADD COLUMN notes TEXT;
+ALTER TABLE ledger_entries ADD COLUMN voucher_no TEXT;
+ALTER TABLE ledger_entries ADD COLUMN category TEXT;
+ALTER TABLE tasks ADD COLUMN priority TEXT DEFAULT 'normal';
+CREATE TABLE announcements (
+  id TEXT PRIMARY KEY, title TEXT NOT NULL, body TEXT, tone TEXT DEFAULT 'info', active INTEGER NOT NULL DEFAULT 1,
+  created_by TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE TABLE activity_log (
+  id TEXT PRIMARY KEY, office_id TEXT, user_id TEXT, action TEXT NOT NULL, resource TEXT, record_id TEXT, summary TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX activity_office ON activity_log(office_id, created_at);
+CREATE TABLE admin_claims (
+  id TEXT PRIMARY KEY, user_id TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+`,
+  },
 ];

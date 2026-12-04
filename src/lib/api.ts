@@ -32,8 +32,23 @@ export const api = {
 };
 
 export type Role = 'leader' | 'pa' | 'staff' | 'associate' | 'accountant';
-export type OfficeRef = { id: string; name: string; leader_name: string; level: string; verification_status: string; role: Role; active: number };
-export type Me = { user: { id: string; email: string; full_name: string; phone: string | null; lang: string } | null; offices?: OfficeRef[]; appName?: string };
+export type OfficeRef = {
+  id: string; name: string; leader_name: string; level: string; verification_status: string; role: Role; active: number;
+  profile?: string | null; suspended?: number; plan?: string; plan_until?: string | null;
+  constituency?: string | null; district?: string | null; state?: string | null; party?: string | null; phone?: string | null;
+};
+export type Me = {
+  user: { id: string; email: string; full_name: string; phone: string | null; lang: string; is_admin?: number } | null;
+  offices?: OfficeRef[]; appName?: string; canClaimAdmin?: boolean;
+};
+
+export const fileUrl = (base: string, key: unknown, inline = false) => `/api${base}/files/${encodeURIComponent(String(key))}${inline ? '?inline=1' : ''}`;
+
+export async function uploadFile(base: string, file: File | Blob, name?: string) {
+  const fd = new FormData();
+  fd.append('file', file, name ?? (file as File).name ?? 'file');
+  return api.post<{ file_key: string; file_name: string }>(`${base}/files`, fd);
+}
 export type Row = Record<string, unknown> & { id: string };
 
 export const inr = (n: unknown) => {
@@ -61,4 +76,9 @@ export const today = () => {
   return d.toISOString().slice(0, 10);
 };
 
-export const label = (s: unknown) => String(s ?? '').replace(/_/g, ' ').replace(/^\w/, (c) => c.toUpperCase());
+const UPPER: Record<string, string> = { mla: 'MLA', mlc: 'MLC', mp: 'MP', ai: 'AI', ocr: 'OCR', gr: 'GR', pa: 'PA', bdo: 'BDO', pwd: 'PWD', msedcl: 'MSEDCL' };
+export const label = (s: unknown) => {
+  const v = String(s ?? '');
+  if (UPPER[v]) return UPPER[v];
+  return v.replace(/_/g, ' ').replace(/^\w/, (c) => c.toUpperCase());
+};

@@ -1,0 +1,356 @@
+import { useCallback, useEffect, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import {
+  ArrowLeft, BadgeCheck, Ban, Building2, KeyRound, Loader2, Megaphone, Search, ShieldCheck, Sparkles, Trash2, Users, LayoutDashboard, HardDrive,
+} from 'lucide-react';
+import { api, fmtDate, fmtDateTime, label, type Row } from '../../lib/api';
+import { useSession } from '../../lib/session';
+import { applyTheme } from '../../lib/theme';
+import { APP_NAME, LEVELS } from '../../config';
+import { Chip, Drawer, Empty, ErrorNote, KV, Modal, PageHeader, Spinner, Stat, Tabs, toast } from '../../components/ui';
+
+const PLANS = ['pilot', 'trial', 'basic', 'standard', 'premium', 'custom'];
+type Tab = 'overview' | 'offices' | 'users' | 'announcements' | 'ai';
+
+/** Platform admin for the team that runs the app. Sees accounts and usage, never the contents of an office's records. */
+export function AdminPage() {
+  const { me } = useSession();
+  const nav = useNavigate();
+  const [tab, setTab] = useState<Tab>('overview');
+  useEffect(() => { applyTheme('navy'); }, []);
+  if (!me?.user?.is_admin) return <ClaimAdmin />;
+  const home = me.offices?.find((o) => o.active);
+  return (
+    <div className="min-h-full bg-slate-100/70">
+      <header className="flex h-14 items-center gap-3 border-b border-slate-200 bg-white px-4 sm:px-6">
+        <button className="btn-ghost px-2" onClick={() => nav(home ? `/o/${home.id}` : '/')} aria-label="Back"><ArrowLeft size={18} /></button>
+        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-700 text-white"><ShieldCheck size={17} /></div>
+        <div>
+          <div className="text-sm font-semibold text-slate-900">{APP_NAME} · Platform admin</div>
+          <div className="text-[11px] text-slate-500">{me.user.email}</div>
+        </div>
+      </header>
+      <div className="mx-auto max-w-7xl p-4 sm:p-6">
+        <Tabs value={tab} onChange={setTab} items={[
+          { k: 'overview', l: <><LayoutDashboard size={15} /> Overview</> },
+          { k: 'offices', l: <><Building2 size={15} /> Offices</> },
+          { k: 'users', l: <><Users size={15} /> Users</> },
+          { k: 'announcements', l: <><Megaphone size={15} /> Announcements</> },
+          { k: 'ai', l: <><Sparkles size={15} /> AI usage</> },
+        ]} />
+        {tab === 'overview' && <Overview go={setTab} />}
+        {tab === 'offices' && <Offices />}
+        {tab === 'users' && <UsersTab />}
+        {tab === 'announcements' && <Announcements />}
+        {tab === 'ai' && <AiUsage />}
+      </div>
+    </div>
+  );
+}
+
+function ClaimAdmin() {
+  const { me, refresh } = useSession();
+  const [key, setKey] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  if (!me?.canClaimAdmin) {
+    return <div className="mx-auto max-w-md p-6"><Empty icon={<ShieldCheck size={22} />} action={<Link className="btn-outline" to="/">Back</Link>}>This page is for the platform team only.</Empty></div>;
+  }
+  return (
+    <div className="flex min-h-full items-center justify-center p-4">
+      <form className="card w-full max-w-sm space-y-3 p-6" onSubmit={async (e) => {
+        e.preventDefault(); setBusy(true); setError(null);
+        try { await api.post('/admin/claim', { key }); await refresh(); } catch (err) { setError((err as Error).message); } finally { setBusy(false); }
+      }}>
+        <div className="flex items-center gap-2"><ShieldCheck className="text-brand-600" /><h1 className="text-lg font-semibold">Set up platform admin</h1></div>
+        <p className="text-sm text-slate-500">Your account ({me.user?.email}) is on the admin list. Enter the admin setup key once to turn on admin access.</p>
+        <ErrorNote error={error} />
+        <input className="input font-mono" type="password" autoFocus placeholder="Admin setup key" value={key} onChange={(e) => setKey(e.target.value)} />
+        <button className="btn-primary w-full" disabled={busy || !key}>{busy ? <Loader2 size={16} className="animate-spin" /> : null} Turn on admin access</button>
+        <Link to="/" className="block text-center text-xs text-slate-500 hover:underline">Cancel</Link>
+      </form>
+    </div>
+  );
+}
+
+type Ov = {
+  offices: number; byVerification: { k: string; n: number }[]; suspended: number; users: number; activeUsers7d: number; signups7d: number; signups30d: number;
+  issues: number; letters: number; ai24h: number; ai30d: number; files: { n: number; bytes: number }; byLevel: { k: string; n: number }[]; byPlan: { k: string; n: number }[];
+  recentOffices: Row[]; signupsByDay: { d: string; n: number }[];
+};
+
+function Overview({ go }: { go: (t: Tab) => void }) {
+  const [o, setO] = useState<Ov | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => { api.get<Ov>('/admin/overview').then(setO).catch((e) => setError(e.message)); }, []);
+  if (error) return <ErrorNote error={error} />;
+  if (!o) return <Spinner />;
+  const pending = o.byVerification.find((v) => v.k === 'pending')?.n ?? 0;
+  const max = Math.max(1, ...o.signupsByDay.map((d) => d.n));
+  return (
+    <div className="space-y-5">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Stat icon={<Building2 size={18} />} label="Offices" value={o.offices} hint={`${pending} waiting for verification`} onClick={() => go('offices')} />
+        <Stat icon={<Users size={18} />} tone="sky" label="Users" value={o.users} hint={`${o.activeUsers7d} active in 7 days`} onClick={() => go('users')} />
+        <Stat icon={<BadgeCheck size={18} />} tone="green" label="New sign-ups" value={o.signups7d} hint={`${o.signups30d} in 30 days`} />
+        <Stat icon={<Sparkles size={18} />} tone="violet" label="AI requests" value={o.ai24h} hint={`${o.ai30d} in 30 days`} onClick={() => go('ai')} />
+        <Stat label="Issues tracked" value={o.issues.toLocaleString('en-IN')} />
+        <Stat label="Letters made" value={o.letters.toLocaleString('en-IN')} />
+        <Stat icon={<HardDrive size={18} />} tone="amber" label="Files stored" value={o.files?.n ?? 0} hint={`${((o.files?.bytes ?? 0) / 1048576).toFixed(1)} MB`} />
+        <Stat icon={<Ban size={18} />} tone="red" label="Paused offices" value={o.suspended} />
+      </div>
+      <div className="grid gap-4 lg:grid-cols-3">
+        <div className="card p-4 lg:col-span-2">
+          <h3 className="mb-3 font-semibold">Sign-ups, last 30 days</h3>
+          {o.signupsByDay.length === 0 ? <p className="text-sm text-slate-500">No sign-ups yet.</p> : (
+            <div className="flex h-36 items-end gap-1">
+              {o.signupsByDay.map((d) => (
+                <div key={d.d} className="flex flex-1 flex-col items-center justify-end gap-1" title={`${d.d}: ${d.n}`}>
+                  <div className="w-full rounded-t bg-brand-500" style={{ height: `${(d.n / max) * 100}%`, minHeight: 3 }} />
+                  <span className="text-[9px] text-slate-400">{d.d.slice(8)}</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+        <div className="card space-y-3 p-4">
+          <h3 className="font-semibold">By position</h3>
+          {o.byLevel.map((l) => <Bar key={l.k} l={label(l.k)} n={l.n} max={o.offices} />)}
+          <h3 className="pt-2 font-semibold">By plan</h3>
+          {o.byPlan.map((l) => <Bar key={l.k} l={label(l.k)} n={l.n} max={o.offices} />)}
+        </div>
+      </div>
+      <div className="card p-4">
+        <h3 className="mb-2 font-semibold">Newest offices</h3>
+        <div className="divide-y divide-slate-100">
+          {o.recentOffices.map((r) => (
+            <div key={r.id} className="flex items-center justify-between gap-2 py-2 text-sm">
+              <span className="min-w-0 truncate"><b>{String(r.name)}</b> <span className="text-slate-500">{[r.leader_name, label(r.level), r.district, r.state].filter(Boolean).join(' · ')}</span></span>
+              <span className="flex shrink-0 items-center gap-2"><Chip value={r.verification_status} /><span className="text-xs text-slate-400">{fmtDate(r.created_at)}</span></span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Bar({ l, n, max }: { l: string; n: number; max: number }) {
+  return (
+    <div className="text-sm">
+      <div className="flex justify-between"><span className="text-slate-700">{l}</span><span className="text-slate-500">{n}</span></div>
+      <div className="mt-1 h-1.5 rounded bg-slate-100"><div className="h-1.5 rounded bg-brand-500" style={{ width: `${(n / Math.max(1, max)) * 100}%` }} /></div>
+    </div>
+  );
+}
+
+function Offices() {
+  const [items, setItems] = useState<Row[] | null>(null);
+  const [q, setQ] = useState('');
+  const [f, setF] = useState({ verification_status: '', plan: '', level: '', suspended: '' });
+  const [open, setOpen] = useState<string | null>(null);
+  const load = useCallback(() => {
+    const u = new URLSearchParams(Object.entries(f).filter(([, v]) => v));
+    if (q) u.set('q', q);
+    api.get<{ items: Row[] }>(`/admin/offices?${u}`).then((r) => setItems(r.items)).catch(() => setItems([]));
+  }, [q, f]);
+  useEffect(() => { const h = setTimeout(load, q ? 250 : 0); return () => clearTimeout(h); }, [load, q]);
+  return (
+    <div>
+      <div className="mb-3 flex flex-wrap gap-2">
+        <div className="relative w-full sm:w-72"><Search size={16} className="absolute left-3 top-2.5 text-slate-400" /><input className="input pl-9" placeholder="Office, leader, district, email…" value={q} onChange={(e) => setQ(e.target.value)} /></div>
+        <select className="input w-auto" value={f.verification_status} onChange={(e) => setF({ ...f, verification_status: e.target.value })}><option value="">Verification: all</option>{['pending', 'verified', 'rejected'].map((x) => <option key={x}>{x}</option>)}</select>
+        <select className="input w-auto" value={f.plan} onChange={(e) => setF({ ...f, plan: e.target.value })}><option value="">Plan: all</option>{PLANS.map((x) => <option key={x}>{x}</option>)}</select>
+        <select className="input w-auto" value={f.level} onChange={(e) => setF({ ...f, level: e.target.value })}><option value="">Position: all</option>{LEVELS.map((x) => <option key={x} value={x}>{label(x)}</option>)}</select>
+        <select className="input w-auto" value={f.suspended} onChange={(e) => setF({ ...f, suspended: e.target.value })}><option value="">All</option><option value="1">Paused only</option></select>
+      </div>
+      {!items ? <Spinner /> : items.length === 0 ? <Empty>No offices match.</Empty> : (
+        <div className="card overflow-x-auto">
+          <table className="w-full text-left text-sm">
+            <thead className="border-b border-slate-200 bg-slate-50 text-[11px] uppercase tracking-wide text-slate-500">
+              <tr><th className="px-3 py-2.5">Office</th><th className="px-3 py-2.5">Owner</th><th className="px-3 py-2.5">Plan</th><th className="px-3 py-2.5">Status</th><th className="px-3 py-2.5 text-right">Team</th><th className="px-3 py-2.5 text-right">Issues</th><th className="px-3 py-2.5">Last active</th></tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {items.map((r) => (
+                <tr key={r.id} className="cursor-pointer hover:bg-brand-50/40" onClick={() => setOpen(r.id)}>
+                  <td className="px-3 py-2.5"><div className="font-medium">{String(r.name)}</div><div className="text-xs text-slate-500">{[r.leader_name, label(r.level), r.district, r.state].filter(Boolean).join(' · ')}</div></td>
+                  <td className="px-3 py-2.5 text-xs"><div>{String(r.owner_name ?? '')}</div><div className="text-slate-500">{String(r.owner_email ?? '')}</div></td>
+                  <td className="px-3 py-2.5"><span className="capitalize">{String(r.plan ?? 'pilot')}</span>{r.plan_until ? <div className="text-xs text-slate-500">till {fmtDate(r.plan_until)}</div> : null}</td>
+                  <td className="px-3 py-2.5"><div className="flex flex-wrap gap-1"><Chip value={r.verification_status} />{Number(r.suspended) ? <Chip value="suspended" text="paused" /> : null}</div></td>
+                  <td className="px-3 py-2.5 text-right">{String(r.members)}</td>
+                  <td className="px-3 py-2.5 text-right">{String(r.issues)}</td>
+                  <td className="px-3 py-2.5 text-xs text-slate-500">{r.last_activity ? fmtDateTime(String(r.last_activity).replace(' ', 'T') + 'Z') : '—'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      {open && <OfficeDrawer id={open} onClose={() => setOpen(null)} onChanged={load} />}
+    </div>
+  );
+}
+
+function OfficeDrawer({ id, onClose, onChanged }: { id: string; onClose: () => void; onChanged: () => void }) {
+  const [d, setD] = useState<{ office: Row; members: Row[]; counts: Record<string, number>; activity: Row[]; ai: Row[] } | null>(null);
+  const [form, setForm] = useState({ verification_status: '', plan: '', plan_until: '', admin_notes: '' });
+  const load = useCallback(() => api.get<typeof d & object>(`/admin/offices/${id}`).then((r) => {
+    setD(r);
+    setForm({ verification_status: String(r.office.verification_status ?? 'pending'), plan: String(r.office.plan ?? 'pilot'), plan_until: String(r.office.plan_until ?? ''), admin_notes: String(r.office.admin_notes ?? '') });
+  }), [id]);
+  useEffect(() => { load(); }, [load]);
+  async function patch(b: Record<string, unknown>, msg = 'Saved') {
+    try { await api.patch(`/admin/offices/${id}`, b); toast(msg); load(); onChanged(); } catch (e) { toast((e as Error).message, 'error'); }
+  }
+  if (!d) return <Drawer title="Office" onClose={onClose}><Spinner /></Drawer>;
+  const o = d.office;
+  return (
+    <Drawer title={String(o.name)} subtitle={[o.leader_name, label(o.level), o.constituency, o.district, o.state].filter(Boolean).join(' · ')} onClose={onClose}
+      actions={<>
+        {o.verification_status !== 'verified' && <button className="btn-primary btn-sm" onClick={() => patch({ verification_status: 'verified' }, 'Office verified')}><BadgeCheck size={14} /> Verify</button>}
+        {Number(o.suspended)
+          ? <button className="btn-outline btn-sm" onClick={() => patch({ suspended: false }, 'Office resumed')}>Resume office</button>
+          : <button className="btn-danger btn-sm" onClick={() => { if (confirm('Pause this office? Its team will not be able to open it until you resume it.')) patch({ suspended: true }, 'Office paused'); }}><Ban size={14} /> Pause</button>}
+      </>}>
+      <div className="grid grid-cols-4 gap-2 text-center">
+        {Object.entries(d.counts).filter(([k]) => k !== 'bytes').map(([k, v]) => (
+          <div key={k} className="rounded-lg bg-slate-50 p-2"><div className="text-lg font-semibold">{v}</div><div className="text-[11px] capitalize text-slate-500">{k}</div></div>
+        ))}
+      </div>
+      <form className="mt-5 grid grid-cols-2 gap-3" onSubmit={(e) => { e.preventDefault(); patch({ ...form, plan_until: form.plan_until || null }); }}>
+        <div><label className="label">Verification</label><select className="input" value={form.verification_status} onChange={(e) => setForm({ ...form, verification_status: e.target.value })}>{['pending', 'verified', 'rejected'].map((x) => <option key={x}>{x}</option>)}</select></div>
+        <div><label className="label">Plan</label><select className="input" value={form.plan} onChange={(e) => setForm({ ...form, plan: e.target.value })}>{PLANS.map((x) => <option key={x}>{x}</option>)}</select></div>
+        <div><label className="label">Plan valid till</label><input type="date" className="input" value={form.plan_until} onChange={(e) => setForm({ ...form, plan_until: e.target.value })} /></div>
+        <div className="col-span-2"><label className="label">Internal notes (only admins see these)</label><textarea className="input min-h-20" value={form.admin_notes} onChange={(e) => setForm({ ...form, admin_notes: e.target.value })} /></div>
+        <div className="col-span-2"><button className="btn-primary">Save</button></div>
+      </form>
+      <div className="mt-5 divide-y divide-slate-100 border-t border-slate-100 pt-2">
+        <KV k="Party" v={o.party as string} />
+        <KV k="Office phone" v={o.phone as string} />
+        <KV k="Created" v={fmtDate(o.created_at)} />
+        <KV k="Storage used" v={`${((Number(d.counts.bytes) || 0) / 1048576).toFixed(1)} MB`} />
+        <KV k="AI requests (recent days)" v={d.ai.map((a) => `${String(a.d).slice(5)}: ${a.n}`).join(', ') || 'None'} />
+      </div>
+      <h4 className="mb-2 mt-5 text-sm font-semibold">Team</h4>
+      <div className="divide-y divide-slate-100 rounded-lg border border-slate-200">
+        {d.members.map((m) => (
+          <div key={String(m.id)} className="flex items-center justify-between gap-2 px-3 py-2 text-sm">
+            <span className="min-w-0"><b>{String(m.full_name)}</b> <span className="text-xs text-slate-500">{String(m.email)} {m.phone ? `· ${m.phone}` : ''}</span></span>
+            <span className="flex shrink-0 items-center gap-1.5"><span className="chip bg-slate-100 capitalize text-slate-700">{m.role === 'pa' ? 'PA' : String(m.role)}</span>{!Number(m.active) && <Chip value="pending" />}{Number(m.disabled) ? <Chip value="suspended" text="disabled" /> : null}</span>
+          </div>
+        ))}
+      </div>
+      <h4 className="mb-2 mt-5 text-sm font-semibold">Recent activity <span className="font-normal text-slate-400">(types only, no record contents)</span></h4>
+      <div className="space-y-1 text-xs text-slate-600">
+        {d.activity.length === 0 && <p className="text-slate-400">None yet.</p>}
+        {d.activity.map((a, i) => <div key={i}>{fmtDateTime(String(a.created_at).replace(' ', 'T') + 'Z')} · {String(a.full_name ?? '')} · {label(a.action)} {label(a.resource)}</div>)}
+      </div>
+    </Drawer>
+  );
+}
+
+function UsersTab() {
+  const { me } = useSession();
+  const [items, setItems] = useState<Row[] | null>(null);
+  const [q, setQ] = useState('');
+  const [temp, setTemp] = useState<{ name: string; pw: string } | null>(null);
+  const load = useCallback(() => { api.get<{ items: Row[] }>(`/admin/users${q ? '?q=' + encodeURIComponent(q) : ''}`).then((r) => setItems(r.items)).catch(() => setItems([])); }, [q]);
+  useEffect(() => { const h = setTimeout(load, q ? 250 : 0); return () => clearTimeout(h); }, [load, q]);
+  async function patch(id: string, b: Record<string, unknown>) {
+    try { await api.patch(`/admin/users/${id}`, b); toast('Saved'); load(); } catch (e) { toast((e as Error).message, 'error'); }
+  }
+  async function reset(u: Row) {
+    if (!confirm(`Give ${u.full_name} a new temporary password? They will be signed out everywhere.`)) return;
+    try { const r = await api.post<{ temp_password: string }>(`/admin/users/${u.id}/reset-password`); setTemp({ name: String(u.full_name), pw: r.temp_password }); } catch (e) { toast((e as Error).message, 'error'); }
+  }
+  return (
+    <div>
+      <div className="relative mb-3 w-full sm:w-72"><Search size={16} className="absolute left-3 top-2.5 text-slate-400" /><input className="input pl-9" placeholder="Name, email, mobile…" value={q} onChange={(e) => setQ(e.target.value)} /></div>
+      {!items ? <Spinner /> : (
+        <div className="card overflow-x-auto">
+          <table className="w-full text-left text-sm">
+            <thead className="border-b border-slate-200 bg-slate-50 text-[11px] uppercase tracking-wide text-slate-500">
+              <tr><th className="px-3 py-2.5">User</th><th className="px-3 py-2.5">Offices</th><th className="px-3 py-2.5">Joined</th><th className="px-3 py-2.5">Last login</th><th className="px-3 py-2.5" /></tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {items.map((u) => (
+                <tr key={u.id}>
+                  <td className="px-3 py-2.5"><div className="flex items-center gap-1.5 font-medium">{String(u.full_name)}{Number(u.is_admin) ? <ShieldCheck size={14} className="text-brand-600" /> : null}{Number(u.disabled) ? <Chip value="suspended" text="disabled" /> : null}</div><div className="text-xs text-slate-500">{String(u.email)} {u.phone ? `· ${u.phone}` : ''}</div></td>
+                  <td className="max-w-xs truncate px-3 py-2.5 text-xs text-slate-600" title={String(u.office_names ?? '')}>{String(u.office_names ?? '—')}</td>
+                  <td className="px-3 py-2.5 text-xs">{fmtDate(u.created_at)}</td>
+                  <td className="px-3 py-2.5 text-xs">{u.last_login_at ? fmtDateTime(String(u.last_login_at).replace(' ', 'T') + 'Z') : '—'}</td>
+                  <td className="whitespace-nowrap px-3 py-2 text-right">
+                    {u.id !== me?.user?.id && (
+                      <div className="flex justify-end gap-1">
+                        <button className="btn-ghost btn-sm" onClick={() => reset(u)} title="Temporary password"><KeyRound size={14} /></button>
+                        <button className="btn-ghost btn-sm" onClick={() => patch(u.id, { disabled: !Number(u.disabled) })}>{Number(u.disabled) ? 'Enable' : 'Disable'}</button>
+                        <button className="btn-ghost btn-sm" onClick={() => { if (confirm(Number(u.is_admin) ? 'Remove admin access?' : 'Make this user a platform admin? They will see all offices and users.')) patch(u.id, { is_admin: !Number(u.is_admin) }); }}>{Number(u.is_admin) ? 'Remove admin' : 'Make admin'}</button>
+                      </div>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      {temp && (
+        <Modal title="Temporary password" onClose={() => setTemp(null)}>
+          <p className="text-sm">Give this password to <b>{temp.name}</b> privately. It is shown only once. Ask them to change it after signing in.</p>
+          <div className="mt-3 rounded-lg bg-slate-100 p-3 text-center font-mono text-lg tracking-wider">{temp.pw}</div>
+          <button className="btn-outline mt-3 w-full" onClick={() => { navigator.clipboard.writeText(temp.pw); toast('Copied'); }}>Copy</button>
+        </Modal>
+      )}
+    </div>
+  );
+}
+
+function Announcements() {
+  const [items, setItems] = useState<Row[] | null>(null);
+  const [f, setF] = useState({ title: '', body: '', tone: 'info' });
+  const load = useCallback(() => { api.get<{ items: Row[] }>('/admin/announcements').then((r) => setItems(r.items)).catch(() => setItems([])); }, []);
+  useEffect(() => { load(); }, [load]);
+  return (
+    <div className="grid gap-4 lg:grid-cols-[380px_1fr]">
+      <form className="card space-y-3 p-4" onSubmit={async (e) => { e.preventDefault(); try { await api.post('/admin/announcements', f); setF({ title: '', body: '', tone: 'info' }); load(); toast('Posted to all offices'); } catch (err) { toast((err as Error).message, 'error'); } }}>
+        <h3 className="font-semibold">New announcement</h3>
+        <p className="text-xs text-slate-500">Shown on every office's dashboard, for example new features, maintenance or festival greetings.</p>
+        <div><label className="label">Title</label><input className="input" required value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} /></div>
+        <div><label className="label">Message</label><textarea className="input min-h-24" value={f.body} onChange={(e) => setF({ ...f, body: e.target.value })} /></div>
+        <div><label className="label">Type</label><select className="input" value={f.tone} onChange={(e) => setF({ ...f, tone: e.target.value })}><option value="info">Information</option><option value="success">Good news</option><option value="warning">Important</option></select></div>
+        <button className="btn-primary">Post</button>
+      </form>
+      <div className="card divide-y divide-slate-100">
+        {!items ? <Spinner /> : items.length === 0 ? <p className="p-6 text-center text-sm text-slate-500">No announcements yet.</p> : items.map((a) => (
+          <div key={a.id} className="flex items-start justify-between gap-3 p-4">
+            <div className="min-w-0">
+              <div className="flex items-center gap-2"><b className="text-sm">{String(a.title)}</b>{Number(a.active) ? <Chip value="active" text="showing" /> : <Chip value="closed" text="hidden" />}</div>
+              {a.body ? <p className="mt-1 whitespace-pre-wrap text-sm text-slate-600">{String(a.body)}</p> : null}
+              <div className="mt-1 text-xs text-slate-400">{fmtDate(a.created_at)} · {String(a.tone)}</div>
+            </div>
+            <div className="flex shrink-0 gap-1">
+              <button className="btn-ghost btn-sm" onClick={async () => { await api.patch(`/admin/announcements/${a.id}`, { active: !Number(a.active) }); load(); }}>{Number(a.active) ? 'Hide' : 'Show'}</button>
+              <button className="btn-ghost btn-sm text-red-600" onClick={async () => { if (confirm('Delete this announcement?')) { await api.del(`/admin/announcements/${a.id}`); load(); } }}><Trash2 size={14} /></button>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function AiUsage() {
+  const [d, setD] = useState<{ byDay: { d: string; n: number }[]; byKind: { kind: string; n: number }[]; byOffice: { name: string; n: number }[]; engine: string } | null>(null);
+  useEffect(() => { api.get<typeof d & object>('/admin/ai-usage').then(setD).catch(() => {}); }, []);
+  if (!d) return <Spinner />;
+  const total = d.byKind.reduce((a, k) => a + k.n, 0);
+  return (
+    <div className="space-y-4">
+      <PageHeader title="AI usage, last 30 days" subtitle={`Engine: ${d.engine}. Templates, scanning and text reading are free and do not use AI. Each office can make up to 100 AI requests a day.`} />
+      <div className="grid gap-4 lg:grid-cols-2">
+        <div className="card space-y-2 p-4"><h3 className="font-semibold">By task ({total})</h3>{d.byKind.map((k) => <Bar key={k.kind} l={label(k.kind)} n={k.n} max={total} />)}{!total && <p className="text-sm text-slate-500">No AI use yet.</p>}</div>
+        <div className="card space-y-2 p-4"><h3 className="font-semibold">Top offices</h3>{d.byOffice.map((k) => <Bar key={k.name} l={k.name} n={k.n} max={d.byOffice[0]?.n ?? 1} />)}{!d.byOffice.length && <p className="text-sm text-slate-500">No AI use yet.</p>}</div>
+      </div>
+    </div>
+  );
+}
