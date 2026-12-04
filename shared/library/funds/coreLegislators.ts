@@ -77,7 +77,7 @@ export const CORE_LEGISLATORS: FundScheme[] = [
       T('No-objection of the local body where the work is in its area', 'काम स्थानिक स्वराज्य संस्थेच्या हद्दीत असल्यास तिचे ना-हरकत प्रमाणपत्र', 'काम स्थानीय निकाय के क्षेत्र में हो तो उसका अनापत्ति प्रमाणपत्र'),
     ],
     sourceUrl: 'https://cdnbbsr.s3waas.gov.in/s3b427426b8acd2c2e53827970f2c2f526/uploads/2025/09/202509141446719410.pdf',
-    sourceNote: 'Planning Department GR No. स्थानिका-0616/प्र.क्र.96/का.1482 dated 12 July 2016 (comprehensive guidelines). ₹ 5 crore per member from 2022-23: programme page on plan.maharashtra.gov.in. e-Samarth portal: Planning Department GR No. स्थानिका-0825/प्र.क्र.113/का.1482 dated 30 September 2025.',
+    sourceNote: 'Planning Department GR No. स्थानिका-0616/प्र.क्र.96/का.1482 dated 12 July 2016 (comprehensive guidelines). ₹ 5 crore per member from 2022-23: programme page on plan.maharashtra.gov.in. e-Samarth portal: Planning Department GR No. स्थानिका-0825/प्र.क्र.113/का.1482 dated 30 September 2025. A Cabinet sub-committee now decides changes in the guidelines (Planning Department GR No. स्थानिका-0425/प्र.क्र.42/का.1482), so later changes are possible. The item-wise list in Annexure 2 could not be read from the scanned pages.',
     checkedOn: '2026-12-04',
   },
   {

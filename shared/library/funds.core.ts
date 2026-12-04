@@ -6,6 +6,7 @@ import { CORE_DISTRICT_PLAN } from './funds/coreDistrictPlan';
 import { CORE_RURAL_GRANTS } from './funds/coreRuralGrants';
 import { CORE_RURAL_GRANTS_2 } from './funds/coreRuralGrants2';
 import { CORE_OWN_FUNDS } from './funds/coreOwnFunds';
+import { CORE_OTHER } from './funds/coreOther';
 
 export const FUNDS_CORE: FundScheme[] = [
   ...CORE_LEGISLATORS,
@@ -13,4 +14,5 @@ export const FUNDS_CORE: FundScheme[] = [
   ...CORE_RURAL_GRANTS,
   ...CORE_RURAL_GRANTS_2,
   ...CORE_OWN_FUNDS,
+  ...CORE_OTHER,
 ];
