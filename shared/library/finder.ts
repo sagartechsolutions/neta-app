@@ -32,6 +32,9 @@ export type FinderResult = {
   general: boolean;
 };
 
-export function findSchemes(_input: FinderInput): FinderResult {
+/** The lists to search. Leave out to use the lists that ship with the app; pass the merged lists (see src/lib/library.ts) to include what the admin added. */
+export type FinderData = { funds?: FundScheme[]; schemes?: Scheme[] };
+
+export function findSchemes(_input: FinderInput, _data: FinderData = {}): FinderResult {
   return { works: [], funds: [], citizen: [], general: true };
 }

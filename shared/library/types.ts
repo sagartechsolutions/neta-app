@@ -106,6 +106,8 @@ export type RightsDoc = {
   id: string;
   /** Office levels this applies to. */
   levels: Level[];
+  /** 'position' for a post's own rights and duties, 'party' for what the law and the party ask of every representative. */
+  kind?: 'position' | 'party';
   title: L3;
   /** The main law or rules it comes from. */
   law: L3;

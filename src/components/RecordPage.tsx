@@ -7,6 +7,7 @@ import { useBrand } from '../lib/brand';
 import { downloadText, parseCsv, toCsv, todayIso } from '../lib/format';
 import { Chip, Drawer, Empty, ErrorNote, KV, Modal, PageHeader, Spinner, printContent, toast } from './ui';
 import { Attachments } from './Attachments';
+import { PhotoStrip } from './PhotoStrip';
 import { ReportHeader } from '../letters/Sheet';
 import { WaIcon, WhatsAppShare, type WaMsgs } from './WhatsApp';
 import { lhFor } from '../lib/profile';
@@ -36,6 +37,8 @@ export type Column = {
   text?: (row: Row) => string;
 };
 
+export type PhotoSlot = { tag: string; label: string; max?: number; hint?: string };
+
 export type RecordPageProps = {
   resource: string;
   title: string;
@@ -55,6 +58,8 @@ export type RecordPageProps = {
   emptyText?: string;
   dateFilter?: string;
   attachments?: boolean;
+  /** Named photo places on a record, e.g. "Programme photos" (at most `max`, 3 by default). Shown above the general files list. */
+  photoSlots?: PhotoSlot[];
   importable?: boolean;
   detail?: (row: Row, reload: () => void, close: () => void) => ReactNode;
   detailActions?: (row: Row, reload: () => void, close: () => void) => ReactNode;
@@ -353,6 +358,11 @@ export function RecordPage(p: RecordPageProps) {
             {viewing.file_key ? <KV k="File" v={<a className="text-brand-700 hover:underline" href={`/api${base}/files/${encodeURIComponent(String(viewing.file_key))}?inline=1`} target="_blank" rel="noreferrer">{String(viewing.file_name ?? 'Open')}</a>} /> : null}
           </div>
           {p.detail && <div className="mt-5">{p.detail(viewing, reload, () => setViewing(null))}</div>}
+          {p.photoSlots?.map((ps) => (
+            <div key={ps.tag} className="mt-5">
+              <PhotoStrip resource={p.resource} recordId={viewing.id} tag={ps.tag} label={ps.label} max={ps.max} hint={ps.hint} canWrite={writable} />
+            </div>
+          ))}
           {p.attachments !== false && (
             <div className="mt-6 border-t border-slate-100 pt-4">
               <Attachments resource={p.resource} recordId={viewing.id} canWrite={writable} />
