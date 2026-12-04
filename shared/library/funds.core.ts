@@ -3,8 +3,10 @@
 import { type FundScheme } from './types';
 import { CORE_LEGISLATORS } from './funds/coreLegislators';
 import { CORE_DISTRICT_PLAN } from './funds/coreDistrictPlan';
+import { CORE_RURAL_GRANTS } from './funds/coreRuralGrants';
 
 export const FUNDS_CORE: FundScheme[] = [
   ...CORE_LEGISLATORS,
   ...CORE_DISTRICT_PLAN,
+  ...CORE_RURAL_GRANTS,
 ];
