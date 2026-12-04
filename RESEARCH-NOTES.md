@@ -9,8 +9,12 @@ File: `shared/library/funds.sector.ts` imports the group files in `shared/librar
 - `vasantrao_naik_tanda_vasti` (sector.tribal_tanda.ts). Source opened: obcbahujankalyan.maharashtra.gov.in scheme page (updated 13.08.2025). Works, slabs 15/20/25 lakh, Collector committee confirmed.
 - `sant_sevalal_tanda_samruddhi` (sector.tribal_tanda.ts). Source opened: RDD GR dated 5 Jan 2026 on cdnbbsr.s3waas.gov.in. Name printed there: "संत सेवालाल महाराज बंजारा/लभाणा तांडा समृध्दी योजना".
 
+- `minority_gramin_kshetra_vikas` (sector.minority.ts). Source opened: Kolhapur ZP scheme sheet PDF (GR 22.09.2015). No limit on the sheet, none written.
+- `minority_nagari_kshetra_vikas`. Source opened: mdd.maharashtra.gov.in "नागरी क्षेत्रविकास" page (updated 21.08.2025). Limits 20/15/10 lakh, 10 percent rule, papers confirmed.
+- `pmjvk`. Sources opened: Lok Sabha USQ 2951 of 06.08.2025, Ministry Citizens' Charter May 2025, mdd PMJVK page.
+
 ## Next (in this order)
-minority area schemes, PMJVK, divyang 5 percent, tourism / pilgrimage, sports (kridangan, vyayamshala), library grants, school infra, health (NHM), solar, AIF / godown, lake / tree / disaster / CCTV, Human Development Mission.
+divyang 5 percent, tourism / pilgrimage, sports (kridangan, vyayamshala), library grants, school infra, health (NHM), solar, AIF / godown, lake / tree / disaster / CCTV, Human Development Mission.
 
 ## For a successor
 - Run `npm run check:library -- --allow-samples` from the working copy before each commit.

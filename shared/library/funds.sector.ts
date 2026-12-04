@@ -3,5 +3,6 @@
 import type { FundScheme } from './types';
 import { SECTOR_SC } from './funds/sector.sc';
 import { SECTOR_TRIBAL_TANDA } from './funds/sector.tribal_tanda';
+import { SECTOR_MINORITY } from './funds/sector.minority';
 
-export const FUNDS_SECTOR: FundScheme[] = [...SECTOR_SC, ...SECTOR_TRIBAL_TANDA];
+export const FUNDS_SECTOR: FundScheme[] = [...SECTOR_SC, ...SECTOR_TRIBAL_TANDA, ...SECTOR_MINORITY];
