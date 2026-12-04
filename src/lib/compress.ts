@@ -8,7 +8,13 @@ export type PrepareOpts = {
   /** Never change this file: logos, signatures, stamps, and files the app has already processed (scans). */
   keep?: boolean;
 };
-export type Prepared = { file: File | Blob; name: string; before: number; after: number; changed: boolean };
+export type Prepared = {
+  file: File | Blob; name: string; before: number; after: number; changed: boolean;
+  /** Set to 'gzip' when the bytes in `file` are gzip-packed (loss-free); the server stores them packed and serves them unpacked. */
+  stored?: 'gzip';
+  /** The real file type when `stored` is set (the packed blob itself has no useful type). */
+  mime?: string;
+};
 
 export function getUploadQuality(): UploadQuality {
   const v = localStorage.getItem('upload_quality');

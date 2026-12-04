@@ -67,8 +67,9 @@ export async function uploadFile(base: string, file: File | Blob, name?: string,
   const p = await prepareUpload(file, name, opts);
   const fd = new FormData();
   fd.append('file', p.file, p.name);
+  if (p.stored) { fd.append('stored', p.stored); fd.append('mime', p.mime ?? ''); }
   const r = await api.post<{ file_key: string; file_name: string }>(`${base}/files`, fd);
-  return { ...r, size: p.after, saved: p.before - p.after, mime: p.file.type };
+  return { ...r, size: p.after, saved: p.before - p.after, mime: p.mime ?? p.file.type };
 }
 export type Row = Record<string, unknown> & { id: string };
 
