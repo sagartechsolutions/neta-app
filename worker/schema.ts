@@ -1,0 +1,148 @@
+// Database migrations, applied automatically by the Worker on first request.
+// Append new entries; never edit an entry that has shipped.
+export const MIGRATIONS: { id: number; sql: string }[] = [
+  {
+    id: 1,
+    sql: `
+CREATE TABLE users (
+  id TEXT PRIMARY KEY,
+  email TEXT NOT NULL UNIQUE,
+  full_name TEXT NOT NULL DEFAULT '',
+  phone TEXT,
+  lang TEXT NOT NULL DEFAULT 'en',
+  pw_hash TEXT NOT NULL,
+  pw_salt TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE TABLE sessions (
+  token_hash TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  expires_at TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX sessions_user ON sessions(user_id);
+
+CREATE TABLE offices (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  leader_name TEXT NOT NULL,
+  level TEXT NOT NULL,
+  state TEXT NOT NULL DEFAULT 'Maharashtra',
+  district TEXT,
+  constituency TEXT,
+  party TEXT,
+  phone TEXT,
+  verification_status TEXT NOT NULL DEFAULT 'pending',
+  join_code TEXT NOT NULL UNIQUE,
+  created_by TEXT NOT NULL REFERENCES users(id),
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE TABLE office_members (
+  office_id TEXT NOT NULL REFERENCES offices(id) ON DELETE CASCADE,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  role TEXT NOT NULL,
+  area TEXT,
+  active INTEGER NOT NULL DEFAULT 1,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  PRIMARY KEY (office_id, user_id)
+);
+CREATE INDEX office_members_user ON office_members(user_id);
+
+CREATE TABLE citizens (
+  id TEXT PRIMARY KEY, office_id TEXT NOT NULL REFERENCES offices(id) ON DELETE CASCADE,
+  name TEXT NOT NULL, phone TEXT, village_ward TEXT, address TEXT, tags TEXT, notes TEXT,
+  created_by TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now')), updated_at TEXT
+);
+CREATE TABLE issues (
+  id TEXT PRIMARY KEY, office_id TEXT NOT NULL REFERENCES offices(id) ON DELETE CASCADE,
+  ref_no TEXT, title TEXT NOT NULL, description TEXT, category TEXT DEFAULT 'other',
+  source TEXT DEFAULT 'walk_in', priority TEXT DEFAULT 'normal', status TEXT DEFAULT 'new',
+  citizen_name TEXT, citizen_phone TEXT, area TEXT, department TEXT, assigned_to TEXT, due_date TEXT,
+  created_by TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now')), updated_at TEXT
+);
+CREATE TABLE issue_updates (
+  id TEXT PRIMARY KEY, office_id TEXT NOT NULL REFERENCES offices(id) ON DELETE CASCADE,
+  issue_id TEXT NOT NULL REFERENCES issues(id) ON DELETE CASCADE, note TEXT NOT NULL, status TEXT,
+  created_by TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now')), updated_at TEXT
+);
+CREATE TABLE visitors (
+  id TEXT PRIMARY KEY, office_id TEXT NOT NULL REFERENCES offices(id) ON DELETE CASCADE,
+  visit_date TEXT, name TEXT NOT NULL, phone TEXT, village_ward TEXT, purpose TEXT, outcome TEXT, issue_id TEXT,
+  created_by TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now')), updated_at TEXT
+);
+CREATE TABLE works (
+  id TEXT PRIMARY KEY, office_id TEXT NOT NULL REFERENCES offices(id) ON DELETE CASCADE,
+  title TEXT NOT NULL, location TEXT, fund_source TEXT, sanctioned_amount REAL DEFAULT 0, spent_amount REAL DEFAULT 0,
+  status TEXT DEFAULT 'proposed', progress INTEGER DEFAULT 0, contractor TEXT, department TEXT,
+  start_date TEXT, end_date TEXT, notes TEXT,
+  created_by TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now')), updated_at TEXT
+);
+CREATE TABLE documents (
+  id TEXT PRIMARY KEY, office_id TEXT NOT NULL REFERENCES offices(id) ON DELETE CASCADE,
+  direction TEXT DEFAULT 'inward', ref_no TEXT, doc_date TEXT, subject TEXT NOT NULL, from_to TEXT, category TEXT,
+  status TEXT DEFAULT 'open', file_key TEXT, file_name TEXT,
+  created_by TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now')), updated_at TEXT
+);
+CREATE TABLE letters (
+  id TEXT PRIMARY KEY, office_id TEXT NOT NULL REFERENCES offices(id) ON DELETE CASCADE,
+  lang TEXT DEFAULT 'en', addressed_to TEXT, subject TEXT NOT NULL, body TEXT NOT NULL, status TEXT DEFAULT 'draft',
+  created_by TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now')), updated_at TEXT
+);
+CREATE TABLE tasks (
+  id TEXT PRIMARY KEY, office_id TEXT NOT NULL REFERENCES offices(id) ON DELETE CASCADE,
+  title TEXT NOT NULL, notes TEXT, assigned_to TEXT, due_date TEXT, done INTEGER DEFAULT 0,
+  created_by TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now')), updated_at TEXT
+);
+CREATE TABLE events (
+  id TEXT PRIMARY KEY, office_id TEXT NOT NULL REFERENCES offices(id) ON DELETE CASCADE,
+  title TEXT NOT NULL, kind TEXT DEFAULT 'meeting', starts_at TEXT NOT NULL, place TEXT, host_name TEXT,
+  gift_note TEXT, notes TEXT, attended INTEGER,
+  created_by TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now')), updated_at TEXT
+);
+CREATE TABLE karyakartas (
+  id TEXT PRIMARY KEY, office_id TEXT NOT NULL REFERENCES offices(id) ON DELETE CASCADE,
+  name TEXT NOT NULL, phone TEXT, village_ward TEXT, booth_no TEXT, position TEXT, notes TEXT,
+  created_by TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now')), updated_at TEXT
+);
+CREATE TABLE officers (
+  id TEXT PRIMARY KEY, office_id TEXT NOT NULL REFERENCES offices(id) ON DELETE CASCADE,
+  name TEXT NOT NULL, designation TEXT, department TEXT, phone TEXT, email TEXT, notes TEXT,
+  created_by TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now')), updated_at TEXT
+);
+CREATE TABLE ledger_entries (
+  id TEXT PRIMARY KEY, office_id TEXT NOT NULL REFERENCES offices(id) ON DELETE CASCADE,
+  entry_date TEXT, direction TEXT NOT NULL, mode TEXT NOT NULL, amount REAL NOT NULL, book TEXT DEFAULT 'office',
+  party TEXT, note TEXT,
+  created_by TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now')), updated_at TEXT
+);
+CREATE TABLE tijori_vaults (
+  user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  salt TEXT NOT NULL, check_iv TEXT NOT NULL, check_cipher TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE TABLE tijori_entries (
+  id TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  iv TEXT NOT NULL, cipher TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX tijori_entries_user ON tijori_entries(user_id);
+CREATE TABLE ai_requests (
+  id TEXT PRIMARY KEY, office_id TEXT, user_id TEXT, kind TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX ai_requests_office_day ON ai_requests(office_id, created_at);
+CREATE INDEX citizens_office ON citizens(office_id);
+CREATE INDEX issues_office ON issues(office_id, status);
+CREATE INDEX issue_updates_issue ON issue_updates(issue_id);
+CREATE INDEX visitors_office ON visitors(office_id, visit_date);
+CREATE INDEX works_office ON works(office_id);
+CREATE INDEX documents_office ON documents(office_id);
+CREATE INDEX letters_office ON letters(office_id);
+CREATE INDEX tasks_office ON tasks(office_id);
+CREATE INDEX events_office ON events(office_id, starts_at);
+CREATE INDEX karyakartas_office ON karyakartas(office_id);
+CREATE INDEX officers_office ON officers(office_id);
+CREATE INDEX ledger_office ON ledger_entries(office_id, entry_date);
+`,
+  },
+];

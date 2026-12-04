@@ -1,0 +1,468 @@
+import { Hono } from 'hono';
+import type { Context } from 'hono';
+import { getCookie, setCookie, deleteCookie } from 'hono/cookie';
+import {
+  type Env, type User, type Role, ROLES,
+  ensureSchema, hashPassword, timingSafeEqual, randomToken, sha256, newId, joinCode,
+} from './lib';
+import { RESOURCES, allowed } from './resources';
+import { runAi, type AiTask } from './ai';
+
+type Vars = { user: User; office: { id: string; role: Role } };
+type C = Context<{ Bindings: Env; Variables: Vars }>;
+
+const SESSION_DAYS = 30;
+const COOKIE = 'neta_sid';
+const LEVELS = ['sarpanch', 'gram_panchayat_member', 'panchayat_samiti', 'zilla_parishad', 'corporator', 'mayor', 'mla', 'mlc', 'mp', 'minister', 'party_office_bearer', 'other'];
+const AI_DAILY_LIMIT = 100;
+
+const app = new Hono<{ Bindings: Env; Variables: Vars }>().basePath('/api');
+
+class HttpError extends Error {
+  constructor(public status: number, message: string) { super(message); }
+}
+const bad = (msg: string) => new HttpError(400, msg);
+
+app.onError((err, c) => {
+  if (err instanceof HttpError) return c.json({ error: err.message }, err.status as 400);
+  console.error(err);
+  return c.json({ error: 'Something went wrong. Please try again.' }, 500);
+});
+
+// Schema, security headers and a simple CSRF guard (JSON or multipart only, same-site cookie).
+app.use('*', async (c, next) => {
+  await ensureSchema(c.env.DB);
+  const m = c.req.method;
+  if (m !== 'GET' && m !== 'HEAD') {
+    const ct = c.req.header('content-type') || '';
+    if (m !== 'DELETE' && !ct.includes('application/json') && !ct.includes('multipart/form-data')) throw bad('Unsupported content type');
+    const origin = c.req.header('origin');
+    if (origin && new URL(origin).host !== new URL(c.req.url).host) throw new HttpError(403, 'Cross-site request blocked');
+  }
+  await next();
+  c.header('Cache-Control', 'no-store');
+  c.header('X-Content-Type-Options', 'nosniff');
+});
+
+async function body(c: C): Promise<Record<string, unknown>> {
+  try { return (await c.req.json()) as Record<string, unknown>; } catch { throw bad('Invalid JSON'); }
+}
+function str(v: unknown, max = 2000): string | null {
+  if (v === undefined || v === null) return null;
+  const s = String(v).trim();
+  if (!s) return null;
+  return s.slice(0, max);
+}
+
+// ---------- Auth ----------
+async function startSession(c: C, userId: string) {
+  const token = randomToken();
+  const exp = new Date(Date.now() + SESSION_DAYS * 864e5).toISOString();
+  await c.env.DB.prepare('INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (?, ?, ?)').bind(await sha256(token), userId, exp).run();
+  setCookie(c, COOKIE, token, { httpOnly: true, secure: new URL(c.req.url).protocol === 'https:', sameSite: 'Lax', path: '/', maxAge: SESSION_DAYS * 86400 });
+}
+
+async function currentUser(c: C): Promise<User | null> {
+  const token = getCookie(c, COOKIE);
+  if (!token) return null;
+  return await c.env.DB.prepare(
+    `SELECT u.id, u.email, u.full_name, u.phone, u.lang FROM sessions s JOIN users u ON u.id = s.user_id
+     WHERE s.token_hash = ? AND s.expires_at > ?`,
+  ).bind(await sha256(token), new Date().toISOString()).first<User>();
+}
+
+app.post('/auth/signup', async (c) => {
+  const b = await body(c);
+  const email = str(b.email, 200)?.toLowerCase();
+  const password = String(b.password ?? '');
+  const full_name = str(b.full_name, 120);
+  if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw bad('Enter a valid email');
+  if (password.length < 8) throw bad('Password must be at least 8 characters');
+  if (!full_name) throw bad('Enter your name');
+  const exists = await c.env.DB.prepare('SELECT 1 FROM users WHERE email = ?').bind(email).first();
+  if (exists) throw bad('An account with this email already exists. Please log in.');
+  const { hash, salt } = await hashPassword(password);
+  const id = newId();
+  await c.env.DB.prepare('INSERT INTO users (id, email, full_name, phone, pw_hash, pw_salt) VALUES (?, ?, ?, ?, ?, ?)')
+    .bind(id, email, full_name, str(b.phone, 20), hash, salt).run();
+  await startSession(c, id);
+  return c.json({ ok: true });
+});
+
+app.post('/auth/login', async (c) => {
+  const b = await body(c);
+  const email = str(b.email, 200)?.toLowerCase() ?? '';
+  const row = await c.env.DB.prepare('SELECT id, pw_hash, pw_salt FROM users WHERE email = ?').bind(email).first<{ id: string; pw_hash: string; pw_salt: string }>();
+  const { hash } = await hashPassword(String(b.password ?? ''), row?.pw_salt ?? 'AAAAAAAAAAAAAAAAAAAAAA==');
+  if (!row || !timingSafeEqual(hash, row.pw_hash)) throw new HttpError(401, 'Wrong email or password');
+  await startSession(c, row.id);
+  return c.json({ ok: true });
+});
+
+app.post('/auth/logout', async (c) => {
+  const token = getCookie(c, COOKIE);
+  if (token) await c.env.DB.prepare('DELETE FROM sessions WHERE token_hash = ?').bind(await sha256(token)).run();
+  deleteCookie(c, COOKIE, { path: '/' });
+  return c.json({ ok: true });
+});
+
+app.get('/auth/me', async (c) => {
+  const user = await currentUser(c);
+  if (!user) return c.json({ user: null });
+  const offices = await c.env.DB.prepare(
+    `SELECT o.id, o.name, o.leader_name, o.level, o.verification_status, m.role, m.active
+     FROM office_members m JOIN offices o ON o.id = m.office_id WHERE m.user_id = ? ORDER BY o.created_at`,
+  ).bind(user.id).all();
+  return c.json({ user, offices: offices.results, appName: c.env.APP_NAME || 'Neta App' });
+});
+
+// Everything below needs a signed-in user.
+app.use('*', async (c, next) => {
+  if (c.req.path.startsWith('/api/auth/')) return next();
+  const user = await currentUser(c);
+  if (!user) throw new HttpError(401, 'Please log in');
+  c.set('user', user);
+  await next();
+});
+
+app.patch('/me', async (c) => {
+  const b = await body(c);
+  const u = c.get('user');
+  const lang = ['en', 'mr', 'hi'].includes(String(b.lang)) ? String(b.lang) : u.lang;
+  await c.env.DB.prepare('UPDATE users SET full_name = COALESCE(?, full_name), phone = COALESCE(?, phone), lang = ? WHERE id = ?')
+    .bind(str(b.full_name, 120), str(b.phone, 20), lang, u.id).run();
+  return c.json({ ok: true });
+});
+
+// ---------- Offices ----------
+app.post('/offices', async (c) => {
+  const b = await body(c);
+  const u = c.get('user');
+  const name = str(b.name, 160), leader = str(b.leader_name, 120), level = String(b.level ?? '');
+  if (!name || !leader) throw bad('Office name and leader name are required');
+  if (!LEVELS.includes(level)) throw bad('Choose a valid level');
+  const id = newId();
+  await c.env.DB.batch([
+    c.env.DB.prepare(`INSERT INTO offices (id, name, leader_name, level, state, district, constituency, party, phone, join_code, created_by)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+      .bind(id, name, leader, level, str(b.state, 60) ?? 'Maharashtra', str(b.district, 80), str(b.constituency, 120), str(b.party, 120), str(b.phone, 20), joinCode(), u.id),
+    c.env.DB.prepare("INSERT INTO office_members (office_id, user_id, role, active) VALUES (?, ?, 'leader', 1)").bind(id, u.id),
+  ]);
+  return c.json({ id });
+});
+
+app.post('/offices/join', async (c) => {
+  const b = await body(c);
+  const code = String(b.code ?? '').trim().toUpperCase();
+  const office = await c.env.DB.prepare('SELECT id, name FROM offices WHERE join_code = ?').bind(code).first<{ id: string; name: string }>();
+  if (!office) throw bad('This office code is not valid');
+  await c.env.DB.prepare("INSERT OR IGNORE INTO office_members (office_id, user_id, role, active) VALUES (?, ?, 'staff', 0)")
+    .bind(office.id, c.get('user').id).run();
+  return c.json({ id: office.id, name: office.name, pending: true });
+});
+
+// Office membership guard for /o/:officeId/*
+app.use('/o/:officeId/*', async (c, next) => {
+  const officeId = c.req.param('officeId');
+  const m = await c.env.DB.prepare('SELECT role FROM office_members WHERE office_id = ? AND user_id = ? AND active = 1')
+    .bind(officeId, c.get('user').id).first<{ role: Role }>();
+  if (!m) throw new HttpError(403, 'You are not an active member of this office');
+  c.set('office', { id: officeId!, role: m.role });
+  await next();
+});
+
+function need(c: C, roles: Role[] | 'all') {
+  if (!allowed(roles, c.get('office').role)) throw new HttpError(403, 'Your role cannot do this');
+}
+
+app.get('/o/:officeId/info', async (c) => {
+  const o = await c.env.DB.prepare('SELECT * FROM offices WHERE id = ?').bind(c.get('office').id).first<Record<string, unknown>>();
+  const role = c.get('office').role;
+  if (o && !['leader', 'pa'].includes(role)) delete o.join_code;
+  return c.json({ office: o, role });
+});
+
+app.patch('/o/:officeId/info', async (c) => {
+  need(c, ['leader']);
+  const b = await body(c);
+  const level = LEVELS.includes(String(b.level)) ? String(b.level) : null;
+  await c.env.DB.prepare(`UPDATE offices SET name = COALESCE(?, name), leader_name = COALESCE(?, leader_name), level = COALESCE(?, level),
+    state = COALESCE(?, state), district = ?, constituency = ?, party = ?, phone = ? WHERE id = ?`)
+    .bind(str(b.name, 160), str(b.leader_name, 120), level, str(b.state, 60), str(b.district, 80), str(b.constituency, 120), str(b.party, 120), str(b.phone, 20), c.get('office').id).run();
+  return c.json({ ok: true });
+});
+
+app.post('/o/:officeId/join-code', async (c) => {
+  need(c, ['leader']);
+  const code = joinCode();
+  await c.env.DB.prepare('UPDATE offices SET join_code = ? WHERE id = ?').bind(code, c.get('office').id).run();
+  return c.json({ join_code: code });
+});
+
+app.get('/o/:officeId/members', async (c) => {
+  const r = await c.env.DB.prepare(
+    `SELECT m.user_id, u.full_name, u.email, u.phone, m.role, m.area, m.active FROM office_members m JOIN users u ON u.id = m.user_id
+     WHERE m.office_id = ? ORDER BY m.active DESC, m.role, u.full_name`,
+  ).bind(c.get('office').id).all();
+  return c.json({ items: r.results });
+});
+
+// Pending join requests are inactive rows, so the guard above lets only active members in.
+app.patch('/o/:officeId/members/:userId', async (c) => {
+  need(c, ['leader', 'pa']);
+  const b = await body(c);
+  const target = c.req.param('userId');
+  const cur = await c.env.DB.prepare('SELECT role FROM office_members WHERE office_id = ? AND user_id = ?').bind(c.get('office').id, target).first<{ role: Role }>();
+  if (!cur) throw new HttpError(404, 'Member not found');
+  if (cur.role === 'leader') throw bad('The leader cannot be changed here');
+  let role = b.role !== undefined ? String(b.role) : cur.role;
+  if (!ROLES.includes(role as Role) || role === 'leader') throw bad('Invalid role');
+  if (c.get('office').role === 'pa' && (role === 'accountant' || cur.role === 'accountant')) throw new HttpError(403, 'Only the leader can manage the accountant');
+  const active = b.active === undefined ? null : b.active ? 1 : 0;
+  await c.env.DB.prepare('UPDATE office_members SET role = ?, area = COALESCE(?, area), active = COALESCE(?, active) WHERE office_id = ? AND user_id = ?')
+    .bind(role, str(b.area, 120), active, c.get('office').id, target).run();
+  return c.json({ ok: true });
+});
+
+app.delete('/o/:officeId/members/:userId', async (c) => {
+  need(c, ['leader']);
+  const target = c.req.param('userId');
+  if (target === c.get('user').id) throw bad('You cannot remove yourself');
+  await c.env.DB.prepare("DELETE FROM office_members WHERE office_id = ? AND user_id = ? AND role <> 'leader'").bind(c.get('office').id, target).run();
+  return c.json({ ok: true });
+});
+
+// ---------- Dashboard ----------
+app.get('/o/:officeId/summary', async (c) => {
+  const id = c.get('office').id;
+  const role = c.get('office').role;
+  const today = new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
+  const q = (sql: string, ...p: unknown[]) => c.env.DB.prepare(sql).bind(id, ...p);
+  const [issues, visitorsToday, works, tasks, events] = await c.env.DB.batch([
+    q("SELECT status, COUNT(*) n FROM issues WHERE office_id = ? GROUP BY status"),
+    q('SELECT COUNT(*) n FROM visitors WHERE office_id = ? AND visit_date = ?', today),
+    q("SELECT status, COUNT(*) n, SUM(sanctioned_amount) sanctioned, SUM(spent_amount) spent FROM works WHERE office_id = ? GROUP BY status"),
+    q('SELECT COUNT(*) n FROM tasks WHERE office_id = ? AND done = 0'),
+    q("SELECT id, title, kind, starts_at, place FROM events WHERE office_id = ? AND starts_at >= ? ORDER BY starts_at LIMIT 5", today),
+  ]);
+  let ledger = null;
+  if (['leader', 'accountant'].includes(role)) {
+    const r = await q(`SELECT mode, SUM(CASE WHEN direction='in' THEN amount ELSE -amount END) bal FROM ledger_entries WHERE office_id = ? GROUP BY mode`).all();
+    ledger = r.results;
+  }
+  const recent = await q("SELECT id, ref_no, title, status, priority, created_at FROM issues WHERE office_id = ? AND status NOT IN ('resolved','closed','rejected') ORDER BY CASE priority WHEN 'urgent' THEN 0 WHEN 'high' THEN 1 ELSE 2 END, created_at DESC LIMIT 6").all();
+  return c.json({
+    issues: issues.results, visitorsToday: (visitorsToday.results[0] as { n: number })?.n ?? 0,
+    works: works.results, openTasks: (tasks.results[0] as { n: number })?.n ?? 0,
+    upcoming: events.results, ledger, openIssues: recent.results,
+  });
+});
+
+// ---------- Ledger summary ----------
+app.get('/o/:officeId/ledger-summary', async (c) => {
+  need(c, ['leader', 'accountant']);
+  const r = await c.env.DB.prepare(
+    `SELECT book, mode, SUM(CASE WHEN direction='in' THEN amount ELSE 0 END) total_in, SUM(CASE WHEN direction='out' THEN amount ELSE 0 END) total_out
+     FROM ledger_entries WHERE office_id = ? GROUP BY book, mode ORDER BY book, mode`,
+  ).bind(c.get('office').id).all();
+  return c.json({ items: r.results });
+});
+
+// ---------- Files (R2) ----------
+const MAX_FILE = 15 * 1024 * 1024;
+app.post('/o/:officeId/files', async (c) => {
+  need(c, ['leader', 'pa', 'staff']);
+  const form = await c.req.formData();
+  const file = form.get('file');
+  if (!(file instanceof File)) throw bad('No file');
+  if (file.size > MAX_FILE) throw bad('File is larger than 15 MB');
+  const safe = file.name.replace(/[^\w.\-() ]+/g, '_').slice(-120);
+  const key = `${c.get('office').id}/${newId()}/${safe}`;
+  await c.env.DOCS.put(key, file.stream(), { httpMetadata: { contentType: file.type || 'application/octet-stream' } });
+  return c.json({ file_key: key, file_name: safe });
+});
+
+app.get('/o/:officeId/files/*', async (c) => {
+  need(c, ['leader', 'pa', 'staff', 'accountant']);
+  const key = decodeURIComponent(c.req.path.split('/files/')[1] || '');
+  if (!key.startsWith(c.get('office').id + '/')) throw new HttpError(404, 'Not found');
+  const obj = await c.env.DOCS.get(key);
+  if (!obj) throw new HttpError(404, 'Not found');
+  const h = new Headers();
+  obj.writeHttpMetadata(h);
+  h.set('Content-Disposition', `attachment; filename="${key.split('/').pop()}"`);
+  h.set('Cache-Control', 'private, no-store');
+  return new Response(obj.body, { headers: h });
+});
+
+// ---------- AI assistant ----------
+app.post('/o/:officeId/ai', async (c) => {
+  const b = await body(c);
+  const task = String(b.task ?? '') as AiTask;
+  if (!['letter', 'summary', 'translate', 'speech', 'reply', 'ask'].includes(task)) throw bad('Unknown task');
+  const input = str(b.input, 12000);
+  if (!input) throw bad('Please type what you need');
+  const id = c.get('office').id;
+  const since = new Date(Date.now() - 864e5).toISOString().replace('T', ' ').slice(0, 19);
+  const used = await c.env.DB.prepare('SELECT COUNT(*) n FROM ai_requests WHERE office_id = ? AND created_at > ?').bind(id, since).first<{ n: number }>();
+  if ((used?.n ?? 0) >= AI_DAILY_LIMIT) throw new HttpError(429, 'Daily AI limit reached for this office. Try again tomorrow.');
+  const office = await c.env.DB.prepare('SELECT name, leader_name, level, state, district, constituency, party FROM offices WHERE id = ?').bind(id).first<Record<string, string>>();
+  const lang = ['en', 'mr', 'hi'].includes(String(b.lang)) ? String(b.lang) : 'mr';
+  const text = await runAi(c.env, task, input, lang, office ?? {});
+  await c.env.DB.prepare('INSERT INTO ai_requests (id, office_id, user_id, kind) VALUES (?, ?, ?, ?)').bind(newId(), id, c.get('user').id, task).run();
+  return c.json({ text });
+});
+
+// ---------- Tijori (private, encrypted in the browser) ----------
+app.get('/tijori', async (c) => {
+  const u = c.get('user').id;
+  const vault = await c.env.DB.prepare('SELECT salt, check_iv, check_cipher FROM tijori_vaults WHERE user_id = ?').bind(u).first();
+  const entries = vault ? (await c.env.DB.prepare('SELECT id, iv, cipher, created_at FROM tijori_entries WHERE user_id = ? ORDER BY created_at DESC').bind(u).all()).results : [];
+  return c.json({ vault, entries });
+});
+
+app.post('/tijori/vault', async (c) => {
+  const b = await body(c);
+  const u = c.get('user').id;
+  const exists = await c.env.DB.prepare('SELECT 1 FROM tijori_vaults WHERE user_id = ?').bind(u).first();
+  if (exists) throw bad('Tijori already exists');
+  const salt = str(b.salt, 100), iv = str(b.check_iv, 100), ci = str(b.check_cipher, 500);
+  if (!salt || !iv || !ci) throw bad('Missing vault data');
+  await c.env.DB.prepare('INSERT INTO tijori_vaults (user_id, salt, check_iv, check_cipher) VALUES (?, ?, ?, ?)').bind(u, salt, iv, ci).run();
+  return c.json({ ok: true });
+});
+
+app.delete('/tijori/vault', async (c) => {
+  // Reset: wipes the vault and every entry. Used when the PIN is forgotten.
+  const u = c.get('user').id;
+  await c.env.DB.batch([
+    c.env.DB.prepare('DELETE FROM tijori_entries WHERE user_id = ?').bind(u),
+    c.env.DB.prepare('DELETE FROM tijori_vaults WHERE user_id = ?').bind(u),
+  ]);
+  return c.json({ ok: true });
+});
+
+app.post('/tijori/entries', async (c) => {
+  const b = await body(c);
+  const iv = str(b.iv, 100), cipher = str(b.cipher, 20000);
+  if (!iv || !cipher) throw bad('Missing data');
+  const id = newId();
+  await c.env.DB.prepare('INSERT INTO tijori_entries (id, user_id, iv, cipher) VALUES (?, ?, ?, ?)').bind(id, c.get('user').id, iv, cipher).run();
+  return c.json({ id });
+});
+
+app.put('/tijori/entries/:id', async (c) => {
+  const b = await body(c);
+  const iv = str(b.iv, 100), cipher = str(b.cipher, 20000);
+  if (!iv || !cipher) throw bad('Missing data');
+  await c.env.DB.prepare('UPDATE tijori_entries SET iv = ?, cipher = ? WHERE id = ? AND user_id = ?').bind(iv, cipher, c.req.param('id'), c.get('user').id).run();
+  return c.json({ ok: true });
+});
+
+app.delete('/tijori/entries/:id', async (c) => {
+  await c.env.DB.prepare('DELETE FROM tijori_entries WHERE id = ? AND user_id = ?').bind(c.req.param('id'), c.get('user').id).run();
+  return c.json({ ok: true });
+});
+
+// ---------- Generic office records ----------
+function def(c: C) {
+  const d = RESOURCES[c.req.param('resource') ?? ''];
+  if (!d) throw new HttpError(404, 'Unknown record type');
+  return d;
+}
+
+function clean(d: (typeof RESOURCES)[string], b: Record<string, unknown>) {
+  const out: Record<string, unknown> = {};
+  for (const f of d.fields) {
+    if (!(f in b)) continue;
+    let v = b[f];
+    if (typeof v === 'boolean') v = v ? 1 : 0;
+    if (typeof v === 'string') v = v.trim().slice(0, f === 'body' || f === 'description' || f === 'notes' ? 20000 : 1000) || null;
+    if (v !== null && typeof v === 'object') v = JSON.stringify(v);
+    out[f] = v;
+  }
+  return out;
+}
+
+app.get('/o/:officeId/r/:resource', async (c) => {
+  const d = def(c);
+  need(c, d.read);
+  const where = ['office_id = ?'];
+  const params: unknown[] = [c.get('office').id];
+  const q = c.req.query('q');
+  if (q && d.search) {
+    where.push('(' + d.search.map((f) => `${f} LIKE ?`).join(' OR ') + ')');
+    for (const _ of d.search) params.push(`%${q}%`);
+  }
+  for (const f of d.filters ?? []) {
+    const v = c.req.query(f);
+    if (v !== undefined && v !== '') { where.push(`${f} = ?`); params.push(v); }
+  }
+  const from = c.req.query('from'), to = c.req.query('to');
+  const dateCol = d.table === 'events' ? 'starts_at' : d.table === 'ledger_entries' ? 'entry_date' : null;
+  if (dateCol && from) { where.push(`${dateCol} >= ?`); params.push(from); }
+  if (dateCol && to) { where.push(`${dateCol} <= ?`); params.push(to); }
+  const limit = Math.min(Number(c.req.query('limit') || 200), 500);
+  const r = await c.env.DB.prepare(`SELECT * FROM ${d.table} WHERE ${where.join(' AND ')} ORDER BY ${d.order} LIMIT ${limit}`).bind(...params).all();
+  return c.json({ items: r.results });
+});
+
+app.get('/o/:officeId/r/:resource/:id', async (c) => {
+  const d = def(c);
+  need(c, d.read);
+  const row = await c.env.DB.prepare(`SELECT * FROM ${d.table} WHERE id = ? AND office_id = ?`).bind(c.req.param('id'), c.get('office').id).first();
+  if (!row) throw new HttpError(404, 'Not found');
+  return c.json({ item: row });
+});
+
+app.post('/o/:officeId/r/:resource', async (c) => {
+  const d = def(c);
+  need(c, d.write);
+  const data = clean(d, await body(c));
+  for (const r of d.required) if (data[r] === undefined || data[r] === null || data[r] === '') throw bad(`${r.replace(/_/g, ' ')} is required`);
+  if (d.table === 'ledger_entries') {
+    if (!['in', 'out'].includes(String(data.direction)) || !['cash', 'bank'].includes(String(data.mode))) throw bad('Invalid entry');
+    if (!(Number(data.amount) >= 0)) throw bad('Amount must be a positive number');
+  }
+  const id = newId();
+  const officeId = c.get('office').id;
+  if (d.table === 'issues') {
+    const n = await c.env.DB.prepare("SELECT COALESCE(MAX(CAST(substr(ref_no, 5) AS INTEGER)), 0) n FROM issues WHERE office_id = ?").bind(officeId).first<{ n: number }>();
+    data.ref_no = 'ISS-' + String((n?.n ?? 0) + 1).padStart(5, '0');
+  }
+  const cols = ['id', 'office_id', 'created_by', ...Object.keys(data)];
+  const vals = [id, officeId, c.get('user').id, ...Object.values(data)];
+  await c.env.DB.prepare(`INSERT INTO ${d.table} (${cols.join(',')}) VALUES (${cols.map(() => '?').join(',')})`).bind(...vals).run();
+  if (d.table === 'issue_updates' && data.status) {
+    await c.env.DB.prepare("UPDATE issues SET status = ?, updated_at = datetime('now') WHERE id = ? AND office_id = ?").bind(data.status, data.issue_id, officeId).run();
+  }
+  return c.json({ id, ref_no: data.ref_no });
+});
+
+app.patch('/o/:officeId/r/:resource/:id', async (c) => {
+  const d = def(c);
+  need(c, d.write);
+  const data = clean(d, await body(c));
+  const keys = Object.keys(data);
+  if (!keys.length) return c.json({ ok: true });
+  const r = await c.env.DB.prepare(`UPDATE ${d.table} SET ${keys.map((k) => `${k} = ?`).join(', ')}, updated_at = datetime('now') WHERE id = ? AND office_id = ?`)
+    .bind(...Object.values(data), c.req.param('id'), c.get('office').id).run();
+  if (!r.meta.changes) throw new HttpError(404, 'Not found');
+  return c.json({ ok: true });
+});
+
+app.delete('/o/:officeId/r/:resource/:id', async (c) => {
+  const d = def(c);
+  need(c, d.remove);
+  const id = c.req.param('id'), officeId = c.get('office').id;
+  if (d.table === 'documents') {
+    const row = await c.env.DB.prepare('SELECT file_key FROM documents WHERE id = ? AND office_id = ?').bind(id, officeId).first<{ file_key: string | null }>();
+    if (row?.file_key?.startsWith(officeId + '/')) await c.env.DOCS.delete(row.file_key);
+  }
+  await c.env.DB.prepare(`DELETE FROM ${d.table} WHERE id = ? AND office_id = ?`).bind(id, officeId).run();
+  return c.json({ ok: true });
+});
+
+app.notFound((c) => c.json({ error: 'Not found' }, 404));
+
+export default app;

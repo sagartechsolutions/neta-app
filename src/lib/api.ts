@@ -1,0 +1,64 @@
+export class ApiError extends Error {
+  status: number;
+  constructor(status: number, message: string) {
+    super(message);
+    this.status = status;
+  }
+}
+
+async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+  const init: RequestInit = { method, credentials: 'same-origin', headers: {} };
+  if (body instanceof FormData) {
+    init.body = body;
+  } else if (body !== undefined) {
+    init.body = JSON.stringify(body);
+    (init.headers as Record<string, string>)['Content-Type'] = 'application/json';
+  } else if (method !== 'GET') {
+    init.body = '{}';
+    (init.headers as Record<string, string>)['Content-Type'] = 'application/json';
+  }
+  const res = await fetch('/api' + path, init);
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new ApiError(res.status, (data as { error?: string }).error || `Request failed (${res.status})`);
+  return data as T;
+}
+
+export const api = {
+  get: <T,>(p: string) => request<T>('GET', p),
+  post: <T,>(p: string, b?: unknown) => request<T>('POST', p, b),
+  patch: <T,>(p: string, b?: unknown) => request<T>('PATCH', p, b),
+  put: <T,>(p: string, b?: unknown) => request<T>('PUT', p, b),
+  del: <T,>(p: string) => request<T>('DELETE', p),
+};
+
+export type Role = 'leader' | 'pa' | 'staff' | 'associate' | 'accountant';
+export type OfficeRef = { id: string; name: string; leader_name: string; level: string; verification_status: string; role: Role; active: number };
+export type Me = { user: { id: string; email: string; full_name: string; phone: string | null; lang: string } | null; offices?: OfficeRef[]; appName?: string };
+export type Row = Record<string, unknown> & { id: string };
+
+export const inr = (n: unknown) => {
+  const v = Number(n || 0);
+  return (v < 0 ? '−₹' : '₹') + Math.abs(v).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+};
+
+export const fmtDate = (s: unknown) => {
+  if (!s) return '';
+  const d = new Date(String(s).length <= 10 ? String(s) + 'T00:00:00' : String(s).replace(' ', 'T') + (String(s).includes('T') || String(s).includes('Z') ? '' : 'Z'));
+  if (isNaN(d.getTime())) return String(s);
+  return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+};
+
+export const fmtDateTime = (s: unknown) => {
+  if (!s) return '';
+  const d = new Date(String(s));
+  if (isNaN(d.getTime())) return String(s);
+  return d.toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+};
+
+export const today = () => {
+  const d = new Date();
+  d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+  return d.toISOString().slice(0, 10);
+};
+
+export const label = (s: unknown) => String(s ?? '').replace(/_/g, ' ').replace(/^\w/, (c) => c.toUpperCase());
