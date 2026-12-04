@@ -54,7 +54,18 @@ function ClaimAdmin() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   if (!me?.canClaimAdmin) {
-    return <div className="mx-auto max-w-md p-6"><Empty icon={<ShieldCheck size={22} />} action={<Link className="btn-outline" to="/">Back</Link>}>This page is for the platform team only.</Empty></div>;
+    return (
+      <div className="mx-auto max-w-md p-6">
+        <Empty icon={<ShieldCheck size={22} />} action={
+          <div className="flex flex-wrap justify-center gap-2">
+            <Link className="btn-outline" to="/">Back</Link>
+            <button className="btn-primary" onClick={async () => { await api.post('/auth/logout'); await refresh(); }}>Log out and use another account</button>
+          </div>
+        }>
+          This page is for the platform team only. You are signed in as <b>{me?.user?.email}</b>, which is not on the admin list. Sign in with the platform team account to set up admin.
+        </Empty>
+      </div>
+    );
   }
   return (
     <div className="flex min-h-full items-center justify-center p-4">

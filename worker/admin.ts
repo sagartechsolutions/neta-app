@@ -16,14 +16,19 @@ export function registerAdmin(app: Hono<{ Bindings: Env; Variables: Vars }>) {
   app.post('/admin/claim', async (c) => {
     const u = c.get('user');
     if (!isAdminEmail(c.env, u.email)) throw new HttpError(403, 'This account is not on the admin list');
-    if (!c.env.ADMIN_SETUP_KEY) throw new HttpError(503, 'Admin setup key is not configured on the server');
+    // Ignore spaces, line breaks and quotes copied around the key, on both sides.
+    const norm = (v: unknown) => String(v ?? '').trim().replace(/^["'`]+|["'`]+$/g, '').trim();
+    const expected = norm(c.env.ADMIN_SETUP_KEY);
+    if (!expected) throw new HttpError(503, 'The admin setup key is not active on the live site yet. After adding ADMIN_SETUP_KEY in Cloudflare, the site must be deployed again.');
     const since = new Date(Date.now() - 3600e3).toISOString().replace('T', ' ').slice(0, 19);
     const tries = await c.env.DB.prepare('SELECT COUNT(*) n FROM admin_claims WHERE user_id = ? AND created_at > ?').bind(u.id, since).first<{ n: number }>();
-    if ((tries?.n ?? 0) >= 5) throw new HttpError(429, 'Too many attempts. Try again in an hour.');
-    await c.env.DB.prepare('INSERT INTO admin_claims (id, user_id) VALUES (?, ?)').bind(newId(), u.id).run();
+    if ((tries?.n ?? 0) >= 5) throw new HttpError(429, 'Too many wrong attempts. Try again in an hour.');
     const b = await body(c);
-    const key = String(b.key ?? '').trim();
-    if (!timingSafeEqual(key, c.env.ADMIN_SETUP_KEY)) throw new HttpError(403, 'Wrong setup key');
+    const key = norm(b.key);
+    if (!timingSafeEqual(key, expected)) {
+      await c.env.DB.prepare('INSERT INTO admin_claims (id, user_id) VALUES (?, ?)').bind(newId(), u.id).run();
+      throw new HttpError(403, `The setup key does not match (${4 - (tries?.n ?? 0)} tries left this hour). Check capital letters and spaces.`);
+    }
     await c.env.DB.prepare('UPDATE users SET is_admin = 1 WHERE id = ?').bind(u.id).run();
     return c.json({ ok: true });
   });
