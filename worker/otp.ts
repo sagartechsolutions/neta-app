@@ -16,16 +16,20 @@ export const validMobile = (p: string) => /^[6-9]\d{9}$/.test(p);
 
 /** Is SMS sending set up? Test mode only ever works on a local dev server. */
 export function smsMode(env: Env, url: string): 'sms' | 'test' | null {
-  if (env.MC_CUSTOMER_ID && env.MC_PASSWORD) return 'sms';
+  if (env.MC_CUSTOMER_ID && (env.MC_AUTH_TOKEN || env.MC_PASSWORD)) return 'sms';
   const host = new URL(url).hostname;
   if (env.OTP_TEST_MODE === '1' && (host === '127.0.0.1' || host === 'localhost')) return 'test';
   return null;
 }
 
+// The token made in the Message Central console (API Credentials > Generate Auth Token) is used as it is.
+// With the account password instead, a token is fetched and kept for 50 minutes.
 let mcToken: { v: string; exp: number } | null = null;
-async function mcAuth(env: Env): Promise<string> {
-  if (mcToken && mcToken.exp > Date.now()) return mcToken.v;
-  const key = btoa(env.MC_PASSWORD!);
+async function mcAuth(env: Env, fresh = false): Promise<string> {
+  if (env.MC_AUTH_TOKEN && !fresh) return env.MC_AUTH_TOKEN.trim();
+  if (!env.MC_PASSWORD) throw new HttpError(502, 'Could not send the SMS right now. Please try again in a minute.');
+  if (mcToken && mcToken.exp > Date.now() && !fresh) return mcToken.v;
+  const key = btoa(env.MC_PASSWORD);
   const r = await fetch(`${MC}/auth/v1/authentication/token?customerId=${encodeURIComponent(env.MC_CUSTOMER_ID!)}&key=${encodeURIComponent(key)}&scope=NEW&country=91`, { headers: { accept: '*/*' } });
   const j = (await r.json().catch(() => ({}))) as { token?: string; authToken?: string; data?: { authToken?: string; token?: string } };
   const t = j.token || j.authToken || j.data?.authToken || j.data?.token;
@@ -59,10 +63,11 @@ export async function sendOtp(env: Env, url: string, opts: { phone: string; purp
     test = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1_000_000).padStart(6, '0');
     codeHash = await sha256(id + ':' + test);
   } else {
-    const token = await mcAuth(env);
-    const r = await fetch(`${MC}/verification/v3/send?countryCode=91&customerId=${encodeURIComponent(env.MC_CUSTOMER_ID!)}&flowType=SMS&mobileNumber=${phone}&otpLength=6`, {
-      method: 'POST', headers: { authToken: token },
+    const send = async (fresh: boolean) => fetch(`${MC}/verification/v3/send?countryCode=91&customerId=${encodeURIComponent(env.MC_CUSTOMER_ID!.trim())}&flowType=SMS&mobileNumber=${phone}&otpLength=6`, {
+      method: 'POST', headers: { authToken: await mcAuth(env, fresh) },
     });
+    let r = await send(false);
+    if (r.status === 401 && env.MC_PASSWORD) { mcToken = null; r = await send(true); }
     const j = (await r.json().catch(() => ({}))) as { responseCode?: number; message?: string; data?: { verificationId?: string | number } };
     if (!r.ok || !j.data?.verificationId) {
       console.error('SMS send failed', r.status, JSON.stringify(j).slice(0, 300));
@@ -90,9 +95,11 @@ export async function checkOtp(env: Env, opts: { otpId: unknown; code: unknown; 
   let ok = false;
   if (row.code_hash) ok = (await sha256(id + ':' + code)) === row.code_hash;
   else if (row.provider_ref && env.MC_CUSTOMER_ID) {
-    const token = await mcAuth(env);
-    const r = await fetch(`${MC}/verification/v3/validateOtp?countryCode=91&mobileNumber=${row.phone}&verificationId=${encodeURIComponent(row.provider_ref)}&customerId=${encodeURIComponent(env.MC_CUSTOMER_ID)}&code=${code}`, { headers: { authToken: token } });
-    const j = (await r.json().catch(() => ({}))) as { data?: { verificationStatus?: string } };
+    const check = async (fresh: boolean) => fetch(`${MC}/verification/v3/validateOtp?countryCode=91&mobileNumber=${row.phone}&verificationId=${encodeURIComponent(row.provider_ref!)}&customerId=${encodeURIComponent(env.MC_CUSTOMER_ID!.trim())}&code=${code}`, { headers: { authToken: await mcAuth(env, fresh) } });
+    let r = await check(false);
+    if (r.status === 401 && env.MC_PASSWORD) { mcToken = null; r = await check(true); }
+    const j = (await r.json().catch(() => ({}))) as { responseCode?: number; data?: { verificationStatus?: string; responseCode?: string | number } };
+    if (!r.ok && r.status !== 400) console.error('SMS check failed', r.status, JSON.stringify(j).slice(0, 300));
     ok = j.data?.verificationStatus === 'VERIFICATION_COMPLETED';
   }
   if (!ok) throw bad(`Wrong code. ${Math.max(0, MAX_ATTEMPTS - row.attempts - 1)} tries left.`);
