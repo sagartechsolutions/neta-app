@@ -3,7 +3,7 @@ import { MODULES, columnsOf } from '../shared/modules';
 
 export type Env = {
   DB: D1Database;
-  DOCS: R2Bucket;
+  DOCS?: R2Bucket;
   AI?: Ai;
   ANTHROPIC_API_KEY?: string;
   APP_NAME?: string;

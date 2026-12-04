@@ -367,6 +367,7 @@ app.post('/o/:officeId/files', async (c) => {
   const file = form.get('file');
   if (!(file instanceof File)) throw bad('No file');
   if (file.size > MAX_FILE) throw bad('File is larger than 15 MB');
+  if (!c.env.DOCS) throw new HttpError(503, 'File storage is not switched on yet. You can save the record without a file for now.');
   const safe = file.name.replace(/[^\w.\-() ]+/g, '_').slice(-120);
   const key = `${c.get('office').id}/${newId()}/${safe}`;
   await c.env.DOCS.put(key, file.stream(), { httpMetadata: { contentType: file.type || 'application/octet-stream' } });
@@ -377,6 +378,7 @@ app.get('/o/:officeId/files/*', async (c) => {
   need(c, ['leader', 'pa', 'staff', 'accountant']);
   const key = decodeURIComponent(c.req.path.split('/files/')[1] || '');
   if (!key.startsWith(c.get('office').id + '/')) throw new HttpError(404, 'Not found');
+  if (!c.env.DOCS) throw new HttpError(404, 'Not found');
   const obj = await c.env.DOCS.get(key);
   if (!obj) throw new HttpError(404, 'Not found');
   const h = new Headers();
@@ -548,7 +550,7 @@ app.delete('/o/:officeId/r/:resource/:id', async (c) => {
   const id = c.req.param('id'), officeId = c.get('office').id;
   if (d.fields.includes('file_key')) {
     const row = await c.env.DB.prepare(`SELECT file_key FROM ${d.table} WHERE id = ? AND office_id = ?`).bind(id, officeId).first<{ file_key: string | null }>();
-    if (row?.file_key?.startsWith(officeId + '/')) await c.env.DOCS.delete(row.file_key);
+    if (c.env.DOCS && row?.file_key?.startsWith(officeId + '/')) await c.env.DOCS.delete(row.file_key);
   }
   await c.env.DB.prepare(`DELETE FROM ${d.table} WHERE id = ? AND office_id = ?`).bind(id, officeId).run();
   return c.json({ ok: true });
