@@ -1,3 +1,5 @@
+import { prepareUpload, type PrepareOpts } from './compress';
+
 export class ApiError extends Error {
   status: number;
   code?: string;
@@ -56,10 +58,17 @@ export type Me = {
 
 export const fileUrl = (base: string, key: unknown, inline = false) => `/api${base}/files/${encodeURIComponent(String(key))}${inline ? '?inline=1' : ''}`;
 
-export async function uploadFile(base: string, file: File | Blob, name?: string) {
+/** Tell open lists that records of this kind changed (e.g. after a voice entry is saved, or an offline entry is uploaded), so they reload. */
+export const CHANGED_EVENT = 'neta:changed';
+export const notifyChanged = (resource: string) => window.dispatchEvent(new CustomEvent(CHANGED_EVENT, { detail: { resource } }));
+
+/** Uploads a file. Photos and PDFs are made smaller first (see lib/compress.ts); pass `keep` for files that must not change. */
+export async function uploadFile(base: string, file: File | Blob, name?: string, opts: PrepareOpts = {}) {
+  const p = await prepareUpload(file, name, opts);
   const fd = new FormData();
-  fd.append('file', file, name ?? (file as File).name ?? 'file');
-  return api.post<{ file_key: string; file_name: string }>(`${base}/files`, fd);
+  fd.append('file', p.file, p.name);
+  const r = await api.post<{ file_key: string; file_name: string }>(`${base}/files`, fd);
+  return { ...r, size: p.after, saved: p.before - p.after, mime: p.file.type };
 }
 export type Row = Record<string, unknown> & { id: string };
 

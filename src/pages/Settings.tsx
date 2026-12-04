@@ -13,12 +13,15 @@ import { Letterhead } from '../letters/Sheet';
 import { Scaled, LANGS } from '../letters/Composer';
 import { formatOutwardPreview } from './settingsUtil';
 import { MobileWithCode } from '../components/Security';
+import { InstallCard } from '../components/Offline';
+import { UploadQualityCard } from '../components/UploadSettings';
+import { VoiceSettingsCard } from '../components/Voice';
 
-type Tab = 'theme' | 'letterhead' | 'numbers' | 'office' | 'me' | 'activity';
+type Tab = 'theme' | 'letterhead' | 'numbers' | 'office' | 'me' | 'activity' | 'device';
 
 export function SettingsPage() {
   const { can } = useOffice();
-  const { t } = useSession();
+  const { t, lang } = useSession();
   const [sp, setSp] = useSearchParams();
   const tab = (sp.get('tab') as Tab) || (can(['leader', 'pa']) ? 'theme' : 'me');
   const setTab = (k: Tab) => { sp.set('tab', k); setSp(sp, { replace: true }); };
@@ -30,6 +33,7 @@ export function SettingsPage() {
     ] : []),
     { k: 'office', l: <><Building2 size={15} /> Office details</> },
     { k: 'me', l: <><UserRound size={15} /> My profile</> },
+    { k: 'device', l: <><Smartphone size={15} /> {lang === 'mr' ? 'हा फोन' : lang === 'hi' ? 'यह फ़ोन' : 'This phone'}</> },
     ...(can(['leader', 'pa']) ? [{ k: 'activity' as Tab, l: <><Activity size={15} /> Activity log</> }] : []),
   ];
   return (
@@ -41,7 +45,20 @@ export function SettingsPage() {
       {tab === 'numbers' && can(['leader', 'pa']) && <NumberSettings />}
       {tab === 'office' && <OfficeSettings />}
       {tab === 'me' && <MySettings />}
+      {tab === 'device' && <DeviceSettings />}
       {tab === 'activity' && <ActivityLog />}
+    </div>
+  );
+}
+
+// Settings kept on this phone or computer only: upload size, install as an app, voice.
+// Each card belongs to its feature (files, offline, voice) and is filled in there.
+function DeviceSettings() {
+  return (
+    <div className="grid max-w-3xl gap-4">
+      <InstallCard />
+      <UploadQualityCard />
+      <VoiceSettingsCard />
     </div>
   );
 }
@@ -69,7 +86,7 @@ function LetterheadSettings() {
     setUpl(kind);
     try {
       const blob = clean ? await removeWhite(file) : file;
-      const up = await uploadFile(base, blob, `${kind.replace('_key', '')}.${clean ? 'png' : (file.name.split('.').pop() || 'png')}`);
+      const up = await uploadFile(base, blob, `${kind.replace('_key', '')}.${clean ? 'png' : (file.name.split('.').pop() || 'png')}`, { keep: true });
       setP((x) => ({ ...x, [kind]: up.file_key }));
     } catch (e) { toast((e as Error).message, 'error'); } finally { setUpl(null); }
   }

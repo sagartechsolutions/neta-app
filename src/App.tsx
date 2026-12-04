@@ -6,7 +6,8 @@ import { AuthPage } from './pages/Auth';
 import { Onboarding } from './pages/Onboarding';
 import { Dashboard } from './pages/Dashboard';
 import { IssueDetail, IssuesPage } from './pages/Issues';
-import { CitizensPage, DarbarPage, DocumentsPage, EventsPage, KaryakartasPage, LedgerPage, OfficersPage, TasksPage } from './pages/Records';
+import { CitizensPage, DarbarPage, DocumentsPage, EventsPage, LedgerPage, OfficersPage, TasksPage } from './pages/Records';
+import { KaryakartasPage } from './pages/Karyakartas';
 import { AiPage } from './pages/Ai';
 import { TijoriPage } from './pages/Tijori';
 import { TeamPage } from './pages/Team';
@@ -14,6 +15,8 @@ import { ModuleRoute } from './pages/ModulePage';
 import { CitizenLinkPage, MessagesPage, PublicPortal, ReportsPage } from './pages/Outreach';
 import { lazy, Suspense, useEffect, type ComponentType } from 'react';
 import { MobileGate, StepupHost } from './components/Security';
+import { ViewerHost } from './components/Viewer';
+import { OfflineHost } from './components/Offline';
 
 // Bigger screens load when first opened, so the app starts fast on phones.
 const lazyPage = (load: () => Promise<{ default: ComponentType }>) => {
@@ -34,6 +37,8 @@ const RtiPage = lazyPage(() => import('./pages/Rti').then((m) => ({ default: m.R
 const GrsPage = lazyPage(() => import('./pages/Grs').then((m) => ({ default: m.GrsPage })));
 const FundsPage = lazyPage(() => import('./pages/Funds').then((m) => ({ default: m.FundsPage })));
 const SchemeGuidePage = lazyPage(() => import('./pages/Funds').then((m) => ({ default: m.SchemeGuidePage })));
+const SchemeFinderPage = lazyPage(() => import('./pages/SchemeFinder').then((m) => ({ default: m.SchemeFinderPage })));
+const RightsPage = lazyPage(() => import('./pages/Rights').then((m) => ({ default: m.RightsPage })));
 
 // Old links to "Development works" open the new Projects screen.
 function WorksRedirect() {
@@ -80,6 +85,8 @@ function Routed() {
         <Route path="grs" element={<GrsPage />} />
         <Route path="funds" element={<FundsPage />} />
         <Route path="scheme-guide" element={<SchemeGuidePage />} />
+        <Route path="scheme-finder" element={<SchemeFinderPage />} />
+        <Route path="rights" element={<RightsPage />} />
         <Route path="documents" element={<DocumentsPage />} />
         <Route path="letters" element={<LettersPage />} />
         <Route path="letters/:letterId" element={<LetterComposer />} />
@@ -112,6 +119,8 @@ export default function App() {
       <Toaster />
       <PrintHost />
       <StepupHost />
+      <ViewerHost />
+      <OfflineHost />
     </SessionProvider>
   );
 }

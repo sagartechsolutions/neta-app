@@ -4,7 +4,7 @@ import {
   ArrowLeftRight, Ban, Building2, CalendarDays, Car, ChartColumn, ChevronDown, ClipboardList, Contact, Flag, Gavel, Gift, HandHeart,
   HardHat, House, IndianRupee, Landmark, LayoutDashboard, ListChecks, Lock, LogOut, Mail, Menu as MenuIcon, MessageCircle, Newspaper,
   Plus, QrCode, ScanLine, Search, Settings, ShieldCheck, Signpost, Sparkles, Tent, Trophy, UserCheck, Users, UsersRound, Vote, Wallet,
-  Briefcase, FileStack, X, CornerDownLeft, ScrollText, BookOpenCheck, BadgeCheck,
+  Briefcase, FileStack, X, CornerDownLeft, ScrollText, BookOpenCheck, BadgeCheck, Lightbulb, Scale,
 } from 'lucide-react';
 import { api, fileUrl, type Role } from '../lib/api';
 import { OfficeContext, useSession } from '../lib/session';
@@ -14,6 +14,7 @@ import { applyTheme } from '../lib/theme';
 import { parseProfile } from '../lib/profile';
 import { Menu, MenuItem } from './ui';
 import { AssistantPanel } from './Assistant';
+import { VoiceAddHost } from './Voice';
 
 type Icon = ComponentType<{ size?: number; className?: string }>;
 type NavItem = { to: string; label: string; icon: Icon; roles?: Role[]; levels?: string[] };
@@ -33,6 +34,7 @@ const NAV: { group: string; items: NavItem[] }[] = [
     { to: 'events', label: 'Calendar & events', icon: CalendarDays },
   ] },
   { group: 'Projects & departments', items: [
+    { to: 'scheme-finder', label: 'Scheme finder', icon: Lightbulb },
     { to: 'projects', label: 'Projects', icon: HardHat },
     { to: 'departments', label: 'Departments', icon: Building2 },
     { to: 'funds', label: 'Funds', icon: Wallet, roles: ['leader', 'pa', 'staff', 'accountant'] },
@@ -60,7 +62,9 @@ const NAV: { group: string; items: NavItem[] }[] = [
     { to: 'tijori', label: 'Tijori', icon: Lock },
   ] },
   { group: 'Election', items: [] },
-  { group: 'Assembly & party', items: [] },
+  { group: 'Assembly & party', items: [
+    { to: 'rights', label: 'Rights & duties', icon: Scale },
+  ] },
   { group: 'Personal', items: [] },
   { group: 'Tools', items: [
     { to: 'reports', label: 'Reports', icon: ChartColumn, roles: ['leader', 'pa', 'staff'] },
@@ -299,6 +303,7 @@ export function Layout() {
         </div>
       </div>
       {assistant && <AssistantPanel key={assistant.task ?? "-"} task={assistant.task} onClose={() => setAssistant(false)} />}
+      <VoiceAddHost />
       {search && <SearchPalette base={base} onClose={() => setSearch(false)} nav={NAV.flatMap((g) => g.items.filter(visible))} t={t} />}
     </OfficeContext.Provider>
   );

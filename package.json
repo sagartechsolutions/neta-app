@@ -7,7 +7,9 @@
     "dev": "node scripts/copy-ocr.mjs && vite",
     "build": "node scripts/copy-ocr.mjs && tsc -b && vite build",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "check:library": "tsc -p tsconfig.library.json && node scripts/run-check-library.mjs",
+    "serve:test": "scripts/dev/serve.sh"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.17.0",

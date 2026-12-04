@@ -1,3 +1,9 @@
+import { MIGRATIONS_FILES } from './migrations/files';
+import { MIGRATIONS_OFFLINE } from './migrations/offline';
+import { MIGRATIONS_VOICE } from './migrations/voice';
+import { MIGRATIONS_PROFILES } from './migrations/profiles';
+import { MIGRATIONS_FINDER } from './migrations/finder';
+import { MIGRATIONS_LIBRARY } from './migrations/library';
 // Database migrations, applied automatically by the Worker on first request.
 // Append new entries; never edit an entry that has shipped.
 export const MIGRATIONS: { id: number; sql: string }[] = [
@@ -328,4 +334,37 @@ ALTER TABLE documents ADD COLUMN cancel_reason TEXT;
 CREATE INDEX documents_reg ON documents(office_id, reg_no)
 `,
   },
+  {
+    // Round 4: photo slots on records, profile pictures, karyakarta profiles, the ready library, and safe re-sending of offline entries.
+    id: 6,
+    sql: `
+ALTER TABLE attachments ADD COLUMN tag TEXT;
+CREATE INDEX attachments_tag ON attachments(office_id, resource, record_id, tag);
+ALTER TABLE users ADD COLUMN avatar TEXT;
+ALTER TABLE users ADD COLUMN prefs TEXT;
+ALTER TABLE karyakartas ADD COLUMN photo_key TEXT;
+ALTER TABLE karyakartas ADD COLUMN photo_name TEXT;
+ALTER TABLE karyakartas ADD COLUMN address TEXT;
+ALTER TABLE karyakartas ADD COLUMN email TEXT;
+ALTER TABLE karyakartas ADD COLUMN gender TEXT;
+ALTER TABLE karyakartas ADD COLUMN blood_group TEXT;
+ALTER TABLE karyakartas ADD COLUMN occupation TEXT;
+ALTER TABLE karyakartas ADD COLUMN wing TEXT;
+ALTER TABLE karyakartas ADD COLUMN joined_on TEXT;
+ALTER TABLE karyakartas ADD COLUMN active INTEGER DEFAULT 1;
+CREATE TABLE library_items (
+  id TEXT PRIMARY KEY, kind TEXT NOT NULL, data TEXT NOT NULL, active INTEGER NOT NULL DEFAULT 1,
+  created_by TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now')), updated_at TEXT
+);
+CREATE INDEX library_items_kind ON library_items(kind, active);
+CREATE TABLE idempotency (
+  key TEXT PRIMARY KEY, office_id TEXT, user_id TEXT NOT NULL, status INTEGER NOT NULL, response TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX idempotency_created ON idempotency(created_at)
+`,
+  },
+  // Later migrations live in ./migrations/<feature>.ts, one reserved id per feature, so two features never clash:
+  // 7 files and photos, 8 offline and install, 9 voice, 10 parties and profiles, 11 scheme finder, 12 library.
+  ...MIGRATIONS_FILES, ...MIGRATIONS_OFFLINE, ...MIGRATIONS_VOICE, ...MIGRATIONS_PROFILES, ...MIGRATIONS_FINDER, ...MIGRATIONS_LIBRARY,
 ];

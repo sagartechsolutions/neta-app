@@ -63,6 +63,8 @@ const dict: Record<string, { mr: string; hi: string }> = {
   'Tasks & reminders': { mr: 'कामे व स्मरण', hi: 'कार्य व रिमाइंडर' },
   'Scan papers': { mr: 'कागद स्कॅन करा', hi: 'कागज़ स्कैन करें' },
   'Scheme guide': { mr: 'योजना माहिती', hi: 'योजना जानकारी' },
+  'Scheme finder': { mr: 'कोणत्या योजनेतून काम?', hi: 'किस योजना से काम?' },
+  'Rights & duties': { mr: 'अधिकार व कर्तव्ये', hi: 'अधिकार व कर्तव्य' },
 };
 
 export function t(lang: string, s: string): string {

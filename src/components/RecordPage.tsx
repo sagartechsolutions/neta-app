@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Download, FileUp, Pencil, Plus, Printer, Search, SlidersHorizontal, Trash2, X } from 'lucide-react';
-import { api, fmtDate, fmtDateTime, inr, label, type Row, type Role } from '../lib/api';
+import { api, CHANGED_EVENT, fmtDate, fmtDateTime, inr, label, uploadFile, type Row, type Role } from '../lib/api';
 import { useOffice, useSession } from '../lib/session';
 import { useBrand } from '../lib/brand';
 import { downloadText, parseCsv, toCsv, todayIso } from '../lib/format';
@@ -143,6 +143,12 @@ export function RecordPage(p: RecordPageProps) {
     const h = setTimeout(() => load(), q ? 250 : 0);
     return () => clearTimeout(h);
   }, [load, q, p.reloadKey]);
+  // Other parts of the app (voice entry, upload after reconnect) announce saved records with notifyChanged(); reload when it is ours.
+  useEffect(() => {
+    const h = (e: Event) => { if ((e as CustomEvent<{ resource?: string }>).detail?.resource === p.resource) load(); };
+    window.addEventListener(CHANGED_EVENT, h);
+    return () => window.removeEventListener(CHANGED_EVENT, h);
+  }, [load, p.resource]);
 
   // Deep links: ?new=1 opens the add form, ?open=<id> opens a record.
   useEffect(() => {
@@ -411,9 +417,7 @@ export function RecordForm({ resource, title, fields, row, canDelete, onClose, o
         payload[f.key] = v === '' ? null : v;
       }
       if (file) {
-        const fd = new FormData();
-        fd.append('file', file);
-        const up = await api.post<{ file_key: string; file_name: string }>(`${base}/files`, fd);
+        const up = await uploadFile(base, file);
         payload.file_key = up.file_key;
         payload.file_name = up.file_name;
       }

@@ -1,5 +1,6 @@
 import Anthropic from '@anthropic-ai/sdk';
-import { type Env, b64 } from './lib';
+import { type Env, b64, newId } from './lib';
+import { type C, HttpError } from './http';
 
 // AI is optional everywhere in the app: letters, greetings and text reading work without it.
 // It is used only when a user presses an AI button, and each office has a daily limit.
@@ -28,7 +29,7 @@ const TASKS: Record<AiTask, string> = {
 function systemPrompt(task: AiTask, lang: string, office: Record<string, string>) {
   return [
     'You are the office assistant inside a private office-management app used by an Indian elected representative and their staff.',
-    `Office: ${office.name ?? ''}. Leader: ${office.leader_name ?? ''} (${(office.level ?? '').replace(/_/g, ' ')}), ${[office.constituency, office.district, office.state].filter(Boolean).join(', ')}.${office.party ? ' Party: ' + office.party + '.' : ''}`,
+    officeLine(office),
     `Task: ${TASKS[task]}`,
     task === 'fix_ocr' || task === 'improve'
       ? 'Keep the output in the same language as the input text.'
@@ -41,15 +42,39 @@ function systemPrompt(task: AiTask, lang: string, office: Record<string, string>
 export type Turn = { role: 'user' | 'assistant'; content: string };
 
 export async function runAi(env: Env, task: AiTask, input: string, lang: string, office: Record<string, string>, history: Turn[] = []): Promise<string> {
-  const system = systemPrompt(task, lang, office);
-  const messages: Turn[] = [...history, { role: 'user', content: input }];
+  return complete(env, systemPrompt(task, lang, office), [...history, { role: 'user', content: input }]);
+}
 
+/** Each office can make this many AI requests in 24 hours. */
+export const AI_DAILY_LIMIT = 100;
+
+/** Throws when the office has used its AI requests for the day. Returns how many are used. Call before any AI work. */
+export async function checkAiQuota(c: C): Promise<number> {
+  const since = new Date(Date.now() - 864e5).toISOString().replace('T', ' ').slice(0, 19);
+  const used = await c.env.DB.prepare('SELECT COUNT(*) n FROM ai_requests WHERE office_id = ? AND created_at > ?').bind(c.get('office').id, since).first<{ n: number }>();
+  if ((used?.n ?? 0) >= AI_DAILY_LIMIT) throw new HttpError(429, 'Daily AI limit reached for this office. Try again tomorrow.');
+  return used?.n ?? 0;
+}
+
+/** Records one AI request against the office. `used` is what checkAiQuota returned. Returns how many are left today. */
+export async function logAiUse(c: C, kind: string, used: number): Promise<number> {
+  await c.env.DB.prepare('INSERT INTO ai_requests (id, office_id, user_id, kind) VALUES (?, ?, ?, ?)').bind(newId(), c.get('office').id, c.get('user').id, kind.slice(0, 40)).run();
+  return AI_DAILY_LIMIT - used - 1;
+}
+
+/** The office line every prompt starts with. */
+export function officeLine(office: Record<string, string>) {
+  return `Office: ${office.name ?? ''}. Leader: ${office.leader_name ?? ''} (${(office.level ?? '').replace(/_/g, ' ')}), ${[office.constituency, office.district, office.state].filter(Boolean).join(', ')}.${office.party ? ' Party: ' + office.party + '.' : ''}`;
+}
+
+/** One AI answer for a system prompt and a short conversation. Used by every AI feature. Plain text out. */
+export async function complete(env: Env, system: string, messages: Turn[], opts: { maxTokens?: number } = {}): Promise<string> {
   if (env.ANTHROPIC_API_KEY) {
     const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });
     try {
       const res = await client.beta.messages.create({
         model: 'claude-opus-5-5',
-        max_tokens: 16000,
+        max_tokens: opts.maxTokens ?? 16000,
         betas: ['server-side-fallback-2026-07-01'],
         fallbacks: 'default',
         output_config: { effort: 'low' },
@@ -72,7 +97,7 @@ export async function runAi(env: Env, task: AiTask, input: string, lang: string,
   if (!env.AI) throw new Error('AI is not configured yet.');
   const out = (await env.AI.run('@cf/meta/llama-3.3-70b-instruct-fp8-fast' as keyof AiModels, {
     messages: [{ role: 'system', content: system }, ...messages],
-    max_tokens: 2500,
+    max_tokens: Math.min(opts.maxTokens ?? 2500, 2500),
   } as never)) as { response?: string };
   return (out.response ?? '').trim();
 }

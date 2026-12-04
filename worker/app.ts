@@ -5,17 +5,20 @@ import {
   ensureSchema, hashPassword, timingSafeEqual, randomToken, sha256, newId, joinCode,
 } from './lib';
 import { RESOURCES } from './resources';
-import { runAi, runVisionOcr, AI_TASKS, type AiTask, type Turn } from './ai';
+import { runAi, runVisionOcr, checkAiQuota, logAiUse, AI_TASKS, type AiTask, type Turn } from './ai';
 import { type C, type Vars, HttpError, bad, body, str, need, needStepup, istToday, logActivity, nextNumber, sqlNow } from './http';
 import { smsMode, otpChannels, sendOtp, checkOtp, phone10, validMobile } from './otp';
 import { registerAdmin, isAdminEmail } from './admin';
 import { registerProjects } from './projects';
 import { registerExtra, issueNumber } from './extra';
+import { registerFinder } from './finder';
+import { registerLibrary } from './library';
+import { registerVoice } from './voice';
+import { idempotency } from './offline';
 
 const SESSION_DAYS = 30;
 const COOKIE = 'neta_sid';
 const LEVELS = ['sarpanch', 'gram_panchayat_member', 'panchayat_samiti', 'zilla_parishad', 'corporator', 'mayor', 'mla', 'mlc', 'mp', 'minister', 'party_office_bearer', 'other'];
-const AI_DAILY_LIMIT = 100;
 const CATEGORY_SET = new Set(['water', 'roads', 'electricity', 'drainage_sanitation', 'health_medical_aid', 'education_admission', 'land_revenue', 'police', 'certificates_documents', 'pension_schemes', 'housing', 'agriculture', 'employment', 'personal_help', 'other']);
 
 const app = new Hono<{ Bindings: Env; Variables: Vars }>().basePath('/api');
@@ -282,6 +285,8 @@ app.use('/o/:officeId/*', async (c, next) => {
   c.set('office', { id: officeId!, role: m.role });
   await next();
 });
+// Entries saved offline are sent again when the network returns; this makes a repeated request safe.
+app.use('/o/:officeId/*', idempotency);
 
 app.get('/o/:officeId/info', async (c) => {
   const o = await c.env.DB.prepare('SELECT * FROM offices WHERE id = ?').bind(c.get('office').id).first<Record<string, unknown>>();
@@ -510,9 +515,7 @@ app.post('/o/:officeId/ai', async (c) => {
   const input = str(b.input, 12000);
   if (!input) throw bad('Please type what you need');
   const id = c.get('office').id;
-  const since = new Date(Date.now() - 864e5).toISOString().replace('T', ' ').slice(0, 19);
-  const used = await c.env.DB.prepare('SELECT COUNT(*) n FROM ai_requests WHERE office_id = ? AND created_at > ?').bind(id, since).first<{ n: number }>();
-  if ((used?.n ?? 0) >= AI_DAILY_LIMIT) throw new HttpError(429, 'Daily AI limit reached for this office. Try again tomorrow.');
+  const used = await checkAiQuota(c);
   const office = await c.env.DB.prepare('SELECT name, leader_name, level, state, district, constituency, party FROM offices WHERE id = ?').bind(id).first<Record<string, string>>();
   const lang = ['en', 'mr', 'hi'].includes(String(b.lang)) ? String(b.lang) : 'mr';
   // A short conversation for follow-up questions in the assistant panel: last 8 turns, must start with the user.
@@ -521,23 +524,18 @@ app.post('/o/:officeId/ai', async (c) => {
     .filter((h: Turn) => h.content);
   while (history.length && history[0].role !== 'user') history.shift();
   const text = await runAi(c.env, task, input, lang, office ?? {}, history);
-  await c.env.DB.prepare('INSERT INTO ai_requests (id, office_id, user_id, kind) VALUES (?, ?, ?, ?)').bind(newId(), id, c.get('user').id, task).run();
-  return c.json({ text, left: AI_DAILY_LIMIT - (used?.n ?? 0) - 1 });
+  return c.json({ text, left: await logAiUse(c, task, used) });
 });
 
 // AI reading of a photo, only when the free on-device reading was not good enough. Counts against the daily limit.
 app.post('/o/:officeId/ai/ocr', async (c) => {
-  const id = c.get('office').id;
-  const since = new Date(Date.now() - 864e5).toISOString().replace('T', ' ').slice(0, 19);
-  const used = await c.env.DB.prepare('SELECT COUNT(*) n FROM ai_requests WHERE office_id = ? AND created_at > ?').bind(id, since).first<{ n: number }>();
-  if ((used?.n ?? 0) >= AI_DAILY_LIMIT) throw new HttpError(429, 'Daily AI limit reached for this office. Try again tomorrow.');
+  const used = await checkAiQuota(c);
   const form = await c.req.formData();
   const file = form.get('image');
   if (!(file instanceof File)) throw bad('No image');
   if (file.size > 4 * 1024 * 1024) throw bad('Image is too large for AI reading (max 4 MB). Crop it first.');
   const text = await runVisionOcr(c.env, new Uint8Array(await file.arrayBuffer()), file.type || 'image/jpeg', String(form.get('lang') || 'mr'));
-  await c.env.DB.prepare('INSERT INTO ai_requests (id, office_id, user_id, kind) VALUES (?, ?, ?, ?)').bind(newId(), id, c.get('user').id, 'ocr').run();
-  return c.json({ text, left: AI_DAILY_LIMIT - (used?.n ?? 0) - 1 });
+  return c.json({ text, left: await logAiUse(c, 'ocr', used) });
 });
 
 // ---------- Tijori (private, encrypted in the browser) ----------
@@ -798,6 +796,9 @@ function financialYear(date: string) {
 registerAdmin(app);
 registerExtra(app);
 registerProjects(app);
+registerFinder(app);
+registerLibrary(app);
+registerVoice(app);
 
 app.notFound((c) => c.json({ error: 'Not found' }, 404));
 

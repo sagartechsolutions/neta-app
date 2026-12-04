@@ -173,7 +173,7 @@ export function ScanPage() {
     setBusy('Saving…');
     try {
       const { blob, name } = await fileBlob();
-      const up = await uploadFile(base, blob, name);
+      const up = await uploadFile(base, blob, name, { keep: true });
       const r = await api.post<{ id: string }>(`${base}/r/documents`, {
         ...meta, status: meta.direction === 'inward' ? 'open' : 'closed', ocr_text: text || null, file_key: up.file_key, file_name: up.file_name,
         due_date: meta.due_date || null, department: meta.department || null, project_id: project || null,
@@ -188,7 +188,7 @@ export function ScanPage() {
     setBusy('Saving to GR library…');
     try {
       const { blob, name } = await fileBlob();
-      const up = await uploadFile(base, blob, name);
+      const up = await uploadFile(base, blob, name, { keep: true });
       const r = await api.post<{ id: string }>(`${base}/r/grs`, {
         subject: meta.subject, gr_no: meta.ref_no || null, gr_date: meta.doc_date || null, department: meta.department || null,
         doc_type: /परिपत्रक|circular/i.test(text) ? 'circular' : 'gr', valid: 'in_force', ocr_text: text || null, file_key: up.file_key, file_name: up.file_name,
@@ -204,7 +204,7 @@ export function ScanPage() {
     setBusy('Attaching…');
     try {
       const { blob, name } = await fileBlob();
-      const up = await uploadFile(base, blob, name);
+      const up = await uploadFile(base, blob, name, { keep: true });
       await api.post(`${base}/attachments`, { resource, record_id: recordId, file_key: up.file_key, file_name: up.file_name, mime: blob.type, size: blob.size, kind: 'scan', ocr_text: text || null, caption: meta.subject || null });
       toast('Scan attached');
       const back = sp.get('return');
@@ -227,7 +227,7 @@ export function ScanPage() {
       const r = await api.post<{ id: string }>(`${base}/r/issues`, { title: (meta.subject || guessSubject(text) || 'Request received by letter').slice(0, 140), description: text, source: 'letter', category: 'other', priority: 'normal', status: 'new', citizen_name: meta.from_to || null });
       if (pages.length) {
         const { blob, name } = await fileBlob();
-        const up = await uploadFile(base, blob, name);
+        const up = await uploadFile(base, blob, name, { keep: true });
         await api.post(`${base}/attachments`, { resource: 'issues', record_id: r.id, file_key: up.file_key, file_name: up.file_name, mime: blob.type, size: blob.size, kind: 'scan', ocr_text: text || null });
       }
       nav(`${base}/issues/${r.id}`);

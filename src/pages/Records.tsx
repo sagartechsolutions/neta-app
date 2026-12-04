@@ -2,10 +2,11 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeftRight, Ban, Briefcase, CalendarDays, Check, ChevronLeft, ChevronRight, Contact, DoorOpen, Flag, HardHat, IndianRupee, List, ListChecks, Loader2,
-  Cake, Printer, ScanLine, ScanText, UserCheck, UserPlus, UsersRound, X,
+  Cake, Printer, ScanLine, ScanText, UserPlus, UsersRound, X,
 } from 'lucide-react';
 import { RecordPage, greetMsgs, type Field } from '../components/RecordPage';
 import { WaQuick } from '../components/WhatsApp';
+import { VoiceAddButton } from '../components/Voice';
 import { Chip, Segmented, Spinner, Stat, Tabs, printContent, toast } from '../components/ui';
 import { api, fileUrl, fmtDate, fmtDateTime, inr, label, today, type Row } from '../lib/api';
 import { useOffice, useSession } from '../lib/session';
@@ -377,7 +378,7 @@ export function TasksPage() {
       resource="tasks" title={t('Tasks & reminders')} singular="Task" icon={<ListChecks size={22} />}
       subtitle="The office to-do list and every follow-up reminder set on projects, RTI and papers. Assign work and set a due date."
       query={query}
-      extraActions={<Segmented value={who} onChange={setWho} items={[{ k: 'all', l: 'All' }, { k: 'mine', l: 'Mine' }]} />}
+      extraActions={<><VoiceAddButton kind="task" /><Segmented value={who} onChange={setWho} items={[{ k: 'all', l: 'All' }, { k: 'mine', l: 'Mine' }]} /></>}
       filters={[{ key: 'done', label: 'Status', options: ['0', '1'], labels: { '0': 'Pending', '1': 'Done' } }, { key: 'priority', label: 'Priority', options: ['low', 'normal', 'high', 'urgent'] }]}
       fields={[
         { key: 'title', label: 'Task', required: true, full: true },
@@ -435,7 +436,7 @@ export function EventsPage() {
           subtitle="Meetings, programmes and social obligations: weddings, funerals, festivals. Keep a note of gifts given."
           canWrite={['leader', 'pa', 'staff']}
           query={range === 'upcoming' ? { from: today() } : { to: today() }}
-          extraActions={<Segmented value={range} onChange={setRange} items={[{ k: 'upcoming', l: 'Upcoming' }, { k: 'past', l: 'Past' }]} />}
+          extraActions={<><VoiceAddButton kind="event" /><Segmented value={range} onChange={setRange} items={[{ k: 'upcoming', l: 'Upcoming' }, { k: 'past', l: 'Past' }]} /></>}
           filters={[{ key: 'kind', label: 'Type', options: EVENT_KINDS }]}
           fields={fields}
           whatsapp={(r, sign) => {
@@ -531,35 +532,6 @@ function MonthCalendar({ onAdd }: { onAdd: () => void }) {
         </div>
       )}
     </div>
-  );
-}
-
-// ---------- Karyakartas ----------
-export function KaryakartasPage() {
-  const { t } = useSession();
-  return (
-    <RecordPage
-      resource="karyakartas" title={t('Karyakartas')} singular="Karyakarta" icon={<UserCheck size={22} />}
-      subtitle="Your worker network by village and booth."
-      canWrite={['leader', 'pa', 'staff']}
-      importable
-      fields={[
-        { key: 'name', label: 'Name', required: true },
-        { key: 'phone', label: 'Mobile', type: 'tel' },
-        { key: 'village_ward', label: 'Village / ward' },
-        { key: 'booth_no', label: 'Booth no.' },
-        { key: 'position', label: 'Responsibility', suggest: ['Booth pramukh', 'Panna pramukh', 'Shakha pramukh', 'Youth wing', 'Mahila wing', 'Village president', 'Social media'] },
-        { key: 'dob', label: 'Date of birth', type: 'date' },
-        { key: 'notes', label: 'Notes', type: 'textarea' },
-      ]}
-      columns={[
-        { key: 'name', label: 'Name', className: 'font-medium' },
-        { key: 'phone', label: 'Mobile', render: PHONE, text: (r) => String(r.phone ?? '') },
-        { key: 'village_ward', label: 'Village / ward' },
-        { key: 'booth_no', label: 'Booth' },
-        { key: 'position', label: 'Responsibility' },
-      ]}
-    />
   );
 }
 
