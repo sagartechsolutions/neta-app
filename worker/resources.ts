@@ -132,11 +132,12 @@ export const RESOURCES: Record<string, ResourceDef> = {
   },
   documents: {
     table: 'documents',
-    fields: ['direction', 'ref_no', 'doc_date', 'subject', 'from_to', 'category', 'status', 'due_date', 'notes', 'ocr_text', 'file_key', 'file_name', 'project_id', 'department'],
+    fields: ['direction', 'ref_no', 'doc_date', 'subject', 'from_to', 'category', 'status', 'due_date', 'notes', 'ocr_text', 'file_key', 'file_name', 'project_id', 'department', 'cancel_reason'],
     required: ['subject'],
-    read: ['leader', 'pa', 'staff', 'accountant'], write: ['leader', 'pa', 'staff'], remove: SENIOR,
+    // Register entries are never deleted (they carry inward/outward numbers); a wrong entry is marked cancelled.
+    read: ['leader', 'pa', 'staff', 'accountant'], write: ['leader', 'pa', 'staff'], remove: [],
     order: 'doc_date DESC, created_at DESC',
-    search: ['subject', 'from_to', 'ref_no', 'ocr_text', 'notes'],
+    search: ['subject', 'from_to', 'ref_no', 'reg_no', 'ocr_text', 'notes'],
     filters: ['direction', 'status', 'category', 'project_id', 'department'],
     dateCol: 'doc_date',
     titleCol: 'subject',
@@ -145,7 +146,8 @@ export const RESOURCES: Record<string, ResourceDef> = {
     table: 'letters',
     fields: ['lang', 'addressed_to', 'subject', 'body', 'status', 'template_id', 'letter_date', 'data', 'issue_id', 'project_id', 'department', 'followup_date'],
     required: ['subject', 'body'],
-    read: ['leader', 'pa', 'staff'], write: ['leader', 'pa', 'staff'], remove: SENIOR,
+    // Letters are never deleted by the office (only cancelled with a reason). The platform admin can delete one on request.
+    read: ['leader', 'pa', 'staff'], write: ['leader', 'pa', 'staff'], remove: [],
     order: 'COALESCE(updated_at, created_at) DESC',
     search: ['subject', 'addressed_to', 'ref_no', 'body'],
     filters: ['status', 'lang', 'template_id', 'issue_id', 'project_id', 'department'],

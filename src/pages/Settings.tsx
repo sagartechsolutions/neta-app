@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Activity, Building2, Check, ImagePlus, Loader2, Palette, Settings as SettingsIcon, Trash2, UserRound } from 'lucide-react';
+import { Activity, Building2, Check, FileSignature, Hash, ImagePlus, KeyRound, Loader2, Palette, PanelLeft, Settings as SettingsIcon, ShieldCheck, Smartphone, Trash2, UserRound } from 'lucide-react';
 import { api, fmtDateTime, label, uploadFile, type Row } from '../lib/api';
 import { useOffice, useSession } from '../lib/session';
 import { useBrand } from '../lib/brand';
@@ -12,17 +12,22 @@ import { ErrorNote, Note, PageHeader, Segmented, Spinner, Tabs, toast } from '..
 import { Letterhead } from '../letters/Sheet';
 import { Scaled, LANGS } from '../letters/Composer';
 import { formatOutwardPreview } from './settingsUtil';
+import { MobileWithCode } from '../components/Security';
 
-type Tab = 'letterhead' | 'office' | 'me' | 'activity';
+type Tab = 'theme' | 'letterhead' | 'numbers' | 'office' | 'me' | 'activity';
 
 export function SettingsPage() {
   const { can } = useOffice();
   const { t } = useSession();
   const [sp, setSp] = useSearchParams();
-  const tab = (sp.get('tab') as Tab) || (can(['leader', 'pa']) ? 'letterhead' : 'me');
+  const tab = (sp.get('tab') as Tab) || (can(['leader', 'pa']) ? 'theme' : 'me');
   const setTab = (k: Tab) => { sp.set('tab', k); setSp(sp, { replace: true }); };
   const items: { k: Tab; l: React.ReactNode }[] = [
-    ...(can(['leader', 'pa']) ? [{ k: 'letterhead' as Tab, l: <><Palette size={15} /> Letterhead & look</> }] : []),
+    ...(can(['leader', 'pa']) ? [
+      { k: 'theme' as Tab, l: <><Palette size={15} /> Theme & colours</> },
+      { k: 'letterhead' as Tab, l: <><FileSignature size={15} /> Letterhead</> },
+      { k: 'numbers' as Tab, l: <><Hash size={15} /> Inward / outward numbers</> },
+    ] : []),
     { k: 'office', l: <><Building2 size={15} /> Office details</> },
     { k: 'me', l: <><UserRound size={15} /> My profile</> },
     ...(can(['leader', 'pa']) ? [{ k: 'activity' as Tab, l: <><Activity size={15} /> Activity log</> }] : []),
@@ -31,7 +36,9 @@ export function SettingsPage() {
     <div>
       <PageHeader icon={<SettingsIcon size={22} />} title={t('Settings')} />
       <Tabs value={tab} onChange={setTab} items={items} />
+      {tab === 'theme' && can(['leader', 'pa']) && <ThemeSettings />}
       {tab === 'letterhead' && can(['leader', 'pa']) && <LetterheadSettings />}
+      {tab === 'numbers' && can(['leader', 'pa']) && <NumberSettings />}
       {tab === 'office' && <OfficeSettings />}
       {tab === 'me' && <MySettings />}
       {tab === 'activity' && <ActivityLog />}
@@ -76,16 +83,8 @@ function LetterheadSettings() {
   return (
     <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
       <div className="space-y-5">
+        <div className="flex items-start gap-2 rounded-xl border border-sky-200 bg-sky-50 px-3 py-2.5 text-xs text-sky-900"><ShieldCheck size={15} className="mt-px shrink-0" /> To protect the letterhead, signature and stamp, saving asks you to confirm it is you (SMS code, or your password until SMS is set up).</div>
         <div className="card space-y-4 p-5">
-          <h3 className="font-semibold">Colour</h3>
-          <div className="flex flex-wrap gap-2">
-            {Object.entries(PALETTES).map(([k, v]) => (
-              <button key={k} onClick={() => setP({ ...p, theme: k })} title={v.name}
-                className={`flex h-10 items-center gap-2 rounded-lg border px-2.5 text-sm ${(p.theme ?? 'teal') === k ? 'border-slate-900 ring-2 ring-slate-900/10' : 'border-slate-200 hover:border-slate-400'}`}>
-                <span className="h-5 w-5 rounded-full" style={{ background: v.c[600] }} />{v.name}
-              </button>
-            ))}
-          </div>
           <div>
             <h3 className="mb-2 font-semibold">Letterhead style</h3>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -153,14 +152,9 @@ function LetterheadSettings() {
             </div>
           </div>
           <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={!!p.dev_digits} onChange={(e) => setP({ ...p, dev_digits: e.target.checked })} /> Use Devanagari digits (०१२३) in Marathi and Hindi dates</label>
-          <div>
-            <label className="label">Outward number format</label>
-            <input className="input font-mono" value={p.outward_format ?? '{n}/{yyyy}'} onChange={(e) => setP({ ...p, outward_format: e.target.value })} />
-            <p className="mt-1 text-xs text-slate-500">
-              Use {'{n}'} for the running number, {'{yyyy}'} year, {'{yy}'} short year, {'{fy}'} financial year, {'{mm}'} month. Example: <span className="font-mono">{formatOutwardPreview(p.outward_format)}</span>.
-              Numbering restarts every year (or financial year when {'{fy}'} is used).
-            </p>
-          </div>
+          <label className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-1" checked={p.print_letterhead !== false} onChange={(e) => setP({ ...p, print_letterhead: e.target.checked })} />
+            <span>Print the letterhead on new letters<span className="block text-xs text-slate-500">Untick if the office prints on pre-printed letterhead paper. It can still be changed on each letter. Lists, reports and scheme sheets never use the letterhead.</span></span></label>
+          <p className="text-xs text-slate-500">Outward and inward number formats are under <b>Inward / outward numbers</b>.</p>
         </div>
       </div>
 
@@ -259,7 +253,8 @@ function OfficeSettings() {
   useEffect(() => { api.get<{ office: Row }>(`${base}/info`).then((r) => setO(r.office)).catch((e) => setError(e.message)); }, [base]);
   async function saveOffice(e: React.FormEvent) {
     e.preventDefault();
-    try { await api.patch(`${base}/info`, o); await refresh(); toast('Office details saved'); } catch (err) { setError((err as Error).message); }
+    const keys = ['name', 'leader_name', 'level', 'state', 'district', 'constituency', 'party', 'phone'];
+    try { await api.patch(`${base}/info`, Object.fromEntries(keys.map((k) => [k, o?.[k] ?? null]))); await refresh(); toast('Office details saved'); } catch (err) { setError((err as Error).message); }
   }
   if (!o) return error ? <ErrorNote error={error} /> : <Spinner />;
   const lead = can(['leader']);
@@ -294,18 +289,173 @@ function OfficeSettings() {
 
 function MySettings() {
   const { me, refresh } = useSession();
-  const [p, setP] = useState({ full_name: me?.user?.full_name ?? '', phone: me?.user?.phone ?? '' });
-  async function saveMe(e: React.FormEvent) {
-    e.preventDefault();
-    try { await api.patch('/me', p); await refresh(); toast('Profile saved'); } catch (err) { toast((err as Error).message, 'error'); }
+  const sms = !!me?.sms;
+  const [name, setName] = useState(me?.user?.full_name ?? '');
+  const [phone, setPhone] = useState('');
+  const [code, setCode] = useState('');
+  const [sent, setSent] = useState<{ otp_id: string; test_code?: string } | null>(null);
+  const [changing, setChanging] = useState(false);
+  const [pw, setPw] = useState({ a: '', b: '' });
+  const [busy, setBusy] = useState<string | null>(null);
+  async function run(k: string, fn: () => Promise<unknown>, ok: string) {
+    setBusy(k);
+    try { await fn(); await refresh(); toast(ok); return true; } catch (err) { toast((err as Error).message, 'error'); return false; } finally { setBusy(null); }
+  }
+  const u = me?.user;
+  return (
+    <div className="grid max-w-4xl gap-4 lg:grid-cols-2">
+      <div className="flex items-start gap-2 rounded-xl border border-sky-200 bg-sky-50 px-3 py-2.5 text-xs text-sky-900 lg:col-span-2"><ShieldCheck size={15} className="mt-px shrink-0" /> Changing your name, mobile number or password asks you to confirm it is you{sms ? ' with an SMS code' : ' with your password'}.</div>
+      <form className="card space-y-3 p-5" onSubmit={(e) => { e.preventDefault(); run('name', () => api.patch('/me', { full_name: name }), 'Name saved'); }}>
+        <h3 className="flex items-center gap-2 font-semibold"><UserRound size={17} className="text-brand-600" /> Profile</h3>
+        <div><label className="label">Full name</label><input className="input" value={name} onChange={(e) => setName(e.target.value)} /></div>
+        <div className="text-xs text-slate-500">Email: <b className="text-slate-700">{u?.email}</b></div>
+        <button className="btn-primary" disabled={busy === 'name' || !name.trim() || name === u?.full_name}>Save name</button>
+      </form>
+      <div className="card space-y-3 p-5">
+        <h3 className="flex items-center gap-2 font-semibold"><Smartphone size={17} className="text-emerald-600" /> Mobile number</h3>
+        <div className="flex items-center gap-2 text-sm">
+          <span className="font-mono text-base text-slate-900">+91 {u?.phone}</span>
+          {u?.phone_verified ? <span className="chip bg-emerald-100 text-emerald-800">Verified</span> : <span className="chip bg-amber-100 text-amber-800">{sms ? 'Not verified' : 'Saved'}</span>}
+        </div>
+        {!changing ? (
+          <button className="btn-outline btn-sm" onClick={() => setChanging(true)}>{u?.phone_verified || !sms ? 'Change number' : 'Verify or change number'}</button>
+        ) : (
+          <form className="space-y-2" onSubmit={async (e) => { e.preventDefault(); if (await run('phone', () => api.post('/me/phone', { phone, otp_id: sent?.otp_id, code }), 'Mobile number saved')) { setChanging(false); setSent(null); setCode(''); setPhone(''); } }}>
+            <MobileWithCode phone={phone} setPhone={setPhone} code={code} setCode={setCode} sms={sms} sent={sent}
+              send={async () => { const r = await api.post<{ otp_id: string; test_code?: string }>('/me/otp', { purpose: 'phone', phone }); setSent(r); return r; }} />
+            <div className="flex gap-2"><button className="btn-primary btn-sm" disabled={busy === 'phone' || !/^[6-9]\d{9}$/.test(phone) || (sms && (!sent || code.length < 4))}>Save number</button><button type="button" className="btn-ghost btn-sm" onClick={() => setChanging(false)}>Cancel</button></div>
+          </form>
+        )}
+      </div>
+      <form className="card space-y-3 p-5" onSubmit={async (e) => { e.preventDefault(); if (pw.a !== pw.b) { toast('The two passwords do not match', 'error'); return; } if (await run('pw', () => api.post('/me/password', { new_password: pw.a }), 'Password changed. Other devices were logged out.')) setPw({ a: '', b: '' }); }}>
+        <h3 className="flex items-center gap-2 font-semibold"><KeyRound size={17} className="text-violet-600" /> Password</h3>
+        <div><label className="label">New password</label><input className="input" type="password" autoComplete="new-password" minLength={8} value={pw.a} onChange={(e) => setPw({ ...pw, a: e.target.value })} /></div>
+        <div><label className="label">Type it again</label><input className="input" type="password" autoComplete="new-password" minLength={8} value={pw.b} onChange={(e) => setPw({ ...pw, b: e.target.value })} /></div>
+        <button className="btn-primary" disabled={busy === 'pw' || pw.a.length < 8}>Change password</button>
+      </form>
+    </div>
+  );
+}
+
+/** Office colour and menu style. Changes show at once; nothing here needs a confirmation. */
+function ThemeSettings() {
+  const { base } = useOffice();
+  const { refresh } = useSession();
+  const { profile: saved } = useBrand();
+  const [theme, setTheme] = useState(saved.theme ?? 'teal');
+  const [sidebar, setSidebar] = useState<'brand' | 'light'>(saved.sidebar ?? 'brand');
+  const [busy, setBusy] = useState(false);
+  useEffect(() => { applyTheme(theme); return () => applyTheme(saved.theme); }, [theme, saved.theme]);
+  const dirty = theme !== (saved.theme ?? 'teal') || sidebar !== (saved.sidebar ?? 'brand');
+  async function save() {
+    setBusy(true);
+    try { await api.patch(`${base}/info`, { profile: { ...saved, theme, sidebar } }); await refresh(); toast('Theme saved for the whole office'); } catch (e) { toast((e as Error).message, 'error'); } finally { setBusy(false); }
   }
   return (
-    <form onSubmit={saveMe} className="card max-w-lg space-y-3 p-5">
-      <div><label className="label">Name</label><input className="input" value={p.full_name} onChange={(e) => setP({ ...p, full_name: e.target.value })} /></div>
-      <div><label className="label">Mobile</label><input className="input" value={p.phone} onChange={(e) => setP({ ...p, phone: e.target.value })} /></div>
-      <div className="text-xs text-slate-500">Email: {me?.user?.email}</div>
-      <button className="btn-primary">Save profile</button>
-    </form>
+    <div className="space-y-5">
+      <div className="card p-5">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <div><h3 className="font-semibold">Office colour</h3><p className="text-sm text-slate-500">Used across the app and on the letterhead. Many leaders pick their party or personal colour.</p></div>
+          <button className="btn-primary" onClick={save} disabled={busy || !dirty}>{busy ? <Loader2 size={16} className="animate-spin" /> : <Check size={16} />} {dirty ? 'Save theme' : 'Saved'}</button>
+        </div>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+          {Object.entries(PALETTES).map(([k, v]) => (
+            <button key={k} onClick={() => setTheme(k)} className={`overflow-hidden rounded-2xl border text-left transition ${theme === k ? 'border-transparent ring-2 ring-slate-900 ring-offset-2' : 'border-slate-200 hover:-translate-y-0.5 hover:shadow-md'}`}>
+              <div className="relative h-16" style={{ background: `radial-gradient(8rem 5rem at 110% 120%, ${v.accent}, transparent 70%), linear-gradient(135deg, ${v.c[500]}, ${v.c[800]})` }}>
+                {theme === k && <span className="absolute right-2 top-2 flex h-6 w-6 items-center justify-center rounded-full bg-white text-slate-900 shadow"><Check size={14} /></span>}
+              </div>
+              <div className="px-3 py-2"><div className="text-sm font-semibold text-slate-900">{v.name}</div><div className="text-[11px] text-slate-500">{v.hint}</div></div>
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="card p-5">
+        <h3 className="mb-1 flex items-center gap-2 font-semibold"><PanelLeft size={17} /> Side menu style</h3>
+        <p className="mb-3 text-sm text-slate-500">Colour menu stands out; light menu is quieter. Each section keeps its own colour in both.</p>
+        <div className="grid max-w-xl grid-cols-2 gap-3">
+          {(['brand', 'light'] as const).map((m) => (
+            <button key={m} onClick={() => setSidebar(m)} className={`rounded-2xl border p-2 text-left ${sidebar === m ? 'border-transparent ring-2 ring-slate-900 ring-offset-2' : 'border-slate-200 hover:border-slate-400'}`}>
+              <div className="flex h-24 overflow-hidden rounded-xl border border-slate-200">
+                <div className={`w-1/3 space-y-1.5 p-2 ${m === 'brand' ? 'sidebar-dark' : 'bg-white'}`}>
+                  {['bg-sky-400', 'bg-amber-400', 'bg-violet-400', 'bg-emerald-400'].map((c, i) => <div key={c} className="flex items-center gap-1"><span className={`h-2 w-2 rounded-sm ${c}`} /><span className={`h-1 flex-1 rounded ${i === 0 ? (m === 'brand' ? 'bg-white' : 'bg-brand-500') : m === 'brand' ? 'bg-white/40' : 'bg-slate-200'}`} /></div>)}
+                </div>
+                <div className="bg-mesh flex-1 space-y-1.5 p-2"><div className="h-2 w-1/2 rounded bg-slate-300" /><div className="grid grid-cols-2 gap-1"><div className="h-6 rounded bg-white" /><div className="h-6 rounded bg-white" /></div></div>
+              </div>
+              <div className="mt-2 text-sm font-medium">{m === 'brand' ? 'Colour menu' : 'Light menu'}</div>
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Inward and outward register numbers: format, when they restart, and the next number. */
+function NumberSettings() {
+  const { base } = useOffice();
+  const { refresh } = useSession();
+  const { profile: saved } = useBrand();
+  type N = { format: string; reset: 'fy' | 'year' | 'never'; next: number; sample: string };
+  const [cur, setCur] = useState<{ inward: N; outward: N } | null>(null);
+  const [f, setF] = useState<{ inward: N; outward: N } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const load = () => api.get<{ inward: N; outward: N }>(`${base}/numbering`).then((r) => { setCur(r); setF(r); });
+  useEffect(() => { load(); }, [base]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (!f || !cur) return <Spinner />;
+  const KINDS = [
+    { k: 'inward' as const, t: 'Inward number (आवक क्रमांक)', d: 'Given to every paper received, when it is entered or scanned.', c: 'from-sky-400 to-blue-600' },
+    { k: 'outward' as const, t: 'Outward number (जावक क्रमांक)', d: 'Given when a letter is finalized, and to papers sent out.', c: 'from-violet-400 to-purple-600' },
+  ];
+  const PRESETS = ['{n}/{yyyy}', '{n}/{fy}', 'IN/{n}/{yyyy}', 'OUT/{nnn}/{fy}', 'MLA/{yyyy}/{nnnn}', '{n}/{mm}/{yyyy}'];
+  async function save() {
+    setBusy(true);
+    try {
+      const prof = { ...saved, inward_format: f!.inward.format, inward_reset: f!.inward.reset, outward_format: f!.outward.format, outward_reset: f!.outward.reset };
+      if (JSON.stringify(prof) !== JSON.stringify(saved)) await api.patch(`${base}/info`, { profile: prof });
+      await refresh();
+      for (const k of ['inward', 'outward'] as const) {
+        const n = await api.get<{ inward: N; outward: N }>(`${base}/numbering`);
+        if (Number(f![k].next) !== n[k].next) await api.post(`${base}/numbering/next`, { kind: k, next: Number(f![k].next) });
+      }
+      await load();
+      toast('Numbering saved');
+    } catch (e) { toast((e as Error).message, 'error'); } finally { setBusy(false); }
+  }
+  const dirty = JSON.stringify(f) !== JSON.stringify(cur);
+  return (
+    <div className="max-w-4xl space-y-4">
+      <div className="flex items-start gap-2 rounded-xl border border-sky-200 bg-sky-50 px-3 py-2.5 text-xs text-sky-900"><ShieldCheck size={15} className="mt-px shrink-0" /> Numbers are given by the app in order and are never reused, even when a letter or entry is cancelled. Saving changes here asks you to confirm it is you.</div>
+      {KINDS.map(({ k, t, d, c }) => (
+        <div key={k} className="card p-5">
+          <div className="mb-3 flex items-center gap-3">
+            <span className={`flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br text-white shadow-sm ${c}`}><Hash size={18} /></span>
+            <div><h3 className="font-semibold">{t}</h3><p className="text-sm text-slate-500">{d}</p></div>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-[2fr_1fr_1fr]">
+            <div>
+              <label className="label">Format</label>
+              <input className="input font-mono" value={f[k].format} onChange={(e) => setF({ ...f, [k]: { ...f[k], format: e.target.value } })} />
+              <div className="mt-1.5 flex flex-wrap gap-1">{PRESETS.map((x) => <button key={x} type="button" className="chip cursor-pointer bg-slate-100 font-mono text-slate-600 hover:bg-slate-200" onClick={() => setF({ ...f, [k]: { ...f[k], format: x } })}>{x}</button>)}</div>
+            </div>
+            <div>
+              <label className="label">Start again from 1</label>
+              <select className="input" value={f[k].reset} onChange={(e) => setF({ ...f, [k]: { ...f[k], reset: e.target.value as N['reset'] } })}>
+                <option value="year">Every year (1 January)</option>
+                <option value="fy">Every financial year (1 April)</option>
+                <option value="never">Never</option>
+              </select>
+            </div>
+            <div>
+              <label className="label">Next number</label>
+              <input className="input" type="number" min={1} value={f[k].next} onChange={(e) => setF({ ...f, [k]: { ...f[k], next: Number(e.target.value) } })} />
+            </div>
+          </div>
+          <div className="mt-3 rounded-lg bg-slate-50 px-3 py-2 text-sm">Next one will look like: <b className="font-mono text-slate-900">{formatOutwardPreview(f[k].format, Number(f[k].next) || 1)}</b></div>
+        </div>
+      ))}
+      <p className="text-xs text-slate-500">Use {'{n}'} for the number ({'{nnn}'} gives 001, {'{nnnn}'} gives 0001), {'{yyyy}'} year, {'{yy}'} short year, {'{fy}'} financial year like 2026-27, {'{mm}'} month, {'{dd}'} day. Set the next number when moving from a paper register.</p>
+      <button className="btn-primary" disabled={busy || !dirty} onClick={save}>{busy ? <Loader2 size={16} className="animate-spin" /> : <Check size={16} />} Save numbering</button>
+    </div>
   );
 }
 

@@ -1,17 +1,18 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, CheckCircle2, Clock, Flag, History, Mail, MessageCircle, Pencil, Phone, Printer, Send, UserRound } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, Clock, Flag, History, Mail, Pencil, Phone, Printer, UserRound } from 'lucide-react';
 import { RecordForm, RecordPage, type Field } from '../components/RecordPage';
 import { Chip, ErrorNote, KV, Menu, MenuItem, Spinner, Tabs, printContent, toast } from '../components/ui';
 import { Attachments } from '../components/Attachments';
+import { WaIcon, WhatsAppShare } from '../components/WhatsApp';
 import { api, fmtDate, fmtDateTime, label, type Row } from '../lib/api';
 import { useOffice, useSession } from '../lib/session';
 import { useBrand } from '../lib/brand';
 import { useMembers, usePublicLink } from '../lib/members';
-import { daysBetween, formatDate, todayIso, waLink, type Lang } from '../lib/format';
+import { daysBetween, formatDate, todayIso, type Lang } from '../lib/format';
 import { issueUpdateText } from '../lib/greetings';
 import { lhFor } from '../lib/profile';
-import { Letterhead } from '../letters/Sheet';
+import { ReportHeader } from '../letters/Sheet';
 import { TEMPLATES } from '../letters/templates';
 import { useDepartments } from '../lib/departments';
 import { ProjectForm } from '../projects/ProjectForm';
@@ -94,11 +95,12 @@ export function IssueDetail() {
   const { issueId } = useParams();
   const { base, can } = useOffice();
   const { lang } = useSession();
-  const { profile, img, office } = useBrand();
+  const { profile, office } = useBrand();
   const members = useMembers();
   const publicLink = usePublicLink();
   const nav = useNavigate();
   const [issue, setIssue] = useState<Row | null>(null);
+  const [wa, setWa] = useState(false);
   const [updates, setUpdates] = useState<Row[]>([]);
   const [letters, setLetters] = useState<Row[]>([]);
   const [history, setHistory] = useState<{ issues: Row[]; visits: Row[] } | null>(null);
@@ -153,7 +155,7 @@ export function IssueDetail() {
       <div className="sheet" style={{ minHeight: 0, fontFamily: 'var(--font-sans)', fontSize: '11pt' }}>
         {[0, 1].map((copy) => (
           <div key={copy} style={{ border: '1px solid #999', borderRadius: 6, padding: 14, marginBottom: 18, breakInside: 'avoid' }}>
-            <Letterhead profile={profile} office={office} lang={L} img={img} compact />
+            <ReportHeader office={office} center />
             <div style={{ textAlign: 'center', fontWeight: 700, fontSize: '13pt', margin: '4px 0 10px' }}>{P[0]} {copy ? `(${L === 'en' ? 'office copy' : L === 'hi' ? 'कार्यालय प्रति' : 'कार्यालय प्रत'})` : ''}</div>
             <table style={{ width: '100%', borderCollapse: 'collapse' }}>
               <tbody>
@@ -172,6 +174,7 @@ export function IssueDetail() {
 
   return (
     <div>
+      {wa && <WhatsAppShare title="Update the citizen on WhatsApp" phone={String(issue.citizen_phone ?? '')} defaultLang={L} messages={{ mr: waText('mr'), hi: waText('hi'), en: waText('en') }} onClose={() => setWa(false)} />}
       <button className="btn-ghost -ml-2 mb-2" onClick={() => nav(`${base}/issues`)}><ArrowLeft size={16} /> All issues</button>
       <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
@@ -185,12 +188,10 @@ export function IssueDetail() {
         </div>
         <div className="flex flex-wrap gap-2">
           {issue.citizen_phone ? (
-            <Menu button={(o) => <button className="btn-outline" onClick={o}><MessageCircle size={16} /> Update citizen</button>}>
-              {(close) => (<>
-                {(['mr', 'hi', 'en'] as Lang[]).map((l) => <MenuItem key={l} icon={<Send size={15} />} href={waLink(issue.citizen_phone, waText(l))} onClick={close}>WhatsApp in {l === 'mr' ? 'मराठी' : l === 'hi' ? 'हिंदी' : 'English'}</MenuItem>)}
-                <MenuItem icon={<Phone size={15} />} href={`tel:${issue.citizen_phone}`} onClick={close}>Call {String(issue.citizen_phone)}</MenuItem>
-              </>)}
-            </Menu>
+            <>
+              <button className="btn-wa" onClick={() => setWa(true)}><WaIcon size={16} /> Update citizen</button>
+              <a className="btn-outline px-2.5" href={`tel:${issue.citizen_phone}`} title={`Call ${issue.citizen_phone}`}><Phone size={16} /></a>
+            </>
           ) : null}
           {can(['leader', 'pa', 'staff']) && (
             <Menu button={(o) => <button className="btn-outline" onClick={o}><Mail size={16} /> Write letter</button>}>

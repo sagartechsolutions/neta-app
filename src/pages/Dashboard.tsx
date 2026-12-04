@@ -2,8 +2,9 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   AlarmClock, ArrowLeftRight, ArrowRight, Cake, CalendarDays, Flag, Heart, HardHat, IndianRupee, ListChecks, Mail, Megaphone, MessageCircle, Plus,
-  ScanLine, UsersRound, AlertTriangle, Check,
+  ScanLine, Sparkles, UsersRound, AlertTriangle, Check,
 } from 'lucide-react';
+import { openAssistant } from '../components/Assistant';
 import { stageLabel } from '../projects/stages';
 import { Chip, ErrorNote, Spinner, Stat } from '../components/ui';
 import { api, fmtDate, fmtDateTime, inr, label } from '../lib/api';
@@ -48,30 +49,49 @@ export function Dashboard() {
   const leaderSign = lhFor(profile, office, L).name || office.leader_name;
   const maxCat = Math.max(1, ...(s?.openByCategory.map((c) => c.n) ?? [1]));
 
-  const quick = [
-    { to: 'issues?new=1', l: 'New issue', i: Flag },
-    { to: 'darbar?new=1', l: 'Darbar visitor', i: UsersRound },
-    ...(can(['leader', 'pa', 'staff']) ? [{ to: 'letters/new', l: 'Write letter', i: Mail }, { to: 'projects?new=1', l: 'Add project', i: HardHat }] : []),
-    { to: 'scan', l: 'Scan paper', i: ScanLine },
-    { to: 'tasks?new=1', l: 'Add task', i: ListChecks },
+  const quick: { to?: string; ai?: string; l: string; i: typeof Flag; c: string }[] = [
+    { to: 'issues?new=1', l: 'New issue', i: Flag, c: 'from-rose-400 to-red-500' },
+    { to: 'darbar?new=1', l: 'Darbar visitor', i: UsersRound, c: 'from-sky-400 to-blue-600' },
+    ...(can(['leader', 'pa', 'staff']) ? [{ to: 'letters/new', l: 'Write letter', i: Mail, c: 'from-violet-400 to-purple-600' }, { to: 'projects?new=1', l: 'Add project', i: HardHat, c: 'from-amber-400 to-orange-500' }] : []),
+    { to: 'scan', l: 'Scan paper', i: ScanLine, c: 'from-emerald-400 to-teal-600' },
+    { to: 'tasks?new=1', l: 'Add task', i: ListChecks, c: 'from-indigo-400 to-indigo-600' },
+    { ai: 'whatsapp', l: 'WhatsApp message', i: MessageCircle, c: 'from-green-400 to-emerald-600' },
+    { ai: '', l: 'Ask AI', i: Sparkles, c: 'from-fuchsia-500 via-pink-500 to-orange-400' },
   ];
+  const tile = 'group flex shrink-0 flex-col items-center gap-1.5 rounded-2xl bg-white/95 px-2 py-2.5 text-center text-[12.5px] font-medium leading-tight text-slate-700 shadow-sm ring-1 ring-slate-900/5 transition hover:-translate-y-0.5 hover:shadow-md sm:w-auto';
 
   return (
     <div>
-      <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <div className="text-sm text-slate-500">{formatDate(s?.today ?? new Date().toISOString().slice(0, 10), L, 'long_day')}</div>
-          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">{greet}, {me?.user?.full_name?.split(' ')[0] ?? ''}</h1>
-          <div className="text-sm text-slate-500">{office.name}</div>
+      <section className="hero-panel relative mb-5 overflow-hidden rounded-3xl px-5 pb-4 pt-5 text-white shadow-lg shadow-brand-900/10 sm:px-7 sm:pt-6">
+        <div className="relative z-10 flex flex-wrap items-start justify-between gap-3">
+          <div className="min-w-0">
+            <div className="text-[13px] text-white/75">{formatDate(s?.today ?? new Date().toISOString().slice(0, 10), L, 'long_day')}</div>
+            <h1 className="mt-0.5 text-2xl font-semibold tracking-tight sm:text-[1.75rem]">{greet}, {me?.user?.full_name?.split(' ')[0] ?? ''} <span className="inline-block origin-bottom-right animate-[wave_1.6s_ease-in-out_1]">🙏</span></h1>
+            <div className="mt-0.5 truncate text-sm text-white/80">{office.name}</div>
+          </div>
+          {s && (
+            <div className="flex flex-wrap gap-2 text-xs">
+              {[
+                { n: n(['new', 'in_progress', 'with_department']), l: 'open issues', s: 'issues', to: 'issues' },
+                { n: s.darbarWaiting, l: 'waiting in darbar', s: 'waiting', to: 'darbar' },
+                { n: s.pendingReplies, l: 'letters to reply', s: 'to reply', to: 'documents' },
+              ].map((x) => (
+                <Link key={x.l} to={`${base}/${x.to}`} className="rounded-xl bg-white/12 px-2.5 py-1 ring-1 ring-white/20 backdrop-blur-sm transition hover:bg-white/20 sm:px-3 sm:py-1.5">
+                  <b className="text-sm font-semibold sm:text-base">{x.n}</b> <span className="text-white/80 sm:hidden">{x.s}</span><span className="hidden text-white/80 sm:inline">{x.l}</span>
+                </Link>
+              ))}
+            </div>
+          )}
         </div>
-        <div className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1">
-          {quick.map((q) => (
-            <Link key={q.to} to={`${base}/${q.to}`} className="flex shrink-0 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-xs transition hover:border-brand-300 hover:text-brand-700">
-              <q.i size={16} className="text-brand-600" /> {q.l}
-            </Link>
-          ))}
+        <div className="no-scrollbar relative z-10 -mx-5 mt-5 flex gap-2.5 overflow-x-auto px-5 pb-1 sm:mx-0 sm:grid sm:grid-cols-4 sm:px-0 lg:grid-cols-8">
+          {quick.map((q) => {
+            const inner = <><span className={`flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br text-white shadow-sm transition group-hover:scale-105 ${q.c}`}><q.i size={19} /></span><span className="w-[4.6rem] sm:w-auto">{q.l}</span></>;
+            return q.ai !== undefined
+              ? <button key={q.l} onClick={() => openAssistant(q.ai || undefined)} className={tile}>{inner}</button>
+              : <Link key={q.l} to={`${base}/${q.to}`} className={tile}>{inner}</Link>;
+          })}
         </div>
-      </div>
+      </section>
 
       {office.verification_status === 'pending' && office.role === 'leader' && (
         <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">

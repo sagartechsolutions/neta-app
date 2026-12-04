@@ -16,7 +16,7 @@ import { useMembers } from '../lib/members';
 import { useDepartments } from '../lib/departments';
 import { daysBetween, todayIso, waLink, type Lang } from '../lib/format';
 import { lhFor } from '../lib/profile';
-import { Letterhead } from '../letters/Sheet';
+import { ReportHeader } from '../letters/Sheet';
 import { TEMPLATES, CATEGORIES } from '../letters/templates';
 import { docFields } from '../pages/Records';
 import { addDays, rtiNext } from '../../shared/rti';
@@ -34,7 +34,7 @@ export function ProjectDetail() {
   const { base, can } = useOffice();
   const { lang } = useSession();
   const L = uiLang(lang);
-  const { profile, img, office } = useBrand();
+  const { profile, office } = useBrand();
   const nav = useNavigate();
   const members = useMembers();
   const depts = useDepartments();
@@ -132,8 +132,7 @@ export function ProjectDetail() {
     ];
     printContent(
       <div className="sheet" style={{ fontFamily: 'var(--font-sans)', fontSize: '10pt', lineHeight: 1.45 }}>
-        <Letterhead profile={profile} office={office} lang="en" img={img} compact />
-        <div style={{ fontSize: '13pt', fontWeight: 700, margin: '6px 0 2px' }}>{String(p.title)}</div>
+        <ReportHeader office={office} title={String(p.title)} sub={`${String(p.ref_no ?? '')} · ${fmtDate(todayIso())}`} />
         {p.description ? <p style={{ margin: '0 0 8px', whiteSpace: 'pre-wrap' }}>{String(p.description)}</p> : null}
         <table style={{ width: '100%', borderCollapse: 'collapse', marginBottom: 10 }}><tbody>
           {rows.filter(([, v]) => v).map(([k, v]) => <tr key={k}><td style={{ ...cell, width: '30%', color: '#555' }}>{k}</td><td style={cell}>{String(v)}</td></tr>)}

@@ -61,7 +61,7 @@ export function PageHeader({ title, subtitle, actions, icon }: { title: ReactNod
   return (
     <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
       <div className="flex min-w-0 items-center gap-3">
-        {icon && <div className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-700 sm:flex">{icon}</div>}
+        {icon && <div className="icon-badge hidden h-11 w-11 sm:flex [&>svg]:h-5 [&>svg]:w-5">{icon}</div>}
         <div className="min-w-0">
           <h1 className="text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">{title}</h1>
           {subtitle && <p className="mt-0.5 max-w-3xl text-sm text-slate-500">{subtitle}</p>}
@@ -111,6 +111,7 @@ const tones: Record<string, string> = {
   open: 'bg-sky-100 text-sky-800',
   pending_reply: 'bg-amber-100 text-amber-800',
   replied: 'bg-emerald-100 text-emerald-800',
+  cancelled: 'bg-red-100 text-red-700',
   in: 'bg-emerald-100 text-emerald-800',
   out: 'bg-red-100 text-red-700',
   cash: 'bg-amber-100 text-amber-800',
@@ -148,22 +149,27 @@ export function Chip({ value, text }: { value: unknown; text?: string }) {
   return <span className={`chip ${tones[v] ?? 'bg-slate-100 text-slate-700'}`}>{text ?? v.replace(/_/g, ' ')}</span>;
 }
 
+const STAT_TONES = {
+  brand: 'from-brand-500 to-brand-700', red: 'from-rose-400 to-red-600', amber: 'from-amber-400 to-orange-500',
+  green: 'from-emerald-400 to-teal-600', sky: 'from-sky-400 to-blue-600', violet: 'from-violet-400 to-purple-600',
+} as const;
 export function Stat({ label, value, hint, icon, tone, onClick }: {
-  label: ReactNode; value: ReactNode; hint?: ReactNode; icon?: ReactNode; tone?: 'brand' | 'red' | 'amber' | 'green' | 'sky' | 'violet'; onClick?: () => void;
+  label: ReactNode; value: ReactNode; hint?: ReactNode; icon?: ReactNode; tone?: keyof typeof STAT_TONES; onClick?: () => void;
 }) {
-  const t = {
-    brand: 'bg-brand-50 text-brand-700', red: 'bg-red-50 text-red-600', amber: 'bg-amber-50 text-amber-700',
-    green: 'bg-emerald-50 text-emerald-700', sky: 'bg-sky-50 text-sky-700', violet: 'bg-violet-50 text-violet-700',
-  }[tone ?? 'brand'];
+  const g = STAT_TONES[tone ?? 'brand'];
   const Comp = onClick ? 'button' : 'div';
   return (
-    <Comp onClick={onClick} className={`card flex w-full items-start gap-3 p-3 text-left sm:p-4 ${onClick ? 'transition hover:border-brand-200 hover:shadow-sm' : ''}`}>
-      {icon && <div className={`hidden h-10 w-10 shrink-0 items-center justify-center rounded-lg sm:flex ${t}`}>{icon}</div>}
+    <Comp onClick={onClick} className={`card relative flex w-full items-start gap-3 overflow-hidden p-3 text-left sm:p-4 ${onClick ? 'transition hover:-translate-y-0.5 hover:shadow-md' : ''}`}>
+      {icon && <div className={`hidden h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br text-white shadow-sm sm:flex ${g}`}>{icon}</div>}
       <div className="min-w-0 flex-1">
-        <div className="line-clamp-2 text-xs font-medium leading-snug text-slate-500">{label}</div>
+        <div className="flex items-start gap-1.5">
+          {icon && <span className={`mt-px flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-gradient-to-br text-white sm:hidden [&>svg]:h-3 [&>svg]:w-3 ${g}`}>{icon}</span>}
+          <div className="line-clamp-2 text-xs font-medium leading-snug text-slate-500">{label}</div>
+        </div>
         <div className="mt-0.5 break-words text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">{value}</div>
         {hint && <div className="mt-0.5 line-clamp-2 text-xs text-slate-500">{hint}</div>}
       </div>
+      <div className={`pointer-events-none absolute -right-8 -top-8 h-24 w-24 rounded-full bg-gradient-to-br opacity-[0.09] ${g}`} />
     </Comp>
   );
 }

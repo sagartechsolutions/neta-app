@@ -3,7 +3,7 @@ import { type Env, b64 } from './lib';
 
 // AI is optional everywhere in the app: letters, greetings and text reading work without it.
 // It is used only when a user presses an AI button, and each office has a daily limit.
-export const AI_TASKS = ['letter', 'summary', 'translate', 'speech', 'reply', 'ask', 'minutes', 'press_release', 'report', 'improve', 'fix_ocr'] as const;
+export const AI_TASKS = ['letter', 'summary', 'translate', 'speech', 'reply', 'ask', 'minutes', 'press_release', 'report', 'improve', 'fix_ocr', 'chat', 'whatsapp'] as const;
 export type AiTask = (typeof AI_TASKS)[number];
 
 const LANG: Record<string, string> = { en: 'English', mr: 'Marathi (Devanagari script)', hi: 'Hindi (Devanagari script)' };
@@ -20,6 +20,8 @@ const TASKS: Record<AiTask, string> = {
   report: 'Write a clear, factual work report (karyahval) for the public from the statistics given as JSON. Use headings and short paragraphs or simple lists, thank the people, and do not exaggerate or add numbers that are not in the data.',
   improve: 'Improve the letter or text given by the user: correct grammar and spelling, make the tone formal and respectful, and keep every fact, name, date, number and reference exactly as given. Keep the same structure (To, Subject, body, closing). Output only the improved text.',
   fix_ocr: 'The text below was read from a scanned paper by a machine and has reading mistakes. Correct obvious character and spelling errors, rejoin broken lines into proper paragraphs, and keep the original language, wording, names, numbers and dates exactly. Do not add, translate, summarise or explain anything. If a word is unreadable write [?]. Output only the corrected text.',
+  chat: 'Help the leader and office staff with whatever they ask: drafting letters, applications, WhatsApp messages, speeches and social posts, summaries, translations, ideas for public programmes, and how government processes usually work. Keep answers short, practical and ready to use. When asked how to do something in this app, guide them using its sections: Dashboard, Pending subjects, Issues & grievances, Janata Darbar, Tasks & reminders, Calendar & events, Projects (works and subjects, stage by stage), Departments, Funds, GR library, RTI, Letters (ready formats in Marathi, Hindi and English), Inward / outward register, Scan papers, Citizens, Karyakartas, Officer contacts, Team, Scheme guide, Messages (WhatsApp), Cash book, Tijori, Reports and Settings. For laws, GRs and schemes, remind them to verify with the official source.',
+  whatsapp: 'Write a short WhatsApp message (under 90 words) from the leader or office: warm, respectful and clear, in simple local language. One or two fitting emoji are fine. No hashtags, no false claims, no promises of money or gifts. Output only the message.',
   ask: 'Answer the question helpfully for an Indian elected representative\'s office. If it concerns government rules, GRs, schemes or laws, say clearly that the user must verify with the official source (for Maharashtra GRs: gr.maharashtra.gov.in) and do not invent GR numbers or dates.',
 };
 
@@ -36,8 +38,11 @@ function systemPrompt(task: AiTask, lang: string, office: Record<string, string>
   ].join('\n');
 }
 
-export async function runAi(env: Env, task: AiTask, input: string, lang: string, office: Record<string, string>): Promise<string> {
+export type Turn = { role: 'user' | 'assistant'; content: string };
+
+export async function runAi(env: Env, task: AiTask, input: string, lang: string, office: Record<string, string>, history: Turn[] = []): Promise<string> {
   const system = systemPrompt(task, lang, office);
+  const messages: Turn[] = [...history, { role: 'user', content: input }];
 
   if (env.ANTHROPIC_API_KEY) {
     const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });
@@ -49,7 +54,7 @@ export async function runAi(env: Env, task: AiTask, input: string, lang: string,
         fallbacks: 'default',
         output_config: { effort: 'low' },
         system,
-        messages: [{ role: 'user', content: input }],
+        messages,
       } as Anthropic.Beta.MessageCreateParamsNonStreaming);
       if (res.stop_reason === 'refusal') return 'Sorry, the assistant could not help with this request.';
       return res.content.flatMap((b) => (b.type === 'text' ? [b.text] : [])).join('\n').trim();
@@ -66,10 +71,7 @@ export async function runAi(env: Env, task: AiTask, input: string, lang: string,
 
   if (!env.AI) throw new Error('AI is not configured yet.');
   const out = (await env.AI.run('@cf/meta/llama-3.3-70b-instruct-fp8-fast' as keyof AiModels, {
-    messages: [
-      { role: 'system', content: system },
-      { role: 'user', content: input },
-    ],
+    messages: [{ role: 'system', content: system }, ...messages],
     max_tokens: 2500,
   } as never)) as { response?: string };
   return (out.response ?? '').trim();

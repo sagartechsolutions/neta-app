@@ -10,9 +10,14 @@ export type Env = {
   // Comma-separated emails allowed to claim platform admin, plus the secret one-time setup key.
   ADMIN_EMAILS?: string;
   ADMIN_SETUP_KEY?: string;
+  // SMS codes through Message Central VerifyNow. Set both as secrets in Cloudflare to turn on SMS codes.
+  MC_CUSTOMER_ID?: string;
+  MC_PASSWORD?: string;
+  // Only for a local dev server: '1' shows the code on screen instead of sending an SMS.
+  OTP_TEST_MODE?: string;
 };
 
-export type User = { id: string; email: string; full_name: string; phone: string | null; lang: string; is_admin?: number };
+export type User = { id: string; email: string; full_name: string; phone: string | null; lang: string; is_admin?: number; phone_verified?: number; stepup_until?: string | null; sid?: string };
 
 export const ROLES = ['leader', 'pa', 'staff', 'associate', 'accountant'] as const;
 export type Role = (typeof ROLES)[number];

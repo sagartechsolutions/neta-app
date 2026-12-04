@@ -2,7 +2,7 @@
 import type { Hono } from 'hono';
 import { type Env, type Role, newId } from './lib';
 import { RESOURCES, allowed } from './resources';
-import { type Vars, type C, HttpError, bad, body, str, need, istToday, logActivity, nextNumber } from './http';
+import { type Vars, type C, HttpError, bad, body, str, need, needStepup, istToday, logActivity, nextNumber } from './http';
 
 // Which record types can carry attachments, and who may read/add/remove them.
 function attachRule(resource: string): { read: Role[] | 'all'; write: Role[] | 'all'; remove: Role[] } {
@@ -23,9 +23,28 @@ const fyOf = (date: string) => {
 };
 
 export function formatOutward(fmt: string, n: number, date: string) {
-  const f = fmt && fmt.includes('{n}') ? fmt : '{n}/{yyyy}';
-  return f.replace('{n}', String(n)).replace('{yyyy}', date.slice(0, 4)).replace('{yy}', date.slice(2, 4)).replace('{fy}', fyOf(date))
-    .replace('{mm}', date.slice(5, 7));
+  const f = fmt && /\{n+\}/.test(fmt) ? fmt : '{n}/{yyyy}';
+  return f.replace(/\{(n+)\}/g, (_, x: string) => String(n).padStart(x.length, '0')).replaceAll('{yyyy}', date.slice(0, 4)).replaceAll('{yy}', date.slice(2, 4))
+    .replaceAll('{fy}', fyOf(date)).replaceAll('{mm}', date.slice(5, 7)).replaceAll('{dd}', date.slice(8, 10));
+}
+
+// Register numbers (inward and outward), as set in Settings › Numbers. Outward numbers are shared by letters and the outward register.
+type NumKind = 'inward' | 'outward';
+export type Numbering = { format: string; reset: 'fy' | 'year' | 'never' };
+export function numberingOf(profile: string | null | undefined, kind: NumKind): Numbering {
+  let p: Record<string, unknown> = {};
+  try { p = JSON.parse(profile || '{}'); } catch { /* default */ }
+  const format = String(p[`${kind}_format`] || (kind === 'inward' ? 'IN/{n}/{yyyy}' : '{n}/{yyyy}'));
+  const r = String(p[`${kind}_reset`] || '');
+  const reset = (['fy', 'year', 'never'].includes(r) ? r : format.includes('{fy}') ? 'fy' : 'year') as Numbering['reset'];
+  return { format, reset };
+}
+export const periodOf = (reset: Numbering['reset'], date: string) => (reset === 'fy' ? fyOf(date) : reset === 'never' ? 'all' : date.slice(0, 4));
+export async function issueNumber(c: C, kind: NumKind, date: string): Promise<string> {
+  const officeId = c.get('office').id;
+  const o = await c.env.DB.prepare('SELECT profile FROM offices WHERE id = ?').bind(officeId).first<{ profile: string | null }>();
+  const n = numberingOf(o?.profile, kind);
+  return formatOutward(n.format, await nextNumber(c.env.DB, officeId, kind, periodOf(n.reset, date)), date);
 }
 
 export function registerExtra(app: Hono<{ Bindings: Env; Variables: Vars }>) {
@@ -123,29 +142,24 @@ export function registerExtra(app: Hono<{ Bindings: Env; Variables: Vars }>) {
     const officeId = c.get('office').id;
     const l = await c.env.DB.prepare('SELECT * FROM letters WHERE id = ? AND office_id = ?').bind(c.req.param('id'), officeId).first<Record<string, string | null>>();
     if (!l) throw new HttpError(404, 'Letter not found');
+    if (l.status === 'cancelled') throw bad('This letter is cancelled. Make a copy to send it again.');
     const b = await body(c);
     let ref = l.ref_no;
     const date = l.letter_date || istToday();
     if (!ref) {
       const manual = str(b.ref_no, 80);
       if (manual) ref = manual;
-      else {
-        const o = await c.env.DB.prepare('SELECT profile FROM offices WHERE id = ?').bind(officeId).first<{ profile: string | null }>();
-        let fmt = '{n}/{yyyy}';
-        try { fmt = JSON.parse(o?.profile || '{}').outward_format || fmt; } catch { /* default */ }
-        const period = fmt.includes('{fy}') ? fyOf(date) : date.slice(0, 4);
-        ref = formatOutward(fmt, await nextNumber(c.env.DB, officeId, 'outward', period), date);
-      }
+      else ref = await issueNumber(c, 'outward', date);
     }
     let docId = l.document_id;
     if (!docId) {
       docId = newId();
-      await c.env.DB.prepare(`INSERT INTO documents (id, office_id, direction, ref_no, doc_date, subject, from_to, category, status, notes, created_by)
-        VALUES (?, ?, 'outward', ?, ?, ?, ?, 'Letter', 'closed', ?, ?)`)
-        .bind(docId, officeId, ref, date, l.subject, l.addressed_to, 'Created from Letters', c.get('user').id).run();
+      await c.env.DB.prepare(`INSERT INTO documents (id, office_id, direction, ref_no, reg_no, doc_date, subject, from_to, category, status, notes, project_id, department, created_by)
+        VALUES (?, ?, 'outward', ?, ?, ?, ?, ?, 'Letter', 'closed', ?, ?, ?, ?)`)
+        .bind(docId, officeId, ref, ref, date, l.subject, l.addressed_to, 'Created from Letters', l.project_id ?? null, l.department ?? null, c.get('user').id).run();
     } else {
-      await c.env.DB.prepare('UPDATE documents SET ref_no = ?, doc_date = ?, subject = ?, from_to = ?, updated_at = datetime(\'now\') WHERE id = ? AND office_id = ?')
-        .bind(ref, date, l.subject, l.addressed_to, docId, officeId).run();
+      await c.env.DB.prepare('UPDATE documents SET ref_no = ?, reg_no = ?, doc_date = ?, subject = ?, from_to = ?, updated_at = datetime(\'now\') WHERE id = ? AND office_id = ?')
+        .bind(ref, ref, date, l.subject, l.addressed_to, docId, officeId).run();
     }
     const status = ['final', 'sent'].includes(String(b.status)) ? String(b.status) : (l.status === 'sent' ? 'sent' : 'final');
     await c.env.DB.prepare("UPDATE letters SET ref_no = ?, document_id = ?, status = ?, letter_date = ?, updated_at = datetime('now') WHERE id = ?")
@@ -157,6 +171,79 @@ export function registerExtra(app: Hono<{ Bindings: Env; Variables: Vars }>) {
     }
     await logActivity(c, 'finalize', 'letters', l.id, `${ref} ${l.subject}`);
     return c.json({ ref_no: ref, document_id: docId, status });
+  });
+
+  // Letters are never deleted by the office, so the outward register stays complete. A wrong letter is cancelled with a reason.
+  app.post('/o/:officeId/letters/:id/cancel', async (c) => {
+    need(c, ['leader', 'pa']);
+    const officeId = c.get('office').id;
+    const b = await body(c);
+    const reason = str(b.reason, 500);
+    if (!reason) throw bad('Please write why the letter is being cancelled');
+    const l = await c.env.DB.prepare('SELECT id, subject, ref_no, document_id, status FROM letters WHERE id = ? AND office_id = ?').bind(c.req.param('id'), officeId).first<Record<string, string | null>>();
+    if (!l) throw new HttpError(404, 'Letter not found');
+    if (l.status === 'cancelled') return c.json({ ok: true });
+    const stmts = [
+      c.env.DB.prepare("UPDATE letters SET status = 'cancelled', cancelled_at = datetime('now'), cancelled_by = ?, cancel_reason = ?, followup_date = NULL, updated_at = datetime('now') WHERE id = ? AND office_id = ?")
+        .bind(c.get('user').id, reason, l.id, officeId),
+    ];
+    if (l.document_id) stmts.push(c.env.DB.prepare("UPDATE documents SET status = 'cancelled', cancel_reason = ?, updated_at = datetime('now') WHERE id = ? AND office_id = ?").bind(reason, l.document_id, officeId));
+    await c.env.DB.batch(stmts);
+    await logActivity(c, 'cancel', 'letters', l.id, `${l.ref_no ?? 'Draft'} ${l.subject} — ${reason}`);
+    return c.json({ ok: true });
+  });
+
+  // Who did what to a letter, and every earlier version of a numbered letter.
+  app.get('/o/:officeId/letters/:id/history', async (c) => {
+    need(c, ['leader', 'pa', 'staff']);
+    const officeId = c.get('office').id, id = c.req.param('id');
+    const [acts, revs] = await c.env.DB.batch([
+      c.env.DB.prepare(`SELECT a.action, a.summary, a.created_at, u.full_name FROM activity_log a LEFT JOIN users u ON u.id = a.user_id
+        WHERE a.office_id = ? AND a.resource = 'letters' AND a.record_id = ? ORDER BY a.created_at DESC LIMIT 200`).bind(officeId, id),
+      c.env.DB.prepare(`SELECT r.id, r.subject, r.body, r.addressed_to, r.ref_no, r.status, r.created_at, u.full_name FROM letter_revisions r LEFT JOIN users u ON u.id = r.edited_by
+        WHERE r.office_id = ? AND r.letter_id = ? ORDER BY r.created_at DESC LIMIT 100`).bind(officeId, id),
+    ]);
+    // Autosave writes many small "update" entries: show one per person per 20 minutes.
+    const seen: Record<string, unknown>[] = [];
+    for (const a of acts.results as Record<string, string>[]) {
+      const prev = seen[seen.length - 1] as Record<string, string> | undefined;
+      if (prev && a.action === 'update' && prev.action === 'update' && prev.full_name === a.full_name
+        && Date.parse(prev.created_at.replace(' ', 'T') + 'Z') - Date.parse(a.created_at.replace(' ', 'T') + 'Z') < 20 * 60e3) continue;
+      seen.push(a);
+    }
+    return c.json({ activity: seen, revisions: revs.results });
+  });
+
+  // Register numbering: formats live in the office profile; the next number can be set (e.g. when moving from a paper register).
+  app.get('/o/:officeId/numbering', async (c) => {
+    need(c, ['leader', 'pa', 'staff']);
+    const officeId = c.get('office').id;
+    const o = await c.env.DB.prepare('SELECT profile FROM offices WHERE id = ?').bind(officeId).first<{ profile: string | null }>();
+    const today = istToday();
+    const out: Record<string, unknown> = {};
+    for (const k of ['inward', 'outward'] as const) {
+      const n = numberingOf(o?.profile, k);
+      const period = periodOf(n.reset, today);
+      const cur = await c.env.DB.prepare('SELECT n FROM counters WHERE office_id = ? AND name = ? AND period = ?').bind(officeId, k, period).first<{ n: number }>();
+      out[k] = { ...n, period, next: (cur?.n ?? 0) + 1, sample: formatOutward(n.format, (cur?.n ?? 0) + 1, today) };
+    }
+    return c.json(out);
+  });
+  app.post('/o/:officeId/numbering/next', async (c) => {
+    need(c, ['leader', 'pa']);
+    needStepup(c);
+    const b = await body(c);
+    const kind = String(b.kind) as NumKind;
+    if (!['inward', 'outward'].includes(kind)) throw bad('Unknown register');
+    const next = Math.floor(Number(b.next));
+    if (!(next >= 1 && next < 1e7)) throw bad('Enter a number from 1');
+    const officeId = c.get('office').id;
+    const o = await c.env.DB.prepare('SELECT profile FROM offices WHERE id = ?').bind(officeId).first<{ profile: string | null }>();
+    const period = periodOf(numberingOf(o?.profile, kind).reset, istToday());
+    await c.env.DB.prepare('INSERT INTO counters (office_id, name, period, n) VALUES (?, ?, ?, ?) ON CONFLICT(office_id, name, period) DO UPDATE SET n = excluded.n')
+      .bind(officeId, kind, period, next - 1).run();
+    await logActivity(c, 'update', 'numbering', null, `Next ${kind} number set to ${next}`);
+    return c.json({ ok: true });
   });
 
   app.post('/o/:officeId/letters/:id/duplicate', async (c) => {

@@ -251,6 +251,7 @@ function OfficeDrawer({ id, onClose, onChanged }: { id: string; onClose: () => v
           </div>
         ))}
       </div>
+      <DeleteLetter officeId={id} />
       <h4 className="mb-2 mt-5 text-sm font-semibold">Recent activity <span className="font-normal text-slate-400">(types only, no record contents)</span></h4>
       <div className="space-y-1 text-xs text-slate-600">
         {d.activity.length === 0 && <p className="text-slate-400">None yet.</p>}
@@ -363,5 +364,28 @@ function AiUsage() {
         <div className="card space-y-2 p-4"><h3 className="font-semibold">Top offices</h3>{d.byOffice.map((k) => <Bar key={k.name} l={k.name} n={k.n} max={d.byOffice[0]?.n ?? 1} />)}{!d.byOffice.length && <p className="text-sm text-slate-500">No AI use yet.</p>}</div>
       </div>
     </div>
+  );
+}
+
+/** Offices cannot delete letters. On an office's written request, the admin deletes one by its outward number. */
+function DeleteLetter({ officeId }: { officeId: string }) {
+  const [f, setF] = useState({ ref_no: '', reason: '' });
+  const [busy, setBusy] = useState(false);
+  async function go(e: React.FormEvent) {
+    e.preventDefault();
+    if (!confirm(`Delete letter No. ${f.ref_no} for good? The office will see this in its activity log, and its register line stays as cancelled.`)) return;
+    setBusy(true);
+    try { await api.post(`/admin/offices/${officeId}/delete-letter`, f); toast('Letter deleted'); setF({ ref_no: '', reason: '' }); } catch (err) { toast((err as Error).message, 'error'); } finally { setBusy(false); }
+  }
+  return (
+    <form onSubmit={go} className="mt-5 rounded-xl border border-red-100 bg-red-50/40 p-3">
+      <h4 className="mb-1 flex items-center gap-1.5 text-sm font-semibold text-red-800"><Trash2 size={14} /> Delete a letter</h4>
+      <p className="mb-2 text-xs text-slate-600">Offices can only cancel letters. Do this only on the office's written request.</p>
+      <div className="grid grid-cols-[1fr_2fr] gap-2">
+        <input className="input" placeholder="Outward no., e.g. 27/2026" value={f.ref_no} onChange={(e) => setF({ ...f, ref_no: e.target.value })} required />
+        <input className="input" placeholder="Reason and who asked" value={f.reason} onChange={(e) => setF({ ...f, reason: e.target.value })} required />
+      </div>
+      <button className="btn-danger btn-sm mt-2 border border-red-200" disabled={busy}>Delete letter</button>
+    </form>
   );
 }

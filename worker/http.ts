@@ -6,7 +6,13 @@ export type Vars = { user: User; office: { id: string; role: Role } };
 export type C = Context<{ Bindings: Env; Variables: Vars }>;
 
 export class HttpError extends Error {
-  constructor(public status: number, message: string) { super(message); }
+  constructor(public status: number, message: string, public code?: string) { super(message); }
+}
+
+/** Profile and letterhead changes need a fresh check (SMS code, or password while SMS is not set up). */
+export function needStepup(c: C) {
+  const u = c.get('user');
+  if (!u.stepup_until || u.stepup_until < sqlNow()) throw new HttpError(428, 'Please confirm it is you before changing this.', 'stepup');
 }
 export const bad = (msg: string) => new HttpError(400, msg);
 

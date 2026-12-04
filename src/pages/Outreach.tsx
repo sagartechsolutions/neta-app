@@ -7,7 +7,7 @@ import { useBrand } from '../lib/brand';
 import { lhFor } from '../lib/profile';
 import { GREETINGS, fillGreeting } from '../lib/greetings';
 import type { Lang } from '../lib/format';
-import { Letterhead } from '../letters/Sheet';
+import { ReportHeader } from '../letters/Sheet';
 import { APP_NAME } from '../config';
 
 // ---------- Messages: WhatsApp one by one, or export the list ----------
@@ -204,7 +204,7 @@ export function ReportsPage() {
 }
 
 function ReportSheet({ r, ai }: { r: Report; ai: string }) {
-  const { profile, img, office } = useBrand();
+  const { office } = useBrand();
   const cell = { padding: '4px 8px', borderBottom: '1px solid #ddd' };
   const stats: [string, string | number][] = [
     ['Issues received', r.issuesReceived], ['Issues solved', r.issuesSolved], ['People met at Janata Darbar', r.visitors], ['Events', r.events],
@@ -213,9 +213,7 @@ function ReportSheet({ r, ai }: { r: Report; ai: string }) {
   ];
   return (
     <div className="sheet" style={{ fontFamily: 'var(--font-sans)', fontSize: '10.5pt', lineHeight: 1.5 }}>
-      <Letterhead profile={profile} office={office} lang="en" img={img} />
-      <h2 style={{ fontSize: '15pt', fontWeight: 700, margin: '0 0 2px' }}>Work report</h2>
-      <div style={{ color: '#555', marginBottom: 12 }}>{fmtDate(r.from)} to {fmtDate(r.to)}</div>
+      <ReportHeader office={office} title="Work report" sub={`${fmtDate(r.from)} to ${fmtDate(r.to)}`} />
       <table style={{ width: '100%', borderCollapse: 'collapse', marginBottom: 14 }}><tbody>
         {stats.map(([k, v]) => <tr key={k}><td style={cell}>{k}</td><td style={{ ...cell, textAlign: 'right', fontWeight: 600 }}>{v}</td></tr>)}
       </tbody></table>

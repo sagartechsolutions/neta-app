@@ -17,7 +17,7 @@ export function LettersPage() {
   const { t, lang } = useSession();
   const nav = useNavigate();
   const L: Lang = lang === 'mr' || lang === 'hi' ? lang : 'en';
-  const [status, setStatus] = useState<'all' | 'draft' | 'final' | 'sent' | 'replied'>('all');
+  const [status, setStatus] = useState<'all' | 'draft' | 'final' | 'sent' | 'replied' | 'cancelled'>('all');
   const [q, setQ] = useState('');
   const [rows, setRows] = useState<Row[] | null>(null);
   const [total, setTotal] = useState(0);
@@ -52,11 +52,12 @@ export function LettersPage() {
       />
 
       <div className="mb-5 grid grid-cols-2 gap-2 sm:grid-cols-4">
-        {QUICK.map((id) => {
+        {QUICK.map((id, i) => {
           const tp = TEMPLATES.find((x) => x.id === id)!;
+          const tone = ['from-violet-400 to-purple-600', 'from-sky-400 to-blue-600', 'from-amber-400 to-orange-500', 'from-emerald-400 to-teal-600', 'from-pink-400 to-rose-600', 'from-indigo-400 to-indigo-600', 'from-lime-400 to-green-600', 'from-cyan-400 to-sky-600'][i % 8];
           return (
-            <button key={id} onClick={() => nav(`${base}/letters/new?tpl=${id}`)} className="card flex items-center gap-2.5 p-3 text-left transition hover:border-brand-300 hover:bg-brand-50/50">
-              <FileText size={18} className="shrink-0 text-brand-600" />
+            <button key={id} onClick={() => nav(`${base}/letters/new?tpl=${id}`)} className="card flex items-center gap-2.5 p-3 text-left transition hover:-translate-y-0.5 hover:shadow-md">
+              <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br text-white shadow-sm ${tone}`}><FileText size={17} /></span>
               <span className="line-clamp-2 text-sm font-medium text-slate-800">{tp.title[L]}</span>
             </button>
           );
@@ -64,7 +65,7 @@ export function LettersPage() {
       </div>
 
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <Tabs value={status} onChange={setStatus} items={[{ k: 'all', l: 'All' }, { k: 'draft', l: 'Drafts' }, { k: 'final', l: 'Final' }, { k: 'sent', l: 'Sent, awaiting reply' }, { k: 'replied', l: 'Replied' }]} />
+        <Tabs value={status} onChange={setStatus} items={[{ k: 'all', l: 'All' }, { k: 'draft', l: 'Drafts' }, { k: 'final', l: 'Final' }, { k: 'sent', l: 'Sent, awaiting reply' }, { k: 'replied', l: 'Replied' }, { k: 'cancelled', l: 'Cancelled' }]} />
         <div className="relative w-full sm:w-72">
           <Search size={16} className="absolute left-3 top-2.5 text-slate-400" />
           <input className="input pl-9" placeholder="Search subject, recipient, number…" value={q} onChange={(e) => setQ(e.target.value)} />
@@ -85,7 +86,7 @@ export function LettersPage() {
                   {r.template_id ? <FileText size={18} /> : <Sparkles size={18} />}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <div className="truncate text-sm font-medium text-slate-900">{String(r.subject)}</div>
+                  <div className={`truncate text-sm font-medium ${r.status === 'cancelled' ? 'text-slate-400 line-through' : 'text-slate-900'}`}>{String(r.subject)}</div>
                   <div className="truncate text-xs text-slate-500">
                     {[r.addressed_to, tp?.title[L], LANG_L[String(r.lang)]].filter(Boolean).join(' · ')}
                   </div>

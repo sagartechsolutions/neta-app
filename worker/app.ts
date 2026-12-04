@@ -5,11 +5,12 @@ import {
   ensureSchema, hashPassword, timingSafeEqual, randomToken, sha256, newId, joinCode,
 } from './lib';
 import { RESOURCES } from './resources';
-import { runAi, runVisionOcr, AI_TASKS, type AiTask } from './ai';
-import { type C, type Vars, HttpError, bad, body, str, need, istToday, logActivity, nextNumber } from './http';
+import { runAi, runVisionOcr, AI_TASKS, type AiTask, type Turn } from './ai';
+import { type C, type Vars, HttpError, bad, body, str, need, needStepup, istToday, logActivity, nextNumber, sqlNow } from './http';
+import { smsMode, sendOtp, checkOtp, phone10, validMobile } from './otp';
 import { registerAdmin, isAdminEmail } from './admin';
 import { registerProjects } from './projects';
-import { registerExtra } from './extra';
+import { registerExtra, issueNumber } from './extra';
 
 const SESSION_DAYS = 30;
 const COOKIE = 'neta_sid';
@@ -20,7 +21,7 @@ const CATEGORY_SET = new Set(['water', 'roads', 'electricity', 'drainage_sanitat
 const app = new Hono<{ Bindings: Env; Variables: Vars }>().basePath('/api');
 
 app.onError((err, c) => {
-  if (err instanceof HttpError) return c.json({ error: err.message }, err.status as 400);
+  if (err instanceof HttpError) return c.json({ error: err.message, ...(err.code ? { code: err.code } : {}) }, err.status as 400);
   console.error(err);
   return c.json({ error: 'Something went wrong. Please try again.' }, 500);
 });
@@ -53,10 +54,20 @@ async function currentUser(c: C): Promise<User | null> {
   const token = getCookie(c, COOKIE);
   if (!token) return null;
   return await c.env.DB.prepare(
-    `SELECT u.id, u.email, u.full_name, u.phone, u.lang, u.is_admin FROM sessions s JOIN users u ON u.id = s.user_id
+    `SELECT u.id, u.email, u.full_name, u.phone, u.lang, u.is_admin, u.phone_verified, s.stepup_until, s.token_hash sid FROM sessions s JOIN users u ON u.id = s.user_id
      WHERE s.token_hash = ? AND s.expires_at > ? AND u.disabled = 0`,
   ).bind(await sha256(token), new Date().toISOString()).first<User>();
 }
+const publicUser = (u: User) => ({ id: u.id, email: u.email, full_name: u.full_name, phone: u.phone, lang: u.lang, is_admin: u.is_admin, phone_verified: u.phone_verified ?? 0 });
+const clientIp = (c: C) => c.req.header('cf-connecting-ip') || '';
+
+// Anyone can ask for a sign-up code; limits per number and per device are in sendOtp.
+app.get('/auth/otp-status', (c) => c.json({ sms: !!smsMode(c.env, c.req.url) }));
+app.post('/auth/otp', async (c) => {
+  const b = await body(c);
+  if (String(b.purpose) !== 'signup') throw bad('Unknown purpose');
+  return c.json(await sendOtp(c.env, c.req.url, { phone: String(b.phone ?? ''), purpose: 'signup', ip: clientIp(c) }));
+});
 
 app.post('/auth/signup', async (c) => {
   const b = await body(c);
@@ -66,12 +77,19 @@ app.post('/auth/signup', async (c) => {
   if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw bad('Enter a valid email');
   if (password.length < 8) throw bad('Password must be at least 8 characters');
   if (!full_name) throw bad('Enter your name');
+  const phone = phone10(b.phone);
+  if (!validMobile(phone)) throw bad('Enter your 10-digit mobile number');
   const exists = await c.env.DB.prepare('SELECT 1 FROM users WHERE email = ?').bind(email).first();
   if (exists) throw bad('An account with this email already exists. Please log in.');
+  let verified = 0;
+  if (smsMode(c.env, c.req.url)) {
+    await checkOtp(c.env, { otpId: b.otp_id, code: b.code, phone, purpose: 'signup', userId: null });
+    verified = 1;
+  }
   const { hash, salt } = await hashPassword(password);
   const id = newId();
-  await c.env.DB.prepare("INSERT INTO users (id, email, full_name, phone, pw_hash, pw_salt, last_login_at) VALUES (?, ?, ?, ?, ?, ?, datetime('now'))")
-    .bind(id, email, full_name, str(b.phone, 20), hash, salt).run();
+  await c.env.DB.prepare("INSERT INTO users (id, email, full_name, phone, phone_verified, pw_hash, pw_salt, last_login_at) VALUES (?, ?, ?, ?, ?, ?, ?, datetime('now'))")
+    .bind(id, email, full_name, phone, verified, hash, salt).run();
   await startSession(c, id);
   return c.json({ ok: true });
 });
@@ -103,7 +121,7 @@ app.get('/auth/me', async (c) => {
      FROM office_members m JOIN offices o ON o.id = m.office_id WHERE m.user_id = ? ORDER BY o.created_at`,
   ).bind(user.id).all();
   const canClaimAdmin = !user.is_admin && isAdminEmail(c.env, user.email);
-  return c.json({ user, offices: offices.results, appName: c.env.APP_NAME || 'Neta App', canClaimAdmin });
+  return c.json({ user: publicUser(user), offices: offices.results, appName: c.env.APP_NAME || 'Neta App', canClaimAdmin, sms: !!smsMode(c.env, c.req.url) });
 });
 
 // ---------- Public citizen portal (no login) ----------
@@ -148,6 +166,8 @@ app.use('*', async (c, next) => {
   const user = await currentUser(c);
   if (!user) throw new HttpError(401, 'Please log in');
   c.set('user', user);
+  // A mobile number is required. Older accounts add it on their next sign-in, before anything else.
+  if (!user.phone && !c.req.path.startsWith('/api/me')) throw new HttpError(428, 'Please add your mobile number first.', 'phone');
   await next();
 });
 
@@ -155,8 +175,72 @@ app.patch('/me', async (c) => {
   const b = await body(c);
   const u = c.get('user');
   const lang = ['en', 'mr', 'hi'].includes(String(b.lang)) ? String(b.lang) : u.lang;
-  await c.env.DB.prepare('UPDATE users SET full_name = COALESCE(?, full_name), phone = COALESCE(?, phone), lang = ? WHERE id = ?')
-    .bind(str(b.full_name, 120), str(b.phone, 20), lang, u.id).run();
+  const name = str(b.full_name, 120);
+  if (name && name !== u.full_name) needStepup(c);
+  await c.env.DB.prepare('UPDATE users SET full_name = COALESCE(?, full_name), lang = ? WHERE id = ?').bind(name, lang, u.id).run();
+  return c.json({ ok: true });
+});
+
+// Codes for the signed-in user: 'phone' goes to a new number being added, 'stepup' to the user's own verified number.
+app.post('/me/otp', async (c) => {
+  const b = await body(c);
+  const u = c.get('user');
+  const purpose = String(b.purpose);
+  if (purpose === 'phone') return c.json(await sendOtp(c.env, c.req.url, { phone: String(b.phone ?? ''), purpose: 'phone', userId: u.id, ip: clientIp(c) }));
+  if (purpose === 'stepup') {
+    if (!u.phone || !u.phone_verified) throw bad('Your mobile number is not verified yet. Confirm with your password instead.');
+    const r = await sendOtp(c.env, c.req.url, { phone: u.phone, purpose: 'stepup', userId: u.id, ip: clientIp(c) });
+    return c.json({ ...r, to: '******' + u.phone.slice(-4) });
+  }
+  throw bad('Unknown purpose');
+});
+
+// Add or change the mobile number. With SMS set up the new number must be confirmed by a code.
+app.post('/me/phone', async (c) => {
+  const b = await body(c);
+  const u = c.get('user');
+  const phone = phone10(b.phone);
+  if (!validMobile(phone)) throw bad('Enter a valid 10-digit mobile number');
+  if (u.phone && u.phone !== phone) needStepup(c);
+  let verified = 0;
+  if (smsMode(c.env, c.req.url)) { await checkOtp(c.env, { otpId: b.otp_id, code: b.code, phone, purpose: 'phone', userId: u.id }); verified = 1; }
+  await c.env.DB.prepare('UPDATE users SET phone = ?, phone_verified = ? WHERE id = ?').bind(phone, verified, u.id).run();
+  return c.json({ ok: true, verified });
+});
+
+// Confirm it is you for the next 15 minutes: SMS code to a verified number, else the account password.
+app.post('/me/stepup', async (c) => {
+  const b = await body(c);
+  const u = c.get('user');
+  const useSms = !!smsMode(c.env, c.req.url) && !!u.phone_verified;
+  if (useSms && b.password === undefined) {
+    await checkOtp(c.env, { otpId: b.otp_id, code: b.code, purpose: 'stepup', userId: u.id });
+  } else {
+    if (useSms) throw bad('Please use the SMS code sent to your mobile.');
+    const row = await c.env.DB.prepare('SELECT pw_hash, pw_salt FROM users WHERE id = ?').bind(u.id).first<{ pw_hash: string; pw_salt: string }>();
+    const { hash } = await hashPassword(String(b.password ?? ''), row?.pw_salt ?? 'AAAAAAAAAAAAAAAAAAAAAA==');
+    if (!row || !timingSafeEqual(hash, row.pw_hash)) throw bad('Wrong password');
+  }
+  const until = new Date(Date.now() + 15 * 60e3).toISOString().replace('T', ' ').slice(0, 19);
+  await c.env.DB.prepare('UPDATE sessions SET stepup_until = ? WHERE token_hash = ?').bind(until, u.sid).run();
+  return c.json({ ok: true, until });
+});
+app.get('/me/stepup', (c) => {
+  const u = c.get('user');
+  return c.json({ active: !!u.stepup_until && u.stepup_until > sqlNow(), sms: !!smsMode(c.env, c.req.url) && !!u.phone_verified, to: u.phone ? '******' + u.phone.slice(-4) : null });
+});
+
+app.post('/me/password', async (c) => {
+  const b = await body(c);
+  const u = c.get('user');
+  needStepup(c);
+  const next = String(b.new_password ?? '');
+  if (next.length < 8) throw bad('New password must be at least 8 characters');
+  const { hash, salt } = await hashPassword(next);
+  await c.env.DB.batch([
+    c.env.DB.prepare('UPDATE users SET pw_hash = ?, pw_salt = ? WHERE id = ?').bind(hash, salt, u.id),
+    c.env.DB.prepare('DELETE FROM sessions WHERE user_id = ? AND token_hash != ?').bind(u.id, u.sid),
+  ]);
   return c.json({ ok: true });
 });
 
@@ -206,12 +290,26 @@ app.get('/o/:officeId/info', async (c) => {
   return c.json({ office: o, role });
 });
 
+// Look-and-feel settings anyone can change freely. Everything else on the letterhead and office profile
+// (names, address, logo, signature, stamp, numbering) needs a fresh confirmation, so it cannot be changed quietly.
+const FREE_PROFILE_KEYS = new Set(['theme', 'sidebar', 'default_lang', 'date_style', 'dev_digits', 'print_letterhead']);
 app.patch('/o/:officeId/info', async (c) => {
   need(c, ['leader', 'pa']);
   const b = await body(c);
+  if (typeof b.profile === 'string') { try { b.profile = JSON.parse(b.profile); } catch { delete b.profile; } }
+  if (b.name !== undefined && c.get('office').role === 'leader') {
+    const cur = await c.env.DB.prepare('SELECT name, leader_name, level, state, district, constituency, party, phone FROM offices WHERE id = ?').bind(c.get('office').id).first<Record<string, string | null>>();
+    if (cur && Object.keys(cur).some((k) => (str(b[k], 200) ?? null) !== (cur[k] ?? null))) needStepup(c);
+  }
   if (b.profile !== undefined) {
     const prof = JSON.stringify(b.profile ?? {});
     if (prof.length > 20000) throw bad('Profile is too large');
+    const cur = await c.env.DB.prepare('SELECT profile FROM offices WHERE id = ?').bind(c.get('office').id).first<{ profile: string | null }>();
+    let old: Record<string, unknown> = {};
+    try { old = JSON.parse(cur?.profile || '{}'); } catch { /* empty */ }
+    const next = (b.profile ?? {}) as Record<string, unknown>;
+    const changed = [...new Set([...Object.keys(old), ...Object.keys(next)])].filter((k) => JSON.stringify(old[k] ?? null) !== JSON.stringify(next[k] ?? null));
+    if (changed.some((k) => !FREE_PROFILE_KEYS.has(k))) needStepup(c);
     await c.env.DB.prepare('UPDATE offices SET profile = ? WHERE id = ?').bind(prof, c.get('office').id).run();
     await logActivity(c, 'update', 'office_profile', c.get('office').id, 'Letterhead / branding');
   }
@@ -417,7 +515,12 @@ app.post('/o/:officeId/ai', async (c) => {
   if ((used?.n ?? 0) >= AI_DAILY_LIMIT) throw new HttpError(429, 'Daily AI limit reached for this office. Try again tomorrow.');
   const office = await c.env.DB.prepare('SELECT name, leader_name, level, state, district, constituency, party FROM offices WHERE id = ?').bind(id).first<Record<string, string>>();
   const lang = ['en', 'mr', 'hi'].includes(String(b.lang)) ? String(b.lang) : 'mr';
-  const text = await runAi(c.env, task, input, lang, office ?? {});
+  // A short conversation for follow-up questions in the assistant panel: last 8 turns, must start with the user.
+  const history: Turn[] = (Array.isArray(b.history) ? b.history : []).slice(-8)
+    .map((h: { role?: unknown; content?: unknown }) => ({ role: h?.role === 'assistant' ? 'assistant' as const : 'user' as const, content: String(h?.content ?? '').slice(0, 6000) }))
+    .filter((h: Turn) => h.content);
+  while (history.length && history[0].role !== 'user') history.shift();
+  const text = await runAi(c.env, task, input, lang, office ?? {}, history);
   await c.env.DB.prepare('INSERT INTO ai_requests (id, office_id, user_id, kind) VALUES (?, ?, ?, ?)').bind(newId(), id, c.get('user').id, task).run();
   return c.json({ text, left: AI_DAILY_LIMIT - (used?.n ?? 0) - 1 });
 });
@@ -586,6 +689,10 @@ app.post('/o/:officeId/r/:resource', async (c) => {
   if (d.table === 'rti_applications') {
     data.ref_no = 'RTI-' + String(await nextNumber(c.env.DB, officeId, 'rti', 'all')).padStart(4, '0');
   }
+  if (d.table === 'documents' && ['inward', 'outward'].includes(String(data.direction ?? 'inward'))) {
+    data.direction = data.direction ?? 'inward';
+    data.reg_no = await issueNumber(c, data.direction as 'inward' | 'outward', String(data.doc_date || istToday()));
+  }
   if (d.table === 'ledger_entries' && !data.voucher_no) {
     const fy = financialYear(String(data.entry_date || istToday()));
     data.voucher_no = `${data.direction === 'in' ? 'R' : 'P'}/${fy}/${await nextNumber(c.env.DB, officeId, 'voucher_' + data.direction, fy)}`;
@@ -598,7 +705,7 @@ app.post('/o/:officeId/r/:resource', async (c) => {
       .bind(data.status, data.status, data.issue_id, officeId).run();
   }
   await logActivity(c, 'create', c.req.param('resource') ?? d.table, id, d.titleCol ? String(data[d.titleCol] ?? '') : null);
-  return c.json({ id, ref_no: data.ref_no, token_no: data.token_no, voucher_no: data.voucher_no });
+  return c.json({ id, ref_no: data.ref_no, token_no: data.token_no, voucher_no: data.voucher_no, reg_no: data.reg_no });
 });
 
 app.patch('/o/:officeId/r/:resource/:id', async (c) => {
@@ -609,8 +716,29 @@ app.patch('/o/:officeId/r/:resource/:id', async (c) => {
     data.resolved_at = CLOSED.includes(String(data.status)) ? new Date().toISOString() : null;
   }
   if (d.table === 'letters') {
-    // A numbered (final) letter keeps its number; editing it is still allowed for corrections.
+    // A numbered (final) letter keeps its number; corrections are allowed, but the earlier text is kept as a revision.
     delete data.document_id;
+    const cur = await c.env.DB.prepare('SELECT * FROM letters WHERE id = ? AND office_id = ?').bind(c.req.param('id'), c.get('office').id).first<Record<string, string | null>>();
+    if (!cur) throw new HttpError(404, 'Not found');
+    if (cur.status === 'cancelled') throw bad('This letter is cancelled and cannot be changed. Make a copy instead.');
+    if (data.status === 'cancelled') throw bad('Use Cancel letter to cancel it with a reason.');
+    const textChanged = ['subject', 'body', 'addressed_to', 'data', 'letter_date'].some((k) => data[k] !== undefined && String(data[k] ?? '') !== String(cur[k] ?? ''));
+    // One saved version per editing session (autosave sends many small changes).
+    const recent = cur.ref_no && textChanged ? await c.env.DB.prepare('SELECT 1 FROM letter_revisions WHERE office_id = ? AND letter_id = ? AND edited_by = ? AND created_at > ?')
+      .bind(c.get('office').id, cur.id, c.get('user').id, new Date(Date.now() - 20 * 60e3).toISOString().replace('T', ' ').slice(0, 19)).first() : null;
+    if (cur.ref_no && textChanged && !recent) {
+      await c.env.DB.prepare('INSERT INTO letter_revisions (id, office_id, letter_id, subject, body, addressed_to, data, ref_no, status, edited_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+        .bind(newId(), c.get('office').id, cur.id, cur.subject, cur.body, cur.addressed_to, cur.data, cur.ref_no, cur.status, c.get('user').id).run();
+    }
+  }
+  if (d.table === 'documents') {
+    delete data.reg_no;
+    const cur = await c.env.DB.prepare('SELECT status FROM documents WHERE id = ? AND office_id = ?').bind(c.req.param('id'), c.get('office').id).first<{ status: string }>();
+    if (cur?.status === 'cancelled') throw bad('This register entry is cancelled and cannot be changed.');
+    if (data.status === 'cancelled') {
+      need(c, ['leader', 'pa']);
+      if (!data.cancel_reason) throw bad('Please give the reason for cancelling');
+    } else delete data.cancel_reason;
   }
   if (d.table === 'works' && data.status !== undefined) {
     const cur = await c.env.DB.prepare('SELECT status FROM works WHERE id = ? AND office_id = ?').bind(c.req.param('id'), c.get('office').id).first<{ status: string }>();
@@ -628,6 +756,8 @@ app.patch('/o/:officeId/r/:resource/:id', async (c) => {
 
 app.delete('/o/:officeId/r/:resource/:id', async (c) => {
   const d = def(c);
+  if (d.table === 'letters') throw new HttpError(403, 'Letters cannot be deleted, so the record stays complete. Cancel the letter with a reason instead.');
+  if (d.table === 'documents') throw new HttpError(403, 'Register entries cannot be deleted. Mark the entry as cancelled instead.');
   need(c, d.remove);
   const id = c.req.param('id'), officeId = c.get('office').id;
   const row = await c.env.DB.prepare(`SELECT * FROM ${d.table} WHERE id = ? AND office_id = ?`).bind(id, officeId).first<Record<string, unknown>>();

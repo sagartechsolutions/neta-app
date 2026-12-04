@@ -1,0 +1,96 @@
+import { useState } from 'react';
+import { Copy, Download, Loader2, Paperclip, Send } from 'lucide-react';
+import { waLink, type Lang } from '../lib/format';
+import { Modal, Segmented, toast } from './ui';
+
+/** WhatsApp logo in its own colours, so the share buttons are easy to spot. */
+export function WaIcon({ size = 16, className = '' }: { size?: number; className?: string }) {
+  return (
+    <svg viewBox="0 0 32 32" width={size} height={size} className={className} aria-hidden="true">
+      <path fill="currentColor" d="M16 3C9 3 3.3 8.6 3.3 15.6c0 2.3.6 4.4 1.7 6.3L3.2 29l7.3-1.9c1.8 1 3.8 1.5 5.9 1.5 7 0 12.7-5.7 12.7-12.6S23 3 16 3Zm0 23.2c-1.9 0-3.8-.5-5.4-1.5l-.4-.2-4.3 1.1 1.2-4.2-.3-.4a10.5 10.5 0 0 1-1.6-5.5C5.2 9.8 10 5.1 16 5.1s10.7 4.7 10.7 10.6S21.9 26.2 16 26.2Zm5.9-7.9c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2l-1 1.2c-.2.2-.4.2-.7.1-.3-.2-1.4-.5-2.6-1.6-1-.9-1.6-1.9-1.8-2.2-.2-.3 0-.5.1-.7l.5-.6.3-.5c.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.1-1.2 2.8 0 1.6 1.2 3.2 1.4 3.4.2.2 2.4 3.6 5.7 5 .8.4 1.4.6 1.9.7.8.3 1.5.2 2.1.1.6-.1 1.9-.8 2.2-1.5.3-.7.3-1.4.2-1.5-.1-.1-.3-.2-.6-.4Z" />
+    </svg>
+  );
+}
+
+export type WaMsgs = string | Partial<Record<Lang, string>>;
+type Msgs = WaMsgs;
+
+/** Small green WhatsApp link for a phone number in lists. */
+export function WaQuick({ phone, text = '' }: { phone?: unknown; text?: string }) {
+  if (!phone) return null;
+  return <a className="inline-flex h-6 w-6 items-center justify-center rounded-full text-[#1faa53] hover:bg-emerald-50" href={waLink(String(phone), text)} target="_blank" rel="noreferrer" title="WhatsApp" onClick={(e) => e.stopPropagation()}><WaIcon size={15} /></a>;
+}
+const LANG_L: Record<Lang, string> = { mr: 'मराठी', hi: 'हिंदी', en: 'English' };
+
+/**
+ * One share box for the whole app: pick the language, edit the message, add the person's number,
+ * then open WhatsApp. With a file (a letter PDF), phones get the normal share sheet with WhatsApp in it.
+ */
+export function WhatsAppShare({ title = 'Send on WhatsApp', phone: phone0 = '', messages, file, fileLabel = 'Attach the letter as PDF', defaultLang = 'mr', onClose }: {
+  title?: string; phone?: string | null; messages: Msgs; file?: () => Promise<File>; fileLabel?: string; defaultLang?: Lang; onClose: () => void;
+}) {
+  const multi = typeof messages !== 'string';
+  const langs = multi ? (Object.keys(messages) as Lang[]).filter((l) => (messages as Record<string, string>)[l]) : [];
+  const [lang, setLang] = useState<Lang>(multi ? (langs.includes(defaultLang) ? defaultLang : langs[0] ?? 'mr') : defaultLang);
+  const pick = (l: Lang) => (typeof messages === 'string' ? messages : messages[l] ?? '');
+  const [text, setText] = useState(pick(lang));
+  const [phone, setPhone] = useState(String(phone0 ?? '').replace(/\D/g, '').slice(-10));
+  const [attach, setAttach] = useState(!!file);
+  const [busy, setBusy] = useState(false);
+
+  async function send() {
+    if (attach && file) {
+      setBusy(true);
+      try {
+        const f = await file();
+        const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean };
+        if (nav.canShare?.({ files: [f] })) {
+          await nav.share({ files: [f], text });
+          onClose();
+          return;
+        }
+        // Computers without file sharing: save the PDF, then open the chat to attach it.
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(f); a.download = f.name; a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+        toast('PDF saved. Attach it in the WhatsApp chat that opens.');
+      } catch (e) {
+        if ((e as Error).name !== 'AbortError') toast((e as Error).message || 'Could not share', 'error');
+        setBusy(false);
+        return;
+      } finally { setBusy(false); }
+    }
+    window.open(waLink(phone, text), '_blank', 'noopener');
+    onClose();
+  }
+
+  return (
+    <Modal title={<span className="flex items-center gap-2"><span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#25d366] text-white"><WaIcon size={16} /></span>{title}</span>} onClose={onClose}
+      footer={<div className="flex flex-wrap justify-end gap-2">
+        <button type="button" className="btn-ghost" onClick={() => { navigator.clipboard.writeText(text); toast('Message copied'); }}><Copy size={15} /> Copy</button>
+        <button type="button" className="btn-wa" disabled={busy || !text.trim()} onClick={send}>{busy ? <Loader2 size={16} className="animate-spin" /> : <Send size={16} />} {attach && file ? 'Share with PDF' : 'Open WhatsApp'}</button>
+      </div>}>
+      <div className="space-y-3">
+        {multi && langs.length > 1 && <Segmented value={lang} onChange={(l) => { setLang(l as Lang); setText(pick(l as Lang)); }} items={langs.map((l) => ({ k: l, l: LANG_L[l] }))} />}
+        <div>
+          <label className="label">Message</label>
+          <textarea className="input min-h-40 text-[15px] leading-relaxed" value={text} onChange={(e) => setText(e.target.value)} />
+        </div>
+        <div>
+          <label className="label">WhatsApp number (leave empty to choose in WhatsApp)</label>
+          <div className="flex items-center rounded-lg border border-slate-300 bg-white shadow-xs focus-within:border-brand-500 focus-within:ring-3 focus-within:ring-brand-100">
+            <span className="border-r border-slate-200 px-2.5 text-sm text-slate-500">+91</span>
+            <input className="min-w-0 flex-1 bg-transparent px-3 py-2 text-sm outline-none" inputMode="numeric" value={phone} onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(-10))} placeholder="98XXXXXXXX" />
+          </div>
+        </div>
+        {file && (
+          <label className="flex cursor-pointer items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50/60 p-3 text-sm">
+            <input type="checkbox" className="mt-0.5" checked={attach} onChange={(e) => setAttach(e.target.checked)} />
+            <span><span className="flex items-center gap-1.5 font-medium text-emerald-900"><Paperclip size={14} /> {fileLabel}</span>
+              <span className="text-xs text-emerald-800/80">On a phone, choose WhatsApp in the share list. On a computer the PDF is saved <Download size={11} className="inline" /> and the chat opens for you to attach it.</span></span>
+          </label>
+        )}
+      </div>
+    </Modal>
+  );
+}

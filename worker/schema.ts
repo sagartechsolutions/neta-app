@@ -303,4 +303,29 @@ CREATE TABLE funds (
 CREATE INDEX funds_office ON funds(office_id, financial_year)
 `,
   },
+  {
+    // Mobile verification, OTP step-up for profile changes, letter cancel and edit history, register numbers.
+    id: 5,
+    sql: `
+ALTER TABLE users ADD COLUMN phone_verified INTEGER DEFAULT 0;
+ALTER TABLE sessions ADD COLUMN stepup_until TEXT;
+CREATE TABLE otp_codes (
+  id TEXT PRIMARY KEY, user_id TEXT, phone TEXT NOT NULL, purpose TEXT NOT NULL, code_hash TEXT, provider_ref TEXT,
+  attempts INTEGER DEFAULT 0, verified_at TEXT, used_at TEXT, ip_hash TEXT, expires_at TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX otp_phone ON otp_codes(phone, created_at);
+ALTER TABLE letters ADD COLUMN cancelled_at TEXT;
+ALTER TABLE letters ADD COLUMN cancelled_by TEXT;
+ALTER TABLE letters ADD COLUMN cancel_reason TEXT;
+CREATE TABLE letter_revisions (
+  id TEXT PRIMARY KEY, office_id TEXT NOT NULL, letter_id TEXT NOT NULL, subject TEXT, body TEXT, addressed_to TEXT, data TEXT,
+  ref_no TEXT, status TEXT, edited_by TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX letter_revisions_letter ON letter_revisions(office_id, letter_id, created_at);
+ALTER TABLE documents ADD COLUMN reg_no TEXT;
+ALTER TABLE documents ADD COLUMN cancel_reason TEXT;
+CREATE INDEX documents_reg ON documents(office_id, reg_no)
+`,
+  },
 ];

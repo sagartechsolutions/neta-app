@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
-  ArrowLeftRight, Briefcase, CalendarDays, Check, ChevronLeft, ChevronRight, Contact, DoorOpen, Flag, HardHat, IndianRupee, List, ListChecks, Loader2,
-  MessageCircle, Printer, ScanLine, ScanText, UserCheck, UserPlus, UsersRound, X,
+  ArrowLeftRight, Ban, Briefcase, CalendarDays, Check, ChevronLeft, ChevronRight, Contact, DoorOpen, Flag, HardHat, IndianRupee, List, ListChecks, Loader2,
+  Cake, Printer, ScanLine, ScanText, UserCheck, UserPlus, UsersRound, X,
 } from 'lucide-react';
-import { RecordPage, type Field } from '../components/RecordPage';
+import { RecordPage, greetMsgs, type Field } from '../components/RecordPage';
+import { WaQuick } from '../components/WhatsApp';
 import { Chip, Segmented, Spinner, Stat, Tabs, printContent, toast } from '../components/ui';
 import { api, fileUrl, fmtDate, fmtDateTime, inr, label, today, type Row } from '../lib/api';
 import { useOffice, useSession } from '../lib/session';
@@ -14,10 +15,10 @@ import { useDepartments } from '../lib/departments';
 import { formatDate, phone10, rupeesInWords, waLink, type Lang } from '../lib/format';
 import { GREETINGS, fillGreeting } from '../lib/greetings';
 import { lhFor } from '../lib/profile';
-import { Letterhead } from '../letters/Sheet';
+import { ReportHeader } from '../letters/Sheet';
 import { CATEGORIES as ISSUE_CATS } from './Issues';
 
-const PHONE = (r: Row) => (r.phone ? <a className="text-brand-700 hover:underline" href={`tel:${r.phone}`} onClick={(e) => e.stopPropagation()}>{String(r.phone)}</a> : null);
+const PHONE = (r: Row) => (r.phone ? <span className="inline-flex items-center gap-1"><a className="text-brand-700 hover:underline" href={`tel:${r.phone}`} onClick={(e) => e.stopPropagation()}>{String(r.phone)}</a><WaQuick phone={r.phone} /></span> : null);
 const VISIT_CATS = ['complaint', 'work_request', 'recommendation_letter', 'medical_help', 'invitation', 'meeting', 'greeting', 'party_work', 'other'];
 
 // ---------- Janata Darbar: token queue ----------
@@ -44,6 +45,11 @@ export function DarbarPage() {
           resource="visitors" title={t('Janata Darbar')} singular="Visitor" icon={<UsersRound size={22} />}
           subtitle="Everyone who came to meet you, by date. Search by name, mobile or village."
           fields={fields} dateFilter="visit_date"
+          whatsapp={(r, sign) => r.phone ? { phone: String(r.phone), title: 'Message the visitor', messages: greetMsgs(String(r.name ?? ''), sign, {
+            mr: `आपण ${r.visit_date ? formatDate(String(r.visit_date), 'mr', 'long') : ''} रोजी कार्यालयात भेट दिली, त्याबद्दल धन्यवाद.${r.purpose ? `\nविषय: ${r.purpose}` : ''}\nआपल्या कामाचा पाठपुरावा सुरू आहे. काही माहिती लागल्यास कळवू.`,
+            hi: `आप ${r.visit_date ? formatDate(String(r.visit_date), 'hi', 'long') : ''} को कार्यालय आए, इसके लिए धन्यवाद.${r.purpose ? `\nविषय: ${r.purpose}` : ''}\nआपके काम पर कार्यवाही चल रही है. कोई जानकारी चाहिए तो हम संपर्क करेंगे.`,
+            en: `Thank you for visiting the office on ${r.visit_date ? formatDate(String(r.visit_date), 'en', 'long') : ''}.${r.purpose ? `\nSubject: ${r.purpose}` : ''}\nWe are following up on your work and will contact you if anything is needed.`,
+          }) } : null}
           filters={[{ key: 'visit_status', label: 'Status', options: ['waiting', 'meeting', 'done', 'left'] }]}
           columns={[
             { key: 'visit_date', label: 'Date', text: (r) => fmtDate(r.visit_date) },
@@ -223,8 +229,7 @@ export function CitizensPage() {
         { key: 'dob', label: 'Birthday', text: (r) => (r.dob ? formatDate(String(r.dob), 'en', 'long').replace(/ \d{4}$/, '') : '') },
       ]}
       detailActions={(r) => (<>
-        {r.phone ? <a className="btn-outline btn-sm" target="_blank" rel="noreferrer" href={waLink(r.phone, `नमस्कार ${r.name} जी,\n`)}><MessageCircle size={14} /> WhatsApp</a> : null}
-        {r.phone && r.dob ? <a className="btn-outline btn-sm" target="_blank" rel="noreferrer" href={waLink(r.phone, fillGreeting(GREETINGS[0].text[L], String(r.name), leader))}>Birthday wish</a> : null}
+        {r.phone && r.dob ? <a className="btn-outline btn-sm" target="_blank" rel="noreferrer" href={waLink(r.phone, fillGreeting(GREETINGS[0].text[L], String(r.name), leader))}><Cake size={14} /> Birthday wish</a> : null}
         <button className="btn-outline btn-sm" onClick={() => nav(`${base}/issues?new=1`)}><Flag size={14} /> New issue</button>
       </>)}
       detail={(r) => <CitizenHistory phone={r.phone as string} />}
@@ -305,7 +310,7 @@ export const docFields = (depts: string[], hideProject = true): Field[] => [
   { key: 'doc_date', label: 'Date', type: 'date', default: today },
   { key: 'subject', label: 'Subject', required: true, full: true },
   { key: 'from_to', label: 'From / to' },
-  { key: 'ref_no', label: 'Their letter no. / outward no.' },
+  { key: 'ref_no', label: 'Their letter no. / reference' },
   { key: 'department', label: 'Department', suggest: depts },
   { key: 'category', label: 'Category', suggest: ['Government letter', 'GR / Circular', 'Application', 'Complaint', 'Invitation', 'Court / legal', 'Bill / receipt', 'Letter', 'Estimate', 'Sanction order', 'Work order', 'Reply'] },
   { key: 'status', label: 'Status', type: 'select', options: DOC_STATUS, required: true, default: () => 'open' },
@@ -317,7 +322,7 @@ export const docFields = (depts: string[], hideProject = true): Field[] => [
 ];
 
 export function DocumentsPage() {
-  const { base } = useOffice();
+  const { base, can } = useOffice();
   const { t } = useSession();
   const nav = useNavigate();
   const depts = useDepartments();
@@ -327,11 +332,13 @@ export function DocumentsPage() {
       resource="documents" title={t('Inward / outward')} singular="Paper" icon={<ArrowLeftRight size={22} />}
       subtitle="Register of letters and papers received and sent. Scan a paper with the phone camera and its text becomes searchable."
       canWrite={['leader', 'pa', 'staff']}
+      canDelete={[]}
       dateFilter="doc_date"
       extraActions={<button className="btn-outline" onClick={() => nav(`${base}/scan`)}><ScanLine size={16} /> Scan paper</button>}
-      filters={[{ key: 'direction', label: 'Type', options: ['inward', 'outward', 'internal'] }, { key: 'status', label: 'Status', options: S }, { key: 'department', label: 'Department', options: depts }]}
+      filters={[{ key: 'direction', label: 'Type', options: ['inward', 'outward', 'internal'] }, { key: 'status', label: 'Status', options: [...S, 'cancelled'] }, { key: 'department', label: 'Department', options: depts }]}
       fields={docFields(depts)}
       columns={[
+        { key: 'reg_no', label: 'Register no.', text: (r) => String(r.reg_no ?? ''), render: (r) => r.reg_no ? <span className={`font-mono text-xs font-medium ${r.status === 'cancelled' ? 'text-slate-400 line-through' : r.direction === 'inward' ? 'text-sky-700' : 'text-violet-700'}`}>{String(r.reg_no)}</span> : null },
         { key: 'doc_date', label: 'Date', text: (r) => fmtDate(r.doc_date) },
         { key: 'direction', label: 'Type', chip: true },
         { key: 'subject', label: 'Subject', render: (r) => <div><div className="font-medium">{String(r.subject)}</div><div className="text-xs text-slate-500">{[r.from_to, r.ref_no, r.category].filter(Boolean).join(' · ')}</div></div>, text: (r) => String(r.subject) },
@@ -343,9 +350,14 @@ export function DocumentsPage() {
         {r.direction === 'inward' && r.status !== 'replied' && (
           <button className="btn-outline btn-sm" onClick={() => nav(`${base}/letters/new?tpl=reply_ack&doc=${r.id}`)}>Write reply</button>
         )}
-        {r.status !== 'replied' && r.direction === 'inward' && <button className="btn-ghost btn-sm" onClick={async () => { await api.patch(`${base}/r/documents/${r.id}`, { status: 'replied' }); reload(); }}><Check size={14} /> Mark replied</button>}
+        {r.status !== 'replied' && r.status !== 'cancelled' && r.direction === 'inward' && <button className="btn-ghost btn-sm" onClick={async () => { await api.patch(`${base}/r/documents/${r.id}`, { status: 'replied' }); reload(); }}><Check size={14} /> Mark replied</button>}
+        {r.status !== 'cancelled' && can(['leader', 'pa']) && <button className="btn-ghost btn-sm text-red-600" onClick={async () => {
+          const reason = prompt('Register entries are never deleted. Why is this entry cancelled?');
+          if (!reason?.trim()) return;
+          try { await api.patch(`${base}/r/documents/${r.id}`, { status: 'cancelled', cancel_reason: reason.trim() }); toast('Entry marked cancelled'); reload(); } catch (e) { toast((e as Error).message, 'error'); }
+        }}><Ban size={14} /> Cancel entry</button>}
       </>)}
-      detail={(r) => r.file_key && /\.(jpe?g|png|webp)$/i.test(String(r.file_name)) ? <img src={fileUrl(base, r.file_key, true)} alt="" className="max-h-96 w-full rounded-lg border border-slate-200 object-contain" /> : r.ocr_text ? <div className="flex items-center gap-1 text-xs text-slate-500"><ScanText size={13} /> Text of this paper is saved and searchable.</div> : null}
+      detail={(r) => r.status === 'cancelled' ? <div className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800"><b>Cancelled.</b> {String(r.cancel_reason ?? '')}</div> : r.file_key && /\.(jpe?g|png|webp)$/i.test(String(r.file_name)) ? <img src={fileUrl(base, r.file_key, true)} alt="" className="max-h-96 w-full rounded-lg border border-slate-200 object-contain" /> : r.ocr_text ? <div className="flex items-center gap-1 text-xs text-slate-500"><ScanText size={13} /> Text of this paper is saved and searchable.</div> : null}
     />
   );
 }
@@ -426,6 +438,15 @@ export function EventsPage() {
           extraActions={<Segmented value={range} onChange={setRange} items={[{ k: 'upcoming', l: 'Upcoming' }, { k: 'past', l: 'Past' }]} />}
           filters={[{ key: 'kind', label: 'Type', options: EVENT_KINDS }]}
           fields={fields}
+          whatsapp={(r, sign) => {
+            const when = (l: Lang) => `${formatDate(String(r.starts_at).slice(0, 10), l, 'long_day')}${String(r.starts_at).length > 10 ? `, ${String(r.starts_at).slice(11, 16)}` : ''}`;
+            const place = r.place ? String(r.place) : '';
+            return { title: 'Invite on WhatsApp', messages: {
+              mr: `🙏 सस्नेह निमंत्रण 🙏\n\n*${r.title}*\n📅 ${when('mr')}${place ? `\n📍 ${place}` : ''}\n\nआपण अवश्य उपस्थित राहावे ही विनंती.\n\n- ${sign}`,
+              hi: `🙏 सादर आमंत्रण 🙏\n\n*${r.title}*\n📅 ${when('hi')}${place ? `\n📍 ${place}` : ''}\n\nआप अवश्य पधारें.\n\n- ${sign}`,
+              en: `🙏 Invitation 🙏\n\n*${r.title}*\n📅 ${when('en')}${place ? `\n📍 ${place}` : ''}\n\nWe look forward to seeing you.\n\n- ${sign}`,
+            } };
+          }}
           columns={[
             { key: 'starts_at', label: 'When', text: (r) => fmtDateTime(r.starts_at) },
             { key: 'title', label: 'Event', render: (r) => <div><div className="font-medium">{String(r.title)}</div><div className="text-xs text-slate-500">{[r.place, r.host_name].filter(Boolean).join(' · ')}</div></div>, text: (r) => String(r.title) },
@@ -550,6 +571,11 @@ export function OfficersPage() {
       resource="officers" title={t('Officer contacts')} singular="Officer" icon={<Briefcase size={22} />}
       subtitle="Government officers you follow up with, by department. Pick them as the recipient when writing a letter."
       canWrite={['leader', 'pa', 'staff']}
+      whatsapp={(r, sign) => r.phone ? { phone: String(r.phone), title: 'Message the officer', messages: {
+        mr: `नमस्कार ${r.designation ? `${r.designation} ` : ''}साहेब,\n\n\n\n- ${sign}`,
+        hi: `नमस्कार ${r.designation ? `${r.designation} ` : ''}महोदय,\n\n\n\n- ${sign}`,
+        en: `Namaskar ${r.name ? `${r.name} ji` : 'Sir/Madam'},\n\n\n\n- ${sign}`,
+      } } : null}
       importable
       fields={[
         { key: 'name', label: 'Name', required: true },
@@ -574,13 +600,13 @@ const BOOKS = ['office', 'events', 'social', 'donations', 'karyakarta', 'vehicle
 const LEDGER_CATS = ['Office rent', 'Electricity / phone', 'Stationery & printing', 'Fuel & travel', 'Staff', 'Tea & refreshments', 'Programme expenses', 'Social help', 'Donation received', 'Advertisement', 'Repairs', 'Other'];
 export function LedgerPage() {
   const { t } = useSession();
-  const { profile, img, office } = useBrand();
+  const { office } = useBrand();
   function voucher(r: Row) {
     const isIn = r.direction === 'in';
     printContent(
       <div className="sheet" style={{ minHeight: 0, fontFamily: 'var(--font-sans)', fontSize: '11pt' }}>
         <div style={{ border: '1.5px solid #333', borderRadius: 6, padding: 16 }}>
-          <Letterhead profile={profile} office={office} lang="en" img={img} compact />
+          <ReportHeader office={office} center />
           <div style={{ textAlign: 'center', fontWeight: 700, fontSize: '14pt', letterSpacing: 1, margin: '4px 0 12px' }}>{isIn ? 'RECEIPT VOUCHER' : 'PAYMENT VOUCHER'}</div>
           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 10 }}><span>No. <b>{String(r.voucher_no ?? '')}</b></span><span>Date: <b>{formatDate(String(r.entry_date), 'en', 'dmy_slash')}</b></span></div>
           <table style={{ width: '100%', borderCollapse: 'collapse' }}>

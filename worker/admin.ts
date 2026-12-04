@@ -134,6 +134,28 @@ export function registerAdmin(app: Hono<{ Bindings: Env; Variables: Vars }>) {
     return c.json({ ok: true });
   });
 
+  // Delete one letter of an office, on the office's written request. Found by its outward number, so the admin
+  // never browses letters. The register line stays (marked cancelled) and the office sees the deletion in its activity log.
+  app.post('/admin/offices/:id/delete-letter', async (c) => {
+    const b = await body(c);
+    const ref = str(b.ref_no, 80), reason = str(b.reason, 500);
+    if (!ref || !reason) throw bad('Enter the outward number and the reason');
+    const officeId = c.req.param('id');
+    const l = await c.env.DB.prepare('SELECT id, document_id FROM letters WHERE office_id = ? AND ref_no = ?').bind(officeId, ref).first<{ id: string; document_id: string | null }>();
+    if (!l) throw new HttpError(404, 'No letter with this number in this office');
+    const note = `Letter No. ${ref} deleted by platform admin: ${reason}`;
+    const stmts = [
+      c.env.DB.prepare('DELETE FROM letters WHERE id = ? AND office_id = ?').bind(l.id, officeId),
+      c.env.DB.prepare('DELETE FROM letter_revisions WHERE letter_id = ? AND office_id = ?').bind(l.id, officeId),
+      c.env.DB.prepare('INSERT INTO activity_log (id, office_id, user_id, action, resource, record_id, summary) VALUES (?, ?, ?, ?, ?, ?, ?)')
+        .bind(newId(), officeId, c.get('user').id, 'admin_delete', 'letters', l.id, note.slice(0, 200)),
+    ];
+    if (l.document_id) stmts.push(c.env.DB.prepare("UPDATE documents SET status = 'cancelled', cancel_reason = ?, updated_at = datetime('now') WHERE id = ? AND office_id = ?").bind(note.slice(0, 500), l.document_id, officeId));
+    await c.env.DB.batch(stmts);
+    await log(c, 'delete_letter', officeId, note);
+    return c.json({ ok: true });
+  });
+
   app.get('/admin/users', async (c) => {
     const q = c.req.query('q')?.trim();
     const r = await c.env.DB.prepare(

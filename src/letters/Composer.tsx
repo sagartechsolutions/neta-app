@@ -2,19 +2,21 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, typ
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft, BookmarkPlus, Check, ChevronDown, Copy, FileDown, FileText, Hash, LayoutTemplate, Loader2, MoreHorizontal, Printer,
-  RotateCcw, Send, Sparkles, Trash2, UserRound, Users, Wand2, Files, MailCheck, HardHat, AtSign,
+  RotateCcw, Send, Sparkles, UserRound, Users, Wand2, Files, MailCheck, HardHat, AtSign, Ban, History,
 } from 'lucide-react';
-import { api, fmtDate, type Row } from '../lib/api';
+import { api, fmtDate, fmtDateTime, label, type Row } from '../lib/api';
 import { addDays as addDaysIso } from '../../shared/rti';
 import { useOffice, useSession } from '../lib/session';
 import { useBrand } from '../lib/brand';
-import { DATE_STYLES, formatDate, todayIso, waLink, type Lang, type DateStyle } from '../lib/format';
-import { Chip, ErrorNote, Menu, MenuItem, Modal, Segmented, Spinner, printContent, toast } from '../components/ui';
+import { DATE_STYLES, formatDate, todayIso, type Lang, type DateStyle } from '../lib/format';
+import { Chip, Drawer, ErrorNote, Menu, MenuItem, Modal, Segmented, Spinner, printContent, toast } from '../components/ui';
 import { PickModal } from '../components/Pickers';
 import { CATEGORIES, TEMPLATES, fieldLabel, tplById, type Template } from './templates';
 import { applyTemplate, blanksIn, docToRow, newDoc, parseDoc, plainText, switchLang, type CustomTpl, type LetterDoc } from './model';
 import { LetterSheet } from './Sheet';
 import { downloadWord, inlineImages } from './word';
+import { sheetToPdf, safeFileName } from '../lib/pdf';
+import { WaIcon, WhatsAppShare } from '../components/WhatsApp';
 
 export const LANGS: { k: Lang; l: string }[] = [{ k: 'mr', l: 'मराठी' }, { k: 'hi', l: 'हिंदी' }, { k: 'en', l: 'English' }];
 const uiLang = (l: string): Lang => (l === 'mr' || l === 'hi' ? l : 'en');
@@ -41,6 +43,9 @@ export function LetterComposer() {
   const [aiBusy, setAiBusy] = useState(false);
   const [sending, setSending] = useState<string | null>(null);
   const [follow, setFollow] = useState('');
+  const [wa, setWa] = useState<null | 'pdf' | 'text'>(null);
+  const [cancelling, setCancelling] = useState(false);
+  const [history, setHistory] = useState(false);
   const dateRef = useRef<HTMLInputElement>(null);
 
   // Load an existing letter, or start a new one (optionally from an issue, an OCR text, or a template).
@@ -157,13 +162,15 @@ export function LetterComposer() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [base, letterId, letterId ? '' : sp.toString()]);
 
+  const locked = useRef(false);
   const set = useCallback((patch: Partial<LetterDoc>) => {
+    if (locked.current) { toast('This letter is cancelled. Make a copy to change it.', 'error'); return; }
     setDoc((d) => (d ? applyTemplate({ ...d, ...patch }, office, profile) : d));
     setDirty(true);
   }, [office, profile]);
 
   const save = useCallback(async (quiet = false): Promise<string | null> => {
-    if (!doc) return null;
+    if (!doc || locked.current) return null;
     setSaving(true); setError(null);
     try {
       const payload = docToRow(doc);
@@ -211,6 +218,7 @@ export function LetterComposer() {
   if (!doc) return <Spinner />;
 
   const status = String(row?.status ?? 'draft');
+  locked.current = status === 'cancelled';
   const blanks = blanksIn(doc);
   const sheet = (mode: 'edit' | 'print', imgFn = img) => (
     <LetterSheet d={doc} profile={profile} office={office} img={imgFn} mode={mode} set={mode === 'edit' ? set : undefined}
@@ -261,11 +269,24 @@ export function LetterComposer() {
     toast('Copy made. You are now editing the copy.');
     nav(`${base}/letters/${r.id}`);
   }
-  async function remove() {
-    if (!id || !confirm('Delete this letter? This cannot be undone.')) return;
-    await api.del(`${base}/r/letters/${id}`);
-    nav(`${base}/letters`);
+  async function pdfFile() {
+    const fn = await inlineImages([profile.logo_key, profile.photo_key, doc!.show_signature ? profile.signature_key : undefined, doc!.show_stamp ? profile.stamp_key : undefined], (k) => img(k)!);
+    return sheetToPdf(sheet('print', fn), safeFileName(`${doc!.ref_no ? doc!.ref_no.replace(/\//g, '-') + ' ' : ''}${doc!.subject || 'Letter'}`) + '.pdf');
   }
+  async function downloadPdf() {
+    try {
+      const f = await pdfFile();
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(f); a.download = f.name; a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+    } catch (e) { toast((e as Error).message, 'error'); }
+  }
+  const waText = (l: Lang) => {
+    const no = doc!.ref_no ? (l === 'en' ? ` (No. ${doc!.ref_no})` : ` (जा.क्र. ${doc!.ref_no})`) : '';
+    return l === 'en' ? `Namaskar,\nPlease find attached the letter regarding "${doc!.subject}"${no}.\n\n— ${office.name}`
+      : l === 'hi' ? `नमस्कार,\n"${doc!.subject}" के संबंध में पत्र${no} संलग्न है।\n\n— ${office.name}`
+      : `नमस्कार,\n"${doc!.subject}" बाबतचे पत्र${no} सोबत जोडले आहे.\n\n— ${office.name}`;
+  };
   async function saveAsFormat() {
     const name = prompt('Name for this format (it will appear under "My formats"):', doc!.subject.slice(0, 60));
     if (!name) return;
@@ -304,7 +325,7 @@ export function LetterComposer() {
           </div>
         </div>
         {blanks.length > 0 && <span className="chip hidden bg-amber-100 text-amber-800 md:inline-flex" title={blanks.join(', ')}>{blanks.length} blank{blanks.length > 1 ? 's' : ''} to fill</span>}
-        <button className="btn-outline btn-sm" onClick={() => save()} disabled={saving}><Check size={15} /> Save</button>
+        {status !== 'cancelled' && <button className="btn-outline btn-sm" onClick={() => save()} disabled={saving}><Check size={15} /> Save</button>}
         {status === 'draft' ? (
           <button className="btn-soft btn-sm" onClick={finalize} title="Gives an outward number and enters the letter in the outward register"><Hash size={15} /> Finalize</button>
         ) : status === 'final' ? (
@@ -313,23 +334,41 @@ export function LetterComposer() {
           <button className="btn-soft btn-sm" onClick={markReplied} title={row?.followup_date ? `Follow-up on ${fmtDate(row.followup_date)}` : undefined}><MailCheck size={15} /> Reply received</button>
         ) : null}
         {doc.project_id && <button className="btn-ghost btn-sm hidden md:inline-flex" onClick={() => nav(`${base}/projects/${doc.project_id}`)}><HardHat size={15} /> Project</button>}
+        <button className="btn-wa btn-sm" onClick={() => setWa('pdf')} title="Send the letter as a PDF on WhatsApp"><WaIcon size={15} /> <span className="hidden sm:inline">WhatsApp</span></button>
         <button className="btn-primary btn-sm" onClick={() => printContent(sheet('print'))}><Printer size={15} /> Print / PDF</button>
         <Menu button={(o) => <button className="btn-outline btn-sm px-2" onClick={o} aria-label="More"><MoreHorizontal size={16} /></button>}>
           {(close) => (
             <>
               <MenuItem icon={<FileDown size={16} />} onClick={() => { close(); wordFile(); }}>Download Word file</MenuItem>
               <MenuItem icon={<Copy size={16} />} onClick={() => { close(); navigator.clipboard.writeText(plainText(doc)); toast('Letter text copied'); }}>Copy text</MenuItem>
-              <MenuItem icon={<Send size={16} />} href={waLink('', plainText(doc))} onClick={close}>Share on WhatsApp</MenuItem>
+              <MenuItem icon={<FileDown size={16} />} onClick={() => { close(); downloadPdf(); }}>Download PDF</MenuItem>
+              <MenuItem icon={<Send size={16} />} onClick={() => { close(); setWa('text'); }}>WhatsApp the letter text</MenuItem>
               <MenuItem icon={<AtSign size={16} />} href={`mailto:?subject=${encodeURIComponent(doc.subject)}&body=${encodeURIComponent(plainText(doc))}`} onClick={close}>Send by email</MenuItem>
               <MenuItem icon={<Files size={16} />} onClick={() => { close(); duplicate(); }}>Make a copy</MenuItem>
               <MenuItem icon={<BookmarkPlus size={16} />} onClick={() => { close(); saveAsFormat(); }}>Save as my format</MenuItem>
               <MenuItem icon={<Sparkles size={16} />} onClick={() => { close(); improve(); }}>Improve language with AI</MenuItem>
-              {id && can(['leader', 'pa']) && <MenuItem danger icon={<Trash2 size={16} />} onClick={() => { close(); remove(); }}>Delete letter</MenuItem>}
+              {id && <MenuItem icon={<History size={16} />} onClick={() => { close(); setHistory(true); }}>History of changes</MenuItem>}
+              {id && status !== 'cancelled' && can(['leader', 'pa']) && <MenuItem danger icon={<Ban size={16} />} onClick={() => { close(); setCancelling(true); }}>Cancel letter</MenuItem>}
             </>
           )}
         </Menu>
       </div>
       {error && <div className="px-4 pt-3"><ErrorNote error={error} /></div>}
+      {status === 'cancelled' && (
+        <div className="no-print flex flex-wrap items-center gap-2 border-b border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-800">
+          <Ban size={16} /> <b>Cancelled</b>{row?.cancelled_at ? ` on ${fmtDate(String(row.cancelled_at).slice(0, 10))}` : ''}{row?.cancel_reason ? `: ${String(row.cancel_reason)}` : ''}.
+          <span className="text-red-700/80">The letter stays in the records and its number is not used again. Changes are locked.</span>
+          <button className="btn-outline btn-sm ml-auto" onClick={duplicate}><Files size={14} /> Make a copy to send again</button>
+        </div>
+      )}
+      {wa && (
+        <WhatsAppShare title="Send the letter on WhatsApp" defaultLang={doc.lang}
+          messages={wa === 'pdf' ? { mr: waText('mr'), hi: waText('hi'), en: waText('en') } : plainText(doc)}
+          file={wa === 'pdf' ? pdfFile : undefined} onClose={() => setWa(null)} />
+      )}
+      {cancelling && id && <CancelLetter base={base} id={id} refNo={doc.ref_no} onClose={() => setCancelling(false)}
+        onDone={(reason) => { setCancelling(false); setRow((x) => ({ ...(x ?? { id }), status: 'cancelled', cancel_reason: reason, cancelled_at: new Date().toISOString() })); toast('Letter cancelled'); }} />}
+      {history && id && <LetterHistory base={base} id={id} onClose={() => setHistory(false)} />}
 
       <div className="no-print flex border-b border-slate-200 bg-white px-3 lg:hidden">
         {(['details', 'letter'] as const).map((k) => (
@@ -637,3 +676,72 @@ export function TemplateGallery({ lang, custom, onPick, onClose }: { lang: Lang;
     </Modal>
   );
 }
+
+/** Cancel instead of delete: the letter and its number stay in the register, with the reason. */
+function CancelLetter({ base, id, refNo, onClose, onDone }: { base: string; id: string; refNo?: string | null; onClose: () => void; onDone: (reason: string) => void }) {
+  const [reason, setReason] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  async function go(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true); setError(null);
+    try { await api.post(`${base}/letters/${id}/cancel`, { reason }); onDone(reason); } catch (err) { setError((err as Error).message); } finally { setBusy(false); }
+  }
+  return (
+    <Modal title="Cancel this letter" onClose={onClose}
+      footer={<div className="flex justify-end gap-2"><button type="button" className="btn-ghost" onClick={onClose}>Keep it</button><button className="btn-primary bg-none bg-red-600 hover:bg-red-700" form="cancel-letter" disabled={busy || reason.trim().length < 3}>{busy ? 'Cancelling…' : 'Cancel letter'}</button></div>}>
+      <form id="cancel-letter" onSubmit={go} className="space-y-3">
+        <ErrorNote error={error} />
+        <p className="text-sm text-slate-600">Letters are never deleted, so the office keeps a full record. A cancelled letter stays in the list and{refNo ? <> its outward number <b>{refNo}</b> stays in the register marked cancelled</> : ' is marked cancelled'}. Nobody can edit it after this.</p>
+        <div>
+          <label className="label">Why is it cancelled? *</label>
+          <textarea className="input min-h-20" autoFocus value={reason} onChange={(e) => setReason(e.target.value)} placeholder="e.g. Wrong officer address; a corrected letter was sent as No. 28/2026" />
+        </div>
+      </form>
+    </Modal>
+  );
+}
+
+/** Who created, numbered, changed, sent or cancelled the letter, and the earlier text of a numbered letter. */
+function LetterHistory({ base, id, onClose }: { base: string; id: string; onClose: () => void }) {
+  const [d, setD] = useState<{ activity: Row[]; revisions: Row[] } | null>(null);
+  const [open, setOpen] = useState<string | null>(null);
+  useEffect(() => { api.get<{ activity: Row[]; revisions: Row[] }>(`${base}/letters/${id}/history`).then(setD).catch(() => setD({ activity: [], revisions: [] })); }, [base, id]);
+  const when = (s: unknown) => fmtDateTime(String(s).replace(' ', 'T') + 'Z');
+  return (
+    <Drawer title="History of changes" subtitle="Kept for every letter. It cannot be edited." onClose={onClose}>
+      {!d ? <Spinner /> : (
+        <div className="space-y-5">
+          <ol className="relative space-y-3 border-l-2 border-slate-100 pl-4">
+            {d.activity.length === 0 && <li className="text-sm text-slate-500">No changes recorded yet.</li>}
+            {d.activity.map((a, i) => (
+              <li key={i} className="text-sm">
+                <span className="absolute -left-[5px] mt-1.5 h-2 w-2 rounded-full bg-brand-500" />
+                <div className="text-xs text-slate-400">{when(a.created_at)}</div>
+                <div><b>{String(a.full_name ?? 'Platform admin')}</b> <span className="text-slate-600">{ACTION_L[String(a.action)] ?? label(a.action)}</span></div>
+                {a.summary ? <div className="text-xs text-slate-500">{String(a.summary)}</div> : null}
+              </li>
+            ))}
+          </ol>
+          {d.revisions.length > 0 && (
+            <div>
+              <h4 className="mb-2 text-sm font-semibold">Earlier versions of the numbered letter</h4>
+              <div className="space-y-2">
+                {d.revisions.map((r) => (
+                  <div key={r.id} className="rounded-xl border border-slate-200">
+                    <button className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-sm" onClick={() => setOpen(open === r.id ? null : r.id)}>
+                      <span>Before the change on <b>{when(r.created_at)}</b> by {String(r.full_name ?? '')}</span>
+                      <span className="text-xs text-brand-700">{open === r.id ? 'Hide' : 'Show text'}</span>
+                    </button>
+                    {open === r.id && <div className="whitespace-pre-wrap border-t border-slate-100 bg-slate-50 px-3 py-2 text-[13px] text-slate-700"><b>{String(r.subject ?? '')}</b>{'\n'}{String(r.addressed_to ?? '')}{'\n\n'}{String(r.body ?? '')}</div>}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+    </Drawer>
+  );
+}
+const ACTION_L: Record<string, string> = { create: 'created the letter', update: 'changed the letter', finalize: 'gave the outward number', cancel: 'cancelled the letter', admin_delete: 'deleted the letter' };

@@ -5,6 +5,11 @@ import type { OfficeRef } from './api';
 export type LhLines = { name?: string; designation?: string; line2?: string; address?: string };
 export type OfficeProfile = {
   theme?: string;
+  sidebar?: 'brand' | 'light';
+  print_letterhead?: boolean;
+  inward_format?: string;
+  inward_reset?: 'fy' | 'year' | 'never';
+  outward_reset?: 'fy' | 'year' | 'never';
   letterhead_style?: 'classic' | 'band' | 'modern' | 'minimal';
   lh?: Partial<Record<Lang, LhLines>>;
   phone?: string; email?: string; website?: string;

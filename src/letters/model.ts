@@ -96,7 +96,7 @@ export function newDoc(office: OfficeRef, profile: OfficeProfile, opts: { templa
     sign_designation: [lh.designation, lh.line2].filter(Boolean).join(', '),
     cc: '',
     enclosures: '',
-    show_letterhead: true,
+    show_letterhead: profile.print_letterhead !== false,
     show_signature: false,
     show_stamp: false,
     font_size: 12.5,

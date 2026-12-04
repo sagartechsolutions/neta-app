@@ -12,7 +12,8 @@ import { TijoriPage } from './pages/Tijori';
 import { TeamPage } from './pages/Team';
 import { ModuleRoute } from './pages/ModulePage';
 import { CitizenLinkPage, MessagesPage, PublicPortal, ReportsPage } from './pages/Outreach';
-import { lazy, Suspense, type ComponentType } from 'react';
+import { lazy, Suspense, useEffect, type ComponentType } from 'react';
+import { MobileGate, StepupHost } from './components/Security';
 
 // Bigger screens load when first opened, so the app starts fast on phones.
 const lazyPage = (load: () => Promise<{ default: ComponentType }>) => {
@@ -47,11 +48,17 @@ function Home() {
 }
 
 function Routed() {
-  const { me, loading } = useSession();
+  const { me, loading, refresh } = useSession();
+  useEffect(() => {
+    const h = () => { refresh(); };
+    window.addEventListener('neta:phone-required', h);
+    return () => window.removeEventListener('neta:phone-required', h);
+  }, [refresh]);
   const pub = location.pathname.match(/^\/p\/([\w-]+)$/);
   if (pub) return <PublicPortal code={pub[1]} />;
   if (loading) return <Spinner />;
   if (!me?.user) return <AuthPage />;
+  if (!me.user.phone) return <MobileGate />;
   return (
     <Routes>
       <Route path="/" element={<Home />} />
@@ -104,6 +111,7 @@ export default function App() {
       </BrowserRouter>
       <Toaster />
       <PrintHost />
+      <StepupHost />
     </SessionProvider>
   );
 }

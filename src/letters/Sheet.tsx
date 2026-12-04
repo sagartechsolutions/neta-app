@@ -12,6 +12,21 @@ export const SANS = "'Inter Variable', 'Noto Sans Devanagari Variable', 'Nirmala
 
 export type ImgSrc = (key?: string) => string | undefined;
 
+/**
+ * Plain heading for printed lists, reports, scheme sheets and slips: office name and the page title, no letterhead.
+ * The letterhead is only for letters.
+ */
+export function ReportHeader({ office, title, sub, center }: { office: OfficeRef; title?: ReactNode; sub?: ReactNode; center?: boolean }) {
+  return (
+    <div style={{ fontFamily: SANS, marginBottom: 10, textAlign: center ? 'center' : 'left' }}>
+      <div style={{ fontSize: 10, color: '#666', letterSpacing: 0.3 }}>{[office.name, [office.constituency, office.district].filter(Boolean).join(', ')].filter(Boolean).join(' · ')}</div>
+      {title ? <div style={{ fontSize: 15, fontWeight: 700, color: '#111', marginTop: 2 }}>{title}</div> : null}
+      {sub ? <div style={{ fontSize: 10.5, color: '#555', marginTop: 1 }}>{sub}</div> : null}
+      <div style={{ borderBottom: '1px solid #bbb', marginTop: 6 }} />
+    </div>
+  );
+}
+
 /** Office letterhead in one of four styles. Used on letters, receipts, slips and reports. */
 export function Letterhead({ profile, office, lang, img, compact }: { profile: OfficeProfile; office: OfficeRef; lang: Lang; img: ImgSrc; compact?: boolean }) {
   const lh = lhFor(profile, office, lang);

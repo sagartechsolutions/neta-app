@@ -1,12 +1,19 @@
 export class ApiError extends Error {
   status: number;
-  constructor(status: number, message: string) {
+  code?: string;
+  constructor(status: number, message: string, code?: string) {
     super(message);
     this.status = status;
+    this.code = code;
   }
 }
 
-async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+// When the server asks the user to confirm it is them (profile and letterhead changes), the app shows the
+// confirm box, then repeats the request once. The box is registered by <StepupHost/>.
+let stepupHandler: ((msg: string) => Promise<boolean>) | null = null;
+export const setStepupHandler = (h: typeof stepupHandler) => { stepupHandler = h; };
+
+async function request<T>(method: string, path: string, body?: unknown, retried = false): Promise<T> {
   const init: RequestInit = { method, credentials: 'same-origin', headers: {} };
   if (body instanceof FormData) {
     init.body = body;
@@ -19,7 +26,12 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
   }
   const res = await fetch('/api' + path, init);
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new ApiError(res.status, (data as { error?: string }).error || `Request failed (${res.status})`);
+  if (!res.ok) {
+    const d = data as { error?: string; code?: string };
+    if (res.status === 428 && d.code === 'stepup' && !retried && stepupHandler && await stepupHandler(d.error || '')) return request<T>(method, path, body, true);
+    if (res.status === 428 && d.code === 'phone') window.dispatchEvent(new Event('neta:phone-required'));
+    throw new ApiError(res.status, d.error || `Request failed (${res.status})`, d.code);
+  }
   return data as T;
 }
 
@@ -38,8 +50,8 @@ export type OfficeRef = {
   constituency?: string | null; district?: string | null; state?: string | null; party?: string | null; phone?: string | null;
 };
 export type Me = {
-  user: { id: string; email: string; full_name: string; phone: string | null; lang: string; is_admin?: number } | null;
-  offices?: OfficeRef[]; appName?: string; canClaimAdmin?: boolean;
+  user: { id: string; email: string; full_name: string; phone: string | null; lang: string; is_admin?: number; phone_verified?: number } | null;
+  offices?: OfficeRef[]; appName?: string; canClaimAdmin?: boolean; sms?: boolean;
 };
 
 export const fileUrl = (base: string, key: unknown, inline = false) => `/api${base}/files/${encodeURIComponent(String(key))}${inline ? '?inline=1' : ''}`;

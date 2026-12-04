@@ -7,7 +7,9 @@ import { useBrand } from '../lib/brand';
 import { downloadText, parseCsv, toCsv, todayIso } from '../lib/format';
 import { Chip, Drawer, Empty, ErrorNote, KV, Modal, PageHeader, Spinner, printContent, toast } from './ui';
 import { Attachments } from './Attachments';
-import { Letterhead } from '../letters/Sheet';
+import { ReportHeader } from '../letters/Sheet';
+import { WaIcon, WhatsAppShare, type WaMsgs } from './WhatsApp';
+import { lhFor } from '../lib/profile';
 
 export type Field = {
   key: string;
@@ -66,7 +68,20 @@ export type RecordPageProps = {
   reloadKey?: unknown;
   /** Called after a record is added, changed or deleted. */
   onChanged?: () => void;
+  /** WhatsApp button on a record. By default it appears when the record has a mobile number. */
+  whatsapp?: false | ((row: Row, sign: string) => WaShare | null);
 };
+export type WaShare = { phone?: string; messages: WaMsgs; title?: string };
+
+/** Plain greeting in three languages, signed by the office. */
+export function greetMsgs(name: string, sign: string, body: Partial<Record<'mr' | 'hi' | 'en', string>> = {}): WaMsgs {
+  const n = name.trim();
+  return {
+    mr: `नमस्कार${n ? ` ${n} जी` : ''},\n\n${body.mr ?? ''}\n\n- ${sign}`,
+    hi: `नमस्ते${n ? ` ${n} जी` : ''},\n\n${body.hi ?? ''}\n\n- ${sign}`,
+    en: `Namaskar${n ? ` ${n} ji` : ''},\n\n${body.en ?? ''}\n\n- ${sign}`,
+  };
+}
 
 export function fmtValue(f: Field | undefined, v: unknown): ReactNode {
   if (v === null || v === undefined || v === '') return null;
@@ -98,6 +113,7 @@ export function RecordPage(p: RecordPageProps) {
   const [viewing, setViewing] = useState<Row | null>(null);
   const [importing, setImporting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [wa, setWa] = useState<WaShare | null>(null);
   const size = p.pageSize ?? 50;
 
   const qs = useMemo(() => {
@@ -170,11 +186,7 @@ export function RecordPage(p: RecordPageProps) {
     const items = await allRows();
     printContent(
       <div className="sheet" style={{ fontFamily: 'var(--font-sans)', fontSize: '9.5pt', lineHeight: 1.4 }}>
-        <Letterhead profile={brand.profile} office={brand.office} lang="en" img={brand.img} compact />
-        <div style={{ display: 'flex', justifyContent: 'space-between', margin: '4px 0 8px' }}>
-          <b style={{ fontSize: '12pt' }}>{p.title}</b>
-          <span>{items.length} records · {fmtDate(todayIso())}</span>
-        </div>
+        <ReportHeader office={brand.office} title={p.title} sub={`${items.length} records · ${fmtDate(todayIso())}`} />
         <table style={{ width: '100%', borderCollapse: 'collapse' }}>
           <thead><tr>{['#', ...p.columns.map((c) => c.label)].map((h) => <th key={h} style={{ textAlign: 'left', borderBottom: '1.5px solid #333', padding: '4px 6px' }}>{h}</th>)}</tr></thead>
           <tbody>{items.map((r, i) => (
@@ -306,12 +318,20 @@ export function RecordPage(p: RecordPageProps) {
         </>
       )}
 
+      {wa && <WhatsAppShare title={wa.title} phone={wa.phone} messages={wa.messages} onClose={() => setWa(null)} />}
       {viewing && (
         <Drawer
           title={String(viewing.name || viewing.title || viewing.subject || viewing.full_name || viewing.description || viewing[p.columns[0].key] || p.singular).slice(0, 120)}
           subtitle={[viewing.ref_no, viewing.token_no ? `Token ${viewing.token_no}` : null, viewing.voucher_no, viewing.created_at ? `Added ${fmtDate(viewing.created_at)}` : null].filter(Boolean).join(' · ')}
           onClose={() => setViewing(null)}
           actions={<>
+            {(() => {
+              if (p.whatsapp === false) return null;
+              const sign = lhFor(brand.profile, brand.office, 'mr').name || brand.office.leader_name || brand.office.name;
+              const telKey = p.fields.find((f) => f.type === 'tel' && viewing[f.key])?.key;
+              const share = p.whatsapp ? p.whatsapp(viewing, String(sign ?? '')) : telKey ? { phone: String(viewing[telKey]), messages: greetMsgs(String(viewing.name ?? viewing.full_name ?? viewing.citizen_name ?? ''), String(sign ?? '')) } : null;
+              return share ? <button className="btn-wa btn-sm" onClick={() => setWa(share)}><WaIcon size={15} /> WhatsApp</button> : null;
+            })()}
             {writable && <button className="btn-outline btn-sm" onClick={() => setEditing(viewing)}><Pencil size={14} /> Edit</button>}
             {p.detailActions?.(viewing, reload, () => setViewing(null))}
             {deletable && (

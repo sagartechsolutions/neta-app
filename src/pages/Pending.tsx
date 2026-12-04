@@ -7,7 +7,7 @@ import { useOffice, useSession } from '../lib/session';
 import { useBrand } from '../lib/brand';
 import { useDepartments } from '../lib/departments';
 import { todayIso, waLink, type Lang } from '../lib/format';
-import { Letterhead } from '../letters/Sheet';
+import { ReportHeader } from '../letters/Sheet';
 import { addDays } from '../../shared/rti';
 import { stageLabel } from '../projects/stages';
 import { prefillLetter, uiLang } from '../projects/common';
@@ -61,7 +61,7 @@ export function printAgenda(items: PendingItem[], dept: string, brand: ReturnTyp
   const list = items.filter((i) => i.kind !== 'reminder').sort((a, b) => b.age - a.age);
   printContent(
     <div className="sheet" style={{ fontFamily: 'var(--font-sans)', fontSize: '10pt', lineHeight: 1.4 }}>
-      <Letterhead profile={brand.profile} office={brand.office} lang={L} img={brand.img} compact />
+      <ReportHeader office={brand.office} />
       <div style={{ textAlign: 'center', fontWeight: 700, fontSize: '13pt', margin: '6px 0 2px' }}>
         {L === 'mr' ? 'आढावा बैठक – प्रलंबित विषयांची यादी' : L === 'hi' ? 'समीक्षा बैठक – लंबित विषयों की सूची' : 'Review meeting – list of pending subjects'}
       </div>

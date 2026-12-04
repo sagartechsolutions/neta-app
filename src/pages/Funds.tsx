@@ -7,7 +7,7 @@ import { api, inr, type Row } from '../lib/api';
 import { useOffice, useSession } from '../lib/session';
 import { useBrand } from '../lib/brand';
 import { todayIso, waLink, type Lang } from '../lib/format';
-import { Letterhead } from '../letters/Sheet';
+import { ReportHeader } from '../letters/Sheet';
 import { DOCS, SCHEMES, SCHEME_CATS, schemeText, type SchemeCat } from '../lib/schemes';
 import { FUND_TYPE, FUND_TYPES, fyList, fyOf } from '../projects/stages';
 import { clearFundCache, uiLang } from '../projects/common';
@@ -140,8 +140,7 @@ export function FundsPage() {
 function ReportHead({ title }: { title: string }) {
   const brand = useBrand();
   return (<>
-    <Letterhead profile={brand.profile} office={brand.office} lang="en" img={brand.img} compact />
-    <div style={{ fontWeight: 700, fontSize: '12pt', margin: '6px 0 8px' }}>{title}</div>
+    <ReportHeader office={brand.office} title={title} />
   </>);
 }
 
@@ -160,8 +159,7 @@ export function SchemeGuidePage() {
   function print(s: (typeof SCHEMES)[number]) {
     printContent(
       <div className="sheet" style={{ fontFamily: 'var(--font-sans)', fontSize: '11pt', lineHeight: 1.5 }}>
-        <Letterhead profile={brand.profile} office={brand.office} lang={L} img={brand.img} compact />
-        <div style={{ fontWeight: 700, fontSize: '14pt', margin: '8px 0 4px' }}>{s.name[L]}</div>
+        <ReportHeader office={brand.office} title={s.name[L]} />
         <p style={{ margin: '0 0 10px' }}>{s.who[L]}</p>
         <div style={{ fontWeight: 700 }}>{L === 'mr' ? 'लागणारी कागदपत्रे' : L === 'hi' ? 'आवश्यक दस्तावेज़' : 'Documents usually needed'}</div>
         <ol style={{ margin: '4px 0 10px 18px' }}>{s.docs.map((d) => <li key={d} style={{ padding: '2px 0' }}>☐ {DOCS[d]?.[L] ?? d}</li>)}</ol>
