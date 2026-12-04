@@ -204,4 +204,69 @@ export const RURAL_ROADS: FundScheme[] = [
     sourceNote: 'Rural Development Department scheme page "रस्ते व पूल दुरुस्ती परिरक्षण कार्यक्रम" (updated 27 January 2026), which cites the GR dated 10 September 2012',
     checkedOn: '2026-12-04',
   },
+  {
+    id: 'zp_road_flood_damage_3054_2911',
+    name: T(
+      'Heavy rain and flood damage programme for Zilla Parishad roads and bridges (head 3054-2911)',
+      'अतिवृष्टी व पूरहानी कार्यक्रम (लेखाशीर्ष 3054-2911)',
+      'अतिवृष्टि और बाढ़ क्षति कार्यक्रम, जिला परिषद की सड़कों और पुलों के लिए (लेखाशीर्ष 3054-2911)',
+    ),
+    short: T('Flood damage road repairs', 'पूरहानी रस्ते दुरुस्ती', 'बाढ़ क्षति सड़क मरम्मत'),
+    kind: 'state_scheme',
+    scope: 'maharashtra',
+    department: T('Rural Development and Panchayat Raj Department, through the Zilla Parishad', 'ग्रामविकास आणि पंचायत राज विभाग, जिल्हा परिषदेमार्फत', 'ग्राम विकास और पंचायत राज विभाग, जिला परिषद के माध्यम से'),
+    area: ['rural'],
+    works: ['approach_road', 'bridge_culvert'],
+    about: T(
+      'For repair of other district roads and village roads, and the bridges on them, that are damaged by heavy rain and floods. The Government decided in November 2022 to start it as a new scheme and issued the Government Resolution in February 2023.',
+      'अतिवृष्टी व पुरामुळे क्षतिग्रस्त झालेले इतर जिल्हा मार्ग व ग्रामीण मार्ग आणि त्यावरील पूल यांच्या दुरुस्तीसाठीचा कार्यक्रम. शासनाने नोव्हेंबर 2022 मध्ये ही नवीन योजना सुरू करण्याचा निर्णय घेतला आणि फेब्रुवारी 2023 मध्ये शासन निर्णय काढला.',
+      'अतिवृष्टि और बाढ़ से क्षतिग्रस्त अन्य जिला सड़कों और ग्रामीण सड़कों तथा उन पर बने पुलों की मरम्मत का कार्यक्रम। शासन ने नवंबर 2022 में यह नई योजना शुरू करने का निर्णय लिया और फरवरी 2023 में शासन निर्णय जारी किया।',
+    ),
+    notFor: T(
+      'Only for other district roads and village roads and the bridges on them. Only for damage by heavy rain and floods.',
+      'फक्त इतर जिल्हा मार्ग व ग्रामीण मार्ग आणि त्यावरील पुलांसाठी. फक्त अतिवृष्टी व पुरामुळे झालेल्या नुकसानीसाठी.',
+      'केवल अन्य जिला सड़कों और ग्रामीण सड़कों तथा उन पर बने पुलों के लिए। केवल अतिवृष्टि और बाढ़ से हुए नुकसान के लिए।',
+    ),
+    ownFundOf: [],
+    whoRecommends: T(
+      'A committee chaired by the District Collector fixes the priority list of urgent works. Representatives and Gram Panchayats report the damage to the Zilla Parishad works division and the Collector.',
+      'जिल्हाधिकाऱ्यांच्या अध्यक्षतेखालील समिती तातडीच्या कामांचा प्राधान्यक्रम ठरवते. लोकप्रतिनिधी व ग्रामपंचायतींनी नुकसानीची माहिती जिल्हा परिषद बांधकाम विभाग व जिल्हाधिकाऱ्यांना द्यावी.',
+      'जिलाधिकारी की अध्यक्षता वाली समिति जरूरी कामों की प्राथमिकता सूची तय करती है। जनप्रतिनिधि और ग्राम पंचायतें नुकसान की जानकारी जिला परिषद निर्माण विभाग और जिलाधिकारी को दें।',
+    ),
+    sanctionedBy: T(
+      'Rural Development Department, Government of Maharashtra. The proposal is to reach the Government after the monsoon, by the end of October.',
+      'ग्रामविकास विभाग, महाराष्ट्र शासन. पावसाळा संपल्यानंतर ऑक्टोबर अखेरपर्यंत प्रस्ताव शासनास सादर करणे अपेक्षित आहे.',
+      'ग्राम विकास विभाग, महाराष्ट्र शासन। बरसात खत्म होने के बाद अक्टूबर के अंत तक प्रस्ताव शासन को भेजना अपेक्षित है।',
+    ),
+    steps: [
+      T(
+        'As soon as a road or bridge is damaged, report it in writing with photographs to the Zilla Parishad works division.',
+        'रस्ता किंवा पूल खराब होताच छायाचित्रांसह जिल्हा परिषद बांधकाम विभागाला लेखी कळवा.',
+        'सड़क या पुल खराब होते ही तस्वीरों के साथ जिला परिषद निर्माण विभाग को लिखित सूचना दें।',
+      ),
+      T(
+        'The works division checks the damage and prepares the estimate.',
+        'बांधकाम विभाग नुकसानीची पाहणी करून अंदाजपत्रक तयार करतो.',
+        'निर्माण विभाग नुकसान की जाँच कर प्राक्कलन बनाता है।',
+      ),
+      T(
+        'The committee chaired by the Collector puts the urgent works in order of priority.',
+        'जिल्हाधिकाऱ्यांच्या अध्यक्षतेखालील समिती तातडीच्या कामांचा प्राधान्यक्रम ठरवते.',
+        'जिलाधिकारी की अध्यक्षता वाली समिति जरूरी कामों की प्राथमिकता तय करती है।',
+      ),
+      T(
+        'The proposal goes to the Government by the end of October. After sanction, the Zilla Parishad gets the repair done.',
+        'प्रस्ताव ऑक्टोबर अखेरपर्यंत शासनाकडे जातो. मंजुरीनंतर जिल्हा परिषद दुरुस्ती करून घेते.',
+        'प्रस्ताव अक्टूबर के अंत तक शासन को जाता है। मंजूरी के बाद जिला परिषद मरम्मत कराती है।',
+      ),
+    ],
+    papers: [
+      T('Letter naming the road or bridge, its number and the damaged stretch', 'रस्ता किंवा पुलाचे नाव, क्रमांक व खराब लांबी नमूद केलेले पत्र', 'सड़क या पुल का नाम, क्रमांक और खराब हिस्से की लंबाई बताने वाला पत्र'),
+      T('Photographs of the damage, with the date', 'नुकसानीची दिनांकासह छायाचित्रे', 'नुकसान की तारीख सहित तस्वीरें'),
+      T('Gram Panchayat resolution', 'ग्रामपंचायतीचा ठराव', 'ग्राम पंचायत का प्रस्ताव'),
+    ],
+    sourceUrl: 'https://rdd.maharashtra.gov.in/scheme/%e0%a4%85%e0%a4%a4%e0%a4%bf%e0%a4%b5%e0%a5%83%e0%a4%b7%e0%a5%8d%e0%a4%9f%e0%a5%80-%e0%a4%b5-%e0%a4%aa%e0%a5%81%e0%a4%b0%e0%a4%b9%e0%a4%be%e0%a4%a8%e0%a5%80-%e0%a4%95%e0%a4%be%e0%a4%b0%e0%a5%8d/',
+    sourceNote: 'Rural Development Department scheme page "अतिवृष्टी व पुरहानी कार्यक्रम (3054-2911)" (updated 27 January 2025), which cites the GR of February 2023',
+    checkedOn: '2026-12-04',
+  },
 ];

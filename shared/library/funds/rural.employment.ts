@@ -21,7 +21,7 @@ export const RURAL_EMPLOYMENT: FundScheme[] = [
     area: ['rural'],
     works: [
       'approach_road', 'bridge_culvert', 'bandhara', 'irrigation_canal', 'tree_plantation', 'gp_office', 'anganwadi',
-      'school_building', 'library_study', 'crematorium', 'compound_wall', 'public_toilet', 'solid_waste', 'street_light',
+      'school_building', 'library_study', 'crematorium', 'public_toilet', 'solid_waste', 'street_light',
       'market_shed', 'godown_agri', 'fire_disaster',
     ],
     about: T(
@@ -30,9 +30,9 @@ export const RURAL_EMPLOYMENT: FundScheme[] = [
       'यह केंद्रीय कानून 1 जुलाई 2026 से मनरेगा की जगह लागू हुआ है। अकुशल शारीरिक काम माँगने वाले ग्रामीण परिवार को एक वित्तीय वर्ष में 125 दिन मजदूरी के काम की गारंटी है। गाँव के काम चार समूहों में लिए जाते हैं: जल सुरक्षा, मूल ग्रामीण बुनियादी ढाँचा, आजीविका से जुड़ा ढाँचा और बाढ़ जैसी आपदाओं से जुड़े काम।',
     ),
     notFor: T(
-      'Contractors cannot be used on works paid for under this Act. As far as practicable the work is done by manual labour, not by machines that replace labour. Material cost cannot go above 40% at the district level. No work is taken up during the pause of up to 60 days that the State notifies for the sowing and harvest season.',
-      'या कायद्याखाली खर्च होणाऱ्या कामांवर कंत्राटदार लावता येत नाही. शक्य तेथे काम मजुरांकडूनच करावे लागते, मजुरांची जागा घेणारी यंत्रे वापरता येत नाहीत. जिल्हा स्तरावर साहित्याचा खर्च 40% पेक्षा जास्त असू शकत नाही. पेरणी व कापणीच्या हंगामासाठी राज्य शासन जाहीर करते त्या कमाल 60 दिवसांच्या खंडात कामे घेतली जात नाहीत.',
-      'इस कानून के पैसे से होने वाले कामों पर ठेकेदार नहीं लगाया जा सकता। जहाँ तक संभव हो काम मजदूरों से ही कराना होता है, मजदूरों की जगह लेने वाली मशीनें नहीं चलतीं। जिला स्तर पर सामग्री का खर्च 40% से अधिक नहीं हो सकता। बुवाई और कटाई के मौसम के लिए राज्य जो अधिकतम 60 दिन का विराम घोषित करता है, उसमें काम नहीं लिए जाते।',
+      'Contractors cannot be used on works paid for under this Act. As far as practicable the work is done by manual labour, not by machines that replace labour. Material cost cannot go above 40% at the district level. No work is taken up during the 60 days in a year that the State notifies for the sowing and harvest season.',
+      'या कायद्याखाली खर्च होणाऱ्या कामांवर कंत्राटदार लावता येत नाही. शक्य तेथे काम मजुरांकडूनच करावे लागते, मजुरांची जागा घेणारी यंत्रे वापरता येत नाहीत. जिल्हा स्तरावर साहित्याचा खर्च 40% पेक्षा जास्त असू शकत नाही. पेरणी व कापणीच्या हंगामासाठी राज्य शासन वर्षातून जाहीर करते त्या एकूण 60 दिवसांच्या काळात कामे घेतली जात नाहीत.',
+      'इस कानून के पैसे से होने वाले कामों पर ठेकेदार नहीं लगाया जा सकता। जहाँ तक संभव हो काम मजदूरों से ही कराना होता है, मजदूरों की जगह लेने वाली मशीनें नहीं चलतीं। जिला स्तर पर सामग्री का खर्च 40% से अधिक नहीं हो सकता। बुवाई और कटाई के मौसम के लिए राज्य साल में जो कुल 60 दिन घोषित करता है, उनमें काम नहीं लिए जाते।',
     ),
     ownFundOf: [],
     whoRecommends: T(
@@ -41,9 +41,9 @@ export const RURAL_EMPLOYMENT: FundScheme[] = [
       'ग्राम सभा और वार्ड सभा के सुझाव लेकर ग्राम पंचायत यह काम अपनी "विकसित ग्राम पंचायत योजना" में लेती है। योजना को ग्राम सभा मंजूरी देती है।',
     ),
     sanctionedBy: T(
-      'The District Programme Coordinator (the Collector or an officer of that rank named by the State) gives administrative sanction. The Act says the competent authority must give sanction within 30 days after the plans are put together at block and district level.',
-      'जिल्हा कार्यक्रम समन्वयक (जिल्हाधिकारी किंवा राज्य शासनाने नेमलेला त्या दर्जाचा अधिकारी) प्रशासकीय मान्यता देतात. तालुका व जिल्हा स्तरावर आराखडे एकत्र झाल्यानंतर सक्षम प्राधिकाऱ्याने 30 दिवसांत मान्यता द्यावी, असे कायद्यात आहे.',
-      'जिला कार्यक्रम समन्वयक (जिलाधिकारी या राज्य द्वारा नामित उसी दर्जे का अधिकारी) प्रशासकीय स्वीकृति देते हैं। खंड और जिला स्तर पर योजनाएँ जुड़ने के बाद सक्षम प्राधिकारी को 30 दिन में स्वीकृति देनी होती है, ऐसा कानून में है।',
+      'The competent authority named in the State scheme under the Act gives administrative and technical sanction. The District Programme Coordinator (the Collector or an officer of that rank) puts the district plan together and watches over the work.',
+      'कायद्याखालील राज्य योजनेत ठरवलेला सक्षम प्राधिकारी प्रशासकीय व तांत्रिक मान्यता देतो. जिल्हा कार्यक्रम समन्वयक (जिल्हाधिकारी किंवा त्या दर्जाचा अधिकारी) जिल्ह्याचा आराखडा एकत्र करतात आणि कामांवर देखरेख ठेवतात.',
+      'कानून के तहत राज्य योजना में तय सक्षम प्राधिकारी प्रशासकीय और तकनीकी स्वीकृति देता है। जिला कार्यक्रम समन्वयक (जिलाधिकारी या उसी दर्जे का अधिकारी) जिले की योजना को जोड़ते हैं और कामों की निगरानी करते हैं।',
     ),
     limit: T(
       '125 days of wage work for a rural household in a financial year. Centre and State share the cost 60:40. At least 50% of the works, by cost, are to be done through Gram Panchayats.',
@@ -62,9 +62,9 @@ export const RURAL_EMPLOYMENT: FundScheme[] = [
         'ग्राम सभा योजना को मंजूरी देती है। फिर वह खंड स्तर के कार्यक्रम अधिकारी (खंड विकास अधिकारी से कम दर्जे का नहीं) और जिले के पास जाती है।',
       ),
       T(
-        'Get the estimate prepared and follow up for administrative sanction from the District Programme Coordinator.',
-        'कामाचे अंदाजपत्रक तयार करून घ्या आणि जिल्हा कार्यक्रम समन्वयकांकडून प्रशासकीय मान्यतेसाठी पाठपुरावा करा.',
-        'काम का प्राक्कलन बनवाएँ और जिला कार्यक्रम समन्वयक से प्रशासकीय स्वीकृति के लिए फॉलो-अप करें।',
+        'Get the estimate prepared and follow up with the Programme Officer and the District Programme Coordinator for sanction.',
+        'कामाचे अंदाजपत्रक तयार करून घ्या आणि मान्यतेसाठी कार्यक्रम अधिकारी व जिल्हा कार्यक्रम समन्वयक यांच्याकडे पाठपुरावा करा.',
+        'काम का प्राक्कलन बनवाएँ और स्वीकृति के लिए कार्यक्रम अधिकारी और जिला कार्यक्रम समन्वयक से फॉलो-अप करें।',
       ),
       T(
         'The work is done by registered workers of the village, through the Gram Panchayat or the agency named for it. No contractor.',
@@ -72,9 +72,9 @@ export const RURAL_EMPLOYMENT: FundScheme[] = [
         'काम गाँव के पंजीकृत मजदूरों से, ग्राम पंचायत या नामित एजेंसी के माध्यम से होता है। ठेकेदार नहीं।',
       ),
       T(
-        'Wages go straight to the worker\'s bank or post office account, every week or within 15 days of closing the muster roll.',
-        'मजुरी थेट मजुराच्या बँक किंवा पोस्ट खात्यात जमा होते, दर आठवड्याला किंवा हजेरीपत्रक बंद झाल्यापासून 15 दिवसांत.',
-        'मजदूरी सीधे मजदूर के बैंक या डाकघर खाते में जाती है, हर सप्ताह या मस्टर रोल बंद होने के 15 दिन के भीतर।',
+        'Wages go straight to the worker\'s bank or post office account, every week, and in any case within a fortnight after the work is done.',
+        'मजुरी थेट मजुराच्या बँक किंवा पोस्ट खात्यात जमा होते, दर आठवड्याला, आणि कोणत्याही परिस्थितीत काम झाल्यापासून पंधरा दिवसांत.',
+        'मजदूरी सीधे मजदूर के बैंक या डाकघर खाते में जाती है, हर सप्ताह, और किसी भी हाल में काम होने के पंद्रह दिन के भीतर।',
       ),
     ],
     papers: [

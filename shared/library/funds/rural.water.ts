@@ -86,7 +86,7 @@ export const RURAL_WATER: FundScheme[] = [
       'पेयजल एवं स्वच्छता विभाग, जल शक्ति मंत्रालय, भारत सरकार। महाराष्ट्र में जल आपूर्ति एवं स्वच्छता विभाग, जिला परिषद के माध्यम से',
     ),
     area: ['rural'],
-    works: ['public_toilet', 'solid_waste', 'drainage'],
+    works: ['public_toilet', 'solid_waste'],
     about: T(
       'Phase II started in 2020 and has been extended up to the financial year 2026-27. It keeps villages open defecation free and makes them "ODF Plus" with solid waste and liquid waste (greywater) management. It pays for household toilets for left out and new families, community sanitary complexes where needed, compost pits, waste collection vehicles, segregation sheds, greywater works and a plastic waste unit for the block.',
       'टप्पा 2 सन 2020 मध्ये सुरू झाला असून त्याला 2026-27 या आर्थिक वर्षापर्यंत मुदतवाढ मिळाली आहे. गावे हागणदारीमुक्त ठेवणे आणि घनकचरा व सांडपाणी व्यवस्थापन करून ती "ओडीएफ प्लस" करणे हा उद्देश आहे. यातून राहिलेल्या व नवीन कुटुंबांसाठी वैयक्तिक शौचालय, गरजेनुसार सार्वजनिक शौचालय संकुल, कंपोस्ट खड्डे, कचरा संकलन वाहन, वर्गीकरण शेड, सांडपाणी व्यवस्थापनाची कामे आणि तालुक्यासाठी प्लास्टिक कचरा व्यवस्थापन केंद्र यांना निधी मिळतो.',
@@ -110,9 +110,9 @@ export const RURAL_WATER: FundScheme[] = [
     ),
     steps: [
       T(
-        'List what the village needs: public toilet, compost pits, waste vehicle, segregation shed, soak pits or drains for greywater.',
-        'गावाला काय हवे आहे त्याची यादी करा: सार्वजनिक शौचालय, कंपोस्ट खड्डे, कचरा संकलन वाहन, वर्गीकरण शेड, सांडपाण्यासाठी शोषखड्डे किंवा गटार.',
-        'गाँव की जरूरतों की सूची बनाएँ: सार्वजनिक शौचालय, कम्पोस्ट गड्ढे, कचरा वाहन, छँटाई शेड, गंदे पानी के लिए सोख गड्ढे या नाली।',
+        'List what the village needs: public toilet, compost pits, waste vehicle, segregation shed, soak pits and other greywater works.',
+        'गावाला काय हवे आहे त्याची यादी करा: सार्वजनिक शौचालय, कंपोस्ट खड्डे, कचरा संकलन वाहन, वर्गीकरण शेड, सांडपाण्यासाठी शोषखड्डे व इतर सांडपाणी व्यवस्थापनाची कामे.',
+        'गाँव की जरूरतों की सूची बनाएँ: सार्वजनिक शौचालय, कम्पोस्ट गड्ढे, कचरा वाहन, छँटाई शेड, गंदे पानी के लिए सोख गड्ढे और गंदे पानी के प्रबंधन के अन्य काम।',
       ),
       T(
         'Pass a Gram Sabha resolution and put the works in the Gram Panchayat plan, showing the share from Finance Commission grants.',
