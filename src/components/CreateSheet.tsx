@@ -16,7 +16,7 @@ export function ShortcutTile({ s, lang, onClick, className = '' }: { s: Shortcut
         <s.icon size={19} />
         {s.kind === 'create' && <span className="absolute -right-1.5 -top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-white text-slate-700 shadow-sm ring-1 ring-slate-900/10"><Plus size={11} /></span>}
       </span>
-      <span className="line-clamp-2 w-full break-words text-[11.5px] font-medium leading-[1.2]">{s.label[lang]}</span>
+      <span className="line-clamp-2 flex min-h-[1.75rem] w-full items-start justify-center break-words text-[11.5px] font-medium leading-[1.2]">{s.label[lang]}</span>
     </button>
   );
 }
@@ -34,7 +34,7 @@ export function CreateSheet({ onClose }: { onClose: () => void }) {
   const choose = (s: Runnable) => { run(s, { replace: backStepOnTop() }); onClose(); };
   const actions = visibleCreate(office.role);
   const title = T('Add new', 'नवीन जोडा', 'नया जोड़ें')[L];
-  const head = 'mb-1.5 mt-4 px-1 text-[11px] font-semibold uppercase tracking-wide text-slate-500';
+  const head = 'mb-1.5 mt-3 px-1 text-[11px] font-semibold uppercase tracking-wide text-slate-500';
 
   return createPortal(
     <div className="no-print anim-fade fixed inset-0 z-modal flex items-end bg-slate-900/45 backdrop-blur-[1px] lg:items-start lg:justify-end lg:bg-slate-900/10 lg:backdrop-blur-none" onMouseDown={onClose}>
@@ -75,10 +75,10 @@ export function CreateSheet({ onClose }: { onClose: () => void }) {
             return (
               <div key={g.id}>
                 <div className={head}>{g.label[L]}</div>
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-2 gap-1.5">
                   {list.map((a) => (
                     <button type="button" key={a.id} data-create={a.id} onClick={() => choose({ id: `c:${a.id}`, kind: 'create', to: a.to, fresh: a.fresh })}
-                      className="flex min-h-[3.25rem] min-w-0 items-center gap-2.5 rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-left text-[13px] font-medium leading-tight text-slate-800 shadow-xs transition hover:border-slate-300 hover:bg-slate-50 active:scale-[0.98]">
+                      className="flex min-h-12 min-w-0 items-center gap-2.5 rounded-xl border border-slate-200 bg-white px-2 py-1.5 text-left text-[13px] font-medium leading-tight text-slate-800 shadow-xs transition hover:border-slate-300 hover:bg-slate-50 active:scale-[0.98]">
                       <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br text-white ${a.tone}`}><a.icon size={17} /></span>
                       <span className="min-w-0 break-words">{a.label[L]}</span>
                     </button>

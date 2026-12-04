@@ -89,12 +89,11 @@ const GROUP_TONE: Record<string, string> = {
 
 /** An "add new" action. `to` is the link under the office; `fresh` marks screens that only look at `?new=1` when they first open. */
 export type CreateAction = { id: string; to: string; label: L3; icon: Icon; roles?: Role[]; group: CreateGroup; tone: string; fresh?: boolean };
-export type CreateGroup = 'people' | 'work' | 'papers' | 'money';
+export type CreateGroup = 'people' | 'work' | 'papers';
 export const CREATE_GROUPS: { id: CreateGroup; label: L3 }[] = [
   { id: 'people', label: T('People and complaints', 'लोक व तक्रारी', 'लोग व शिकायतें') },
-  { id: 'work', label: T('Work and follow-up', 'कामे व पाठपुरावा', 'काम व फॉलो-अप') },
-  { id: 'papers', label: T('Letters and papers', 'पत्रे व कागदपत्रे', 'पत्र व कागज़ात') },
-  { id: 'money', label: T('Funds and money', 'निधी व हिशोब', 'निधि व हिसाब') },
+  { id: 'work', label: T('Works and follow-up', 'कामे व पाठपुरावा', 'काम व फॉलो-अप') },
+  { id: 'papers', label: T('Letters, papers and accounts', 'पत्रे, कागदपत्रे व हिशोब', 'पत्र, कागज़ात व हिसाब') },
 ];
 const OFFICE: Role[] = ['leader', 'pa', 'staff'];
 export const CREATE: CreateAction[] = [
@@ -106,11 +105,11 @@ export const CREATE: CreateAction[] = [
   { id: 'event', to: 'events?new=1', label: T('Event / meeting', 'कार्यक्रम / बैठक', 'कार्यक्रम / बैठक'), icon: CalendarDays, roles: OFFICE, group: 'work', tone: 'from-cyan-400 to-sky-600', fresh: true },
   { id: 'project', to: 'projects?new=1', label: T('Project / work', 'प्रकल्प / काम', 'परियोजना / काम'), icon: HardHat, roles: OFFICE, group: 'work', tone: 'from-amber-400 to-orange-500' },
   { id: 'rti', to: 'rti?new=1', label: T('RTI application', 'माहिती अधिकार अर्ज', 'RTI आवेदन'), icon: ScrollText, roles: OFFICE, group: 'work', tone: 'from-orange-400 to-amber-600' },
+  { id: 'scheme', to: 'scheme-finder', label: T('Which scheme?', 'कोणत्या योजनेतून काम?', 'किस योजना से काम?'), icon: Lightbulb, group: 'work', tone: 'from-yellow-400 to-amber-500' },
   { id: 'letter', to: 'letters/new', label: T('Write a letter', 'पत्र लिहा', 'पत्र लिखें'), icon: Mail, roles: OFFICE, group: 'papers', tone: 'from-violet-400 to-purple-600' },
   { id: 'inward', to: 'documents?new=1', label: T('Inward / outward entry', 'आवक / जावक नोंद', 'आवक / जावक दर्ज करें'), icon: ArrowLeftRight, roles: OFFICE, group: 'papers', tone: 'from-purple-400 to-fuchsia-600' },
   { id: 'scan', to: 'scan', label: T('Scan a paper', 'कागद स्कॅन करा', 'कागज़ स्कैन करें'), icon: ScanLine, group: 'papers', tone: 'from-emerald-400 to-teal-600' },
-  { id: 'scheme', to: 'scheme-finder', label: T('Which scheme?', 'कोणत्या योजनेतून काम?', 'किस योजना से काम?'), icon: Lightbulb, group: 'money', tone: 'from-yellow-400 to-amber-500' },
-  { id: 'cash', to: 'ledger?new=1', label: T('Cash book entry', 'रोख वही नोंद', 'कैश बुक एंट्री'), icon: IndianRupee, roles: ['leader', 'accountant'], group: 'money', tone: 'from-lime-500 to-green-600' },
+  { id: 'cash', to: 'ledger?new=1', label: T('Cash book entry', 'रोख वही नोंद', 'कैश बुक एंट्री'), icon: IndianRupee, roles: ['leader', 'accountant'], group: 'papers', tone: 'from-lime-500 to-green-600' },
 ];
 
 /** One shortcut tile: a screen, an add action, or the assistant. Ids: `s:<screen>`, `c:<add action>`, `a:<assistant task>`. */
@@ -153,7 +152,8 @@ type Store = Record<string, OfficeUse>;
 const KEY = 'shortcuts';
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
 function read(): Store {
-  const v = getPref<unknown>(KEY, null);
+  let v: unknown = null;
+  try { v = getPref<unknown>(KEY, null); } catch { /* unreadable settings: start with the defaults */ }
   if (!isObj(v)) return {};
   const out: Store = {};
   for (const [office, raw] of Object.entries(v)) {

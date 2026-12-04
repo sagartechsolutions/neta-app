@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { startTransition, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate, useParams, Navigate, Link } from 'react-router-dom';
 import {
   BadgeCheck, Ban, Building2, Check, ChevronDown, CornerDownLeft, Landmark, Languages, LogOut, Menu as MenuIcon, Plus, ScanLine, Search, Settings,
@@ -107,7 +107,8 @@ export function Layout() {
   const [assistant, setAssistant] = useState<false | { task?: string }>(false);
   useEffect(() => {
     const h = (e: Event) => setAssistant({ task: (e as CustomEvent<{ task?: string }>).detail?.task });
-    const f = () => setFresh((n) => n + 1);
+    // The router changes the address in a transition; the reload must wait for it, or the screen reopens with the old address.
+    const f = () => startTransition(() => setFresh((n) => n + 1));
     window.addEventListener('neta:ai', h);
     window.addEventListener(FRESH_EVENT, f);
     const off = onOpenCreateSheet(() => setCreating(true));
