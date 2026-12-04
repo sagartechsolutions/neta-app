@@ -20,7 +20,7 @@ export function AuthPage() {
   const [mode, setMode] = useState<'login' | 'signup'>('login');
   const [f, setF] = useState({ email: '', password: '', full_name: '', phone: '' });
   const [code, setCode] = useState('');
-  const [sent, setSent] = useState<{ otp_id: string; test_code?: string } | null>(null);
+  const [sent, setSent] = useState<{ otp_id: string; test_code?: string; channel?: 'whatsapp' | 'sms'; sms_backup?: boolean } | null>(null);
   const [sms, setSms] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -90,7 +90,7 @@ export function AuthPage() {
                 <input className="input" required autoComplete="name" value={f.full_name} onChange={(e) => setF({ ...f, full_name: e.target.value })} />
               </div>
               <MobileWithCode phone={f.phone} setPhone={(phone) => setF({ ...f, phone })} code={code} setCode={setCode} sms={sms} sent={sent}
-                send={async () => { const r = await api.post<{ otp_id: string; test_code?: string }>('/auth/otp', { phone: f.phone, purpose: 'signup' }); setSent(r); return r; }} />
+                send={async (channel) => { const r = await api.post<NonNullable<typeof sent>>('/auth/otp', { phone: f.phone, purpose: 'signup', channel }); setSent(r); setCode(''); return r; }} />
             </>
           )}
           <div>
@@ -103,7 +103,7 @@ export function AuthPage() {
             {mode === 'signup' && <p className="mt-1 text-xs text-slate-500">At least 8 characters.</p>}
           </div>
           <button className="btn-primary w-full py-2.5" disabled={busy || needCode}>{busy ? 'Please wait…' : mode === 'login' ? 'Log in' : 'Create account'}</button>
-          {mode === 'signup' && sms && !sent && <p className="text-center text-xs text-slate-500">Press “Send code” to get a code on your mobile.</p>}
+          {mode === 'signup' && sms && !sent && <p className="text-center text-xs text-slate-500">Press “Send code” to get a code on WhatsApp or SMS.</p>}
           <ul className="space-y-1 border-t border-slate-100 pt-3 text-xs text-slate-500">
             <li className="flex items-center gap-1.5"><CheckCircle2 size={13} className="text-emerald-500" /> Works on phone and computer, in Marathi, Hindi and English</li>
             <li className="flex items-center gap-1.5"><CheckCircle2 size={13} className="text-emerald-500" /> Letters are never deleted: a full record for every office</li>

@@ -13,6 +13,7 @@ export type Env = {
   // SMS codes through Message Central VerifyNow. Set both as secrets in Cloudflare to turn on SMS codes.
   MC_CUSTOMER_ID?: string;
   MC_PASSWORD?: string; MC_AUTH_TOKEN?: string;
+  WA_TOKEN?: string; WA_PHONE_ID?: string; WA_TEMPLATE?: string; WA_TEMPLATE_LANG?: string; WA_API_VERSION?: string;
   // Only for a local dev server: '1' shows the code on screen instead of sending an SMS.
   OTP_TEST_MODE?: string;
 };

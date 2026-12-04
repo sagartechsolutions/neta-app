@@ -7,7 +7,7 @@ import {
 import { RESOURCES } from './resources';
 import { runAi, runVisionOcr, AI_TASKS, type AiTask, type Turn } from './ai';
 import { type C, type Vars, HttpError, bad, body, str, need, needStepup, istToday, logActivity, nextNumber, sqlNow } from './http';
-import { smsMode, sendOtp, checkOtp, phone10, validMobile } from './otp';
+import { smsMode, otpChannels, sendOtp, checkOtp, phone10, validMobile } from './otp';
 import { registerAdmin, isAdminEmail } from './admin';
 import { registerProjects } from './projects';
 import { registerExtra, issueNumber } from './extra';
@@ -62,11 +62,11 @@ const publicUser = (u: User) => ({ id: u.id, email: u.email, full_name: u.full_n
 const clientIp = (c: C) => c.req.header('cf-connecting-ip') || '';
 
 // Anyone can ask for a sign-up code; limits per number and per device are in sendOtp.
-app.get('/auth/otp-status', (c) => c.json({ sms: !!smsMode(c.env, c.req.url) }));
+app.get('/auth/otp-status', (c) => c.json({ sms: !!smsMode(c.env, c.req.url), channels: otpChannels(c.env, c.req.url) }));
 app.post('/auth/otp', async (c) => {
   const b = await body(c);
   if (String(b.purpose) !== 'signup') throw bad('Unknown purpose');
-  return c.json(await sendOtp(c.env, c.req.url, { phone: String(b.phone ?? ''), purpose: 'signup', ip: clientIp(c) }));
+  return c.json(await sendOtp(c.env, c.req.url, { phone: String(b.phone ?? ''), purpose: 'signup', ip: clientIp(c), channel: b.channel }));
 });
 
 app.post('/auth/signup', async (c) => {
@@ -186,10 +186,10 @@ app.post('/me/otp', async (c) => {
   const b = await body(c);
   const u = c.get('user');
   const purpose = String(b.purpose);
-  if (purpose === 'phone') return c.json(await sendOtp(c.env, c.req.url, { phone: String(b.phone ?? ''), purpose: 'phone', userId: u.id, ip: clientIp(c) }));
+  if (purpose === 'phone') return c.json(await sendOtp(c.env, c.req.url, { phone: String(b.phone ?? ''), purpose: 'phone', userId: u.id, ip: clientIp(c), channel: b.channel }));
   if (purpose === 'stepup') {
     if (!u.phone || !u.phone_verified) throw bad('Your mobile number is not verified yet. Confirm with your password instead.');
-    const r = await sendOtp(c.env, c.req.url, { phone: u.phone, purpose: 'stepup', userId: u.id, ip: clientIp(c) });
+    const r = await sendOtp(c.env, c.req.url, { phone: u.phone, purpose: 'stepup', userId: u.id, ip: clientIp(c), channel: b.channel });
     return c.json({ ...r, to: '******' + u.phone.slice(-4) });
   }
   throw bad('Unknown purpose');

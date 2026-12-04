@@ -83,7 +83,7 @@ function LetterheadSettings() {
   return (
     <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
       <div className="space-y-5">
-        <div className="flex items-start gap-2 rounded-xl border border-sky-200 bg-sky-50 px-3 py-2.5 text-xs text-sky-900"><ShieldCheck size={15} className="mt-px shrink-0" /> To protect the letterhead, signature and stamp, saving asks you to confirm it is you (SMS code, or your password until SMS is set up).</div>
+        <div className="flex items-start gap-2 rounded-xl border border-sky-200 bg-sky-50 px-3 py-2.5 text-xs text-sky-900"><ShieldCheck size={15} className="mt-px shrink-0" /> To protect the letterhead, signature and stamp, saving asks you to confirm it is you (a code on WhatsApp or SMS, or your password until codes are set up).</div>
         <div className="card space-y-4 p-5">
           <div>
             <h3 className="mb-2 font-semibold">Letterhead style</h3>
@@ -293,7 +293,7 @@ function MySettings() {
   const [name, setName] = useState(me?.user?.full_name ?? '');
   const [phone, setPhone] = useState('');
   const [code, setCode] = useState('');
-  const [sent, setSent] = useState<{ otp_id: string; test_code?: string } | null>(null);
+  const [sent, setSent] = useState<{ otp_id: string; test_code?: string; channel?: 'whatsapp' | 'sms'; sms_backup?: boolean } | null>(null);
   const [changing, setChanging] = useState(false);
   const [pw, setPw] = useState({ a: '', b: '' });
   const [busy, setBusy] = useState<string | null>(null);
@@ -304,7 +304,7 @@ function MySettings() {
   const u = me?.user;
   return (
     <div className="grid max-w-4xl gap-4 lg:grid-cols-2">
-      <div className="flex items-start gap-2 rounded-xl border border-sky-200 bg-sky-50 px-3 py-2.5 text-xs text-sky-900 lg:col-span-2"><ShieldCheck size={15} className="mt-px shrink-0" /> Changing your name, mobile number or password asks you to confirm it is you{sms ? ' with an SMS code' : ' with your password'}.</div>
+      <div className="flex items-start gap-2 rounded-xl border border-sky-200 bg-sky-50 px-3 py-2.5 text-xs text-sky-900 lg:col-span-2"><ShieldCheck size={15} className="mt-px shrink-0" /> Changing your name, mobile number or password asks you to confirm it is you{sms ? ' with a code on WhatsApp or SMS' : ' with your password'}.</div>
       <form className="card space-y-3 p-5" onSubmit={(e) => { e.preventDefault(); run('name', () => api.patch('/me', { full_name: name }), 'Name saved'); }}>
         <h3 className="flex items-center gap-2 font-semibold"><UserRound size={17} className="text-brand-600" /> Profile</h3>
         <div><label className="label">Full name</label><input className="input" value={name} onChange={(e) => setName(e.target.value)} /></div>
@@ -322,7 +322,7 @@ function MySettings() {
         ) : (
           <form className="space-y-2" onSubmit={async (e) => { e.preventDefault(); if (await run('phone', () => api.post('/me/phone', { phone, otp_id: sent?.otp_id, code }), 'Mobile number saved')) { setChanging(false); setSent(null); setCode(''); setPhone(''); } }}>
             <MobileWithCode phone={phone} setPhone={setPhone} code={code} setCode={setCode} sms={sms} sent={sent}
-              send={async () => { const r = await api.post<{ otp_id: string; test_code?: string }>('/me/otp', { purpose: 'phone', phone }); setSent(r); return r; }} />
+              send={async (channel) => { const r = await api.post<NonNullable<typeof sent>>('/me/otp', { purpose: 'phone', phone, channel }); setSent(r); setCode(''); return r; }} />
             <div className="flex gap-2"><button className="btn-primary btn-sm" disabled={busy === 'phone' || !/^[6-9]\d{9}$/.test(phone) || (sms && (!sent || code.length < 4))}>Save number</button><button type="button" className="btn-ghost btn-sm" onClick={() => setChanging(false)}>Cancel</button></div>
           </form>
         )}

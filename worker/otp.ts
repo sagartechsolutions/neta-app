@@ -1,6 +1,7 @@
-// One-time codes sent by SMS: mobile verification at sign-up, and a second check before profile changes.
-// The SMS goes through Message Central VerifyNow (works in India without the office's own DLT registration).
-// Until its keys are set, the app falls back to asking for the account password instead of a code.
+// One-time codes: mobile verification at sign-up, and a second check before profile changes.
+// WhatsApp first (Meta's WhatsApp Cloud API, an approved "authentication" template, cheapest per code),
+// SMS as the backup (Message Central VerifyNow, works in India without our own DLT registration).
+// With neither set up, the app falls back to asking for the account password instead of a code.
 import type { Env } from './lib';
 import { newId, sha256 } from './lib';
 import { HttpError, bad, sqlNow } from './http';
@@ -10,13 +11,22 @@ const TTL_MIN = 10;
 const MAX_ATTEMPTS = 5;
 
 export type OtpPurpose = 'signup' | 'phone' | 'stepup';
+export type OtpChannel = 'whatsapp' | 'sms';
+
+const waReady = (env: Env) => !!(env.WA_TOKEN && env.WA_PHONE_ID && env.WA_TEMPLATE);
+const mcReady = (env: Env) => !!(env.MC_CUSTOMER_ID && (env.MC_AUTH_TOKEN || env.MC_PASSWORD));
+/** Which ways a code can be sent right now. */
+export function otpChannels(env: Env, url: string): { whatsapp: boolean; sms: boolean } {
+  if (smsMode(env, url) === 'test') return { whatsapp: true, sms: true };
+  return { whatsapp: waReady(env), sms: mcReady(env) };
+}
 
 export const phone10 = (v: unknown) => String(v ?? '').replace(/\D/g, '').slice(-10);
 export const validMobile = (p: string) => /^[6-9]\d{9}$/.test(p);
 
-/** Is SMS sending set up? Test mode only ever works on a local dev server. */
+/** Can codes be sent at all (by WhatsApp or SMS)? Test mode only ever works on a local dev server. */
 export function smsMode(env: Env, url: string): 'sms' | 'test' | null {
-  if (env.MC_CUSTOMER_ID && (env.MC_AUTH_TOKEN || env.MC_PASSWORD)) return 'sms';
+  if (waReady(env) || mcReady(env)) return 'sms';
   const host = new URL(url).hostname;
   if (env.OTP_TEST_MODE === '1' && (host === '127.0.0.1' || host === 'localhost')) return 'test';
   return null;
@@ -39,7 +49,7 @@ async function mcAuth(env: Env, fresh = false): Promise<string> {
 }
 
 /** Send a code to a 10-digit Indian mobile. Returns the code id, and the code itself only in local test mode. */
-export async function sendOtp(env: Env, url: string, opts: { phone: string; purpose: OtpPurpose; userId?: string | null; ip?: string }): Promise<{ otp_id: string; test_code?: string }> {
+export async function sendOtp(env: Env, url: string, opts: { phone: string; purpose: OtpPurpose; userId?: string | null; ip?: string; channel?: unknown }): Promise<{ otp_id: string; channel: OtpChannel; sms_backup: boolean; test_code?: string }> {
   const mode = smsMode(env, url);
   if (!mode) throw new HttpError(503, 'SMS codes are not set up yet.');
   const phone = phone10(opts.phone);
@@ -49,20 +59,34 @@ export async function sendOtp(env: Env, url: string, opts: { phone: string; purp
   const [byPhone, byIp, last] = await env.DB.batch([
     env.DB.prepare('SELECT COUNT(*) n FROM otp_codes WHERE phone = ? AND created_at > ?').bind(phone, hourAgo),
     env.DB.prepare('SELECT COUNT(*) n FROM otp_codes WHERE ip_hash = ? AND created_at > ?').bind(ipHash ?? '-', hourAgo),
-    env.DB.prepare('SELECT created_at FROM otp_codes WHERE phone = ? ORDER BY created_at DESC LIMIT 1').bind(phone),
+    env.DB.prepare('SELECT created_at, provider_ref FROM otp_codes WHERE phone = ? ORDER BY created_at DESC LIMIT 1').bind(phone),
   ]);
   if (((byPhone.results[0] as { n: number }).n ?? 0) >= 5) throw new HttpError(429, 'Too many codes for this number. Please try after an hour.');
   if (ipHash && ((byIp.results[0] as { n: number }).n ?? 0) >= 15) throw new HttpError(429, 'Too many codes from this device. Please try after an hour.');
-  const prev = (last.results[0] as { created_at?: string } | undefined)?.created_at;
-  if (prev && Date.now() - Date.parse(prev.replace(' ', 'T') + 'Z') < 45e3) throw new HttpError(429, 'Please wait 45 seconds before asking for a new code.');
+  const ch = otpChannels(env, url);
+  const wantSms = opts.channel === 'sms';
+  let channel: OtpChannel = (wantSms && ch.sms) || !ch.whatsapp ? 'sms' : 'whatsapp';
+  const prevRow = last.results[0] as { created_at?: string; provider_ref?: string | null } | undefined;
+  // Switching from WhatsApp to SMS ("didn't get it?") is allowed sooner than asking again on the same channel.
+  const gap = prevRow?.provider_ref?.startsWith('wa:') && channel === 'sms' ? 15 : 45;
+  if (prevRow?.created_at && Date.now() - Date.parse(prevRow.created_at.replace(' ', 'T') + 'Z') < gap * 1e3) throw new HttpError(429, `Please wait ${gap} seconds before asking for a new code.`);
 
   const id = newId();
   const expires = new Date(Date.now() + TTL_MIN * 60e3).toISOString().replace('T', ' ').slice(0, 19);
   let codeHash: string | null = null, ref: string | null = null, test: string | undefined;
+  const newCode = () => String(crypto.getRandomValues(new Uint32Array(1))[0] % 1_000_000).padStart(6, '0');
   if (mode === 'test') {
-    test = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1_000_000).padStart(6, '0');
+    test = newCode();
     codeHash = await sha256(id + ':' + test);
-  } else {
+    ref = channel === 'whatsapp' ? 'wa:test' : null;
+  } else if (channel === 'whatsapp') {
+    const code = newCode();
+    const msgId = await sendWhatsAppCode(env, phone, code);
+    if (msgId) { codeHash = await sha256(id + ':' + code); ref = 'wa:' + msgId; }
+    else if (ch.sms) channel = 'sms'; // WhatsApp refused it: send an SMS instead
+    else throw new HttpError(502, 'Could not send the code on WhatsApp right now. Please try again in a minute.');
+  }
+  if (mode !== 'test' && channel === 'sms') {
     const send = async (fresh: boolean) => fetch(`${MC}/verification/v3/send?countryCode=91&customerId=${encodeURIComponent(env.MC_CUSTOMER_ID!.trim())}&flowType=SMS&mobileNumber=${phone}&otpLength=6`, {
       method: 'POST', headers: { authToken: await mcAuth(env, fresh) },
     });
@@ -78,7 +102,32 @@ export async function sendOtp(env: Env, url: string, opts: { phone: string; purp
   }
   await env.DB.prepare('INSERT INTO otp_codes (id, user_id, phone, purpose, code_hash, provider_ref, ip_hash, expires_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
     .bind(id, opts.userId ?? null, phone, opts.purpose, codeHash, ref, ipHash, expires).run();
-  return { otp_id: id, ...(test ? { test_code: test } : {}) };
+  return { otp_id: id, channel, sms_backup: channel === 'whatsapp' && ch.sms, ...(test ? { test_code: test } : {}) };
+}
+
+/** Send the code as WhatsApp "authentication" template (copy-code button). Returns the message id, or null if WhatsApp refused it. */
+async function sendWhatsAppCode(env: Env, phone: string, code: string): Promise<string | null> {
+  const v = env.WA_API_VERSION || 'v27.0';
+  try {
+    const r = await fetch(`https://graph.facebook.com/${v}/${env.WA_PHONE_ID}/messages`, {
+      method: 'POST',
+      headers: { authorization: `Bearer ${env.WA_TOKEN!.trim()}`, 'content-type': 'application/json' },
+      body: JSON.stringify({
+        messaging_product: 'whatsapp', recipient_type: 'individual', to: '91' + phone, type: 'template',
+        template: {
+          name: env.WA_TEMPLATE, language: { code: env.WA_TEMPLATE_LANG || 'en' },
+          components: [
+            { type: 'body', parameters: [{ type: 'text', text: code }] },
+            { type: 'button', sub_type: 'url', index: '0', parameters: [{ type: 'text', text: code }] },
+          ],
+        },
+      }),
+    });
+    const j = (await r.json().catch(() => ({}))) as { messages?: { id?: string }[]; error?: { code?: number; message?: string } };
+    if (r.ok && j.messages?.[0]?.id) return j.messages[0].id;
+    console.error('WhatsApp code failed', r.status, JSON.stringify(j).slice(0, 300));
+  } catch (e) { console.error('WhatsApp code failed', String(e)); }
+  return null;
 }
 
 /** Check a code. Marks it used, so each code works once. Throws a clear error when wrong or expired. */
