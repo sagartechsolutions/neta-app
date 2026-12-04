@@ -1,4 +1,7 @@
-// Researched, source-checked entries go here. Empty in the scaffold.
+// Schemes meant for particular localities, communities or sectors. Each entry was checked against the official source named in it.
+// The entries live in small files under ./funds/ so each stays readable.
 import type { FundScheme } from './types';
+import { SECTOR_SC } from './funds/sector.sc';
+import { SECTOR_TRIBAL_TANDA } from './funds/sector.tribal_tanda';
 
-export const FUNDS_SECTOR: FundScheme[] = [];
+export const FUNDS_SECTOR: FundScheme[] = [...SECTOR_SC, ...SECTOR_TRIBAL_TANDA];
