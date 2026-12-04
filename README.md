@@ -60,3 +60,7 @@ npx wrangler pages dev dist --d1 DB=neta-app-db --r2 DOCS=neta-app-docs --compat
 
 Cloudflare Pages is connected to this repo: every push to `main` builds (`npm run build`, output `dist`) and deploys.
 Bindings come from `wrangler.toml`: `DB` (D1 `neta-app-db`), `DOCS` (R2 `neta-app-docs`), `AI`.
+
+## Live
+
+- https://neta.sagartechsolutions.in (Cloudflare Pages project `neta-app`, D1 `neta-app-db`, R2 `neta-app-docs`). Pushes to `main` deploy automatically.
