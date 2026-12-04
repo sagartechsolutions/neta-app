@@ -14,5 +14,11 @@ Files: shared/library/funds.rural.ts imports group files from shared/library/fun
 - pmay_gramin: PIB 9 Aug 2024 (PRID 2043921), RDD scheme page. State extra Rs 50,000 seen only in PTI news, so no figure given.
 - state_gharkul_schemes: ZP Satara pages (Modi Awas, YCMV), Latur district note, RDD GR 1 Jan 2025.
 
+- matoshri_gp_bandhani: ZP Kolhapur note (s3waas, June 2025) + Lokmat Times 10 Dec 2023. Rs 20 lakh / 25 lakh, no own share. Who sanctions: worded generally.
+- rgsa_gp_bhavan: RDD GR 18 July 2025 (500 GP buildings, Rs 25 lakh each, pop above 3,000).
+- gramin_yatrasthal_b_varg: RDD GRs 11 Sep 2025 (Sangli fund release, cite sanction GR 13 Mar 2024) + RDD scheme page. Class B criteria and per place limit NOT found, left out.
+- jalyukt_shivar_2: SWCD GRs 6 Aug 2025 and 22 Aug 2025 (cite main GR 3 Jan 2023). Village selection rules not seen.
+- galmukt_dharan_galyukt_shivar: SWCD budget 2025-26 line + FPJ 19 Aug 2026 + Navbharat 18 Jun 2026 (Rs 35.75 per cubic metre, Rs 15,000 per acre, 2.5 acres). Main GR not found.
+
 ## Next
-GP office (Matoshri), tirthkshetra, Jalyukt Shivar 2.0, Galmukt Dharan, anganwadi, school, PHC, veterinary, MSKVY 2.0.
+MSKVY 2.0 (solar), anganwadi, school, PHC, veterinary, godown, tree plantation. If no official source: leave out.
