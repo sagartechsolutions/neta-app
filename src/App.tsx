@@ -6,7 +6,7 @@ import { AuthPage } from './pages/Auth';
 import { Onboarding } from './pages/Onboarding';
 import { Dashboard } from './pages/Dashboard';
 import { IssueDetail, IssuesPage } from './pages/Issues';
-import { CitizensPage, DarbarPage, DocumentsPage, EventsPage, KaryakartasPage, LedgerPage, OfficersPage, TasksPage, WorksPage } from './pages/Records';
+import { CitizensPage, DarbarPage, DocumentsPage, EventsPage, KaryakartasPage, LedgerPage, OfficersPage, TasksPage } from './pages/Records';
 import { AiPage } from './pages/Ai';
 import { TijoriPage } from './pages/Tijori';
 import { TeamPage } from './pages/Team';
@@ -24,6 +24,21 @@ const LetterComposer = lazyPage(() => import('./letters/Composer').then((m) => (
 const ScanPage = lazyPage(() => import('./scan/ScanPage').then((m) => ({ default: m.ScanPage })));
 const AdminPage = lazyPage(() => import('./pages/admin/AdminPage').then((m) => ({ default: m.AdminPage })));
 const SettingsPage = lazyPage(() => import('./pages/Settings').then((m) => ({ default: m.SettingsPage })));
+const ProjectsPage = lazyPage(() => import('./projects/ProjectsPage').then((m) => ({ default: m.ProjectsPage })));
+const ProjectDetail = lazyPage(() => import('./projects/ProjectDetail').then((m) => ({ default: m.ProjectDetail })));
+const DepartmentsPage = lazyPage(() => import('./pages/Departments').then((m) => ({ default: m.DepartmentsPage })));
+const DepartmentView = lazyPage(() => import('./pages/Departments').then((m) => ({ default: m.DepartmentView })));
+const PendingPage = lazyPage(() => import('./pages/Pending').then((m) => ({ default: m.PendingPage })));
+const RtiPage = lazyPage(() => import('./pages/Rti').then((m) => ({ default: m.RtiPage })));
+const GrsPage = lazyPage(() => import('./pages/Grs').then((m) => ({ default: m.GrsPage })));
+const FundsPage = lazyPage(() => import('./pages/Funds').then((m) => ({ default: m.FundsPage })));
+const SchemeGuidePage = lazyPage(() => import('./pages/Funds').then((m) => ({ default: m.SchemeGuidePage })));
+
+// Old links to "Development works" open the new Projects screen.
+function WorksRedirect() {
+  const open = new URLSearchParams(location.search).get('open');
+  return <Navigate to={open ? `../projects/${open}` : '../projects'} relative="path" replace />;
+}
 
 function Home() {
   const { me } = useSession();
@@ -48,7 +63,16 @@ function Routed() {
         <Route path="issues/:issueId" element={<IssueDetail />} />
         <Route path="darbar" element={<DarbarPage />} />
         <Route path="citizens" element={<CitizensPage />} />
-        <Route path="works" element={<WorksPage />} />
+        <Route path="works" element={<WorksRedirect />} />
+        <Route path="projects" element={<ProjectsPage />} />
+        <Route path="projects/:projectId" element={<ProjectDetail />} />
+        <Route path="departments" element={<DepartmentsPage />} />
+        <Route path="departments/view" element={<DepartmentView />} />
+        <Route path="pending" element={<PendingPage />} />
+        <Route path="rti" element={<RtiPage />} />
+        <Route path="grs" element={<GrsPage />} />
+        <Route path="funds" element={<FundsPage />} />
+        <Route path="scheme-guide" element={<SchemeGuidePage />} />
         <Route path="documents" element={<DocumentsPage />} />
         <Route path="letters" element={<LettersPage />} />
         <Route path="letters/:letterId" element={<LetterComposer />} />

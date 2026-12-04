@@ -2,8 +2,9 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   AlarmClock, ArrowLeftRight, ArrowRight, Cake, CalendarDays, Flag, Heart, HardHat, IndianRupee, ListChecks, Mail, Megaphone, MessageCircle, Plus,
-  ScanLine, UsersRound, AlertTriangle,
+  ScanLine, UsersRound, AlertTriangle, Check,
 } from 'lucide-react';
+import { stageLabel } from '../projects/stages';
 import { Chip, ErrorNote, Spinner, Stat } from '../components/ui';
 import { api, fmtDate, fmtDateTime, inr, label } from '../lib/api';
 import { useOffice, useSession } from '../lib/session';
@@ -41,7 +42,7 @@ export function Dashboard() {
 
   const L: Lang = lang === 'mr' || lang === 'hi' ? lang : 'en';
   const n = (st: string[]) => s?.issues.filter((i) => st.includes(i.status)).reduce((a, i) => a + i.n, 0) ?? 0;
-  const works = s?.works.reduce((a, w) => ({ n: a.n + w.n, sanc: a.sanc + (w.sanctioned || 0), done: a.done + (w.status === 'completed' ? w.n : 0) }), { n: 0, sanc: 0, done: 0 });
+  const works = s?.works.reduce((a, w) => ({ n: a.n + w.n, sanc: a.sanc + (w.sanctioned || 0), done: a.done + (['completed', 'handed_over', 'done'].includes(w.status) ? w.n : 0) }), { n: 0, sanc: 0, done: 0 });
   const hour = new Date().getHours();
   const greet = L === 'mr' ? 'नमस्कार' : L === 'hi' ? 'नमस्कार' : hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
   const leaderSign = lhFor(profile, office, L).name || office.leader_name;
@@ -50,7 +51,7 @@ export function Dashboard() {
   const quick = [
     { to: 'issues?new=1', l: 'New issue', i: Flag },
     { to: 'darbar?new=1', l: 'Darbar visitor', i: UsersRound },
-    ...(can(['leader', 'pa', 'staff']) ? [{ to: 'letters/new', l: 'Write letter', i: Mail }] : []),
+    ...(can(['leader', 'pa', 'staff']) ? [{ to: 'letters/new', l: 'Write letter', i: Mail }, { to: 'projects?new=1', l: 'Add project', i: HardHat }] : []),
     { to: 'scan', l: 'Scan paper', i: ScanLine },
     { to: 'tasks?new=1', l: 'Add task', i: ListChecks },
   ];
@@ -93,11 +94,13 @@ export function Dashboard() {
             <Stat icon={<UsersRound size={18} />} tone="sky" label="Janata Darbar today" value={s.visitorsToday} hint={s.darbarWaiting ? `${s.darbarWaiting} waiting now` : 'No one waiting'} onClick={() => nav(`${base}/darbar`)} />
             <Stat icon={<ArrowLeftRight size={18} />} tone="amber" label="Letters to reply" value={s.pendingReplies} hint="Inward papers marked pending reply" onClick={() => nav(`${base}/documents`)} />
             <Stat icon={<ListChecks size={18} />} tone="violet" label="Pending tasks" value={s.openTasks} onClick={() => nav(`${base}/tasks`)} />
-            <Stat icon={<HardHat size={18} />} tone="green" label="Development works" value={works?.n ?? 0} hint={`${works?.done ?? 0} completed · ${inr(works?.sanc)} sanctioned`} onClick={() => nav(`${base}/works`)} />
+            <Stat icon={<HardHat size={18} />} tone="green" label="Projects & works" value={(works?.n ?? 0) - (works?.done ?? 0)} hint={`active · ${works?.done ?? 0} completed · ${inr(works?.sanc)} sanctioned`} onClick={() => nav(`${base}/projects`)} />
             {s.ledger && ['cash', 'bank'].map((m) => (
               <Stat key={m} icon={<IndianRupee size={18} />} tone="amber" label={`${m === 'cash' ? 'Cash' : 'Bank'} balance (tracker)`} value={inr(s.ledger!.find((l) => l.mode === m)?.bal ?? 0)} onClick={() => nav(`${base}/ledger`)} />
             ))}
           </div>
+
+          <FollowUps />
 
           <div className="mt-5 grid gap-4 lg:grid-cols-3">
             <div className="card min-w-0 p-4 lg:col-span-2">
@@ -197,6 +200,54 @@ export function Dashboard() {
           </div>
         </>
       )}
+    </div>
+  );
+}
+
+type Follow = {
+  reminders: { id: string; title: string; due_date: string; link_resource: string | null; link_id: string | null; link_title: string | null }[];
+  projects: { id: string; ref_no: string; title: string; status: string; next_followup: string; department: string | null }[];
+  letters: { id: string; ref_no: string | null; subject: string; followup_date: string; department: string | null }[];
+  rti: { id: string; ref_no: string; subject: string; next: { note: string; due: string } }[];
+  today: string;
+};
+
+/** Everything whose follow-up date has come: reminders, projects, letters awaiting reply and RTI deadlines. */
+function FollowUps() {
+  const { base } = useOffice();
+  const { lang } = useSession();
+  const L: Lang = lang === 'mr' || lang === 'hi' ? lang : 'en';
+  const [f, setF] = useState<Follow | null>(null);
+  const load = () => api.get<Follow>(`${base}/followups`).then(setF).catch(() => {});
+  useEffect(() => { load(); }, [base]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (!f) return null;
+  const route = (r: Follow['reminders'][number]) => (r.link_resource === 'works' ? `projects/${r.link_id}` : r.link_resource === 'rti' ? `rti?open=${r.link_id}` : r.link_resource === 'documents' ? `documents?open=${r.link_id}` : `tasks?open=${r.id}`);
+  const items = [
+    ...f.reminders.map((r) => ({ key: 't' + r.id, to: route(r), title: r.title, sub: r.link_title ?? 'Reminder', due: r.due_date, tone: 'bg-amber-100 text-amber-800', tag: 'Reminder', done: r.id })),
+    ...f.projects.map((p) => ({ key: 'p' + p.id, to: `projects/${p.id}`, title: p.title, sub: [p.ref_no, stageLabel(p.status, L), p.department].filter(Boolean).join(' · '), due: p.next_followup, tone: 'bg-brand-100 text-brand-800', tag: 'Project', done: null })),
+    ...f.letters.map((l) => ({ key: 'l' + l.id, to: `letters/${l.id}`, title: l.subject, sub: [l.ref_no ? `No. ${l.ref_no}` : null, l.department, 'check for their reply'].filter(Boolean).join(' · '), due: l.followup_date, tone: 'bg-violet-100 text-violet-800', tag: 'Letter', done: null })),
+    ...f.rti.map((r) => ({ key: 'r' + r.id, to: `rti?open=${r.id}`, title: r.subject, sub: `${r.ref_no} · ${r.next.note}`, due: r.next.due, tone: 'bg-orange-100 text-orange-800', tag: 'RTI', done: null })),
+  ].sort((a, b) => (a.due < b.due ? -1 : 1));
+  if (!items.length) return null;
+  return (
+    <div className="card mt-5 min-w-0 border-amber-200 p-4">
+      <div className="mb-2 flex items-center justify-between">
+        <h3 className="flex items-center gap-2 font-semibold"><AlarmClock size={17} className="text-amber-600" /> Follow up today <span className="chip bg-amber-100 text-amber-800">{items.length}</span></h3>
+        <Link to={`${base}/pending`} className="flex items-center gap-1 text-sm text-brand-700 hover:underline">All pending <ArrowRight size={14} /></Link>
+      </div>
+      <ul className="divide-y divide-slate-100">
+        {items.slice(0, 12).map((i) => (
+          <li key={i.key} className="flex items-center gap-3 py-2 text-sm">
+            <span className={`chip w-16 shrink-0 justify-center ${i.tone}`}>{i.tag}</span>
+            <Link to={`${base}/${i.to}`} className="min-w-0 flex-1 hover:text-brand-700">
+              <div className="truncate font-medium text-slate-900">{i.title}</div>
+              <div className="truncate text-xs text-slate-500">{i.sub}</div>
+            </Link>
+            <span className={`shrink-0 text-xs ${i.due < f.today ? 'font-medium text-red-600' : 'text-slate-500'}`}>{i.due < f.today ? fmtDate(i.due) : i.due === f.today ? 'Today' : fmtDate(i.due)}</span>
+            {i.done && <button className="btn-ghost btn-sm shrink-0 px-2" title="Mark done" onClick={async () => { await api.patch(`${base}/r/tasks/${i.done}`, { done: 1 }); load(); }}><Check size={14} /></button>}
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

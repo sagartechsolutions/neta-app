@@ -223,4 +223,84 @@ CREATE TABLE admin_claims (
 );
 `,
   },
+  {
+    id: 4,
+    // Projects (works grow into full project files), departments, RTI, GR library, funds, reminders on any record.
+    // Note: no semicolons inside statements; the runner splits on them.
+    sql: `
+ALTER TABLE works ADD COLUMN ref_no TEXT;
+ALTER TABLE works ADD COLUMN kind TEXT DEFAULT 'work';
+ALTER TABLE works ADD COLUMN description TEXT;
+ALTER TABLE works ADD COLUMN village_ward TEXT;
+ALTER TABLE works ADD COLUMN fund_id TEXT;
+ALTER TABLE works ADD COLUMN financial_year TEXT;
+ALTER TABLE works ADD COLUMN estimated_cost REAL;
+ALTER TABLE works ADD COLUMN released_amount REAL;
+ALTER TABLE works ADD COLUMN sanction_no TEXT;
+ALTER TABLE works ADD COLUMN sanction_date TEXT;
+ALTER TABLE works ADD COLUMN work_order_no TEXT;
+ALTER TABLE works ADD COLUMN work_order_date TEXT;
+ALTER TABLE works ADD COLUMN officer_name TEXT;
+ALTER TABLE works ADD COLUMN officer_phone TEXT;
+ALTER TABLE works ADD COLUMN officer_email TEXT;
+ALTER TABLE works ADD COLUMN completed_date TEXT;
+ALTER TABLE works ADD COLUMN next_followup TEXT;
+ALTER TABLE works ADD COLUMN priority TEXT DEFAULT 'normal';
+ALTER TABLE works ADD COLUMN assigned_to TEXT;
+ALTER TABLE works ADD COLUMN stage_changed_at TEXT;
+UPDATE works SET status = 'proposal' WHERE status = 'proposed' OR status IS NULL;
+UPDATE works SET status = 'admin_approval' WHERE status = 'sanctioned';
+UPDATE works SET status = 'tender' WHERE status = 'tendered';
+CREATE INDEX works_status ON works(office_id, status);
+CREATE TABLE project_updates (
+  id TEXT PRIMARY KEY, office_id TEXT NOT NULL REFERENCES offices(id) ON DELETE CASCADE,
+  project_id TEXT NOT NULL, update_date TEXT, kind TEXT DEFAULT 'update', note TEXT NOT NULL, stage TEXT,
+  created_by TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now')), updated_at TEXT
+);
+CREATE INDEX project_updates_p ON project_updates(office_id, project_id);
+ALTER TABLE documents ADD COLUMN project_id TEXT;
+ALTER TABLE documents ADD COLUMN department TEXT;
+ALTER TABLE letters ADD COLUMN project_id TEXT;
+ALTER TABLE letters ADD COLUMN department TEXT;
+ALTER TABLE letters ADD COLUMN followup_date TEXT;
+ALTER TABLE tasks ADD COLUMN link_resource TEXT;
+ALTER TABLE tasks ADD COLUMN link_id TEXT;
+ALTER TABLE tasks ADD COLUMN link_title TEXT;
+CREATE TABLE departments (
+  id TEXT PRIMARY KEY, office_id TEXT NOT NULL REFERENCES offices(id) ON DELETE CASCADE,
+  name TEXT NOT NULL, short_name TEXT, level TEXT, head_designation TEXT, address TEXT, phone TEXT, email TEXT, website TEXT, notes TEXT,
+  created_by TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now')), updated_at TEXT
+);
+CREATE INDEX departments_office ON departments(office_id, name);
+CREATE TABLE rti_applications (
+  id TEXT PRIMARY KEY, office_id TEXT NOT NULL REFERENCES offices(id) ON DELETE CASCADE,
+  ref_no TEXT, applicant_name TEXT, application_date TEXT, mode TEXT DEFAULT 'post', department TEXT, public_authority TEXT,
+  pio_address TEXT, subject TEXT NOT NULL, information_sought TEXT, period TEXT, fee_amount REAL, fee_mode TEXT, bpl INTEGER DEFAULT 0,
+  postal_no TEXT, life_liberty INTEGER DEFAULT 0, via_apio INTEGER DEFAULT 0, status TEXT DEFAULT 'filed',
+  reply_date TEXT, reply_summary TEXT, first_appeal_date TEXT, faa_address TEXT, first_appeal_order_date TEXT, first_appeal_result TEXT,
+  second_appeal_date TEXT, second_appeal_status TEXT, project_id TEXT, notes TEXT,
+  created_by TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now')), updated_at TEXT
+);
+CREATE INDEX rti_office ON rti_applications(office_id, status);
+CREATE TABLE grs (
+  id TEXT PRIMARY KEY, office_id TEXT NOT NULL REFERENCES offices(id) ON DELETE CASCADE,
+  gr_no TEXT, gr_date TEXT, department TEXT, subject TEXT NOT NULL, summary TEXT, key_points TEXT, scheme TEXT, tags TEXT,
+  doc_type TEXT DEFAULT 'gr', url TEXT, valid TEXT DEFAULT 'in_force', file_key TEXT, file_name TEXT, ocr_text TEXT, notes TEXT,
+  created_by TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now')), updated_at TEXT
+);
+CREATE INDEX grs_office ON grs(office_id, gr_date);
+CREATE TABLE gr_links (
+  id TEXT PRIMARY KEY, office_id TEXT NOT NULL REFERENCES offices(id) ON DELETE CASCADE,
+  gr_id TEXT NOT NULL, resource TEXT NOT NULL, record_id TEXT NOT NULL,
+  created_by TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE UNIQUE INDEX gr_links_u ON gr_links(office_id, gr_id, resource, record_id);
+CREATE TABLE funds (
+  id TEXT PRIMARY KEY, office_id TEXT NOT NULL REFERENCES offices(id) ON DELETE CASCADE,
+  name TEXT NOT NULL, source_type TEXT, financial_year TEXT, allocation REAL DEFAULT 0, authority TEXT, notes TEXT,
+  created_by TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now')), updated_at TEXT
+);
+CREATE INDEX funds_office ON funds(office_id, financial_year)
+`,
+  },
 ];

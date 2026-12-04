@@ -21,6 +21,8 @@ export type Field = {
   full?: boolean;
   default?: () => unknown;
   hint?: string;
+  /** Saved with the record but not shown in the form. */
+  hidden?: boolean;
 };
 
 export type Column = {
@@ -57,6 +59,13 @@ export type RecordPageProps = {
   initial?: () => Record<string, unknown>;
   pageSize?: number;
   below?: (rows: Row[]) => ReactNode;
+  /** Use your own add screen instead of the standard form. */
+  onAdd?: () => void;
+  hideHeader?: boolean;
+  /** Change this to reload the list. */
+  reloadKey?: unknown;
+  /** Called after a record is added, changed or deleted. */
+  onChanged?: () => void;
 };
 
 export function fmtValue(f: Field | undefined, v: unknown): ReactNode {
@@ -117,11 +126,11 @@ export function RecordPage(p: RecordPageProps) {
   useEffect(() => {
     const h = setTimeout(() => load(), q ? 250 : 0);
     return () => clearTimeout(h);
-  }, [load, q]);
+  }, [load, q, p.reloadKey]);
 
   // Deep links: ?new=1 opens the add form, ?open=<id> opens a record.
   useEffect(() => {
-    if (sp.get('new') === '1') { setEditing('new'); sp.delete('new'); setSp(sp, { replace: true }); }
+    if (sp.get('new') === '1') { if (p.onAdd) p.onAdd(); else setEditing('new'); sp.delete('new'); setSp(sp, { replace: true }); }
     const open = sp.get('open');
     if (open) {
       api.get<{ item: Row }>(`${base}/r/${p.resource}/${open}`).then((r) => (p.onRowClick ? p.onRowClick(r.item) : setViewing(r.item))).catch(() => {});
@@ -181,7 +190,7 @@ export function RecordPage(p: RecordPageProps) {
 
   return (
     <div>
-      <PageHeader
+      {!p.hideHeader && <PageHeader
         title={p.title}
         subtitle={p.subtitle}
         icon={p.icon}
@@ -189,16 +198,16 @@ export function RecordPage(p: RecordPageProps) {
           <>
             {p.extraActions}
             {writable && (
-              <button className="btn-primary" onClick={() => setEditing('new')}>
+              <button className="btn-primary" onClick={() => (p.onAdd ? p.onAdd() : setEditing('new'))}>
                 <Plus size={16} /> {t('Add')} {p.singular.toLowerCase()}
               </button>
             )}
           </>
         }
-      />
+      />}
       {p.header && rows && p.header(rows, total)}
       <div className="mb-3 flex flex-wrap items-center gap-2">
-        <div className="relative min-w-0 flex-1 sm:max-w-xs">
+        <div className="relative min-w-[12rem] flex-1 sm:max-w-xs">
           <Search size={16} className="absolute left-3 top-2.5 text-slate-400" />
           <input className="input pl-9" placeholder={t('Search') + '…'} value={q} onChange={(e) => setQ(e.target.value)} />
           {q && <button className="absolute right-2 top-2 text-slate-400 hover:text-slate-600" onClick={() => setQ('')}><X size={16} /></button>}
@@ -248,7 +257,7 @@ export function RecordPage(p: RecordPageProps) {
       {rows === null ? (
         <Spinner />
       ) : rows.length === 0 ? (
-        <Empty action={writable && !q && !activeFilters ? <button className="btn-primary" onClick={() => setEditing('new')}><Plus size={16} /> {t('Add')} {p.singular.toLowerCase()}</button> : undefined}>
+        <Empty action={writable && !q && !activeFilters ? <button className="btn-primary" onClick={() => (p.onAdd ? p.onAdd() : setEditing('new'))}><Plus size={16} /> {t('Add')} {p.singular.toLowerCase()}</button> : undefined}>
           {q || activeFilters ? 'Nothing matches your search or filters.' : p.emptyText ?? `No ${p.title.toLowerCase()} yet.`}
         </Empty>
       ) : (
@@ -314,7 +323,7 @@ export function RecordPage(p: RecordPageProps) {
           </>}
         >
           <div className="divide-y divide-slate-100">
-            {p.fields.filter((f) => f.type !== 'file').map((f) => <KV key={f.key} k={f.label} v={fmtValue(f, viewing[f.key])} />)}
+            {p.fields.filter((f) => f.type !== 'file' && !f.hidden).map((f) => <KV key={f.key} k={f.label} v={fmtValue(f, viewing[f.key])} />)}
             {viewing.file_key ? <KV k="File" v={<a className="text-brand-700 hover:underline" href={`/api${base}/files/${encodeURIComponent(String(viewing.file_key))}?inline=1`} target="_blank" rel="noreferrer">{String(viewing.file_name ?? 'Open')}</a>} /> : null}
           </div>
           {p.detail && <div className="mt-5">{p.detail(viewing, reload, () => setViewing(null))}</div>}
@@ -341,6 +350,7 @@ export function RecordPage(p: RecordPageProps) {
             if (deleted) setViewing(null);
             else if (viewing) api.get<{ item: Row }>(`${base}/r/${p.resource}/${id}`).then((r) => setViewing(r.item)).catch(() => {});
             toast(deleted ? 'Deleted' : 'Saved');
+            p.onChanged?.();
           }}
         />
       )}
@@ -414,7 +424,7 @@ export function RecordForm({ resource, title, fields, row, canDelete, onClose, o
   }
 
   return (
-    <Modal title={title} onClose={onClose} wide={fields.length > 7}
+    <Modal title={title} onClose={onClose} wide={fields.filter((f) => !f.hidden).length > 7}
       footer={
         <div className="flex items-center justify-between gap-2">
           <div>{row && canDelete && <button type="button" className="btn-danger" onClick={remove} disabled={busy}><Trash2 size={15} /> Delete</button>}</div>
@@ -427,7 +437,7 @@ export function RecordForm({ resource, title, fields, row, canDelete, onClose, o
       <form id="record-form" onSubmit={save}>
         <ErrorNote error={error} />
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          {fields.map((f) => (
+          {fields.filter((f) => !f.hidden).map((f) => (
             <div key={f.key} className={f.full || f.type === 'textarea' ? 'sm:col-span-2' : ''}>
               {f.type !== 'checkbox' && <label className="label">{f.label}{f.required && <span className="text-red-500"> *</span>}</label>}
               <FieldInput f={f} value={data[f.key]} onChange={(v) => set(f.key, v)} onFile={setFile} current={row?.file_name as string | undefined} />

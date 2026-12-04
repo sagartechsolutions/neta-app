@@ -22,9 +22,11 @@ export type Template = {
   body: L3;
 };
 
-export type Category = 'request' | 'recommend' | 'certificate' | 'social' | 'notice' | 'party' | 'general';
+export type Category = 'request' | 'project' | 'rti' | 'recommend' | 'certificate' | 'social' | 'notice' | 'party' | 'general';
 export const CATEGORIES: { k: Category; t: L3 }[] = [
   { k: 'request', t: { en: 'Requests to departments', mr: 'विभागांना विनंती', hi: 'विभागों को अनुरोध' } },
+  { k: 'project', t: { en: 'Projects & works', mr: 'प्रकल्प व विकासकामे', hi: 'परियोजना व विकास कार्य' } },
+  { k: 'rti', t: { en: 'RTI', mr: 'माहितीचा अधिकार', hi: 'सूचना का अधिकार' } },
   { k: 'recommend', t: { en: 'Recommendations', mr: 'शिफारस पत्रे', hi: 'अनुशंसा पत्र' } },
   { k: 'certificate', t: { en: 'Certificates', mr: 'दाखले / प्रमाणपत्रे', hi: 'प्रमाण पत्र' } },
   { k: 'social', t: { en: 'Invitations & greetings', mr: 'निमंत्रण व शुभेच्छा', hi: 'निमंत्रण व शुभकामनाएँ' } },
@@ -111,6 +113,25 @@ export const FIELD_LABELS: Record<string, L3> = {
   their_date: { en: 'Their letter date', mr: 'त्यांच्या पत्राचा दिनांक', hi: 'उनके पत्र की तारीख' },
   their_subject: { en: 'Their subject', mr: 'त्यांच्या पत्राचा विषय', hi: 'उनके पत्र का विषय' },
   reply: { en: 'Our reply', mr: 'आमचे उत्तर', hi: 'हमारा उत्तर' },
+  financial_year: { en: 'Financial year', mr: 'आर्थिक वर्ष', hi: 'वित्तीय वर्ष' },
+  sanction_no: { en: 'Sanction order no.', mr: 'मान्यता आदेश क्र.', hi: 'स्वीकृति आदेश क्र.' },
+  sanction_date: { en: 'Sanction date', mr: 'मान्यता दिनांक', hi: 'स्वीकृति तारीख' },
+  sanctioned_amount: { en: 'Sanctioned amount (₹)', mr: 'मंजूर रक्कम (₹)', hi: 'स्वीकृत राशि (₹)' },
+  work_order_no: { en: 'Work order no.', mr: 'कार्यारंभ आदेश क्र.', hi: 'कार्यादेश क्र.' },
+  work_order_date: { en: 'Work order date', mr: 'कार्यारंभ आदेश दिनांक', hi: 'कार्यादेश तारीख' },
+  contractor: { en: 'Contractor', mr: 'ठेकेदार', hi: 'ठेकेदार' },
+  action_detail: { en: 'Action taken', mr: 'केलेली कार्यवाही', hi: 'की गई कार्यवाही' },
+  public_authority: { en: 'Office (public authority) and address', mr: 'कार्यालय (सार्वजनिक प्राधिकरण) व पत्ता', hi: 'कार्यालय (लोक प्राधिकरण) व पता' },
+  applicant_address: { en: 'Applicant address', mr: 'अर्जदाराचा पत्ता', hi: 'आवेदक का पता' },
+  rti_subject: { en: 'Subject of the information', mr: 'माहितीचा विषय', hi: 'सूचना का विषय' },
+  period: { en: 'Period of the information', mr: 'माहितीचा कालावधी', hi: 'सूचना की अवधि' },
+  information_sought: { en: 'Information required (point by point)', mr: 'आवश्यक माहिती (मुद्देनिहाय)', hi: 'वांछित सूचना (बिंदुवार)' },
+  fee_detail: { en: 'Fee paid (amount and how)', mr: 'भरलेले शुल्क (रक्कम व पद्धत)', hi: 'जमा शुल्क (राशि व माध्यम)' },
+  rti_date: { en: 'RTI application date', mr: 'माहिती अर्जाचा दिनांक', hi: 'आवेदन की तारीख' },
+  pio_reply: { en: 'PIO reply (date, or "no reply")', mr: 'जन माहिती अधिकाऱ्याचे उत्तर (दिनांक किंवा "उत्तर नाही")', hi: 'लोक सूचना अधिकारी का उत्तर (तारीख या "उत्तर नहीं")' },
+  appeal_grounds: { en: 'Grounds of appeal', mr: 'अपिलाची कारणे', hi: 'अपील के आधार' },
+  first_appeal_date: { en: 'First appeal date', mr: 'प्रथम अपिलाचा दिनांक', hi: 'प्रथम अपील की तारीख' },
+  faa_order: { en: 'First appeal order (date, or "no order")', mr: 'प्रथम अपील आदेश (दिनांक किंवा "आदेश नाही")', hi: 'प्रथम अपील आदेश (तारीख या "आदेश नहीं")' },
 };
 
 const T = (en: string, mr: string, hi: string): L3 => ({ en, mr, hi });
@@ -414,6 +435,182 @@ export const TEMPLATES: Template[] = [
       'Your letter referred to above regarding "{{their_subject}}" has been received by this office and noted.\n\n{{reply}}',
       '"{{their_subject}}" याबाबतचे आपले उपरोक्त संदर्भीय पत्र या कार्यालयास प्राप्त झाले असून त्याची नोंद घेण्यात आली आहे.\n\n{{reply}}',
       '"{{their_subject}}" विषयक आपका उपरोक्त संदर्भित पत्र इस कार्यालय को प्राप्त हुआ है तथा उसे संज्ञान में लिया गया है।\n\n{{reply}}',
+    ),
+  },
+  // ---------- Projects: one letter for each stage of a work ----------
+  {
+    id: 'fund_recommend', cat: 'project',
+    title: T('Recommend a work from local development fund', 'स्थानिक विकास निधीतून कामाची शिफारस', 'स्थानीय विकास निधि से कार्य की अनुशंसा'),
+    hint: T('MLA / MP fund, DPDC and similar', 'आमदार / खासदार निधी, जिल्हा नियोजन इत्यादी', 'विधायक / सांसद निधि, जिला योजना आदि'),
+    fields: [{ key: 'work_name', wide: true }, { key: 'location' }, { key: 'estimated_cost', type: 'number' }, { key: 'scheme' }, { key: 'financial_year' }, { key: 'justification', type: 'textarea', wide: true }],
+    to: T('The Collector,\nDistrict Planning Office,\n', 'मा. जिल्हाधिकारी,\nजिल्हा नियोजन कार्यालय,\n', 'मा. जिलाधिकारी,\nजिला योजना कार्यालय,\n'),
+    subject: T('Sanction of the work "{{work_name}}" under {{scheme}} {{financial_year}}', '{{scheme}} सन {{financial_year}} अंतर्गत "{{work_name}}" या कामास मंजुरी मिळणेबाबत', '{{scheme}} वर्ष {{financial_year}} अंतर्गत "{{work_name}}" कार्य की स्वीकृति बाबत'),
+    body: T(
+      'I recommend the following work from my {{scheme}} for the year {{financial_year}}:\n\nName of the work: {{work_name}}\nPlace: {{location}}\nEstimated cost: ₹ {{estimated_cost}}\n\n{{justification}}\n\nI request you to have the estimate prepared by the implementing agency and to accord administrative approval to the work at the earliest.',
+      'मी माझ्या {{scheme}} सन {{financial_year}} मधून खालील कामाची शिफारस करीत आहे:\n\nकामाचे नाव: {{work_name}}\nठिकाण: {{location}}\nअंदाजे रक्कम: ₹ {{estimated_cost}}\n\n{{justification}}\n\nतरी सदर कामाचे अंदाजपत्रक संबंधित यंत्रणेकडून तयार करून घेऊन कामास लवकरात लवकर प्रशासकीय मान्यता देण्यात यावी, ही विनंती.',
+      'मैं अपनी {{scheme}} वर्ष {{financial_year}} से निम्नलिखित कार्य की अनुशंसा करता/करती हूँ:\n\nकार्य का नाम: {{work_name}}\nस्थान: {{location}}\nअनुमानित लागत: ₹ {{estimated_cost}}\n\n{{justification}}\n\nअतः निवेदन है कि कार्यान्वयन एजेंसी से प्राक्कलन तैयार करवाकर कार्य को शीघ्र प्रशासकीय स्वीकृति प्रदान करें।',
+    ),
+  },
+  {
+    id: 'estimate_req', cat: 'project',
+    title: T('Ask for the estimate of a work', 'कामाचे अंदाजपत्रक तयार करण्याची विनंती', 'कार्य का प्राक्कलन तैयार करने का अनुरोध'),
+    fields: [{ key: 'work_name', wide: true }, { key: 'location' }, { key: 'scheme' }],
+    to: T('The Executive Engineer,\n', 'मा. कार्यकारी अभियंता,\n', 'मा. कार्यपालक अभियंता,\n'),
+    subject: T('Preparation of the estimate for "{{work_name}}"', '"{{work_name}}" या कामाचे अंदाजपत्रक तयार करणेबाबत', '"{{work_name}}" कार्य का प्राक्कलन तैयार करने बाबत'),
+    body: T(
+      'The work "{{work_name}}" at {{location}} is proposed under {{scheme}}. I request you to inspect the site, prepare the estimate and submit the proposal with technical sanction for further action at the earliest. Kindly send a copy of the estimate to this office.',
+      '{{location}} येथील "{{work_name}}" हे काम {{scheme}} अंतर्गत प्रस्तावित आहे. सदर कामाची स्थळ पाहणी करून अंदाजपत्रक तयार करावे व तांत्रिक मान्यतेसह प्रस्ताव पुढील कार्यवाहीसाठी तातडीने सादर करावा, ही विनंती. अंदाजपत्रकाची एक प्रत या कार्यालयास पाठवावी.',
+      '{{location}} स्थित "{{work_name}}" कार्य {{scheme}} के अंतर्गत प्रस्तावित है। कृपया स्थल निरीक्षण कर प्राक्कलन तैयार करें तथा तकनीकी स्वीकृति सहित प्रस्ताव आगे की कार्यवाही हेतु शीघ्र प्रस्तुत करें। प्राक्कलन की एक प्रति इस कार्यालय को भेजें।',
+    ),
+  },
+  {
+    id: 'tech_sanction_req', cat: 'project',
+    title: T('Ask for technical sanction', 'तांत्रिक मान्यतेसाठी विनंती', 'तकनीकी स्वीकृति हेतु अनुरोध'),
+    fields: [{ key: 'work_name', wide: true }, { key: 'location' }, { key: 'estimated_cost', type: 'number' }],
+    to: T('The Superintending / Executive Engineer,\n', 'मा. अधीक्षक / कार्यकारी अभियंता,\n', 'मा. अधीक्षण / कार्यपालक अभियंता,\n'),
+    subject: T('Technical sanction to the estimate of "{{work_name}}"', '"{{work_name}}" या कामाच्या अंदाजपत्रकास तांत्रिक मान्यता मिळणेबाबत', '"{{work_name}}" कार्य के प्राक्कलन को तकनीकी स्वीकृति बाबत'),
+    body: T(
+      'The estimate of about ₹ {{estimated_cost}} for the work "{{work_name}}" at {{location}} has been prepared. I request you to accord technical sanction to it and forward the proposal for administrative approval at the earliest.',
+      '{{location}} येथील "{{work_name}}" या कामाचे अंदाजे ₹ {{estimated_cost}} रकमेचे अंदाजपत्रक तयार झाले आहे. सदर अंदाजपत्रकास तांत्रिक मान्यता देऊन प्रस्ताव प्रशासकीय मान्यतेसाठी लवकरात लवकर सादर करावा, ही विनंती.',
+      '{{location}} स्थित "{{work_name}}" कार्य का लगभग ₹ {{estimated_cost}} का प्राक्कलन तैयार हो गया है। कृपया इसे तकनीकी स्वीकृति प्रदान कर प्रस्ताव प्रशासकीय स्वीकृति हेतु शीघ्र अग्रेषित करें।',
+    ),
+  },
+  {
+    id: 'admin_approval_req', cat: 'project',
+    title: T('Ask for administrative approval', 'प्रशासकीय मान्यतेसाठी विनंती', 'प्रशासकीय स्वीकृति हेतु अनुरोध'),
+    fields: [{ key: 'work_name', wide: true }, { key: 'location' }, { key: 'estimated_cost', type: 'number' }, { key: 'scheme' }, { key: 'financial_year' }],
+    to: T('The Collector,\n', 'मा. जिल्हाधिकारी,\n', 'मा. जिलाधिकारी,\n'),
+    subject: T('Administrative approval for "{{work_name}}"', '"{{work_name}}" या कामास प्रशासकीय मान्यता मिळणेबाबत', '"{{work_name}}" कार्य को प्रशासकीय स्वीकृति बाबत'),
+    body: T(
+      'The estimate of the work "{{work_name}}" at {{location}} (about ₹ {{estimated_cost}}) under {{scheme}} {{financial_year}} has received technical sanction. I request you to accord administrative approval to the work and make the funds available.',
+      '{{scheme}} सन {{financial_year}} अंतर्गत {{location}} येथील "{{work_name}}" (अंदाजे रक्कम ₹ {{estimated_cost}}) या कामाच्या अंदाजपत्रकास तांत्रिक मान्यता प्राप्त झाली आहे. तरी सदर कामास प्रशासकीय मान्यता देऊन निधी उपलब्ध करून द्यावा, ही विनंती.',
+      '{{scheme}} वर्ष {{financial_year}} अंतर्गत {{location}} स्थित "{{work_name}}" (लगभग ₹ {{estimated_cost}}) कार्य के प्राक्कलन को तकनीकी स्वीकृति प्राप्त हो चुकी है। कृपया कार्य को प्रशासकीय स्वीकृति प्रदान कर निधि उपलब्ध कराएँ।',
+    ),
+  },
+  {
+    id: 'fund_release_req', cat: 'project',
+    title: T('Ask for release of funds', 'मंजूर कामासाठी निधी वितरणाची विनंती', 'स्वीकृत कार्य हेतु निधि जारी करने का अनुरोध'),
+    fields: [{ key: 'work_name', wide: true }, { key: 'sanction_no' }, { key: 'sanction_date', type: 'date' }, { key: 'sanctioned_amount', type: 'number' }, { key: 'scheme' }],
+    subject: T('Release of funds for the sanctioned work "{{work_name}}"', '"{{work_name}}" या मंजूर कामासाठी निधी वितरित करणेबाबत', '"{{work_name}}" स्वीकृत कार्य हेतु निधि जारी करने बाबत'),
+    body: T(
+      'The work "{{work_name}}" was sanctioned for ₹ {{sanctioned_amount}} by order no. {{sanction_no}} dated {{sanction_date}}. However, the funds for the work have not yet been released. I request you to release the required funds under {{scheme}} at the earliest so that the work is completed on time.',
+      '"{{work_name}}" या कामास प्रशासकीय मान्यता क्र. {{sanction_no}}, दिनांक {{sanction_date}} अन्वये ₹ {{sanctioned_amount}} इतक्या रकमेस मंजुरी मिळालेली आहे. तथापि, सदर कामासाठी अद्याप निधी वितरित झालेला नाही. काम वेळेत पूर्ण होण्यासाठी {{scheme}} अंतर्गत आवश्यक निधी तातडीने वितरित करावा, ही विनंती.',
+      '"{{work_name}}" कार्य को आदेश क्र. {{sanction_no}}, दिनांक {{sanction_date}} द्वारा ₹ {{sanctioned_amount}} की स्वीकृति प्राप्त है। किंतु अब तक कार्य हेतु निधि जारी नहीं हुई है। कार्य समय पर पूर्ण हो सके, इस हेतु {{scheme}} के अंतर्गत आवश्यक निधि शीघ्र जारी करें।',
+    ),
+  },
+  {
+    id: 'work_order_req', cat: 'project',
+    title: T('Ask for tender and work order', 'निविदा व कार्यारंभ आदेशाची विनंती', 'निविदा व कार्यादेश का अनुरोध'),
+    fields: [{ key: 'work_name', wide: true }, { key: 'sanction_no' }, { key: 'sanction_date', type: 'date' }],
+    to: T('The Executive Engineer,\n', 'मा. कार्यकारी अभियंता,\n', 'मा. कार्यपालक अभियंता,\n'),
+    subject: T('Tender and work order for "{{work_name}}"', '"{{work_name}}" या कामाची निविदा प्रक्रिया पूर्ण करून कार्यारंभ आदेश देणेबाबत', '"{{work_name}}" कार्य की निविदा पूर्ण कर कार्यादेश जारी करने बाबत'),
+    body: T(
+      'The work "{{work_name}}" has been sanctioned by order no. {{sanction_no}} dated {{sanction_date}}. I request you to complete the tender process urgently, issue the work order and get the work started at the earliest.',
+      '"{{work_name}}" या कामास प्रशासकीय मान्यता क्र. {{sanction_no}}, दिनांक {{sanction_date}} अन्वये मंजुरी मिळालेली आहे. तरी सदर कामाची निविदा प्रक्रिया तातडीने पूर्ण करून कार्यारंभ आदेश देण्यात यावेत व काम लवकर सुरू करावे, ही विनंती.',
+      '"{{work_name}}" कार्य को आदेश क्र. {{sanction_no}}, दिनांक {{sanction_date}} द्वारा स्वीकृति प्राप्त है। कृपया निविदा प्रक्रिया शीघ्र पूर्ण कर कार्यादेश जारी करें तथा कार्य जल्द प्रारंभ कराएँ।',
+    ),
+  },
+  {
+    id: 'work_start_req', cat: 'project',
+    title: T('Work order given but work not started', 'कार्यारंभ आदेश असूनही काम सुरू नाही', 'कार्यादेश के बाद भी कार्य शुरू नहीं'),
+    fields: [{ key: 'work_name', wide: true }, { key: 'work_order_no' }, { key: 'work_order_date', type: 'date' }, { key: 'contractor' }],
+    to: T('The Executive Engineer,\n', 'मा. कार्यकारी अभियंता,\n', 'मा. कार्यपालक अभियंता,\n'),
+    subject: T('Immediate start of the work "{{work_name}}"', '"{{work_name}}" हे काम तातडीने सुरू करणेबाबत', '"{{work_name}}" कार्य तत्काल प्रारंभ करने बाबत'),
+    body: T(
+      'The work order no. {{work_order_no}} dated {{work_order_date}} for "{{work_name}}" was issued to {{contractor}}. However, the work has not started on site. Considering the hardship to citizens, I request you to direct the contractor to start the work immediately.',
+      '"{{work_name}}" या कामाचा कार्यारंभ आदेश क्र. {{work_order_no}}, दिनांक {{work_order_date}} रोजी {{contractor}} यांना देण्यात आला आहे. तथापि, प्रत्यक्ष काम अद्याप सुरू झालेले नाही. नागरिकांची गैरसोय लक्षात घेता काम तातडीने सुरू करण्याबाबत संबंधितांना निर्देश द्यावेत, ही विनंती.',
+      '"{{work_name}}" कार्य का कार्यादेश क्र. {{work_order_no}}, दिनांक {{work_order_date}} को {{contractor}} को जारी किया गया था। किंतु स्थल पर कार्य अब तक प्रारंभ नहीं हुआ है। नागरिकों की असुविधा को देखते हुए कृपया ठेकेदार को कार्य तत्काल शुरू करने के निर्देश दें।',
+    ),
+  },
+  {
+    id: 'work_delay', cat: 'project',
+    title: T('Work is slow or stalled', 'काम रखडले / संथ गतीने', 'कार्य रुका / धीमी गति'),
+    fields: [{ key: 'work_name', wide: true }, { key: 'location' }, { key: 'contractor' }, { key: 'problem', type: 'textarea', wide: true }],
+    to: T('The Executive Engineer,\n', 'मा. कार्यकारी अभियंता,\n', 'मा. कार्यपालक अभियंता,\n'),
+    subject: T('Delay in the work "{{work_name}}"', '"{{work_name}}" या रखडलेल्या कामाबाबत', '"{{work_name}}" कार्य में विलंब बाबत'),
+    body: T(
+      'The work "{{work_name}}" at {{location}} (contractor: {{contractor}}) is moving very slowly and has now stalled. {{problem}}\n\nI request you to inspect the work, direct the contractor to complete it within the time limit, and inform this office of the action taken.',
+      '{{location}} येथील "{{work_name}}" हे काम (ठेकेदार: {{contractor}}) अत्यंत संथ गतीने सुरू असून सध्या रखडले आहे. {{problem}}\n\nतरी सदर कामाची पाहणी करून काम विहित मुदतीत पूर्ण करण्याबाबत ठेकेदारास आवश्यक निर्देश द्यावेत आणि केलेल्या कार्यवाहीबाबत या कार्यालयास कळवावे, ही विनंती.',
+      '{{location}} स्थित "{{work_name}}" कार्य (ठेकेदार: {{contractor}}) अत्यंत धीमी गति से चल रहा है और अब रुक गया है। {{problem}}\n\nकृपया कार्य का निरीक्षण कर ठेकेदार को निर्धारित अवधि में कार्य पूर्ण करने के निर्देश दें तथा की गई कार्यवाही से इस कार्यालय को अवगत कराएँ।',
+    ),
+  },
+  {
+    id: 'quality_complaint', cat: 'project',
+    title: T('Poor quality of work', 'कामाच्या निकृष्ट दर्जाबाबत तक्रार', 'कार्य की घटिया गुणवत्ता की शिकायत'),
+    fields: [{ key: 'work_name', wide: true }, { key: 'location' }, { key: 'contractor' }, { key: 'problem', type: 'textarea', wide: true }],
+    to: T('The Executive Engineer (Quality Control),\n', 'मा. कार्यकारी अभियंता (गुणवत्ता नियंत्रण),\n', 'मा. कार्यपालक अभियंता (गुणवत्ता नियंत्रण),\n'),
+    subject: T('Poor quality of the work "{{work_name}}"', '"{{work_name}}" या कामाच्या निकृष्ट दर्जाबाबत', '"{{work_name}}" कार्य की घटिया गुणवत्ता बाबत'),
+    body: T(
+      'Citizens have complained about the poor quality of the work "{{work_name}}" at {{location}} (contractor: {{contractor}}). {{problem}}\n\nI request you to get the quality of the work tested, take action against the contractor if the work is not as per the estimate, and send a report of the action taken to this office.',
+      '{{location}} येथील "{{work_name}}" या कामाबाबत (ठेकेदार: {{contractor}}) नागरिकांनी निकृष्ट दर्जाच्या तक्रारी केल्या आहेत. {{problem}}\n\nतरी सदर कामाची गुणवत्ता तपासणी करावी, अंदाजपत्रकानुसार काम होत नसल्यास संबंधित ठेकेदारावर कारवाई करावी व केलेल्या कार्यवाहीचा अहवाल या कार्यालयास सादर करावा, ही विनंती.',
+      '{{location}} स्थित "{{work_name}}" कार्य (ठेकेदार: {{contractor}}) की घटिया गुणवत्ता की नागरिकों ने शिकायत की है। {{problem}}\n\nकृपया कार्य की गुणवत्ता जाँच कराएँ, प्राक्कलन के अनुसार कार्य न होने पर ठेकेदार पर कार्रवाई करें तथा की गई कार्यवाही का प्रतिवेदन इस कार्यालय को भेजें।',
+    ),
+  },
+  {
+    id: 'completion_req', cat: 'project',
+    title: T('Completion certificate and handover', 'पूर्णत्व प्रमाणपत्र व हस्तांतरण', 'पूर्णता प्रमाण पत्र व हस्तांतरण'),
+    fields: [{ key: 'work_name', wide: true }, { key: 'location' }],
+    to: T('The Executive Engineer,\n', 'मा. कार्यकारी अभियंता,\n', 'मा. कार्यपालक अभियंता,\n'),
+    subject: T('Completion certificate for "{{work_name}}"', '"{{work_name}}" या पूर्ण झालेल्या कामाचे पूर्णत्व प्रमाणपत्र मिळणेबाबत', '"{{work_name}}" पूर्ण कार्य का पूर्णता प्रमाण पत्र बाबत'),
+    body: T(
+      'The work "{{work_name}}" at {{location}} has been completed. I request you to carry out the final inspection and send this office the completion certificate, the statement of expenditure and the utilisation certificate. Kindly also hand over the work for public use.',
+      '{{location}} येथील "{{work_name}}" हे काम पूर्ण झाले आहे. सदर कामाची अंतिम पाहणी करून पूर्णत्व प्रमाणपत्र, खर्चाचा तपशील व उपयोगिता प्रमाणपत्र या कार्यालयास उपलब्ध करून द्यावे. तसेच काम नागरिकांच्या वापरासाठी हस्तांतरित करण्याची कार्यवाही करावी, ही विनंती.',
+      '{{location}} स्थित "{{work_name}}" कार्य पूर्ण हो गया है। कृपया अंतिम निरीक्षण कर पूर्णता प्रमाण पत्र, व्यय विवरण तथा उपयोगिता प्रमाण पत्र इस कार्यालय को उपलब्ध कराएँ एवं कार्य को जनता के उपयोग हेतु हस्तांतरित करें।',
+    ),
+  },
+  {
+    id: 'action_taken', cat: 'general',
+    title: T('Reply: action taken on a request', 'उत्तर: निवेदनावरील कार्यवाही', 'उत्तर: आवेदन पर की गई कार्यवाही'),
+    hint: T('Tell a citizen or group what the office has done', 'नागरिक / संस्थेला केलेल्या कार्यवाहीची माहिती', 'नागरिक / संस्था को की गई कार्यवाही की जानकारी'),
+    fields: [{ key: 'citizen_name' }, { key: 'citizen_address' }, { key: 'their_date', type: 'date' }, { key: 'their_subject', wide: true }, { key: 'action_detail', type: 'textarea', wide: true }],
+    to: T('{{citizen_name}},\n{{citizen_address}}', '{{citizen_name}},\n{{citizen_address}}', '{{citizen_name}},\n{{citizen_address}}'),
+    subject: T('Action taken on your request', 'आपल्या निवेदनावरील कार्यवाहीबाबत', 'आपके आवेदन पर की गई कार्यवाही बाबत'),
+    salutation: T('Namaskar,', 'सप्रेम नमस्कार,', 'सादर नमस्कार,'),
+    body: T(
+      'With reference to your request dated {{their_date}} regarding "{{their_subject}}", this office has taken the following action:\n\n{{action_detail}}\n\nWe will keep you informed of further progress.',
+      'आपण दिनांक {{their_date}} रोजी "{{their_subject}}" याबाबत दिलेल्या निवेदनाच्या अनुषंगाने या कार्यालयाकडून खालीलप्रमाणे कार्यवाही करण्यात आली आहे:\n\n{{action_detail}}\n\nपुढील कार्यवाहीबाबत आपणास वेळोवेळी अवगत करण्यात येईल.',
+      'आपके दिनांक {{their_date}} के "{{their_subject}}" विषयक आवेदन के संदर्भ में इस कार्यालय द्वारा निम्नलिखित कार्यवाही की गई है:\n\n{{action_detail}}\n\nआगे की प्रगति से आपको अवगत कराया जाता रहेगा।',
+    ),
+  },
+
+  // ---------- RTI ----------
+  {
+    id: 'rti_application', cat: 'rti',
+    title: T('RTI application, section 6(1)', 'माहिती अधिकार अर्ज, कलम ६(१)', 'सूचना का अधिकार आवेदन, धारा 6(1)'),
+    hint: T('One subject per application. Maharashtra asks for about 150 words.', 'एका अर्जात एकच विषय. महाराष्ट्रात साधारण १५० शब्दांची मर्यादा.', 'एक आवेदन में एक ही विषय रखें।'),
+    fields: [{ key: 'public_authority', wide: true }, { key: 'applicant_name' }, { key: 'applicant_address', wide: true }, { key: 'rti_subject', wide: true }, { key: 'period' }, { key: 'information_sought', type: 'textarea', wide: true }, { key: 'fee_detail', wide: true }],
+    to: T('The Public Information Officer,\n{{public_authority}}', 'जन माहिती अधिकारी,\n{{public_authority}}', 'लोक सूचना अधिकारी,\n{{public_authority}}'),
+    subject: T('Application for information under section 6(1) of the Right to Information Act, 2005', 'माहितीचा अधिकार अधिनियम, २००५ च्या कलम ६(१) अन्वये माहिती मिळणेबाबत अर्ज', 'सूचना का अधिकार अधिनियम, 2005 की धारा 6(1) के अंतर्गत सूचना हेतु आवेदन'),
+    body: T(
+      '1. Full name of the applicant: {{applicant_name}}\n2. Address: {{applicant_address}}\n3. Subject of the information: {{rti_subject}}\n4. Period: {{period}}\n5. Information required:\n{{information_sought}}\n6. Form: certified copies, by post\n7. Application fee: {{fee_detail}}\n\nI am a citizen of India. I request you to provide the above information within the time limit under the Right to Information Act, 2005.',
+      '१. अर्जदाराचे पूर्ण नाव: {{applicant_name}}\n२. पत्ता: {{applicant_address}}\n३. माहितीचा विषय: {{rti_subject}}\n४. माहितीचा कालावधी: {{period}}\n५. आवश्यक माहितीचे वर्णन:\n{{information_sought}}\n६. माहिती कशा स्वरूपात हवी: साक्षांकित प्रती, टपालाने\n७. अर्ज शुल्क: {{fee_detail}}\n\nमी भारताचा नागरिक आहे. वरील माहिती माहितीचा अधिकार अधिनियम, २००५ अंतर्गत विहित मुदतीत उपलब्ध करून द्यावी, ही विनंती.',
+      '1. आवेदक का पूरा नाम: {{applicant_name}}\n2. पता: {{applicant_address}}\n3. सूचना का विषय: {{rti_subject}}\n4. अवधि: {{period}}\n5. वांछित सूचना:\n{{information_sought}}\n6. सूचना का स्वरूप: प्रमाणित प्रतियाँ, डाक द्वारा\n7. आवेदन शुल्क: {{fee_detail}}\n\nमैं भारत का नागरिक हूँ। कृपया उपरोक्त सूचना सूचना का अधिकार अधिनियम, 2005 के अंतर्गत निर्धारित समय सीमा में उपलब्ध कराएँ।',
+    ),
+  },
+  {
+    id: 'rti_first_appeal', cat: 'rti',
+    title: T('RTI first appeal, section 19(1)', 'माहिती अधिकार प्रथम अपील, कलम १९(१)', 'सूचना का अधिकार प्रथम अपील, धारा 19(1)'),
+    hint: T('Within 30 days of the reply, or of the reply falling due', 'उत्तर मिळाल्यापासून किंवा मुदत संपल्यापासून ३० दिवसांत', 'उत्तर मिलने या समय सीमा बीतने के 30 दिन में'),
+    fields: [{ key: 'public_authority', wide: true }, { key: 'applicant_name' }, { key: 'applicant_address', wide: true }, { key: 'rti_date', type: 'date' }, { key: 'rti_subject', wide: true }, { key: 'pio_reply' }, { key: 'appeal_grounds', type: 'textarea', wide: true }],
+    to: T('The First Appellate Authority,\n{{public_authority}}', 'प्रथम अपिलीय अधिकारी,\n{{public_authority}}', 'प्रथम अपीलीय अधिकारी,\n{{public_authority}}'),
+    subject: T('First appeal under section 19(1) of the Right to Information Act, 2005', 'माहितीचा अधिकार अधिनियम, २००५ च्या कलम १९(१) अन्वये प्रथम अपील', 'सूचना का अधिकार अधिनियम, 2005 की धारा 19(1) के अंतर्गत प्रथम अपील'),
+    body: T(
+      '1. Name and address of the appellant: {{applicant_name}}, {{applicant_address}}\n2. Office of the Public Information Officer: {{public_authority}}\n3. Date of the RTI application: {{rti_date}}\n4. Subject of the information: {{rti_subject}}\n5. Reply of the Public Information Officer: {{pio_reply}}\n6. Grounds of appeal:\n{{appeal_grounds}}\n7. Relief sought: direct the Public Information Officer to provide the complete information free of charge.\n\nEnclosures: copy of the RTI application, copy of the reply (if any).',
+      '१. अपीलकर्त्याचे नाव व पत्ता: {{applicant_name}}, {{applicant_address}}\n२. जन माहिती अधिकाऱ्याचे कार्यालय: {{public_authority}}\n३. माहिती अर्जाचा दिनांक: {{rti_date}}\n४. मागितलेल्या माहितीचा विषय: {{rti_subject}}\n५. जन माहिती अधिकाऱ्याचे उत्तर: {{pio_reply}}\n६. अपिलाची कारणे:\n{{appeal_grounds}}\n७. विनंती: मागितलेली संपूर्ण माहिती विनामूल्य उपलब्ध करून देण्याचे आदेश जन माहिती अधिकाऱ्यास द्यावेत.\n\nसोबत: माहिती अर्जाची प्रत, उत्तराची प्रत (असल्यास).',
+      '1. अपीलकर्ता का नाम व पता: {{applicant_name}}, {{applicant_address}}\n2. लोक सूचना अधिकारी का कार्यालय: {{public_authority}}\n3. आवेदन की तारीख: {{rti_date}}\n4. सूचना का विषय: {{rti_subject}}\n5. लोक सूचना अधिकारी का उत्तर: {{pio_reply}}\n6. अपील के आधार:\n{{appeal_grounds}}\n7. प्रार्थना: लोक सूचना अधिकारी को पूर्ण सूचना निःशुल्क उपलब्ध कराने का आदेश दें।\n\nसंलग्न: आवेदन की प्रति, उत्तर की प्रति (यदि हो)।',
+    ),
+  },
+  {
+    id: 'rti_second_appeal', cat: 'rti',
+    title: T('RTI second appeal, section 19(3)', 'माहिती अधिकार द्वितीय अपील, कलम १९(३)', 'सूचना का अधिकार द्वितीय अपील, धारा 19(3)'),
+    hint: T('To the State Information Commission, within 90 days', 'राज्य माहिती आयोगाकडे, ९० दिवसांत', 'राज्य सूचना आयोग को, 90 दिन में'),
+    fields: [{ key: 'public_authority', wide: true }, { key: 'applicant_name' }, { key: 'applicant_address', wide: true }, { key: 'rti_date', type: 'date' }, { key: 'rti_subject', wide: true }, { key: 'first_appeal_date', type: 'date' }, { key: 'faa_order' }, { key: 'appeal_grounds', type: 'textarea', wide: true }],
+    to: T('The State Information Commissioner,\nState Information Commission,\n', 'मा. राज्य माहिती आयुक्त,\nराज्य माहिती आयोग,\n', 'मा. राज्य सूचना आयुक्त,\nराज्य सूचना आयोग,\n'),
+    subject: T('Second appeal under section 19(3) of the Right to Information Act, 2005', 'माहितीचा अधिकार अधिनियम, २००५ च्या कलम १९(३) अन्वये द्वितीय अपील', 'सूचना का अधिकार अधिनियम, 2005 की धारा 19(3) के अंतर्गत द्वितीय अपील'),
+    body: T(
+      '1. Name and address of the appellant: {{applicant_name}}, {{applicant_address}}\n2. Public authority: {{public_authority}}\n3. Date of the RTI application: {{rti_date}}\n4. Subject of the information: {{rti_subject}}\n5. Date of the first appeal: {{first_appeal_date}}\n6. Order of the First Appellate Authority: {{faa_order}}\n7. Grounds of appeal:\n{{appeal_grounds}}\n8. Relief sought: direct the Public Information Officer to provide the complete information free of charge, and take action under section 20 of the Act for the delay.\n\nEnclosures: copies of the application, the reply, the first appeal and the order (if any).',
+      '१. अपीलकर्त्याचे नाव व पत्ता: {{applicant_name}}, {{applicant_address}}\n२. सार्वजनिक प्राधिकरण: {{public_authority}}\n३. माहिती अर्जाचा दिनांक: {{rti_date}}\n४. मागितलेल्या माहितीचा विषय: {{rti_subject}}\n५. प्रथम अपिलाचा दिनांक: {{first_appeal_date}}\n६. प्रथम अपिलीय अधिकाऱ्याचा आदेश: {{faa_order}}\n७. अपिलाची कारणे:\n{{appeal_grounds}}\n८. विनंती: मागितलेली संपूर्ण माहिती विनामूल्य देण्याचे आदेश जन माहिती अधिकाऱ्यास द्यावेत, तसेच विलंबाबाबत अधिनियमाच्या कलम २० अन्वये कार्यवाही करावी.\n\nसोबत: अर्ज, उत्तर, प्रथम अपील व आदेश (असल्यास) यांच्या प्रती.',
+      '1. अपीलकर्ता का नाम व पता: {{applicant_name}}, {{applicant_address}}\n2. लोक प्राधिकरण: {{public_authority}}\n3. आवेदन की तारीख: {{rti_date}}\n4. सूचना का विषय: {{rti_subject}}\n5. प्रथम अपील की तारीख: {{first_appeal_date}}\n6. प्रथम अपीलीय अधिकारी का आदेश: {{faa_order}}\n7. अपील के आधार:\n{{appeal_grounds}}\n8. प्रार्थना: लोक सूचना अधिकारी को पूर्ण सूचना निःशुल्क देने का आदेश दें तथा विलंब हेतु अधिनियम की धारा 20 के अंतर्गत कार्यवाही करें।\n\nसंलग्न: आवेदन, उत्तर, प्रथम अपील व आदेश (यदि हो) की प्रतियाँ।',
     ),
   },
   {

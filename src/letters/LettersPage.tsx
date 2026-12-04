@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { FileText, Mail, Plus, ScanLine, Search, Sparkles } from 'lucide-react';
 import { api, type Row } from '../lib/api';
 import { useOffice, useSession } from '../lib/session';
-import { formatDate, type Lang } from '../lib/format';
+import { formatDate, todayIso, type Lang } from '../lib/format';
 import { Chip, Empty, ErrorNote, PageHeader, Spinner, Tabs } from '../components/ui';
 import { TEMPLATES, tplById } from './templates';
 import { TemplateGallery } from './Composer';
@@ -17,7 +17,7 @@ export function LettersPage() {
   const { t, lang } = useSession();
   const nav = useNavigate();
   const L: Lang = lang === 'mr' || lang === 'hi' ? lang : 'en';
-  const [status, setStatus] = useState<'all' | 'draft' | 'final' | 'sent'>('all');
+  const [status, setStatus] = useState<'all' | 'draft' | 'final' | 'sent' | 'replied'>('all');
   const [q, setQ] = useState('');
   const [rows, setRows] = useState<Row[] | null>(null);
   const [total, setTotal] = useState(0);
@@ -64,7 +64,7 @@ export function LettersPage() {
       </div>
 
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <Tabs value={status} onChange={setStatus} items={[{ k: 'all', l: 'All' }, { k: 'draft', l: 'Drafts' }, { k: 'final', l: 'Final' }, { k: 'sent', l: 'Sent' }]} />
+        <Tabs value={status} onChange={setStatus} items={[{ k: 'all', l: 'All' }, { k: 'draft', l: 'Drafts' }, { k: 'final', l: 'Final' }, { k: 'sent', l: 'Sent, awaiting reply' }, { k: 'replied', l: 'Replied' }]} />
         <div className="relative w-full sm:w-72">
           <Search size={16} className="absolute left-3 top-2.5 text-slate-400" />
           <input className="input pl-9" placeholder="Search subject, recipient, number…" value={q} onChange={(e) => setQ(e.target.value)} />
@@ -93,6 +93,7 @@ export function LettersPage() {
                 <div className="shrink-0 text-right">
                   <Chip value={r.status} />
                   <div className="mt-1 text-xs text-slate-500">{r.ref_no ? `No. ${r.ref_no} · ` : ''}{formatDate(String(r.letter_date || r.created_at || ''), 'en', 'dmy_slash')}</div>
+                  {r.status === 'sent' && r.followup_date ? <div className={`text-[11px] ${String(r.followup_date) <= todayIso() ? 'font-medium text-red-600' : 'text-slate-400'}`}>Follow up {formatDate(String(r.followup_date), 'en', 'dmy_slash')}</div> : null}
                 </div>
               </button>
             );

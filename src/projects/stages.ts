@@ -1,0 +1,109 @@
+// Project kinds and stages, in three languages, with the letters that usually go out at each stage.
+import type { Lang } from '../lib/format';
+
+type L3 = Record<Lang, string>;
+const T = (en: string, mr: string, hi: string): L3 => ({ en, mr, hi });
+
+export type Kind = 'work' | 'subject';
+export const KINDS: { k: Kind; t: L3; hint: L3 }[] = [
+  { k: 'work', t: T('Development work', 'विकास काम', 'विकास कार्य'), hint: T('Roads, buildings, water, any work that needs sanction and funds', 'रस्ते, इमारती, पाणी, मंजुरी व निधी लागणारे कोणतेही काम', 'सड़क, भवन, पानी, स्वीकृति व निधि वाला कोई भी कार्य') },
+  { k: 'subject', t: T('Follow-up subject', 'पाठपुरावा विषय', 'अनुवर्ती विषय'), hint: T('A demand or problem you are pursuing with a department', 'विभागाकडे पाठपुरावा करायचा प्रश्न किंवा मागणी', 'विभाग से आगे बढ़ाया जाने वाला प्रश्न या मांग') },
+];
+
+export const WORK_STAGES = ['proposal', 'recommended', 'estimate', 'technical_sanction', 'admin_approval', 'tender', 'work_order', 'in_progress', 'completed', 'handed_over'] as const;
+export const SUBJECT_STAGES = ['raised', 'with_department', 'under_process', 'reply_received', 'done'] as const;
+export const SIDE_STAGES = ['stalled', 'cancelled'] as const;
+export const CLOSED = ['completed', 'handed_over', 'done', 'cancelled'];
+
+export const STAGE: Record<string, { t: L3; tone: string }> = {
+  proposal: { t: T('Proposal', 'प्रस्ताव', 'प्रस्ताव'), tone: 'bg-slate-100 text-slate-700' },
+  recommended: { t: T('Recommended / sent', 'शिफारस / पाठवले', 'अनुशंसा / भेजा'), tone: 'bg-slate-100 text-slate-700' },
+  estimate: { t: T('Estimate', 'अंदाजपत्रक', 'प्राक्कलन'), tone: 'bg-sky-100 text-sky-800' },
+  technical_sanction: { t: T('Technical sanction', 'तांत्रिक मान्यता', 'तकनीकी स्वीकृति'), tone: 'bg-sky-100 text-sky-800' },
+  admin_approval: { t: T('Administrative approval', 'प्रशासकीय मान्यता', 'प्रशासकीय स्वीकृति'), tone: 'bg-indigo-100 text-indigo-800' },
+  tender: { t: T('Tender', 'निविदा', 'निविदा'), tone: 'bg-indigo-100 text-indigo-800' },
+  work_order: { t: T('Work order', 'कार्यारंभ आदेश', 'कार्यादेश'), tone: 'bg-violet-100 text-violet-800' },
+  in_progress: { t: T('Work in progress', 'काम सुरू', 'कार्य प्रगति पर'), tone: 'bg-amber-100 text-amber-800' },
+  completed: { t: T('Completed', 'काम पूर्ण', 'कार्य पूर्ण'), tone: 'bg-emerald-100 text-emerald-800' },
+  handed_over: { t: T('Inaugurated / handed over', 'लोकार्पण / हस्तांतरण', 'लोकार्पण / हस्तांतरण'), tone: 'bg-emerald-100 text-emerald-800' },
+  raised: { t: T('Raised', 'मांडला', 'उठाया'), tone: 'bg-slate-100 text-slate-700' },
+  with_department: { t: T('With department', 'विभागाकडे', 'विभाग के पास'), tone: 'bg-sky-100 text-sky-800' },
+  under_process: { t: T('Action under way', 'कार्यवाही सुरू', 'कार्यवाही जारी'), tone: 'bg-amber-100 text-amber-800' },
+  reply_received: { t: T('Reply received', 'उत्तर मिळाले', 'उत्तर मिला'), tone: 'bg-indigo-100 text-indigo-800' },
+  done: { t: T('Done', 'पूर्ण', 'पूर्ण'), tone: 'bg-emerald-100 text-emerald-800' },
+  stalled: { t: T('Stalled', 'रखडले', 'रुका हुआ'), tone: 'bg-red-100 text-red-700' },
+  cancelled: { t: T('Cancelled', 'रद्द', 'रद्द'), tone: 'bg-slate-200 text-slate-600' },
+};
+
+export const stagesFor = (kind: unknown): readonly string[] => (kind === 'subject' ? SUBJECT_STAGES : WORK_STAGES);
+export const stageLabel = (s: unknown, lang: Lang = 'en') => STAGE[String(s)]?.t[lang] ?? String(s ?? '').replace(/_/g, ' ');
+export const isClosed = (s: unknown) => CLOSED.includes(String(s));
+
+/** Letters that usually go out at each stage, best first. */
+export const STAGE_LETTERS: Record<string, string[]> = {
+  proposal: ['fund_recommend', 'fund_demand', 'estimate_req'],
+  recommended: ['estimate_req', 'reminder', 'meeting_request'],
+  estimate: ['tech_sanction_req', 'reminder'],
+  technical_sanction: ['admin_approval_req', 'reminder'],
+  admin_approval: ['fund_release_req', 'work_order_req'],
+  tender: ['work_order_req', 'reminder'],
+  work_order: ['work_start_req', 'reminder'],
+  in_progress: ['work_delay', 'quality_complaint', 'fund_release_req'],
+  completed: ['completion_req', 'invitation', 'thank_you'],
+  handed_over: ['thank_you', 'press_note'],
+  stalled: ['work_delay', 'reminder', 'meeting_request'],
+  raised: ['forward_complaint', 'meeting_request'],
+  with_department: ['reminder', 'meeting_request'],
+  under_process: ['reminder'],
+  reply_received: ['action_taken', 'thank_you'],
+  done: ['action_taken', 'thank_you'],
+};
+
+export const FUND_TYPES = ['mla_lad', 'mp_lads', 'dpdc', 'state_scheme', 'central_scheme', 'finance_commission', 'zp_fund', 'municipal_fund', 'gram_panchayat', 'csr', 'other'];
+export const FUND_TYPE: Record<string, L3> = {
+  mla_lad: T('MLA local development fund', 'आमदार स्थानिक विकास निधी', 'विधायक स्थानीय क्षेत्र विकास निधि'),
+  mp_lads: T('MPLADS', 'खासदार स्थानिक विकास निधी (MPLADS)', 'सांसद स्थानीय क्षेत्र विकास निधि (MPLADS)'),
+  dpdc: T('District planning (DPDC)', 'जिल्हा नियोजन समिती (DPDC)', 'जिला योजना समिति (DPDC)'),
+  state_scheme: T('State scheme', 'राज्य योजना', 'राज्य योजना'),
+  central_scheme: T('Central scheme', 'केंद्र योजना', 'केंद्रीय योजना'),
+  finance_commission: T('Finance Commission grant', 'वित्त आयोग अनुदान', 'वित्त आयोग अनुदान'),
+  zp_fund: T('Zilla Parishad fund', 'जिल्हा परिषद निधी', 'जिला परिषद निधि'),
+  municipal_fund: T('Municipal fund', 'नगरपरिषद / महापालिका निधी', 'नगर निकाय निधि'),
+  gram_panchayat: T('Gram Panchayat fund', 'ग्रामपंचायत निधी', 'ग्राम पंचायत निधि'),
+  csr: T('CSR / donation', 'CSR / देणगी', 'CSR / दान'),
+  other: T('Other', 'इतर', 'अन्य'),
+};
+
+/** Financial year (April to March) for a date, e.g. 2026-27. */
+export function fyOf(iso: string) {
+  const y = Number(iso.slice(0, 4)), m = Number(iso.slice(5, 7));
+  const s = m >= 4 ? y : y - 1;
+  return `${s}-${String((s + 1) % 100).padStart(2, '0')}`;
+}
+export function fyList(iso: string, back = 4, ahead = 1) {
+  const cur = Number(fyOf(iso).slice(0, 4));
+  const out: string[] = [];
+  for (let y = cur + ahead; y >= cur - back; y--) out.push(`${y}-${String((y + 1) % 100).padStart(2, '0')}`);
+  return out;
+}
+
+/** A short WhatsApp update for citizens or karyakartas about a project's stage. */
+export function projectShareText(lang: Lang, p: { title: string; location?: string; stage: string; leader: string; amount?: string }) {
+  const st = stageLabel(p.stage, lang);
+  const where = p.location ? (lang === 'en' ? ` at ${p.location}` : ` (${p.location})`) : '';
+  const amt = p.amount ? (lang === 'en' ? ` Sanctioned: ₹${p.amount}.` : lang === 'mr' ? ` मंजूर रक्कम: ₹${p.amount}.` : ` स्वीकृत राशि: ₹${p.amount}.`) : '';
+  if (lang === 'mr') return `नमस्कार,\n"${p.title}"${where} या कामाची सद्यस्थिती: ${st}.${amt}\nपुढील पाठपुरावा सुरू आहे.\n– ${p.leader} यांचे कार्यालय`;
+  if (lang === 'hi') return `नमस्कार,\n"${p.title}"${where} कार्य की वर्तमान स्थिति: ${st}.${amt}\nआगे का अनुवर्तन जारी है।\n– ${p.leader} का कार्यालय`;
+  return `Namaskar,\nUpdate on "${p.title}"${where}: ${st}.${amt}\nWe are following it up.\n– Office of ${p.leader}`;
+}
+
+export const UPDATE_KINDS = ['update', 'call', 'meeting', 'site_visit', 'letter_sent', 'reply_received', 'stage'];
+export const UPDATE_KIND: Record<string, L3> = {
+  update: T('Note', 'नोंद', 'टिप्पणी'),
+  call: T('Phone call', 'फोन', 'फोन'),
+  meeting: T('Meeting', 'बैठक', 'बैठक'),
+  site_visit: T('Site visit', 'स्थळ पाहणी', 'स्थल निरीक्षण'),
+  letter_sent: T('Letter sent', 'पत्र पाठवले', 'पत्र भेजा'),
+  reply_received: T('Reply received', 'उत्तर मिळाले', 'उत्तर मिला'),
+  stage: T('Stage changed', 'टप्पा बदलला', 'चरण बदला'),
+};

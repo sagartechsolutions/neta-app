@@ -13,6 +13,9 @@ import { issueUpdateText } from '../lib/greetings';
 import { lhFor } from '../lib/profile';
 import { Letterhead } from '../letters/Sheet';
 import { TEMPLATES } from '../letters/templates';
+import { useDepartments } from '../lib/departments';
+import { ProjectForm } from '../projects/ProjectForm';
+import { HardHat } from 'lucide-react';
 
 export const ISSUE_STATUS = ['new', 'in_progress', 'with_department', 'resolved', 'closed', 'rejected'];
 export const PRIORITY = ['low', 'normal', 'high', 'urgent'];
@@ -41,6 +44,8 @@ export function IssuesPage() {
   const { base } = useOffice();
   const { t, me } = useSession();
   const [sp, setSp] = useSearchParams();
+  const depts = useDepartments();
+  const fields = useMemo(() => ISSUE_FIELDS.map((f) => (f.key === 'department' ? { ...f, suggest: [...new Set([...depts, ...DEPTS])] } : f)), [depts]);
   const tab = (sp.get('tab') as IssueTab) || 'open';
   const cat = sp.get('category');
   const query = useMemo(() => {
@@ -71,7 +76,7 @@ export function IssuesPage() {
           ...(cat ? [] : [{ key: 'category', label: 'Category', options: CATEGORIES }]),
           { key: 'source', label: 'Came through', options: SOURCES },
         ]}
-        fields={ISSUE_FIELDS}
+        fields={fields}
         onRowClick={(r) => nav(`${base}/issues/${r.id}`)}
         columns={[
           { key: 'title', label: 'Issue', render: (r) => <div><div className="font-medium text-slate-900">{String(r.title)}</div><div className="text-xs text-slate-500"><span className="font-mono">{String(r.ref_no ?? '')}</span> · {[r.citizen_name, r.area, label(r.category)].filter(Boolean).join(' · ')}</div></div>, text: (r) => `${r.ref_no} ${r.title}` },
@@ -100,6 +105,7 @@ export function IssueDetail() {
   const [note, setNote] = useState('');
   const [status, setStatus] = useState('');
   const [editing, setEditing] = useState(false);
+  const [toProject, setToProject] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const L: Lang = lang === 'mr' || lang === 'hi' ? lang : 'mr';
 
@@ -194,6 +200,7 @@ export function IssueDetail() {
             </Menu>
           )}
           <button className="btn-outline" onClick={printAck}><Printer size={16} /> Receipt</button>
+          {can(['leader', 'pa', 'staff']) && <button className="btn-outline" onClick={() => setToProject(true)} title="Follow it up as a development work or a subject with the department"><HardHat size={16} /> Make a project</button>}
           <button className="btn-outline" onClick={() => setEditing(true)}><Pencil size={16} /> Edit</button>
         </div>
       </div>
@@ -276,6 +283,16 @@ export function IssueDetail() {
           </form>
         </div>
       </div>
+      {toProject && (
+        <ProjectForm row={null} onClose={() => setToProject(false)}
+          initial={{ kind: ['roads', 'water', 'electricity', 'drainage_sanitation'].includes(String(issue.category)) ? 'work' : 'subject', status: ['roads', 'water', 'electricity', 'drainage_sanitation'].includes(String(issue.category)) ? 'proposal' : 'raised',
+            title: issue.title, description: [issue.description, `From issue ${issue.ref_no}${issue.citizen_name ? ` (${issue.citizen_name})` : ''}`].filter(Boolean).join('\n\n'), department: issue.department ?? '', village_ward: issue.area ?? '' }}
+          onSaved={async (pid) => {
+            setToProject(false);
+            await api.post(`${base}/r/issue_updates`, { issue_id: issue.id, note: 'Taken up as a project for follow-up with the department.', status: 'with_department' }).catch(() => {});
+            nav(`${base}/projects/${pid}`);
+          }} />
+      )}
       {editing && (
         <RecordForm resource="issues" title="Edit issue" fields={ISSUE_FIELDS} row={issue} canDelete={can(['leader', 'pa'])}
           onClose={() => setEditing(false)}

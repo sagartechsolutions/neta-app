@@ -4,7 +4,7 @@ import {
   ArrowLeftRight, Ban, Building2, CalendarDays, Car, ChartColumn, ChevronDown, ClipboardList, Contact, Flag, Gavel, Gift, HandHeart,
   HardHat, House, IndianRupee, Landmark, LayoutDashboard, ListChecks, Lock, LogOut, Mail, Menu as MenuIcon, MessageCircle, Newspaper,
   Plus, QrCode, ScanLine, Search, Settings, ShieldCheck, Signpost, Sparkles, Tent, Trophy, UserCheck, Users, UsersRound, Vote, Wallet,
-  Briefcase, FileStack, X, CornerDownLeft,
+  Briefcase, FileStack, X, CornerDownLeft, ScrollText, BookOpenCheck,
 } from 'lucide-react';
 import { api, fileUrl, type Role } from '../lib/api';
 import { OfficeContext, useSession } from '../lib/session';
@@ -23,20 +23,25 @@ const MODULE_ICONS: Record<string, Icon> = {
 };
 
 const NAV: { group: string; items: NavItem[] }[] = [
-  { group: 'Office', items: [
+  { group: 'Today', items: [
     { to: '', label: 'Dashboard', icon: LayoutDashboard },
+    { to: 'pending', label: 'Pending subjects', icon: ClipboardList, roles: ['leader', 'pa', 'staff', 'accountant'] },
     { to: 'issues', label: 'Issues & grievances', icon: Flag },
     { to: 'darbar', label: 'Janata Darbar', icon: UsersRound },
-    { to: 'tasks', label: 'Tasks', icon: ListChecks },
+    { to: 'tasks', label: 'Tasks & reminders', icon: ListChecks },
     { to: 'events', label: 'Calendar & events', icon: CalendarDays },
-    { to: 'reports', label: 'Reports', icon: ChartColumn, roles: ['leader', 'pa', 'staff'] },
   ] },
-  { group: 'Work', items: [
+  { group: 'Projects & departments', items: [
+    { to: 'projects', label: 'Projects', icon: HardHat },
+    { to: 'departments', label: 'Departments', icon: Building2 },
+    { to: 'funds', label: 'Funds', icon: Wallet, roles: ['leader', 'pa', 'staff', 'accountant'] },
+    { to: 'grs', label: 'GR library', icon: Landmark },
+    { to: 'rti', label: 'RTI', icon: ScrollText, roles: ['leader', 'pa', 'staff'] },
+  ] },
+  { group: 'Papers & letters', items: [
     { to: 'letters', label: 'Letters', icon: Mail, roles: ['leader', 'pa', 'staff'] },
-    { to: 'scan', label: 'Scan papers', icon: ScanLine },
     { to: 'documents', label: 'Inward / outward', icon: ArrowLeftRight, roles: ['leader', 'pa', 'staff', 'accountant'] },
-    { to: 'works', label: 'Development works', icon: HardHat },
-    { to: 'ai', label: 'AI assistant', icon: Sparkles },
+    { to: 'scan', label: 'Scan papers', icon: ScanLine },
   ] },
   { group: 'People', items: [
     { to: 'citizens', label: 'Citizens', icon: Contact },
@@ -44,30 +49,50 @@ const NAV: { group: string; items: NavItem[] }[] = [
     { to: 'officers', label: 'Officer contacts', icon: Briefcase },
     { to: 'team', label: 'Team', icon: Users },
   ] },
+  { group: 'Outreach', items: [
+    { to: 'scheme-guide', label: 'Scheme guide', icon: BookOpenCheck },
+    { to: 'messages', label: 'Messages', icon: MessageCircle, roles: ['leader', 'pa', 'staff'] },
+    { to: 'citizen-link', label: 'Citizen complaint link', icon: QrCode, roles: ['leader', 'pa'] },
+  ] },
   { group: 'Finance', items: [
     { to: 'ledger', label: 'Cash book', icon: IndianRupee, roles: ['leader', 'accountant'] },
     { to: 'tijori', label: 'Tijori', icon: Lock },
   ] },
   { group: 'Election', items: [] },
-  { group: 'Outreach', items: [
-    { to: 'messages', label: 'Messages', icon: MessageCircle, roles: ['leader', 'pa', 'staff'] },
-    { to: 'citizen-link', label: 'Citizen complaint link', icon: QrCode, roles: ['leader', 'pa'] },
-  ] },
   { group: 'Assembly & party', items: [] },
   { group: 'Personal', items: [] },
+  { group: 'Tools', items: [
+    { to: 'reports', label: 'Reports', icon: ChartColumn, roles: ['leader', 'pa', 'staff'] },
+    { to: 'ai', label: 'AI assistant', icon: Sparkles },
+  ] },
 ];
 for (const m of MODULES) {
-  const g = NAV.find((x) => x.group === m.group)!;
+  const g = NAV.find((x) => x.group === m.group) ?? NAV.find((x) => x.group === 'Tools')!;
   const item: NavItem = { to: `m/${m.id}`, label: m.title, icon: MODULE_ICONS[m.id] ?? Building2, roles: m.read === 'all' ? undefined : m.read, levels: m.levels };
   if (m.group === 'Finance') g.items.splice(g.items.length - 1, 0, item); else g.items.push(item);
 }
 
+const DEFAULT_OPEN = ['Today', 'Projects & departments', 'Papers & letters'];
+function useOpenGroups() {
+  const [open, setOpen] = useState<string[]>(() => {
+    try { const v = JSON.parse(localStorage.getItem('nav_open') || 'null'); return Array.isArray(v) ? v : DEFAULT_OPEN; } catch { return DEFAULT_OPEN; }
+  });
+  const toggle = (g: string) => setOpen((o) => {
+    const n = o.includes(g) ? o.filter((x) => x !== g) : [...o, g];
+    localStorage.setItem('nav_open', JSON.stringify(n));
+    return n;
+  });
+  return { open, toggle };
+}
+
 const QUICK: { to: string; label: string; icon: Icon; roles?: Role[] }[] = [
+  { to: 'projects?new=1', label: 'Project / work', icon: HardHat, roles: ['leader', 'pa', 'staff'] },
   { to: 'issues?new=1', label: 'New issue', icon: Flag },
   { to: 'darbar?new=1', label: 'Darbar visitor', icon: UsersRound },
   { to: 'letters/new', label: 'Write a letter', icon: Mail, roles: ['leader', 'pa', 'staff'] },
   { to: 'scan', label: 'Scan a paper', icon: ScanLine },
-  { to: 'tasks?new=1', label: 'Task', icon: ListChecks },
+  { to: 'tasks?new=1', label: 'Task / reminder', icon: ListChecks },
+  { to: 'rti?new=1', label: 'RTI application', icon: ScrollText, roles: ['leader', 'pa', 'staff'] },
   { to: 'citizens?new=1', label: 'Citizen', icon: Contact },
   { to: 'events?new=1', label: 'Event', icon: CalendarDays, roles: ['leader', 'pa', 'staff'] },
 ];
@@ -79,6 +104,7 @@ export function Layout() {
   const loc = useLocation();
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState(false);
+  const groups = useOpenGroups();
   const office = me?.offices?.find((o) => o.id === officeId && o.active);
   const ctx = useMemo(() => office && {
     office, role: office.role, base: `/o/${office.id}`,
@@ -139,21 +165,28 @@ export function Layout() {
           )}
         </Menu>
       </div>
-      <div className="no-scrollbar flex-1 space-y-4 overflow-y-auto px-3 pb-4 pt-1">
+      <div className="no-scrollbar flex-1 space-y-1 overflow-y-auto px-3 pb-4 pt-1">
         {NAV.map((g) => {
           const items = g.items.filter(visible);
           if (!items.length) return null;
+          const here = items.some((i) => (i.to === '' ? loc.pathname === base || loc.pathname === `${base}/` : loc.pathname.startsWith(`${base}/${i.to.split('?')[0]}`)));
+          const isOpen = groups.open.includes(g.group) || here;
           return (
             <div key={g.group}>
-              <div className="px-2 pb-1 text-[10.5px] font-semibold uppercase tracking-wider text-slate-400">{t(g.group)}</div>
-              {items.map((i) => (
+              <button onClick={() => groups.toggle(g.group)} aria-expanded={isOpen}
+                className="flex w-full items-center gap-1 rounded-md px-2 py-1.5 text-left text-[10.5px] font-semibold uppercase tracking-wider text-slate-400 hover:bg-slate-50 hover:text-slate-600">
+                <span className="flex-1">{t(g.group)}</span>
+                {!isOpen && <span className="rounded-full bg-slate-100 px-1.5 text-[10px] font-medium normal-case tracking-normal text-slate-500">{items.length}</span>}
+                <ChevronDown size={13} className={`transition-transform ${isOpen ? '' : '-rotate-90'}`} />
+              </button>
+              {isOpen && <div className="pb-2">{items.map((i) => (
                 <NavLink
                   key={i.to} end={i.to === ''} to={`${base}/${i.to}`}
                   className={({ isActive }) => `group flex items-center gap-2.5 rounded-lg px-2 py-[7px] text-[13.5px] ${isActive ? 'bg-brand-600 font-medium text-white shadow-sm' : 'text-slate-700 hover:bg-slate-100'}`}
                 >
                   {({ isActive }) => (<><i.icon size={17} className={isActive ? 'text-white' : 'text-slate-400 group-hover:text-slate-600'} />{t(i.label)}</>)}
                 </NavLink>
-              ))}
+              ))}</div>}
             </div>
           );
         })}
@@ -175,7 +208,7 @@ export function Layout() {
             <button className="btn-ghost px-2 lg:hidden" onClick={() => setOpen(true)} aria-label="Menu"><MenuIcon size={20} /></button>
             <button onClick={() => setSearch(true)} className="flex h-9 min-w-0 flex-1 items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 text-left text-sm text-slate-400 hover:border-slate-300 sm:max-w-md">
               <Search size={16} className="shrink-0" />
-              <span className="truncate">Search people, issues, letters, papers…</span>
+              <span className="truncate">Search people, projects, letters, papers, GRs…</span>
               <span className="kbd ml-auto hidden sm:inline">Ctrl K</span>
             </button>
             <div className="ml-auto flex items-center gap-1.5">
@@ -240,7 +273,8 @@ export function Layout() {
 type Hit = { id: string; title: string; sub?: string };
 const ROUTE: Record<string, (id: string) => string> = {
   issues: (id) => `issues/${id}`, citizens: (id) => `citizens?open=${id}`, letters: (id) => `letters/${id}`, documents: (id) => `documents?open=${id}`,
-  visitors: (id) => `darbar?open=${id}`, works: (id) => `works?open=${id}`, officers: (id) => `officers?open=${id}`, karyakartas: (id) => `karyakartas?open=${id}`,
+  visitors: (id) => `darbar?open=${id}`, works: (id) => `projects/${id}`, projects: (id) => `projects/${id}`, officers: (id) => `officers?open=${id}`, karyakartas: (id) => `karyakartas?open=${id}`,
+  grs: (id) => `grs?open=${id}`, rti: (id) => `rti?open=${id}`, departments: (id) => `departments/view?name=${encodeURIComponent(id)}`,
 };
 
 function SearchPalette({ base, onClose, nav: items, t }: { base: string; onClose: () => void; nav: NavItem[]; t: (s: string) => string }) {

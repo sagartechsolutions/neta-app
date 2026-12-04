@@ -10,6 +10,7 @@ import { api, fileUrl, fmtDate, fmtDateTime, inr, label, today, type Row } from 
 import { useOffice, useSession } from '../lib/session';
 import { useBrand } from '../lib/brand';
 import { useMembers } from '../lib/members';
+import { useDepartments } from '../lib/departments';
 import { formatDate, phone10, rupeesInWords, waLink, type Lang } from '../lib/format';
 import { GREETINGS, fillGreeting } from '../lib/greetings';
 import { lhFor } from '../lib/profile';
@@ -298,11 +299,29 @@ export function WorksPage() {
 }
 
 // ---------- Inward / outward register ----------
+export const DOC_STATUS = ['open', 'pending_reply', 'replied', 'closed'];
+export const docFields = (depts: string[], hideProject = true): Field[] => [
+  { key: 'direction', label: 'Type', type: 'select', options: ['inward', 'outward', 'internal'], required: true, default: () => 'inward' },
+  { key: 'doc_date', label: 'Date', type: 'date', default: today },
+  { key: 'subject', label: 'Subject', required: true, full: true },
+  { key: 'from_to', label: 'From / to' },
+  { key: 'ref_no', label: 'Their letter no. / outward no.' },
+  { key: 'department', label: 'Department', suggest: depts },
+  { key: 'category', label: 'Category', suggest: ['Government letter', 'GR / Circular', 'Application', 'Complaint', 'Invitation', 'Court / legal', 'Bill / receipt', 'Letter', 'Estimate', 'Sanction order', 'Work order', 'Reply'] },
+  { key: 'status', label: 'Status', type: 'select', options: DOC_STATUS, required: true, default: () => 'open' },
+  { key: 'due_date', label: 'Reply by', type: 'date' },
+  { key: 'notes', label: 'Notes', type: 'textarea' },
+  { key: 'ocr_text', label: 'Text of the paper (searchable)', type: 'textarea' },
+  { key: 'file', label: 'Scanned copy (PDF or photo, max 15 MB)', type: 'file', full: true },
+  { key: 'project_id', label: 'Project', hidden: hideProject },
+];
+
 export function DocumentsPage() {
   const { base } = useOffice();
   const { t } = useSession();
   const nav = useNavigate();
-  const S = ['open', 'pending_reply', 'replied', 'closed'];
+  const depts = useDepartments();
+  const S = DOC_STATUS;
   return (
     <RecordPage
       resource="documents" title={t('Inward / outward')} singular="Paper" icon={<ArrowLeftRight size={22} />}
@@ -310,20 +329,8 @@ export function DocumentsPage() {
       canWrite={['leader', 'pa', 'staff']}
       dateFilter="doc_date"
       extraActions={<button className="btn-outline" onClick={() => nav(`${base}/scan`)}><ScanLine size={16} /> Scan paper</button>}
-      filters={[{ key: 'direction', label: 'Type', options: ['inward', 'outward', 'internal'] }, { key: 'status', label: 'Status', options: S }]}
-      fields={[
-        { key: 'direction', label: 'Type', type: 'select', options: ['inward', 'outward', 'internal'], required: true, default: () => 'inward' },
-        { key: 'doc_date', label: 'Date', type: 'date', default: today },
-        { key: 'subject', label: 'Subject', required: true, full: true },
-        { key: 'from_to', label: 'From / to' },
-        { key: 'ref_no', label: 'Their letter no. / outward no.' },
-        { key: 'category', label: 'Category', suggest: ['Government letter', 'GR / Circular', 'Application', 'Complaint', 'Invitation', 'Court / legal', 'Bill / receipt', 'Letter'] },
-        { key: 'status', label: 'Status', type: 'select', options: S, required: true, default: () => 'open' },
-        { key: 'due_date', label: 'Reply by', type: 'date' },
-        { key: 'notes', label: 'Notes', type: 'textarea' },
-        { key: 'ocr_text', label: 'Text of the paper (searchable)', type: 'textarea' },
-        { key: 'file', label: 'Scanned copy (PDF or photo, max 15 MB)', type: 'file', full: true },
-      ]}
+      filters={[{ key: 'direction', label: 'Type', options: ['inward', 'outward', 'internal'] }, { key: 'status', label: 'Status', options: S }, { key: 'department', label: 'Department', options: depts }]}
+      fields={docFields(depts)}
       columns={[
         { key: 'doc_date', label: 'Date', text: (r) => fmtDate(r.doc_date) },
         { key: 'direction', label: 'Type', chip: true },
@@ -332,11 +339,9 @@ export function DocumentsPage() {
         { key: 'file_name', label: 'File', text: (r) => (r.file_key ? 'Yes' : ''), render: (r) => r.file_key ? <a className="text-brand-700 hover:underline" href={fileUrl(base, r.file_key, true)} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}>Open</a> : null },
       ]}
       detailActions={(r, reload) => (<>
+        {r.project_id ? <button className="btn-outline btn-sm" onClick={() => nav(`${base}/projects/${r.project_id}`)}><HardHat size={14} /> Open project</button> : null}
         {r.direction === 'inward' && r.status !== 'replied' && (
-          <button className="btn-outline btn-sm" onClick={() => {
-            sessionStorage.setItem('neta_prefill', JSON.stringify({ values: { their_subject: r.subject, their_ref: r.ref_no ?? '', their_date: r.doc_date ?? '' }, doc: { to: String(r.from_to ?? ''), to_auto: false } }));
-            nav(`${base}/letters/new?tpl=reply_ack`);
-          }}>Write reply</button>
+          <button className="btn-outline btn-sm" onClick={() => nav(`${base}/letters/new?tpl=reply_ack&doc=${r.id}`)}>Write reply</button>
         )}
         {r.status !== 'replied' && r.direction === 'inward' && <button className="btn-ghost btn-sm" onClick={async () => { await api.patch(`${base}/r/documents/${r.id}`, { status: 'replied' }); reload(); }}><Check size={14} /> Mark replied</button>}
       </>)}
@@ -348,6 +353,7 @@ export function DocumentsPage() {
 // ---------- Tasks ----------
 export function TasksPage() {
   const { base } = useOffice();
+  const nav = useNavigate();
   const { t, me } = useSession();
   const members = useMembers();
   const [who, setWho] = useState<'all' | 'mine'>('all');
@@ -356,8 +362,8 @@ export function TasksPage() {
   return (
     <RecordPage
       key={who}
-      resource="tasks" title={t('Tasks')} singular="Task" icon={<ListChecks size={22} />}
-      subtitle="The office to-do list. Assign work to a team member and set a due date."
+      resource="tasks" title={t('Tasks & reminders')} singular="Task" icon={<ListChecks size={22} />}
+      subtitle="The office to-do list and every follow-up reminder set on projects, RTI and papers. Assign work and set a due date."
       query={query}
       extraActions={<Segmented value={who} onChange={setWho} items={[{ k: 'all', l: 'All' }, { k: 'mine', l: 'Mine' }]} />}
       filters={[{ key: 'done', label: 'Status', options: ['0', '1'], labels: { '0': 'Pending', '1': 'Done' } }, { key: 'priority', label: 'Priority', options: ['low', 'normal', 'high', 'urgent'] }]}
@@ -370,7 +376,13 @@ export function TasksPage() {
         { key: 'notes', label: 'Notes', type: 'textarea' },
       ]}
       columns={[
-        { key: 'title', label: 'Task', render: (r) => <div><span className={Number(r.done) ? 'text-slate-400 line-through' : 'font-medium'}>{String(r.title)}</span>{r.assigned_to ? <div className="text-xs text-slate-500">→ {names[String(r.assigned_to)] ?? 'Team member'}</div> : null}</div>, text: (r) => String(r.title) },
+        { key: 'title', label: 'Task', render: (r) => (
+          <div>
+            <span className={Number(r.done) ? 'text-slate-400 line-through' : 'font-medium'}>{String(r.title)}</span>
+            {r.link_title ? <div className="text-xs"><button className="text-brand-700 hover:underline" onClick={(e) => { e.stopPropagation(); nav(`${base}/${r.link_resource === 'works' ? `projects/${r.link_id}` : r.link_resource === 'rti' ? `rti?open=${r.link_id}` : `documents?open=${r.link_id}`}`); }}>{r.link_resource === 'works' ? 'Project' : r.link_resource === 'rti' ? 'RTI' : 'Paper'}: {String(r.link_title)}</button></div> : null}
+            {r.assigned_to ? <div className="text-xs text-slate-500">→ {names[String(r.assigned_to)] ?? 'Team member'}</div> : null}
+          </div>
+        ), text: (r) => `${r.title}${r.link_title ? ` (${r.link_title})` : ''}` },
         { key: 'priority', label: 'Priority', chip: true },
         { key: 'due_date', label: 'Due', text: (r) => fmtDate(r.due_date), render: (r) => <span className={!Number(r.done) && r.due_date && String(r.due_date) < today() ? 'font-medium text-red-600' : ''}>{fmtDate(r.due_date)}</span> },
       ]}

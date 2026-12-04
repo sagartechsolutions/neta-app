@@ -2,10 +2,11 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   Camera, Check, ChevronLeft, ChevronRight, Copy, Crop, Download, FileText, ImagePlus, Loader2, Mail, Maximize, Plus, RotateCcw,
-  RotateCw, ScanLine, ScanText, Sparkles, Trash2, Upload, WandSparkles, Flag,
+  RotateCw, ScanLine, ScanText, Sparkles, Trash2, Upload, WandSparkles, Flag, Landmark,
 } from 'lucide-react';
 import { api, uploadFile } from '../lib/api';
 import { useOffice } from '../lib/session';
+import { useDepartments } from '../lib/departments';
 import { todayIso } from '../lib/format';
 import { ErrorNote, Note, PageHeader, Segmented, toast } from '../components/ui';
 import { applyFilter, defaultQuad, detectQuad, fileToCanvas, makePdf, rotate, toBlob, warp, type Filter, type Quad } from './imageproc';
@@ -42,6 +43,8 @@ export function ScanPage() {
   const nav = useNavigate();
   const [sp] = useSearchParams();
   const attach = sp.get('attach'); // "resource:id" to attach the scan to a record
+  const project = sp.get('project'); // save the paper under this project
+  const depts = useDepartments();
   const [pages, setPages] = useState<Page[]>([]);
   const [edit, setEdit] = useState<EditState | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
@@ -49,7 +52,7 @@ export function ScanPage() {
   const [text, setText] = useState('');
   const [ocrLang, setOcrLang] = useState<OcrLang>('mar+eng');
   const [ocrProgress, setOcrProgress] = useState<number | null>(null);
-  const [meta, setMeta] = useState({ subject: '', direction: 'inward', from_to: '', doc_date: todayIso(), category: '', ref_no: '', due_date: '' });
+  const [meta, setMeta] = useState({ subject: '', direction: 'inward', from_to: '', doc_date: todayIso(), category: '', ref_no: '', due_date: '', department: '' });
   const camRef = useRef<HTMLInputElement>(null);
   const galRef = useRef<HTMLInputElement>(null);
 
@@ -173,10 +176,25 @@ export function ScanPage() {
       const up = await uploadFile(base, blob, name);
       const r = await api.post<{ id: string }>(`${base}/r/documents`, {
         ...meta, status: meta.direction === 'inward' ? 'open' : 'closed', ocr_text: text || null, file_key: up.file_key, file_name: up.file_name,
-        due_date: meta.due_date || null,
+        due_date: meta.due_date || null, department: meta.department || null, project_id: project || null,
       });
       toast('Saved in the Inward / outward register');
-      nav(`${base}/documents?open=${r.id}`);
+      nav(project ? `${base}/projects/${project}` : `${base}/documents?open=${r.id}`);
+    } catch (e) { setError((e as Error).message); } finally { setBusy(null); }
+  }
+
+  async function saveToGr() {
+    if (!meta.subject.trim()) { setError('Please give the subject of the GR so you can find it later.'); return; }
+    setBusy('Saving to GR library…');
+    try {
+      const { blob, name } = await fileBlob();
+      const up = await uploadFile(base, blob, name);
+      const r = await api.post<{ id: string }>(`${base}/r/grs`, {
+        subject: meta.subject, gr_no: meta.ref_no || null, gr_date: meta.doc_date || null, department: meta.department || null,
+        doc_type: /परिपत्रक|circular/i.test(text) ? 'circular' : 'gr', valid: 'in_force', ocr_text: text || null, file_key: up.file_key, file_name: up.file_name,
+      });
+      toast('Saved in the GR library');
+      nav(`${base}/grs?open=${r.id}`);
     } catch (e) { setError((e as Error).message); } finally { setBusy(null); }
   }
 
@@ -331,6 +349,9 @@ export function ScanPage() {
                       <div><label className="label">Their letter no.</label><input className="input" value={meta.ref_no} onChange={(e) => setMeta({ ...meta, ref_no: e.target.value })} /></div>
                       <div><label className="label">Reply by</label><input type="date" className="input" value={meta.due_date} onChange={(e) => setMeta({ ...meta, due_date: e.target.value })} /></div>
                     </div>
+                    <div><label className="label">Department</label><input className="input" list="scan-depts" value={meta.department} onChange={(e) => setMeta({ ...meta, department: e.target.value })} />
+                      <datalist id="scan-depts">{depts.map((x) => <option key={x} value={x} />)}</datalist>
+                    </div>
                     <div><label className="label">Category</label><input className="input" list="doc-cats" value={meta.category} onChange={(e) => setMeta({ ...meta, category: e.target.value })} placeholder="e.g. Government letter, GR, Application" />
                       <datalist id="doc-cats">{['Government letter', 'GR / Circular', 'Application', 'Complaint', 'Invitation', 'Court / legal', 'Bill / receipt', 'Other'].map((x) => <option key={x} value={x} />)}</datalist>
                     </div>
@@ -339,7 +360,10 @@ export function ScanPage() {
                 {attach ? (
                   <button className="btn-primary w-full" onClick={saveAttachment} disabled={!!busy}><Upload size={16} /> Attach scan</button>
                 ) : (
-                  can(['leader', 'pa', 'staff']) && <button className="btn-primary w-full" onClick={saveToRegister} disabled={!!busy}><Check size={16} /> Save to Inward / outward</button>
+                  can(['leader', 'pa', 'staff']) && <>
+                    <button className="btn-primary w-full" onClick={saveToRegister} disabled={!!busy}><Check size={16} /> {project ? 'Save to the project' : 'Save to Inward / outward'}</button>
+                    {!project && <button className="btn-outline w-full" onClick={saveToGr} disabled={!!busy}><Landmark size={16} /> Save to GR library</button>}
+                  </>
                 )}
                 <button className="btn-outline w-full" onClick={downloadPdf} disabled={!!busy}><Download size={16} /> Download PDF</button>
               </div>

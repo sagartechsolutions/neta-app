@@ -8,6 +8,7 @@ import { RESOURCES } from './resources';
 import { runAi, runVisionOcr, AI_TASKS, type AiTask } from './ai';
 import { type C, type Vars, HttpError, bad, body, str, need, istToday, logActivity, nextNumber } from './http';
 import { registerAdmin, isAdminEmail } from './admin';
+import { registerProjects } from './projects';
 import { registerExtra } from './extra';
 
 const SESSION_DAYS = 30;
@@ -494,13 +495,15 @@ function def(c: C) {
   return d;
 }
 
+const LONG_FIELDS = new Set(['body', 'description', 'notes', 'ocr_text', 'data', 'outcome', 'purpose', 'information_sought', 'reply_summary', 'summary', 'key_points', 'first_appeal_result', 'note']);
+
 function clean(d: (typeof RESOURCES)[string], b: Record<string, unknown>) {
   const out: Record<string, unknown> = {};
   for (const f of d.fields) {
     if (!(f in b)) continue;
     let v = b[f];
     if (typeof v === 'boolean') v = v ? 1 : 0;
-    if (typeof v === 'string') v = v.trim().slice(0, ['body', 'description', 'notes', 'ocr_text', 'data', 'outcome', 'purpose'].includes(f) ? 50000 : 1000) || null;
+    if (typeof v === 'string') v = v.trim().slice(0, LONG_FIELDS.has(f) ? 50000 : 1000) || null;
     if (v !== null && typeof v === 'object') v = JSON.stringify(v);
     out[f] = v;
   }
@@ -528,6 +531,11 @@ app.get('/o/:officeId/r/:resource', async (c) => {
   if (d.dateCol && to) { where.push(`${d.dateCol} <= ?`); params.push(to.length === 10 ? to + ' 23:59:59' : to); }
   if (d.table === 'issues' && c.req.query('open') === '1') where.push("status IN ('new','in_progress','with_department')");
   if (d.table === 'issues' && c.req.query('overdue') === '1') { where.push("status IN ('new','in_progress','with_department') AND due_date IS NOT NULL AND due_date < ?"); params.push(istToday()); }
+  if (d.table === 'works' && c.req.query('open') === '1') where.push("status NOT IN ('completed','handed_over','done','cancelled')");
+  if (d.table === 'works' && c.req.query('closed') === '1') where.push("status IN ('completed','handed_over','done')");
+  if (d.table === 'works' && c.req.query('due') === '1') { where.push("status NOT IN ('completed','handed_over','done','cancelled') AND next_followup IS NOT NULL AND next_followup <= ?"); params.push(istToday()); }
+  if (d.table === 'rti_applications' && c.req.query('open') === '1') where.push("status NOT IN ('closed')");
+  if (d.table === 'tasks' && c.req.query('linked') === '1') where.push("link_resource IS NOT NULL AND link_resource <> ''");
   const limit = Math.min(Math.max(Number(c.req.query('limit') || 100), 1), 2000);
   const offset = Math.max(Number(c.req.query('offset') || 0), 0);
   const [rows, count] = await c.env.DB.batch([
@@ -569,6 +577,15 @@ app.post('/o/:officeId/r/:resource', async (c) => {
     data.token_no = await nextNumber(c.env.DB, officeId, 'darbar_token', day);
     data.visit_status = data.visit_status || 'waiting';
   }
+  if (d.table === 'works') {
+    data.ref_no = 'PRJ-' + String(await nextNumber(c.env.DB, officeId, 'project', 'all')).padStart(4, '0');
+    data.kind = data.kind || 'work';
+    data.status = data.status || (data.kind === 'work' ? 'proposal' : 'raised');
+    data.stage_changed_at = new Date().toISOString().replace('T', ' ').slice(0, 19);
+  }
+  if (d.table === 'rti_applications') {
+    data.ref_no = 'RTI-' + String(await nextNumber(c.env.DB, officeId, 'rti', 'all')).padStart(4, '0');
+  }
   if (d.table === 'ledger_entries' && !data.voucher_no) {
     const fy = financialYear(String(data.entry_date || istToday()));
     data.voucher_no = `${data.direction === 'in' ? 'R' : 'P'}/${fy}/${await nextNumber(c.env.DB, officeId, 'voucher_' + data.direction, fy)}`;
@@ -595,6 +612,11 @@ app.patch('/o/:officeId/r/:resource/:id', async (c) => {
     // A numbered (final) letter keeps its number; editing it is still allowed for corrections.
     delete data.document_id;
   }
+  if (d.table === 'works' && data.status !== undefined) {
+    const cur = await c.env.DB.prepare('SELECT status FROM works WHERE id = ? AND office_id = ?').bind(c.req.param('id'), c.get('office').id).first<{ status: string }>();
+    if (cur && cur.status !== data.status) data.stage_changed_at = new Date().toISOString().replace('T', ' ').slice(0, 19);
+  }
+  if (d.table === 'project_updates' && data.project_id) delete data.project_id;
   const keys = Object.keys(data);
   if (!keys.length) return c.json({ ok: true });
   const r = await c.env.DB.prepare(`UPDATE ${d.table} SET ${keys.map((k) => `${k} = ?`).join(', ')}, updated_at = datetime('now') WHERE id = ? AND office_id = ?`)
@@ -615,9 +637,23 @@ app.delete('/o/:officeId/r/:resource/:id', async (c) => {
   const att = await c.env.DB.prepare('SELECT file_key FROM attachments WHERE office_id = ? AND resource = ? AND record_id = ?').bind(officeId, c.req.param('resource'), id).all<{ file_key: string }>();
   files.push(...att.results.map((a) => a.file_key).filter((k) => k.startsWith(officeId + '/')));
   if (c.env.DOCS && files.length) await c.env.DOCS.delete(files);
+  const tidy: D1PreparedStatement[] = [];
+  if (d.table === 'works') {
+    tidy.push(
+      c.env.DB.prepare('DELETE FROM project_updates WHERE office_id = ? AND project_id = ?').bind(officeId, id),
+      c.env.DB.prepare("DELETE FROM tasks WHERE office_id = ? AND link_resource = 'works' AND link_id = ?").bind(officeId, id),
+      c.env.DB.prepare('UPDATE documents SET project_id = NULL WHERE office_id = ? AND project_id = ?').bind(officeId, id),
+      c.env.DB.prepare('UPDATE letters SET project_id = NULL WHERE office_id = ? AND project_id = ?').bind(officeId, id),
+      c.env.DB.prepare('UPDATE rti_applications SET project_id = NULL WHERE office_id = ? AND project_id = ?').bind(officeId, id),
+    );
+  }
+  if (d.table === 'grs') tidy.push(c.env.DB.prepare('DELETE FROM gr_links WHERE office_id = ? AND gr_id = ?').bind(officeId, id));
+  if (['works', 'rti_applications', 'issues'].includes(d.table)) tidy.push(c.env.DB.prepare('DELETE FROM gr_links WHERE office_id = ? AND resource = ? AND record_id = ?').bind(officeId, c.req.param('resource'), id));
+  if (d.table === 'funds') tidy.push(c.env.DB.prepare('UPDATE works SET fund_id = NULL WHERE office_id = ? AND fund_id = ?').bind(officeId, id));
   await c.env.DB.batch([
     c.env.DB.prepare(`DELETE FROM ${d.table} WHERE id = ? AND office_id = ?`).bind(id, officeId),
     c.env.DB.prepare('DELETE FROM attachments WHERE office_id = ? AND resource = ? AND record_id = ?').bind(officeId, c.req.param('resource'), id),
+    ...tidy,
   ]);
   await logActivity(c, 'delete', c.req.param('resource') ?? d.table, id, d.titleCol ? String(row[d.titleCol] ?? '') : null);
   return c.json({ ok: true });
@@ -631,6 +667,7 @@ function financialYear(date: string) {
 
 registerAdmin(app);
 registerExtra(app);
+registerProjects(app);
 
 app.notFound((c) => c.json({ error: 'Not found' }, 404));
 

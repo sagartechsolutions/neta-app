@@ -30,6 +30,8 @@ export type LetterDoc = {
   show_stamp: boolean;
   font_size: number;
   issue_id?: string | null;
+  project_id?: string | null;
+  department?: string | null;
 };
 
 export type CustomTpl = { id: string; name: string; category?: string | null; lang?: string | null; subject?: string | null; body: string };
@@ -39,7 +41,7 @@ export function displayValues(t: Template | undefined, d: Pick<LetterDoc, 'value
   const v: Record<string, string> = { ...d.values };
   for (const f of t?.fields ?? []) {
     if (f.type === 'date' && v[f.key]) v[f.key] = formatDate(v[f.key], d.lang, d.date_style === 'long_day' ? 'long' : d.date_style, d.dev_digits);
-    if (f.type === 'number' && v[f.key] && f.key.includes('cost')) v[f.key] = Number(v[f.key]).toLocaleString('en-IN');
+    if (f.type === 'number' && v[f.key] && /cost|amount/.test(f.key) && !isNaN(Number(v[f.key]))) v[f.key] = Number(v[f.key]).toLocaleString('en-IN');
   }
   const lh = lhFor(profile, office, d.lang);
   v.leader_name = lh.name;
@@ -125,6 +127,8 @@ export function parseDoc(row: Record<string, unknown>, office: OfficeRef, profil
     ref_no: String(saved.ref_no || row.ref_no || ''),
     date: String(row.letter_date ?? saved.date ?? base.date),
     issue_id: (row.issue_id as string) ?? saved.issue_id ?? null,
+    project_id: (row.project_id as string) ?? saved.project_id ?? null,
+    department: (row.department as string) ?? saved.department ?? null,
   };
   if (!row.data) {
     // Letter made before the letter studio: keep its text exactly.
@@ -142,6 +146,8 @@ export function docToRow(d: LetterDoc) {
     template_id: d.template_id,
     letter_date: d.date,
     issue_id: d.issue_id ?? null,
+    project_id: d.project_id ?? null,
+    department: d.department || null,
     data: d,
   };
 }

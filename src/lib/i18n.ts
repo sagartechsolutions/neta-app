@@ -50,6 +50,19 @@ const dict: Record<string, { mr: string; hi: string }> = {
   'Relief work': { mr: 'मदतकार्य', hi: 'राहत कार्य' },
   'Archive & achievements': { mr: 'संग्रह व कामगिरी', hi: 'संग्रह व उपलब्धियाँ' },
   'Personal & family': { mr: 'वैयक्तिक व कुटुंब', hi: 'व्यक्तिगत व परिवार' },
+  Today: { mr: 'आज', hi: 'आज' },
+  'Projects & departments': { mr: 'प्रकल्प व विभाग', hi: 'परियोजनाएँ व विभाग' },
+  'Papers & letters': { mr: 'कागदपत्रे व पत्रे', hi: 'कागज़ात व पत्र' },
+  Tools: { mr: 'साधने', hi: 'साधन' },
+  Projects: { mr: 'प्रकल्प व पाठपुरावा', hi: 'परियोजनाएँ व अनुवर्तन' },
+  Departments: { mr: 'विभाग', hi: 'विभाग' },
+  Funds: { mr: 'निधी', hi: 'निधि' },
+  'GR library': { mr: 'शासन निर्णय (GR) संग्रह', hi: 'शासन निर्णय (GR) संग्रह' },
+  RTI: { mr: 'माहितीचा अधिकार', hi: 'सूचना का अधिकार' },
+  'Pending subjects': { mr: 'प्रलंबित विषय', hi: 'लंबित विषय' },
+  'Tasks & reminders': { mr: 'कामे व स्मरण', hi: 'कार्य व रिमाइंडर' },
+  'Scan papers': { mr: 'कागद स्कॅन करा', hi: 'कागज़ स्कैन करें' },
+  'Scheme guide': { mr: 'योजना माहिती', hi: 'योजना जानकारी' },
 };
 
 export function t(lang: string, s: string): string {

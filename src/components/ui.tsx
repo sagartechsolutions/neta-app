@@ -128,6 +128,16 @@ const tones: Record<string, string> = {
   outward: 'bg-violet-100 text-violet-800',
   internal: 'bg-slate-100 text-slate-700',
   overdue: 'bg-red-100 text-red-700',
+  filed: 'bg-sky-100 text-sky-800',
+  transferred: 'bg-sky-100 text-sky-800',
+  reply_received: 'bg-indigo-100 text-indigo-800',
+  info_incomplete: 'bg-amber-100 text-amber-800',
+  first_appeal: 'bg-violet-100 text-violet-800',
+  first_appeal_decided: 'bg-indigo-100 text-indigo-800',
+  second_appeal: 'bg-red-100 text-red-700',
+  in_force: 'bg-emerald-100 text-emerald-800',
+  amended: 'bg-amber-100 text-amber-800',
+  superseded: 'bg-slate-200 text-slate-600',
   suspended: 'bg-red-100 text-red-700',
   active: 'bg-emerald-100 text-emerald-800',
 };
@@ -147,11 +157,11 @@ export function Stat({ label, value, hint, icon, tone, onClick }: {
   }[tone ?? 'brand'];
   const Comp = onClick ? 'button' : 'div';
   return (
-    <Comp onClick={onClick} className={`card flex w-full items-start gap-3 p-4 text-left ${onClick ? 'transition hover:border-brand-200 hover:shadow-sm' : ''}`}>
-      {icon && <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${t}`}>{icon}</div>}
-      <div className="min-w-0">
+    <Comp onClick={onClick} className={`card flex w-full items-start gap-3 p-3 text-left sm:p-4 ${onClick ? 'transition hover:border-brand-200 hover:shadow-sm' : ''}`}>
+      {icon && <div className={`hidden h-10 w-10 shrink-0 items-center justify-center rounded-lg sm:flex ${t}`}>{icon}</div>}
+      <div className="min-w-0 flex-1">
         <div className="line-clamp-2 text-xs font-medium leading-snug text-slate-500">{label}</div>
-        <div className="mt-0.5 text-2xl font-semibold tracking-tight text-slate-900">{value}</div>
+        <div className="mt-0.5 break-words text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">{value}</div>
         {hint && <div className="mt-0.5 line-clamp-2 text-xs text-slate-500">{hint}</div>}
       </div>
     </Comp>

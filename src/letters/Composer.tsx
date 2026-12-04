@@ -2,12 +2,13 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, typ
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft, BookmarkPlus, Check, ChevronDown, Copy, FileDown, FileText, Hash, LayoutTemplate, Loader2, MoreHorizontal, Printer,
-  RotateCcw, Send, Sparkles, Trash2, UserRound, Users, Wand2, Files,
+  RotateCcw, Send, Sparkles, Trash2, UserRound, Users, Wand2, Files, MailCheck, HardHat, AtSign,
 } from 'lucide-react';
-import { api, type Row } from '../lib/api';
+import { api, fmtDate, type Row } from '../lib/api';
+import { addDays as addDaysIso } from '../../shared/rti';
 import { useOffice, useSession } from '../lib/session';
 import { useBrand } from '../lib/brand';
-import { DATE_STYLES, formatDate, waLink, type Lang, type DateStyle } from '../lib/format';
+import { DATE_STYLES, formatDate, todayIso, waLink, type Lang, type DateStyle } from '../lib/format';
 import { Chip, ErrorNote, Menu, MenuItem, Modal, Segmented, Spinner, printContent, toast } from '../components/ui';
 import { PickModal } from '../components/Pickers';
 import { CATEGORIES, TEMPLATES, fieldLabel, tplById, type Template } from './templates';
@@ -38,6 +39,8 @@ export function LetterComposer() {
   const [pick, setPick] = useState<null | 'officer' | 'citizen'>(null);
   const [tab, setTab] = useState<'details' | 'letter'>('details');
   const [aiBusy, setAiBusy] = useState(false);
+  const [sending, setSending] = useState<string | null>(null);
+  const [follow, setFollow] = useState('');
   const dateRef = useRef<HTMLInputElement>(null);
 
   // Load an existing letter, or start a new one (optionally from an issue, an OCR text, or a template).
@@ -77,6 +80,61 @@ export function LetterComposer() {
           };
           if (i.department) extra = { to: String(i.department), to_auto: false };
         }
+        // A letter for a project: fill the work details and send it to the project's department.
+        const project = sp.get('project');
+        let deptTo = '';
+        if (project) {
+          const r = await api.get<{ item: Row }>(`${base}/r/works/${project}`).catch(() => null);
+          const w = r?.item;
+          if (w) {
+            let scheme = String(w.fund_source ?? '');
+            if (w.fund_id) scheme = String((await api.get<{ item: Row }>(`${base}/r/funds/${w.fund_id}`).catch(() => null))?.item?.name ?? scheme);
+            const detail = String(w.description ?? '').trim();
+            values = {
+              ...values,
+              work_name: String(w.title ?? ''), location: String([w.location, w.village_ward].filter(Boolean).join(', ')), scheme, financial_year: String(w.financial_year ?? ''),
+              estimated_cost: w.estimated_cost ? String(w.estimated_cost) : '', sanctioned_amount: w.sanctioned_amount ? String(w.sanctioned_amount) : '',
+              sanction_no: String(w.sanction_no ?? ''), sanction_date: String(w.sanction_date ?? ''), work_order_no: String(w.work_order_no ?? ''), work_order_date: String(w.work_order_date ?? ''),
+              contractor: String(w.contractor ?? ''), justification: detail, problem: detail, work_detail: detail || String(w.title ?? ''), area: String(w.village_ward ?? ''),
+              earlier_subject: String(w.title ?? ''),
+            };
+            for (const k of Object.keys(values)) if (!values[k]) delete values[k];
+            extra = { ...extra, project_id: w.id, department: (w.department as string) ?? null };
+            deptTo = String(w.department ?? '');
+          }
+        }
+        // A reply to a paper received: fill their letter's details.
+        const docId = sp.get('doc');
+        if (docId) {
+          const r = await api.get<{ item: Row }>(`${base}/r/documents/${docId}`).catch(() => null);
+          const x = r?.item;
+          if (x) {
+            values = { ...values, their_subject: String(x.subject ?? ''), their_ref: String(x.ref_no ?? ''), their_date: String(x.doc_date ?? ''), earlier_subject: String(x.subject ?? ''), earlier_ref: String(x.ref_no ?? ''), earlier_date: String(x.doc_date ?? '') };
+            for (const k of Object.keys(values)) if (!values[k]) delete values[k];
+            if (x.from_to) extra = { ...extra, to: String(x.from_to), to_auto: false };
+            if (x.project_id && !extra.project_id) extra = { ...extra, project_id: String(x.project_id) };
+            if (x.department && !extra.department) extra = { ...extra, department: String(x.department) };
+          }
+        }
+        // RTI application or appeal.
+        const rtiId = sp.get('rti');
+        if (rtiId) {
+          const r = await api.get<{ item: Row }>(`${base}/r/rti/${rtiId}`).catch(() => null);
+          const x = r?.item;
+          if (x) {
+            const fee = Number(x.bpl) ? (lang === 'en' ? 'I belong to the BPL category; a copy of the BPL card is enclosed, so no fee is payable.' : lang === 'hi' ? 'मैं गरीबी रेखा से नीचे (BPL) श्रेणी में हूँ; BPL कार्ड की प्रति संलग्न है, अतः शुल्क देय नहीं है।' : 'मी दारिद्र्य रेषेखालील (BPL) असून BPL कार्डची प्रत सोबत जोडली आहे, त्यामुळे शुल्क लागू नाही.')
+              : x.fee_amount ? (lang === 'en' ? `Fee of ₹${x.fee_amount} paid by ${x.fee_mode || 'court fee stamp'}${x.postal_no ? ` (No. ${x.postal_no})` : ''}.` : lang === 'hi' ? `₹${x.fee_amount} शुल्क ${x.fee_mode || 'कोर्ट फी स्टांप'} द्वारा जमा${x.postal_no ? ` (क्र. ${x.postal_no})` : ''}।` : `₹${x.fee_amount} शुल्क ${x.fee_mode || 'कोर्ट फी स्टॅम्प'} द्वारे भरले आहे${x.postal_no ? ` (क्र. ${x.postal_no})` : ''}.`) : '';
+            values = {
+              ...values,
+              public_authority: String([x.public_authority, x.pio_address].filter(Boolean).join(',\n')), applicant_name: String(x.applicant_name ?? ''),
+              rti_subject: String(x.subject ?? ''), period: String(x.period ?? ''), information_sought: String(x.information_sought ?? ''), fee_detail: fee,
+              rti_date: String(x.application_date ?? ''), pio_reply: String(x.reply_summary ?? ''), first_appeal_date: String(x.first_appeal_date ?? ''), faa_order: String(x.first_appeal_result ?? ''),
+            };
+            for (const k of Object.keys(values)) if (!values[k]) delete values[k];
+            if (x.project_id) extra = { ...extra, project_id: String(x.project_id) };
+            if (x.department) extra = { ...extra, department: String(x.department) };
+          }
+        }
         const pre = sessionStorage.getItem('neta_prefill');
         if (pre) {
           sessionStorage.removeItem('neta_prefill');
@@ -85,12 +143,14 @@ export function LetterComposer() {
         if (!live) return;
         let d = newDoc(office, profile, { template_id: tpl.startsWith('custom:') ? 'general' : tpl, lang, values, issue_id: issueId });
         d = applyTemplate({ ...d, ...extra }, office, profile);
+        // Address an open "The Executive Engineer," line to the project's department.
+        if (deptTo && d.to_auto && (d.to === '' || /,\s*$/.test(d.to.trim()))) d = { ...d, to: `${d.to.trim()}\n${deptTo}`.trim(), to_auto: false };
         setDoc(d);
         if (tpl.startsWith('custom:')) {
           const r = await api.get<{ item: CustomTpl }>(`${base}/r/letter_templates/${tpl.slice(7)}`).catch(() => null);
           if (r && live) setDoc(fromCustom(d, r.item));
         }
-        if (!sp.get('tpl') && !issue && !pre) setGallery(true);
+        if (!sp.get('tpl') && !issue && !pre && !project && !docId && !rtiId) setGallery(true);
       } catch (e) { setError((e as Error).message); }
     })();
     return () => { live = false; };
@@ -169,11 +229,26 @@ export function LetterComposer() {
     } catch (e) { setError((e as Error).message); }
   }
   async function markSent() {
-    const lid = id ?? (await save(true));
+    const lid = id && !dirty ? id : await save(true);
     if (!lid) return;
-    await api.patch(`${base}/r/letters/${lid}`, { status: 'sent' });
-    setRow((x) => ({ ...(x ?? { id: lid }), status: 'sent' }));
-    toast('Marked as sent');
+    setFollow(addDaysIso(todayIso(), 15));
+    setSending(lid);
+  }
+  async function confirmSent(lid: string, followup: string | null) {
+    try {
+      await api.patch(`${base}/r/letters/${lid}`, { status: 'sent', followup_date: followup });
+      setRow((x) => ({ ...(x ?? { id: lid }), status: 'sent', followup_date: followup }));
+      if (doc!.project_id) await api.post(`${base}/r/project_updates`, { project_id: doc!.project_id, kind: 'letter_sent', note: `Letter sent${doc!.ref_no ? ` (No. ${doc!.ref_no})` : ''}: ${doc!.subject}`, update_date: todayIso() }).catch(() => {});
+      setSending(null);
+      toast(followup ? `Marked as sent. Follow-up on ${fmtDate(followup)}` : 'Marked as sent');
+    } catch (e) { toast((e as Error).message, 'error'); }
+  }
+  async function markReplied() {
+    if (!id) return;
+    await api.patch(`${base}/r/letters/${id}`, { status: 'replied', followup_date: null });
+    setRow((x) => ({ ...(x ?? { id }), status: 'replied', followup_date: null }));
+    if (doc!.project_id) await api.post(`${base}/r/project_updates`, { project_id: doc!.project_id, kind: 'reply_received', note: `Reply received to letter${doc!.ref_no ? ` No. ${doc!.ref_no}` : ''}: ${doc!.subject}`, update_date: todayIso() }).catch(() => {});
+    toast('Marked as replied');
   }
   async function wordFile() {
     const fn = await inlineImages([profile.logo_key, profile.photo_key, doc!.show_signature ? profile.signature_key : undefined, doc!.show_stamp ? profile.stamp_key : undefined], (k) => img(k)!);
@@ -234,7 +309,10 @@ export function LetterComposer() {
           <button className="btn-soft btn-sm" onClick={finalize} title="Gives an outward number and enters the letter in the outward register"><Hash size={15} /> Finalize</button>
         ) : status === 'final' ? (
           <button className="btn-soft btn-sm" onClick={markSent}><Send size={15} /> Mark sent</button>
+        ) : status === 'sent' ? (
+          <button className="btn-soft btn-sm" onClick={markReplied} title={row?.followup_date ? `Follow-up on ${fmtDate(row.followup_date)}` : undefined}><MailCheck size={15} /> Reply received</button>
         ) : null}
+        {doc.project_id && <button className="btn-ghost btn-sm hidden md:inline-flex" onClick={() => nav(`${base}/projects/${doc.project_id}`)}><HardHat size={15} /> Project</button>}
         <button className="btn-primary btn-sm" onClick={() => printContent(sheet('print'))}><Printer size={15} /> Print / PDF</button>
         <Menu button={(o) => <button className="btn-outline btn-sm px-2" onClick={o} aria-label="More"><MoreHorizontal size={16} /></button>}>
           {(close) => (
@@ -242,6 +320,7 @@ export function LetterComposer() {
               <MenuItem icon={<FileDown size={16} />} onClick={() => { close(); wordFile(); }}>Download Word file</MenuItem>
               <MenuItem icon={<Copy size={16} />} onClick={() => { close(); navigator.clipboard.writeText(plainText(doc)); toast('Letter text copied'); }}>Copy text</MenuItem>
               <MenuItem icon={<Send size={16} />} href={waLink('', plainText(doc))} onClick={close}>Share on WhatsApp</MenuItem>
+              <MenuItem icon={<AtSign size={16} />} href={`mailto:?subject=${encodeURIComponent(doc.subject)}&body=${encodeURIComponent(plainText(doc))}`} onClick={close}>Send by email</MenuItem>
               <MenuItem icon={<Files size={16} />} onClick={() => { close(); duplicate(); }}>Make a copy</MenuItem>
               <MenuItem icon={<BookmarkPlus size={16} />} onClick={() => { close(); saveAsFormat(); }}>Save as my format</MenuItem>
               <MenuItem icon={<Sparkles size={16} />} onClick={() => { close(); improve(); }}>Improve language with AI</MenuItem>
@@ -393,6 +472,19 @@ export function LetterComposer() {
         </div>
       </div>
 
+      {sending && (
+        <Modal title="Letter sent" onClose={() => setSending(null)}
+          footer={<div className="flex justify-end gap-2">
+            <button className="btn-ghost" onClick={() => confirmSent(sending, null)}>No follow-up needed</button>
+            <button className="btn-primary" onClick={() => confirmSent(sending, follow || null)}>Save</button>
+          </div>}>
+          <p className="mb-3 text-sm text-slate-600">When should the office check for their reply? It will show in Pending and on the dashboard on that day.</p>
+          <div className="flex flex-wrap items-center gap-2">
+            {[7, 15, 30].map((d) => <button key={d} type="button" className={`btn-sm ${follow === addDaysIso(todayIso(), d) ? 'btn-soft' : 'btn-outline'}`} onClick={() => setFollow(addDaysIso(todayIso(), d))}>In {d} days</button>)}
+            <input type="date" className="input w-auto" value={follow} onChange={(e) => setFollow(e.target.value)} />
+          </div>
+        </Modal>
+      )}
       {gallery && (
         <TemplateGallery
           lang={L} custom={custom}
