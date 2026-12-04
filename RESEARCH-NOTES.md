@@ -20,5 +20,9 @@ Files: shared/library/funds.rural.ts imports group files from shared/library/fun
 - jalyukt_shivar_2: SWCD GRs 6 Aug 2025 and 22 Aug 2025 (cite main GR 3 Jan 2023). Village selection rules not seen.
 - galmukt_dharan_galyukt_shivar: SWCD budget 2025-26 line + FPJ 19 Aug 2026 + Navbharat 18 Jun 2026 (Rs 35.75 per cubic metre, Rs 15,000 per acre, 2.5 acres). Main GR not found.
 
+- gramin_mulbhut_suvidha_2515: RDD scheme page for 2515-1238 (updated 29.01.2025). May overlap with the core funds file.
+- dpc_women_child_3pc_anganwadi: WCD GR 31 Jan 2022 (district site copy uploaded Aug 2025).
+- mskvy_2: mahadiscom.in/solar-mskvy FAQ and features pages.
+
 ## Next
-MSKVY 2.0 (solar), anganwadi, school, PHC, veterinary, godown, tree plantation. If no official source: leave out.
+School classrooms, PHC / sub-centre, veterinary, godown, tree plantation: no official source opened yet. Leave out unless found.
