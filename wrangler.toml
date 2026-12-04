@@ -13,10 +13,9 @@ binding = "DB"
 database_name = "neta-app-db"
 database_id = "ab37c5b6-8578-4cac-9ff5-b589c89efd18"
 
-# File storage: uncomment once the R2 bucket neta-app-docs exists.
-# [[r2_buckets]]
-# binding = "DOCS"
-# bucket_name = "neta-app-docs"
+[[r2_buckets]]
+binding = "DOCS"
+bucket_name = "neta-app-docs"
 
 [ai]
 binding = "AI"
