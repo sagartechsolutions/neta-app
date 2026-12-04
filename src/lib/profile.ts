@@ -20,6 +20,8 @@ export type OfficeProfile = {
   dev_digits?: boolean;
   footer?: string;
   greeting_sign?: string;
+  /** Id of the office's party from the ready list (shared/library/parties.ts), when one was picked. The party's name stays in `office.party`. */
+  party_id?: string;
 };
 
 export function parseProfile(o?: Pick<OfficeRef, 'profile'> | null): OfficeProfile {

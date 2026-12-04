@@ -52,7 +52,13 @@ export type OfficeRef = {
   constituency?: string | null; district?: string | null; state?: string | null; party?: string | null; phone?: string | null;
 };
 export type Me = {
-  user: { id: string; email: string; full_name: string; phone: string | null; lang: string; is_admin?: number; phone_verified?: number } | null;
+  user: {
+    id: string; email: string; full_name: string; phone: string | null; lang: string; is_admin?: number; phone_verified?: number;
+    /** Own profile photo as a small data URL, when set. */
+    avatar?: string | null;
+    /** Small personal settings kept with the account (see lib/prefs.ts). */
+    prefs?: Record<string, unknown>;
+  } | null;
   offices?: OfficeRef[]; appName?: string; canClaimAdmin?: boolean; sms?: boolean;
 };
 
