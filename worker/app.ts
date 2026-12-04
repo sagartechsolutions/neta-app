@@ -66,7 +66,7 @@ app.get('/auth/otp-status', (c) => c.json({ sms: !!smsMode(c.env, c.req.url), ch
 app.post('/auth/otp', async (c) => {
   const b = await body(c);
   if (String(b.purpose) !== 'signup') throw bad('Unknown purpose');
-  return c.json(await sendOtp(c.env, c.req.url, { phone: String(b.phone ?? ''), purpose: 'signup', ip: clientIp(c), channel: b.channel }));
+  return c.json(await sendOtp(c.env, c.req.url, { phone: String(b.phone ?? ''), purpose: 'signup', ip: clientIp(c), channel: b.channel, lang: b.lang }));
 });
 
 app.post('/auth/signup', async (c) => {
@@ -186,10 +186,10 @@ app.post('/me/otp', async (c) => {
   const b = await body(c);
   const u = c.get('user');
   const purpose = String(b.purpose);
-  if (purpose === 'phone') return c.json(await sendOtp(c.env, c.req.url, { phone: String(b.phone ?? ''), purpose: 'phone', userId: u.id, ip: clientIp(c), channel: b.channel }));
+  if (purpose === 'phone') return c.json(await sendOtp(c.env, c.req.url, { phone: String(b.phone ?? ''), purpose: 'phone', userId: u.id, ip: clientIp(c), channel: b.channel, lang: b.lang ?? u.lang }));
   if (purpose === 'stepup') {
     if (!u.phone || !u.phone_verified) throw bad('Your mobile number is not verified yet. Confirm with your password instead.');
-    const r = await sendOtp(c.env, c.req.url, { phone: u.phone, purpose: 'stepup', userId: u.id, ip: clientIp(c), channel: b.channel });
+    const r = await sendOtp(c.env, c.req.url, { phone: u.phone, purpose: 'stepup', userId: u.id, ip: clientIp(c), channel: b.channel, lang: b.lang ?? u.lang });
     return c.json({ ...r, to: '******' + u.phone.slice(-4) });
   }
   throw bad('Unknown purpose');

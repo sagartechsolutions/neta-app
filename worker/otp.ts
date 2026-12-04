@@ -14,6 +14,14 @@ export type OtpPurpose = 'signup' | 'phone' | 'stepup';
 export type OtpChannel = 'whatsapp' | 'sms';
 
 const waReady = (env: Env) => !!(env.WA_TOKEN && env.WA_PHONE_ID && env.WA_TEMPLATE);
+/** Languages the WhatsApp template is approved in, as Meta codes (WA_TEMPLATE_LANGS="mr,en"; the older WA_TEMPLATE_LANG still works). */
+const waLangs = (env: Env) => (env.WA_TEMPLATE_LANGS || env.WA_TEMPLATE_LANG || 'en').split(',').map((s) => s.trim()).filter(Boolean);
+/** The language for a code: the person's app language when the template has it, otherwise English, otherwise the first one listed. */
+export function waLangFor(env: Env, lang: unknown): string {
+  const list = waLangs(env);
+  const want = String(lang ?? '').toLowerCase();
+  return list.find((l) => l.toLowerCase().split('_')[0] === want) ?? list.find((l) => l.startsWith('en')) ?? list[0];
+}
 const mcReady = (env: Env) => !!(env.MC_CUSTOMER_ID && (env.MC_AUTH_TOKEN || env.MC_PASSWORD));
 /** Which ways a code can be sent right now. */
 export function otpChannels(env: Env, url: string): { whatsapp: boolean; sms: boolean } {
@@ -49,7 +57,7 @@ async function mcAuth(env: Env, fresh = false): Promise<string> {
 }
 
 /** Send a code to a 10-digit Indian mobile. Returns the code id, and the code itself only in local test mode. */
-export async function sendOtp(env: Env, url: string, opts: { phone: string; purpose: OtpPurpose; userId?: string | null; ip?: string; channel?: unknown }): Promise<{ otp_id: string; channel: OtpChannel; sms_backup: boolean; test_code?: string }> {
+export async function sendOtp(env: Env, url: string, opts: { phone: string; purpose: OtpPurpose; userId?: string | null; ip?: string; channel?: unknown; lang?: unknown }): Promise<{ otp_id: string; channel: OtpChannel; sms_backup: boolean; test_code?: string }> {
   const mode = smsMode(env, url);
   if (!mode) throw new HttpError(503, 'SMS codes are not set up yet.');
   const phone = phone10(opts.phone);
@@ -81,7 +89,7 @@ export async function sendOtp(env: Env, url: string, opts: { phone: string; purp
     ref = channel === 'whatsapp' ? 'wa:test' : null;
   } else if (channel === 'whatsapp') {
     const code = newCode();
-    const msgId = await sendWhatsAppCode(env, phone, code);
+    const msgId = await sendWhatsAppCode(env, phone, code, waLangFor(env, opts.lang));
     if (msgId) { codeHash = await sha256(id + ':' + code); ref = 'wa:' + msgId; }
     else if (ch.sms) channel = 'sms'; // WhatsApp refused it: send an SMS instead
     else throw new HttpError(502, 'Could not send the code on WhatsApp right now. Please try again in a minute.');
@@ -106,16 +114,19 @@ export async function sendOtp(env: Env, url: string, opts: { phone: string; purp
 }
 
 /** Send the code as WhatsApp "authentication" template (copy-code button). Returns the message id, or null if WhatsApp refused it. */
-async function sendWhatsAppCode(env: Env, phone: string, code: string): Promise<string | null> {
+async function sendWhatsAppCode(env: Env, phone: string, code: string, lang: string): Promise<string | null> {
   const v = env.WA_API_VERSION || 'v27.0';
-  try {
+  // If Meta says the template has no such language (error 132001), try once more in the fallback language.
+  const fallback = waLangFor(env, 'en');
+  for (const language of lang === fallback ? [lang] : [lang, fallback]) {
+    try {
     const r = await fetch(`https://graph.facebook.com/${v}/${env.WA_PHONE_ID}/messages`, {
       method: 'POST',
       headers: { authorization: `Bearer ${env.WA_TOKEN!.trim()}`, 'content-type': 'application/json' },
       body: JSON.stringify({
         messaging_product: 'whatsapp', recipient_type: 'individual', to: '91' + phone, type: 'template',
         template: {
-          name: env.WA_TEMPLATE, language: { code: env.WA_TEMPLATE_LANG || 'en' },
+          name: env.WA_TEMPLATE, language: { code: language },
           components: [
             { type: 'body', parameters: [{ type: 'text', text: code }] },
             { type: 'button', sub_type: 'url', index: '0', parameters: [{ type: 'text', text: code }] },
@@ -125,8 +136,10 @@ async function sendWhatsAppCode(env: Env, phone: string, code: string): Promise<
     });
     const j = (await r.json().catch(() => ({}))) as { messages?: { id?: string }[]; error?: { code?: number; message?: string } };
     if (r.ok && j.messages?.[0]?.id) return j.messages[0].id;
-    console.error('WhatsApp code failed', r.status, JSON.stringify(j).slice(0, 300));
-  } catch (e) { console.error('WhatsApp code failed', String(e)); }
+    console.error('WhatsApp code failed', language, r.status, JSON.stringify(j).slice(0, 300));
+    if (j.error?.code !== 132001) return null;
+    } catch (e) { console.error('WhatsApp code failed', String(e)); return null; }
+  }
   return null;
 }
 
@@ -134,7 +147,7 @@ async function sendWhatsAppCode(env: Env, phone: string, code: string): Promise<
 export async function checkOtp(env: Env, opts: { otpId: unknown; code: unknown; phone?: string; purpose: OtpPurpose; userId?: string | null }): Promise<string> {
   const id = String(opts.otpId ?? '');
   const code = String(opts.code ?? '').replace(/\D/g, '');
-  if (!id || code.length < 4) throw bad('Enter the code sent by SMS');
+  if (!id || code.length < 4) throw bad('Enter the code you received');
   const row = await env.DB.prepare('SELECT * FROM otp_codes WHERE id = ?').bind(id).first<{ id: string; user_id: string | null; phone: string; purpose: string; code_hash: string | null; provider_ref: string | null; attempts: number; used_at: string | null; expires_at: string }>();
   if (!row || row.purpose !== opts.purpose || (opts.userId !== undefined && row.user_id !== (opts.userId ?? null)) || (opts.phone && row.phone !== phone10(opts.phone))) throw bad('This code is not valid. Please ask for a new one.');
   if (row.used_at) throw bad('This code was already used. Please ask for a new one.');

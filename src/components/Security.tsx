@@ -75,7 +75,7 @@ export function MobileWithCode({ phone, setPhone, code, setCode, sms, send, sent
 
 /** Shown after sign-in when the account has no mobile number yet. Nothing else opens until it is added. */
 export function MobileGate() {
-  const { me, refresh } = useSession();
+  const { me, refresh, lang } = useSession();
   const sms = !!me?.sms;
   const [phone, setPhone] = useState('');
   const [code, setCode] = useState('');
@@ -99,7 +99,7 @@ export function MobileGate() {
         </div>
         <ErrorNote error={error} />
         <MobileWithCode phone={phone} setPhone={setPhone} code={code} setCode={setCode} sms={sms} sent={sent}
-          send={async (channel) => { const r = await api.post<Sent>('/me/otp', { purpose: 'phone', phone, channel }); setSent(r); setCode(''); return r; }} />
+          send={async (channel) => { const r = await api.post<Sent>('/me/otp', { purpose: 'phone', phone, channel, lang }); setSent(r); setCode(''); return r; }} />
         <button className="btn-primary w-full" disabled={busy || !/^[6-9]\d{9}$/.test(phone) || (sms && (!sent || code.length < 4))}>{busy ? 'Saving…' : 'Save and continue'}</button>
         <button type="button" className="btn-ghost w-full text-xs" onClick={async () => { await api.post('/auth/logout'); await refresh(); }}>Log out</button>
       </form>
@@ -119,6 +119,7 @@ export function StepupHost() {
 }
 
 function StepupBox({ msg, onDone }: { msg: string; onDone: (ok: boolean) => void }) {
+  const { lang } = useSession();
   const [info, setInfo] = useState<{ sms: boolean; to: string | null } | null>(null);
   const [sent, setSent] = useState<Sent | null>(null);
   const [code, setCode] = useState('');
@@ -131,7 +132,7 @@ function StepupBox({ msg, onDone }: { msg: string; onDone: (ok: boolean) => void
   useEffect(() => { input.current?.focus(); }, [info, sent]);
   async function send(channel?: 'sms') {
     setBusy(true); setError(null);
-    try { setSent(await api.post<Sent>('/me/otp', { purpose: 'stepup', channel })); setCode(''); r.start(); } catch (e) { setError((e as Error).message); } finally { setBusy(false); }
+    try { setSent(await api.post<Sent>('/me/otp', { purpose: 'stepup', channel, lang })); setCode(''); r.start(); } catch (e) { setError((e as Error).message); } finally { setBusy(false); }
   }
   async function confirm(e: React.FormEvent) {
     e.preventDefault();

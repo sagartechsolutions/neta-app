@@ -16,7 +16,7 @@ const FEATURES = [
 ];
 
 export function AuthPage() {
-  const { refresh } = useSession();
+  const { refresh, lang } = useSession();
   const [mode, setMode] = useState<'login' | 'signup'>('login');
   const [f, setF] = useState({ email: '', password: '', full_name: '', phone: '' });
   const [code, setCode] = useState('');
@@ -90,7 +90,7 @@ export function AuthPage() {
                 <input className="input" required autoComplete="name" value={f.full_name} onChange={(e) => setF({ ...f, full_name: e.target.value })} />
               </div>
               <MobileWithCode phone={f.phone} setPhone={(phone) => setF({ ...f, phone })} code={code} setCode={setCode} sms={sms} sent={sent}
-                send={async (channel) => { const r = await api.post<NonNullable<typeof sent>>('/auth/otp', { phone: f.phone, purpose: 'signup', channel }); setSent(r); setCode(''); return r; }} />
+                send={async (channel) => { const r = await api.post<NonNullable<typeof sent>>('/auth/otp', { phone: f.phone, purpose: 'signup', channel, lang }); setSent(r); setCode(''); return r; }} />
             </>
           )}
           <div>

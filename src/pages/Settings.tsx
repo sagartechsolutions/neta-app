@@ -288,7 +288,7 @@ function OfficeSettings() {
 }
 
 function MySettings() {
-  const { me, refresh } = useSession();
+  const { me, refresh, lang } = useSession();
   const sms = !!me?.sms;
   const [name, setName] = useState(me?.user?.full_name ?? '');
   const [phone, setPhone] = useState('');
@@ -322,7 +322,7 @@ function MySettings() {
         ) : (
           <form className="space-y-2" onSubmit={async (e) => { e.preventDefault(); if (await run('phone', () => api.post('/me/phone', { phone, otp_id: sent?.otp_id, code }), 'Mobile number saved')) { setChanging(false); setSent(null); setCode(''); setPhone(''); } }}>
             <MobileWithCode phone={phone} setPhone={setPhone} code={code} setCode={setCode} sms={sms} sent={sent}
-              send={async (channel) => { const r = await api.post<NonNullable<typeof sent>>('/me/otp', { purpose: 'phone', phone, channel }); setSent(r); setCode(''); return r; }} />
+              send={async (channel) => { const r = await api.post<NonNullable<typeof sent>>('/me/otp', { purpose: 'phone', phone, channel, lang }); setSent(r); setCode(''); return r; }} />
             <div className="flex gap-2"><button className="btn-primary btn-sm" disabled={busy === 'phone' || !/^[6-9]\d{9}$/.test(phone) || (sms && (!sent || code.length < 4))}>Save number</button><button type="button" className="btn-ghost btn-sm" onClick={() => setChanging(false)}>Cancel</button></div>
           </form>
         )}

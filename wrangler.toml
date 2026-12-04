@@ -13,7 +13,8 @@ ADMIN_EMAILS = "connect@sagartechsolutions.in"
 # with its approved authentication template. The access token is the WA_TOKEN secret, set by Sagar in Cloudflare.
 WA_PHONE_ID = "1348733721665036"
 WA_TEMPLATE = "sts_login_code"
-WA_TEMPLATE_LANG = "mr"
+# Languages the template is approved in. Each code goes in the person's app language, or English when the template lacks it.
+WA_TEMPLATE_LANGS = "mr,en"
 
 [[d1_databases]]
 binding = "DB"
