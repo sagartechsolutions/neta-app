@@ -1,81 +1,23 @@
-import { useEffect, useMemo, useRef, useState, type ComponentType } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate, useParams, Navigate, Link } from 'react-router-dom';
 import {
-  ArrowLeftRight, Ban, Building2, CalendarDays, Car, ChartColumn, ChevronDown, ClipboardList, Contact, Flag, Gavel, Gift, HandHeart,
-  HardHat, House, IndianRupee, Landmark, LayoutDashboard, ListChecks, Lock, LogOut, Mail, Menu as MenuIcon, MessageCircle, Newspaper,
-  Plus, QrCode, ScanLine, Search, Settings, ShieldCheck, Signpost, Sparkles, Tent, Trophy, UserCheck, Users, UsersRound, Vote, Wallet,
-  Briefcase, FileStack, X, CornerDownLeft, ScrollText, BookOpenCheck, BadgeCheck, Lightbulb, Scale,
+  BadgeCheck, Ban, Building2, Check, ChevronDown, CornerDownLeft, Landmark, Languages, LogOut, Menu as MenuIcon, Plus, ScanLine, Search, Settings,
+  ShieldCheck, Sparkles, UserRound, X,
 } from 'lucide-react';
 import { api, fileUrl, type Role } from '../lib/api';
 import { OfficeContext, useSession } from '../lib/session';
 import { APP_NAME } from '../config';
-import { MODULES } from '../../shared/modules';
 import { applyTheme } from '../lib/theme';
 import { parseProfile } from '../lib/profile';
+import { FRESH_EVENT, NAV, countUse, navName, onOpenCreateSheet, screenIdOf, visibleCreate, type Icon, type NavItem } from '../lib/shortcuts';
+import { backStepOnTop, useBackClose } from '../lib/layers';
+import { T, type L3, type Lang } from '../../shared/library/types';
 import { Menu, MenuItem } from './ui';
 import { AssistantPanel } from './Assistant';
 import { VoiceAddHost } from './Voice';
-
-type Icon = ComponentType<{ size?: number; className?: string }>;
-type NavItem = { to: string; label: string; icon: Icon; roles?: Role[]; levels?: string[] };
-
-const MODULE_ICONS: Record<string, Icon> = {
-  donations: Gift, payroll: Wallet, vehicles: Car, 'election-expenses': Vote, booths: Flag, surveys: ClipboardList, schemes: FileStack,
-  camps: Tent, media: Newspaper, hoardings: Signpost, assembly: Landmark, party: Flag, legal: Gavel, relief: HandHeart, archive: Trophy, family: House,
-};
-
-const NAV: { group: string; items: NavItem[] }[] = [
-  { group: 'Today', items: [
-    { to: '', label: 'Dashboard', icon: LayoutDashboard },
-    { to: 'pending', label: 'Pending subjects', icon: ClipboardList, roles: ['leader', 'pa', 'staff', 'accountant'] },
-    { to: 'issues', label: 'Issues & grievances', icon: Flag },
-    { to: 'darbar', label: 'Janata Darbar', icon: UsersRound },
-    { to: 'tasks', label: 'Tasks & reminders', icon: ListChecks },
-    { to: 'events', label: 'Calendar & events', icon: CalendarDays },
-  ] },
-  { group: 'Projects & departments', items: [
-    { to: 'scheme-finder', label: 'Scheme finder', icon: Lightbulb },
-    { to: 'projects', label: 'Projects', icon: HardHat },
-    { to: 'departments', label: 'Departments', icon: Building2 },
-    { to: 'funds', label: 'Funds', icon: Wallet, roles: ['leader', 'pa', 'staff', 'accountant'] },
-    { to: 'grs', label: 'GR library', icon: Landmark },
-    { to: 'rti', label: 'RTI', icon: ScrollText, roles: ['leader', 'pa', 'staff'] },
-  ] },
-  { group: 'Papers & letters', items: [
-    { to: 'letters', label: 'Letters', icon: Mail, roles: ['leader', 'pa', 'staff'] },
-    { to: 'documents', label: 'Inward / outward', icon: ArrowLeftRight, roles: ['leader', 'pa', 'staff', 'accountant'] },
-    { to: 'scan', label: 'Scan papers', icon: ScanLine },
-  ] },
-  { group: 'People', items: [
-    { to: 'citizens', label: 'Citizens', icon: Contact },
-    { to: 'karyakartas', label: 'Karyakartas', icon: UserCheck, roles: ['leader', 'pa', 'staff'] },
-    { to: 'officers', label: 'Officer contacts', icon: Briefcase },
-    { to: 'team', label: 'Team', icon: Users },
-  ] },
-  { group: 'Outreach', items: [
-    { to: 'scheme-guide', label: 'Scheme guide', icon: BookOpenCheck },
-    { to: 'messages', label: 'Messages', icon: MessageCircle, roles: ['leader', 'pa', 'staff'] },
-    { to: 'citizen-link', label: 'Citizen complaint link', icon: QrCode, roles: ['leader', 'pa'] },
-  ] },
-  { group: 'Finance', items: [
-    { to: 'ledger', label: 'Cash book', icon: IndianRupee, roles: ['leader', 'accountant'] },
-    { to: 'tijori', label: 'Tijori', icon: Lock },
-  ] },
-  { group: 'Election', items: [] },
-  { group: 'Assembly & party', items: [
-    { to: 'rights', label: 'Rights & duties', icon: Scale },
-  ] },
-  { group: 'Personal', items: [] },
-  { group: 'Tools', items: [
-    { to: 'reports', label: 'Reports', icon: ChartColumn, roles: ['leader', 'pa', 'staff'] },
-    { to: 'ai', label: 'AI assistant', icon: Sparkles },
-  ] },
-];
-for (const m of MODULES) {
-  const g = NAV.find((x) => x.group === m.group) ?? NAV.find((x) => x.group === 'Tools')!;
-  const item: NavItem = { to: `m/${m.id}`, label: m.title, icon: MODULE_ICONS[m.id] ?? Building2, roles: m.read === 'all' ? undefined : m.read, levels: m.levels };
-  if (m.group === 'Finance') g.items.splice(g.items.length - 1, 0, item); else g.items.push(item);
-}
+import { Avatar } from './Avatar';
+import { InstallButton, SyncBadge } from './Offline';
+import { CreateSheet } from './CreateSheet';
 
 // Each menu section has its own colour, so the menu is easy to scan.
 const TONES: Record<string, { light: string; dark: string; dot: string }> = {
@@ -105,17 +47,53 @@ function useOpenGroups() {
   return { open, toggle };
 }
 
-const QUICK: { to: string; label: string; icon: Icon; roles?: Role[] }[] = [
-  { to: 'projects?new=1', label: 'Project / work', icon: HardHat, roles: ['leader', 'pa', 'staff'] },
-  { to: 'issues?new=1', label: 'New issue', icon: Flag },
-  { to: 'darbar?new=1', label: 'Darbar visitor', icon: UsersRound },
-  { to: 'letters/new', label: 'Write a letter', icon: Mail, roles: ['leader', 'pa', 'staff'] },
-  { to: 'scan', label: 'Scan a paper', icon: ScanLine },
-  { to: 'tasks?new=1', label: 'Task / reminder', icon: ListChecks },
-  { to: 'rti?new=1', label: 'RTI application', icon: ScrollText, roles: ['leader', 'pa', 'staff'] },
-  { to: 'citizens?new=1', label: 'Citizen', icon: Contact },
-  { to: 'events?new=1', label: 'Event', icon: CalendarDays, roles: ['leader', 'pa', 'staff'] },
-];
+const ROLE_NAMES: Record<Role, L3> = {
+  leader: T('Leader', 'नेते', 'नेता'),
+  pa: T('PA', 'स्वीय सहाय्यक', 'निजी सहायक'),
+  staff: T('Staff', 'कर्मचारी', 'कर्मचारी'),
+  associate: T('Associate', 'सहकारी', 'सहयोगी'),
+  accountant: T('Accountant', 'लेखापाल', 'लेखाकार'),
+};
+const LANGS: [Lang, string][] = [['en', 'English'], ['mr', 'मराठी'], ['hi', 'हिंदी']];
+const TX = {
+  tagline: T('Digital office', 'डिजिटल कार्यालय', 'डिजिटल कार्यालय'),
+  verified: T('Verified', 'पडताळणी झाली', 'सत्यापित'),
+  searchBox: T('Search people, projects, letters, papers, GRs…', 'लोक, प्रकल्प, पत्रे, कागद, GR शोधा…', 'लोग, परियोजनाएँ, पत्र, कागज़, GR खोजें…'),
+  search: T('Search', 'शोधा', 'खोजें'),
+  scan: T('Scan', 'स्कॅन', 'स्कैन'),
+  scanTitle: T('Scan a paper with the camera', 'कॅमेऱ्याने कागद स्कॅन करा', 'कैमरे से कागज़ स्कैन करें'),
+  askAi: T('Ask AI', 'AI ला विचारा', 'AI से पूछें'),
+  askAiTitle: T('AI assistant: write, translate, summarise', 'AI सहाय्यक: लिहा, भाषांतर करा, सारांश काढा', 'AI सहायक: लिखें, अनुवाद करें, सार निकालें'),
+  add: T('New', 'नवीन', 'नया'),
+  addTitle: T('Add new', 'नवीन जोडा', 'नया जोड़ें'),
+  language: T('Language', 'भाषा', 'भाषा'),
+  account: T('My account', 'माझे खाते', 'मेरा खाता'),
+  profile: T('My profile', 'माझे प्रोफाइल', 'मेरी प्रोफ़ाइल'),
+  admin: T('Platform admin', 'प्लॅटफॉर्म प्रशासन', 'प्लेटफ़ॉर्म प्रशासन'),
+  adminSetup: T('Set up platform admin', 'प्लॅटफॉर्म प्रशासन सुरू करा', 'प्लेटफ़ॉर्म प्रशासन शुरू करें'),
+  more: T('More', 'आणखी', 'और'),
+  menu: T('All screens', 'सर्व विभाग', 'सभी विभाग'),
+  paused: T('This office is paused by the platform. Please contact support.', 'हे कार्यालय सध्या थांबवले आहे. कृपया मदत केंद्राशी संपर्क साधा.', 'यह कार्यालय अभी रोका गया है. कृपया सहायता केंद्र से संपर्क करें.'),
+  switchOffice: T('Change office', 'कार्यालय बदला', 'कार्यालय बदलें'),
+  searchHint: T('Name, mobile number, issue no., letter subject…', 'नाव, मोबाईल नंबर, तक्रार क्र., पत्राचा विषय…', 'नाम, मोबाइल नंबर, शिकायत क्र., पत्र का विषय…'),
+  searching: T('Searching…', 'शोधत आहे…', 'खोज रहे हैं…'),
+  nothing: T('Nothing found', 'काही सापडले नाही', 'कुछ नहीं मिला'),
+  goTo: T('Go to', 'येथे जा', 'यहाँ जाएँ'),
+};
+
+// The four places in the phone bottom bar, two on each side of the "+".
+const BAR_LEFT = ['', 'issues'], BAR_RIGHT = ['darbar'];
+const navItem = (to: string) => NAV.flatMap((g) => g.items).find((i) => i.to === to)!;
+
+/** The full menu as a panel from the side on phones. The Back button closes it. */
+function SidePanel({ onClose, children }: { onClose: () => void; children: ReactNode }) {
+  useBackClose(onClose);
+  return (
+    <div className="no-print anim-fade fixed inset-0 z-drawer bg-slate-900/40 backdrop-blur-[1px] lg:hidden" onClick={onClose}>
+      <aside className="h-full w-[290px] max-w-[85vw] shadow-2xl" onClick={(e) => e.stopPropagation()}>{children}</aside>
+    </div>
+  );
+}
 
 export function Layout() {
   const { officeId } = useParams();
@@ -124,11 +102,16 @@ export function Layout() {
   const loc = useLocation();
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState(false);
+  const [creating, setCreating] = useState(false);
+  const [fresh, setFresh] = useState(0);
   const [assistant, setAssistant] = useState<false | { task?: string }>(false);
   useEffect(() => {
     const h = (e: Event) => setAssistant({ task: (e as CustomEvent<{ task?: string }>).detail?.task });
+    const f = () => setFresh((n) => n + 1);
     window.addEventListener('neta:ai', h);
-    return () => window.removeEventListener('neta:ai', h);
+    window.addEventListener(FRESH_EVENT, f);
+    const off = onOpenCreateSheet(() => setCreating(true));
+    return () => { window.removeEventListener('neta:ai', h); window.removeEventListener(FRESH_EVENT, f); off(); };
   }, []);
   const groups = useOpenGroups();
   const office = me?.offices?.find((o) => o.id === officeId && o.active);
@@ -139,7 +122,7 @@ export function Layout() {
   const profile = useMemo(() => parseProfile(office), [office]);
 
   useEffect(() => { applyTheme(profile.theme); }, [profile.theme]);
-  useEffect(() => { setOpen(false); }, [loc.pathname]);
+  useEffect(() => { setOpen(false); setCreating(false); }, [loc.pathname]);
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setSearch(true); }
@@ -149,51 +132,72 @@ export function Layout() {
     return () => window.removeEventListener('keydown', k);
   }, []);
 
+  // Remember which screens this person opens (counts only), for their shortcuts. Opening a screen through an
+  // "add new" link is counted as that add action, not as a visit.
+  const lastScreen = useRef<string | null>(null);
+  const role = office?.role, level = office?.level;
+  useEffect(() => {
+    if (!officeId || !role) return;
+    const id = screenIdOf(loc.pathname.slice(`/o/${officeId}`.length));
+    const item = id && NAV.flatMap((g) => g.items).find((i) => `s:${i.to}` === id);
+    const adding = /[?&]new=1\b/.test(loc.search) || /\/letters\/new$/.test(loc.pathname);
+    if (id && item && id !== lastScreen.current && !adding && (!item.roles || item.roles.includes(role)) && (!item.levels || item.levels.includes(level ?? ''))) countUse(officeId, id);
+    lastScreen.current = id;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loc.pathname, officeId, role, level]);
+
   if (!office || !ctx) return <Navigate to="/" replace />;
+  const L: Lang = lang === 'mr' || lang === 'hi' ? lang : 'en';
   const active = me!.offices!.filter((o) => o.active);
   const base = ctx.base;
   const logo = profile.logo_key ? fileUrl(base, profile.logo_key, true) : null;
   const visible = (i: { roles?: Role[]; levels?: string[] }) => (!i.roles || i.roles.includes(office.role)) && (!('levels' in i) || !i.levels || i.levels.includes(office.level));
-  const roleName = office.role === 'pa' ? 'PA' : office.role.charAt(0).toUpperCase() + office.role.slice(1);
+  const roleName = ROLE_NAMES[office.role]?.[L] ?? office.role;
+  const verified = office.verification_status === 'verified';
   const wide = /\/letters\/(new|[\w-]{8,})/.test(loc.pathname);
+  const userName = me?.user?.full_name ?? '';
+  // A link chosen from the phone menu takes the place of the menu's own history step, so Back goes to the page before.
+  const go = (to: string) => { setOpen(false); nav(to, { replace: backStepOnTop() }); };
+  const switcher = (button: (o: () => void) => ReactNode) => (
+    <Menu align="left" button={button}>
+      {(close) => active.map((o) => (
+        <MenuItem key={o.id} onClick={() => { close(); go(`/o/${o.id}`); }} icon={<Building2 size={15} />}>
+          <span className={`min-w-0 break-words ${o.id === office.id ? 'font-semibold' : ''}`}>{o.name}</span>
+          {o.id === office.id && <Check size={15} className="ml-auto shrink-0 text-brand-600" />}
+        </MenuItem>
+      ))}
+    </Menu>
+  );
 
   const dark = (profile.sidebar ?? 'brand') === 'brand';
   const sidebar = (
     <nav className={`relative flex h-full flex-col overflow-hidden ${dark ? 'sidebar-dark text-white' : 'bg-white'}`}>
-      <div className="flex items-center gap-2.5 px-4 pb-3 pt-4">
+      <div className="flex items-center gap-2.5 px-4 pb-3 pt-[max(1rem,var(--safe-t))]">
         {logo ? <img src={logo} alt="" className={`h-9 w-9 rounded-xl bg-white object-contain p-0.5 ${dark ? '' : 'ring-1 ring-slate-200'}`} /> : (
           <div className={`flex h-9 w-9 items-center justify-center rounded-xl ${dark ? 'bg-white/15 ring-1 ring-white/25' : 'icon-badge'}`}><Landmark size={18} /></div>
         )}
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1">
           <div className={`truncate text-sm font-semibold ${dark ? 'text-white' : 'text-slate-900'}`}>{APP_NAME}</div>
-          <div className={`truncate text-[11px] ${dark ? 'text-white/60' : 'text-slate-500'}`}>Digital office</div>
+          <div className={`truncate text-[11px] ${dark ? 'text-white/60' : 'text-slate-500'}`}>{TX.tagline[L]}</div>
         </div>
+        <button className={`-mr-1.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-lg lg:hidden ${dark ? 'text-white/80 hover:bg-white/10' : 'text-slate-500 hover:bg-slate-100'}`} onClick={() => setOpen(false)} aria-label="Close"><X size={20} /></button>
       </div>
       <div className="px-3 pb-2">
         {(() => {
           const card = (chev: boolean, onClick?: () => void) => (
-            <button onClick={onClick} className={`flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left ${dark ? 'bg-white/10 ring-1 ring-white/15 hover:bg-white/15' : 'border border-slate-200 bg-slate-50 hover:bg-slate-100'} ${onClick ? '' : 'cursor-default'}`}>
+            <button onClick={onClick} title={chev ? TX.switchOffice[L] : undefined} className={`flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left ${dark ? 'bg-white/10 ring-1 ring-white/15 hover:bg-white/15' : 'border border-slate-200 bg-slate-50 hover:bg-slate-100'} ${onClick ? '' : 'cursor-default'}`}>
               <div className="min-w-0 flex-1">
                 <div className={`truncate text-sm font-medium ${dark ? 'text-white' : 'text-slate-900'}`}>{office.name}</div>
-                <div className={`flex items-center gap-1 text-[11px] ${dark ? 'text-white/60' : 'text-slate-500'}`}>{roleName}{office.verification_status === 'verified' ? <> · <BadgeCheck size={12} className={dark ? 'text-sky-200' : 'text-sky-600'} /> Verified</> : ''}</div>
+                <div className={`flex items-center gap-1 text-[11px] ${dark ? 'text-white/60' : 'text-slate-500'}`}>{roleName}{verified ? <> · <BadgeCheck size={12} className={dark ? 'text-sky-200' : 'text-sky-600'} /> {TX.verified[L]}</> : ''}</div>
               </div>
               {chev && <ChevronDown size={15} className={`shrink-0 ${dark ? 'text-white/60' : 'text-slate-400'}`} />}
             </button>
           );
           // Only people who belong to more than one office get a switcher.
-          if (active.length < 2) return card(false);
-          return (
-            <Menu align="left" button={(o) => card(true, o)}>
-              {(close) => active.map((o) => (
-                <MenuItem key={o.id} onClick={() => { close(); nav(`/o/${o.id}`); }} icon={<Building2 size={15} />}>
-                  <span className={o.id === office.id ? 'font-semibold' : ''}>{o.name}</span>
-                </MenuItem>
-              ))}
-            </Menu>
-          );
+          return active.length < 2 ? card(false) : switcher((o) => card(true, o));
         })()}
       </div>
-      <div className="no-scrollbar flex-1 space-y-1 overflow-y-auto px-3 pb-4 pt-1">
+      <div className="no-scrollbar flex-1 space-y-1 overflow-y-auto overscroll-contain px-3 pb-[max(1rem,var(--safe-b))] pt-1">
         {NAV.map((g) => {
           const items = g.items.filter(visible);
           if (!items.length) return null;
@@ -203,7 +207,7 @@ export function Layout() {
           return (
             <div key={g.group}>
               <button onClick={() => groups.toggle(g.group)} aria-expanded={isOpen}
-                className={`flex w-full items-center gap-1.5 rounded-md px-2 py-1.5 text-left text-[10.5px] font-semibold uppercase tracking-wider ${dark ? 'text-white/50 hover:bg-white/5 hover:text-white/80' : 'text-slate-400 hover:bg-slate-50 hover:text-slate-600'}`}>
+                className={`flex w-full items-center gap-1.5 rounded-md px-2 py-1.5 text-left text-[10.5px] font-semibold uppercase tracking-wider pointer-coarse:min-h-9 ${dark ? 'text-white/50 hover:bg-white/5 hover:text-white/80' : 'text-slate-400 hover:bg-slate-50 hover:text-slate-600'}`}>
                 <span className={`h-1.5 w-1.5 rounded-full ${tone.dot}`} />
                 <span className="flex-1">{t(g.group)}</span>
                 {!isOpen && <span className={`rounded-full px-1.5 text-[10px] font-medium normal-case tracking-normal ${dark ? 'bg-white/10 text-white/70' : 'bg-slate-100 text-slate-500'}`}>{items.length}</span>}
@@ -212,7 +216,8 @@ export function Layout() {
               {isOpen && <div className="space-y-0.5 pb-2">{items.map((i) => (
                 <NavLink
                   key={i.to} end={i.to === ''} to={`${base}/${i.to}`}
-                  className={({ isActive }) => `group flex items-center gap-2.5 rounded-xl px-1.5 py-1.5 text-[13.5px] transition ${isActive
+                  onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return; if (backStepOnTop()) { e.preventDefault(); go(`${base}/${i.to}`); } else setOpen(false); }}
+                  className={({ isActive }) => `group flex items-center gap-2.5 rounded-xl px-1.5 py-1.5 text-[13.5px] transition pointer-coarse:py-2 ${isActive
                     ? (dark ? 'bg-white font-semibold text-brand-800 shadow-sm' : 'bg-gradient-to-r from-brand-600 to-brand-500 font-medium text-white shadow-sm')
                     : (dark ? 'text-white/80 hover:bg-white/10 hover:text-white' : 'text-slate-700 hover:bg-slate-100')}`}
                 >
@@ -230,81 +235,128 @@ export function Layout() {
     </nav>
   );
 
+  const officeName = (chev: boolean) => (
+    <>
+      {logo && <img src={logo} alt="" className="hidden h-8 w-8 shrink-0 rounded-lg bg-white object-contain p-0.5 ring-1 ring-slate-200 min-[400px]:block" />}
+      <span className="min-w-0">
+        <span className="block truncate text-[13.5px] font-semibold leading-tight text-slate-900">{office.name}</span>
+        <span className="mt-0.5 flex items-center gap-1 text-[11px] leading-tight text-slate-500"><span className="truncate">{roleName}</span>{verified && <BadgeCheck size={12} className="shrink-0 text-sky-600" />}</span>
+      </span>
+      {chev && <ChevronDown size={14} className="shrink-0 text-slate-400" />}
+    </>
+  );
+  const barTab = 'flex min-w-0 flex-col items-center justify-center gap-0.5 px-1 text-[11px] font-medium leading-none';
+  const barIcon = (on: boolean) => `flex h-7 w-12 items-center justify-center rounded-full transition ${on ? 'bg-brand-100 text-brand-700' : ''}`;
+  const barLink = (to: string) => {
+    const i = navItem(to);
+    return (
+      <NavLink key={to} end={to === ''} to={`${base}/${to}`} className={({ isActive }) => `${barTab} ${isActive ? 'text-brand-700' : 'text-slate-500'}`}>
+        {({ isActive }) => (<><span className={barIcon(isActive)}><i.icon size={20} /></span><span className="max-w-full truncate pb-0.5">{navName(i)[L]}</span></>)}
+      </NavLink>
+    );
+  };
+
   return (
     <OfficeContext.Provider value={ctx}>
       <div className="flex h-full">
         <aside className={`no-print hidden w-64 shrink-0 lg:block ${dark ? '' : 'border-r border-slate-200'}`}>{sidebar}</aside>
-        {open && (
-          <div className="no-print fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-[1px] lg:hidden" onClick={() => setOpen(false)}>
-            <aside className="h-full w-[290px] max-w-[85vw] shadow-2xl" onClick={(e) => e.stopPropagation()}>{sidebar}</aside>
-          </div>
-        )}
+        {open && <SidePanel onClose={() => setOpen(false)}>{sidebar}</SidePanel>}
         <div className="bg-mesh flex min-w-0 flex-1 flex-col">
-          <header className="no-print flex h-14 shrink-0 items-center gap-2 border-b border-slate-200/70 bg-white/80 px-3 backdrop-blur sm:px-5">
-            <button className="btn-ghost px-2 lg:hidden" onClick={() => setOpen(true)} aria-label="Menu"><MenuIcon size={20} /></button>
-            <button onClick={() => setSearch(true)} className="flex h-9 min-w-0 flex-1 items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 text-left text-sm text-slate-400 hover:border-slate-300 sm:max-w-md">
-              <Search size={16} className="shrink-0" />
-              <span className="truncate">Search people, projects, letters, papers, GRs…</span>
-              <span className="kbd ml-auto hidden sm:inline">Ctrl K</span>
-            </button>
-            <div className="ml-auto flex items-center gap-1.5">
-              <button className="btn-ai px-2.5 sm:px-3.5" onClick={() => setAssistant({})} title="AI assistant: write, translate, summarise"><Sparkles size={17} /><span className="hidden sm:inline">Ask AI</span></button>
-              <Menu button={(o) => <button className="btn-primary px-2.5 sm:px-3.5" onClick={o}><Plus size={17} /><span className="hidden sm:inline">New</span></button>}>
-                {(close) => QUICK.filter(visible).map((q) => <MenuItem key={q.to} icon={<q.icon size={16} className="text-slate-400" />} onClick={() => { close(); nav(`${base}/${q.to}`); }}>{q.label}</MenuItem>)}
-              </Menu>
-              <Menu button={(o) => (
-                <button onClick={o} className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-100 text-sm font-semibold text-brand-800 hover:ring-2 hover:ring-brand-200" aria-label="Account">
-                  {(me?.user?.full_name ?? '?').trim().charAt(0).toUpperCase()}
-                </button>
-              )}>
-                {(close) => (
-                  <>
-                    <div className="border-b border-slate-100 px-3 pb-2 pt-1.5">
-                      <div className="text-sm font-medium text-slate-900">{me?.user?.full_name}</div>
-                      <div className="text-xs text-slate-500">{me?.user?.email}</div>
+          {/* Top bar. Phones: office name, search, Scan, waiting uploads, language, account. Desktop: search box, Ask AI, New, language, account. */}
+          <header className="no-print relative z-bar shrink-0 border-b border-slate-200/70 bg-white/85 pl-[max(0.75rem,var(--safe-l))] pr-[max(0.75rem,var(--safe-r))] pt-[var(--safe-t)] backdrop-blur sm:px-5">
+            <div className="flex h-14 items-center gap-1.5 sm:gap-2">
+              <div className="min-w-0 flex-1 sm:max-w-[13rem] sm:flex-none lg:hidden">
+                {active.length < 2
+                  ? <Link to={base} className="flex min-w-0 items-center gap-2 rounded-lg py-1 pr-1">{officeName(false)}</Link>
+                  : switcher((o) => <button onClick={o} title={TX.switchOffice[L]} className="flex w-full min-w-0 items-center gap-2 rounded-lg py-1 pr-1 text-left">{officeName(true)}</button>)}
+              </div>
+              <button onClick={() => setSearch(true)} className="hidden h-9 min-w-0 flex-1 items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 text-left text-sm text-slate-400 hover:border-slate-300 sm:flex sm:max-w-md">
+                <Search size={16} className="shrink-0" />
+                <span className="truncate">{TX.searchBox[L]}</span>
+                <span className="kbd ml-auto hidden lg:inline">Ctrl K</span>
+              </button>
+              <div className="ml-auto flex min-w-0 items-center gap-1 sm:gap-1.5">
+                <button className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-slate-600 hover:bg-slate-100 sm:hidden" onClick={() => setSearch(true)} aria-label="Search" title={TX.search[L]}><Search size={20} /></button>
+                <NavLink to={`${base}/scan`} aria-label="Scan" title={TX.scanTitle[L]}
+                  className={({ isActive }) => `flex h-10 min-w-10 shrink-0 items-center justify-center gap-1.5 rounded-full px-2.5 text-[13px] font-semibold transition lg:hidden ${isActive ? 'bg-brand-600 text-white shadow-sm' : 'bg-brand-50 text-brand-700 ring-1 ring-inset ring-brand-200 hover:bg-brand-100'}`}>
+                  <ScanLine size={19} /><span className="max-[379px]:hidden">{TX.scan[L]}</span>
+                </NavLink>
+                <span className="flex min-w-0 shrink items-center empty:hidden"><SyncBadge /></span>
+                <button className="btn-ai hidden shrink-0 px-3.5 sm:inline-flex" onClick={() => setAssistant({})} title={TX.askAiTitle[L]}><Sparkles size={17} />{TX.askAi[L]}</button>
+                <button className="btn-primary hidden shrink-0 px-3.5 lg:inline-flex" onClick={() => setCreating(true)} title={TX.addTitle[L]} aria-haspopup="dialog"><Plus size={17} />{TX.add[L]}</button>
+                <Menu button={(o) => (
+                  <button onClick={o} className="flex h-10 w-9 shrink-0 items-center justify-center rounded-full text-slate-600 hover:bg-slate-100 sm:w-10" aria-label="Language" title={TX.language[L]}><Languages size={20} /></button>
+                )}>
+                  {(close) => LANGS.map(([k, l]) => (
+                    <MenuItem key={k} onClick={() => { close(); setLang(k); }} icon={<span className="flex w-4 justify-center">{L === k && <Check size={16} className="text-brand-600" />}</span>}>
+                      <span className={L === k ? 'font-semibold text-slate-900' : ''}>{l}</span>
+                    </MenuItem>
+                  ))}
+                </Menu>
+                <Menu button={(o) => (
+                  <button onClick={o} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full hover:ring-2 hover:ring-brand-200" aria-label="Account" title={TX.account[L]}>
+                    <Avatar name={userName} photo={me?.user?.avatar} partyId={profile.party_id} size={36} />
+                  </button>
+                )}>
+                  {(close) => (
+                    <div className="w-64 max-w-full">
+                      <div className="flex items-center gap-3 border-b border-slate-100 px-3.5 pb-3 pt-2">
+                        <Avatar name={userName} photo={me?.user?.avatar} partyId={profile.party_id} size={44} />
+                        <div className="min-w-0">
+                          <div className="break-words text-sm font-semibold leading-snug text-slate-900">{userName}</div>
+                          <div className="mt-0.5 break-words text-xs leading-snug text-slate-600">{roleName} · {office.name}</div>
+                          <div className="truncate text-xs text-slate-400">{me?.user?.email}</div>
+                        </div>
+                      </div>
+                      <MenuItem icon={<UserRound size={16} />} onClick={() => { close(); nav(`${base}/settings?tab=me`); }}>{TX.profile[L]}</MenuItem>
+                      <MenuItem icon={<Settings size={16} />} onClick={() => { close(); nav(`${base}/settings`); }}>{t('Settings')}</MenuItem>
+                      <InstallButton variant="menu" onDone={close} />
+                      <div className="border-y border-slate-100 px-3.5 py-2.5">
+                        <div className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-slate-500"><Languages size={14} /> {TX.language[L]}</div>
+                        <div className="flex gap-1.5">
+                          {LANGS.map(([k, l]) => (
+                            <button key={k} className={`flex min-h-9 flex-1 items-center justify-center rounded-lg px-2 text-[13px] font-medium ${L === k ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}`} onClick={() => setLang(k)}>{l}</button>
+                          ))}
+                        </div>
+                      </div>
+                      {me?.user?.is_admin ? <MenuItem icon={<ShieldCheck size={16} />} onClick={() => { close(); nav('/admin'); }}>{TX.admin[L]}</MenuItem> : null}
+                      {me?.canClaimAdmin ? <MenuItem icon={<ShieldCheck size={16} />} onClick={() => { close(); nav('/admin'); }}>{TX.adminSetup[L]}</MenuItem> : null}
+                      <MenuItem icon={<LogOut size={16} />} onClick={async () => { close(); await api.post('/auth/logout'); await refresh(); nav('/'); }}>{t('Log out')}</MenuItem>
                     </div>
-                    <div className="flex gap-1 px-3 py-2">
-                      {[['en', 'EN'], ['mr', 'मराठी'], ['hi', 'हिंदी']].map(([k, l]) => (
-                        <button key={k} className={`chip cursor-pointer ${lang === k ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`} onClick={() => setLang(k)}>{l}</button>
-                      ))}
-                    </div>
-                    <MenuItem icon={<Settings size={16} />} onClick={() => { close(); nav(`${base}/settings`); }}>{t('Settings')}</MenuItem>
-                    {me?.user?.is_admin ? <MenuItem icon={<ShieldCheck size={16} />} onClick={() => { close(); nav('/admin'); }}>Platform admin</MenuItem> : null}
-                    {me?.canClaimAdmin ? <MenuItem icon={<ShieldCheck size={16} />} onClick={() => { close(); nav('/admin'); }}>Set up platform admin</MenuItem> : null}
-                    <MenuItem icon={<LogOut size={16} />} onClick={async () => { close(); await api.post('/auth/logout'); await refresh(); nav('/'); }}>{t('Log out')}</MenuItem>
-                  </>
-                )}
-              </Menu>
+                  )}
+                </Menu>
+              </div>
             </div>
           </header>
           {!!office.suspended && (
-            <div className="no-print flex items-center gap-2 bg-red-600 px-4 py-2 text-sm text-white"><Ban size={16} /> This office is paused by the platform. Please contact support.</div>
+            <div className="no-print flex items-start gap-2 bg-red-600 px-4 py-2 text-sm text-white"><Ban size={16} className="mt-0.5 shrink-0" /> {TX.paused[L]}</div>
           )}
-          <main className="flex-1 overflow-y-auto pb-20 lg:pb-0">
+          <main className="pb-bar flex-1 overflow-y-auto lg:pb-0">
             <div className={wide ? 'p-4 sm:p-6' : 'mx-auto max-w-7xl p-4 sm:p-6'}>
-              <Outlet />
+              <Outlet key={fresh} />
             </div>
           </main>
-          {/* Mobile bottom bar */}
-          <nav className="no-print fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-slate-200/80 bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_-8px_rgb(15_23_42/0.12)] backdrop-blur lg:hidden">
-            {[
-              { to: '', l: 'Home', i: LayoutDashboard },
-              { to: 'issues', l: 'Issues', i: Flag },
-              { to: 'scan', l: 'Scan', i: ScanLine, big: true },
-              { to: 'darbar', l: 'Darbar', i: UsersRound },
-            ].map((x) => (
-              <NavLink key={x.to} end={x.to === ''} to={`${base}/${x.to}`} className={({ isActive }) => `flex flex-col items-center gap-0.5 py-1.5 text-[11px] ${isActive ? 'text-brand-700' : 'text-slate-500'}`}>
-                {x.big ? <span className="icon-badge -mt-5 h-12 w-12 rounded-full shadow-lg ring-4 ring-white"><x.i size={22} /></span> : <x.i size={20} />}
-                {x.l}
-              </NavLink>
-            ))}
-            <button onClick={() => setOpen(true)} className="flex flex-col items-center gap-0.5 py-1.5 text-[11px] text-slate-500"><MenuIcon size={20} />More</button>
+          {/* Phone bottom bar: two places on each side, "+" raised in the middle. */}
+          <nav className="hide-on-kb no-print fixed inset-x-0 bottom-0 z-bar border-t border-slate-200/80 bg-white/95 pb-[var(--safe-b)] shadow-[0_-4px_16px_-8px_rgb(15_23_42/0.12)] backdrop-blur lg:hidden" aria-label={TX.menu[L]}>
+            <div className="mx-auto grid h-[var(--bar-b)] max-w-xl grid-cols-5 items-stretch pl-[var(--safe-l)] pr-[var(--safe-r)]">
+              {BAR_LEFT.map(barLink)}
+              <div className="relative flex flex-col items-center justify-end">
+                <button onClick={() => setCreating(true)} aria-label="Add new" aria-haspopup="dialog" title={TX.addTitle[L]}
+                  className="icon-badge absolute -top-5 h-14 w-14 rounded-full shadow-lg shadow-brand-900/25 ring-4 ring-white transition active:scale-95"><Plus size={28} /></button>
+                <span className="pb-[0.4rem] text-[11px] font-semibold leading-none text-brand-700" aria-hidden="true">{TX.add[L]}</span>
+              </div>
+              {BAR_RIGHT.map(barLink)}
+              <button onClick={() => setOpen(true)} className={`${barTab} ${open ? 'text-brand-700' : 'text-slate-500'}`} aria-label="Menu" aria-haspopup="dialog">
+                <span className={barIcon(open)}><MenuIcon size={20} /></span><span className="max-w-full truncate pb-0.5">{TX.more[L]}</span>
+              </button>
+            </div>
           </nav>
         </div>
       </div>
+      {creating && <CreateSheet onClose={() => setCreating(false)} />}
       {assistant && <AssistantPanel key={assistant.task ?? "-"} task={assistant.task} onClose={() => setAssistant(false)} />}
       <VoiceAddHost />
-      {search && <SearchPalette base={base} onClose={() => setSearch(false)} nav={NAV.flatMap((g) => g.items.filter(visible))} t={t} />}
+      {search && <SearchPalette base={base} lang={L} onClose={() => setSearch(false)} nav={NAV.flatMap((g) => g.items.filter(visible))} quick={visibleCreate(office.role)} t={t} />}
     </OfficeContext.Provider>
   );
 }
@@ -315,14 +367,22 @@ const ROUTE: Record<string, (id: string) => string> = {
   visitors: (id) => `darbar?open=${id}`, works: (id) => `projects/${id}`, projects: (id) => `projects/${id}`, officers: (id) => `officers?open=${id}`, karyakartas: (id) => `karyakartas?open=${id}`,
   grs: (id) => `grs?open=${id}`, rti: (id) => `rti?open=${id}`, departments: (id) => `departments/view?name=${encodeURIComponent(id)}`,
 };
+// Result headings use the menu names, so they follow the person's language.
+const GROUP_NAV: Record<string, string> = {
+  issues: 'issues', citizens: 'citizens', letters: 'letters', documents: 'documents', visitors: 'darbar', works: 'projects', projects: 'projects',
+  officers: 'officers', karyakartas: 'karyakartas', grs: 'grs', rti: 'rti', departments: 'departments',
+};
 
-function SearchPalette({ base, onClose, nav: items, t }: { base: string; onClose: () => void; nav: NavItem[]; t: (s: string) => string }) {
+function SearchPalette({ base, lang: L, onClose, nav: items, quick, t }: {
+  base: string; lang: Lang; onClose: () => void; nav: NavItem[]; quick: { to: string; label: L3; icon: Icon }[]; t: (s: string) => string;
+}) {
   const [q, setQ] = useState('');
   const [groups, setGroups] = useState<{ key: string; label: string; items: Hit[] }[]>([]);
   const [busy, setBusy] = useState(false);
   const [sel, setSel] = useState(0);
   const navigate = useNavigate();
   const input = useRef<HTMLInputElement>(null);
+  useBackClose(onClose);
   useEffect(() => { input.current?.focus(); }, []);
   useEffect(() => {
     if (q.trim().length < 2) { setGroups([]); return; }
@@ -333,50 +393,52 @@ function SearchPalette({ base, onClose, nav: items, t }: { base: string; onClose
     }, 200);
     return () => clearTimeout(h);
   }, [q, base]);
-  const pages = items.filter((i) => q && t(i.label).toLowerCase().includes(q.toLowerCase())).slice(0, 5);
+  const groupName = (g: { key: string; label: string }) => { const i = items.find((x) => x.to === GROUP_NAV[g.key]); return i ? t(i.label) : g.label; };
+  const pages = items.filter((i) => q && (t(i.label).toLowerCase().includes(q.toLowerCase()) || i.label.toLowerCase().includes(q.toLowerCase()))).slice(0, 5);
   const flat: { path: string; title: string; sub?: string; group: string; icon?: Icon }[] = [
-    ...pages.map((p) => ({ path: `${base}/${p.to}`, title: t(p.label), group: 'Go to', icon: p.icon })),
-    ...groups.flatMap((g) => g.items.map((i) => ({ path: `${base}/${ROUTE[g.key]?.(i.id) ?? g.key}`, title: i.title, sub: i.sub, group: g.label }))),
+    ...pages.map((p) => ({ path: `${base}/${p.to}`, title: t(p.label), group: TX.goTo[L], icon: p.icon })),
+    ...groups.flatMap((g) => g.items.map((i) => ({ path: `${base}/${ROUTE[g.key]?.(i.id) ?? g.key}`, title: i.title, sub: i.sub, group: groupName(g) }))),
   ];
-  const go = (p: string) => { onClose(); navigate(p); };
+  // The search box added a history step (so Back closes it); the place we go to takes that step's place.
+  const go = (p: string) => { navigate(p, { replace: backStepOnTop() }); onClose(); };
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center bg-slate-900/50 p-3 pt-[10vh] backdrop-blur-[2px]" onMouseDown={onClose}>
-      <div className="w-full max-w-xl overflow-hidden rounded-2xl bg-white shadow-2xl" onMouseDown={(e) => e.stopPropagation()}>
-        <div className="flex items-center gap-2 border-b border-slate-100 px-4">
-          <Search size={18} className="text-slate-400" />
+    <div className="no-print anim-fade pb-kb fixed inset-0 z-modal flex items-start justify-center bg-slate-900/50 px-3 pt-[max(0.75rem,var(--safe-t))] backdrop-blur-[2px] sm:pt-[10vh]" onMouseDown={onClose}>
+      <div className="flex max-h-[calc(100dvh-var(--kb)-var(--safe-t)-1.5rem)] w-full max-w-xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl sm:max-h-[calc(80dvh-var(--kb))]" onMouseDown={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label={TX.search[L]}>
+        <div className="flex shrink-0 items-center gap-2 border-b border-slate-100 pl-4 pr-2">
+          <Search size={18} className="shrink-0 text-slate-400" />
           <input
-            ref={input} value={q} onChange={(e) => setQ(e.target.value)}
+            ref={input} value={q} onChange={(e) => setQ(e.target.value)} enterKeyHint="search"
             onKeyDown={(e) => {
               if (e.key === 'Escape') onClose();
               if (e.key === 'ArrowDown') { e.preventDefault(); setSel((s) => Math.min(flat.length - 1, s + 1)); }
               if (e.key === 'ArrowUp') { e.preventDefault(); setSel((s) => Math.max(0, s - 1)); }
               if (e.key === 'Enter' && flat[sel]) go(flat[sel].path);
             }}
-            className="h-14 flex-1 bg-transparent text-base outline-none placeholder:text-slate-400"
-            placeholder="Name, mobile number, issue no., letter subject…"
+            className="h-14 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-slate-400"
+            placeholder={TX.searchHint[L]}
           />
-          <button className="btn-ghost px-2" onClick={onClose}><X size={18} /></button>
+          <button className="btn-ghost h-10 w-10 shrink-0 p-0" onClick={onClose} aria-label="Close"><X size={18} /></button>
         </div>
-        <div className="max-h-[60vh] overflow-y-auto p-2">
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-2">
           {q.trim().length < 2 ? (
             <div className="grid grid-cols-2 gap-1 p-1 sm:grid-cols-3">
-              {QUICK.map((x) => (
-                <Link key={x.to} to={`${base}/${x.to}`} onClick={onClose} className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-slate-700 hover:bg-slate-100"><x.icon size={16} className="text-brand-600" />{x.label}</Link>
+              {quick.map((x) => (
+                <button key={x.to} type="button" onClick={() => go(`${base}/${x.to}`)} className="flex min-h-11 items-center gap-2 rounded-lg px-3 py-2 text-left text-sm leading-tight text-slate-700 hover:bg-slate-100"><x.icon size={16} className="shrink-0 text-brand-600" /><span className="min-w-0 break-words">{x.label[L]}</span></button>
               ))}
             </div>
           ) : flat.length === 0 ? (
-            <p className="py-8 text-center text-sm text-slate-500">{busy ? 'Searching…' : 'Nothing found'}</p>
+            <p className="py-8 text-center text-sm text-slate-500">{busy ? TX.searching[L] : TX.nothing[L]}</p>
           ) : (
             flat.map((r, i) => (
               <div key={i}>
                 {(i === 0 || flat[i - 1].group !== r.group) && <div className="px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">{r.group}</div>}
-                <button onMouseEnter={() => setSel(i)} onClick={() => go(r.path)} className={`flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left ${sel === i ? 'bg-brand-50' : ''}`}>
-                  {r.icon ? <r.icon size={16} className="text-slate-400" /> : null}
+                <button onMouseEnter={() => setSel(i)} onClick={() => go(r.path)} className={`flex min-h-11 w-full items-center gap-3 rounded-lg px-3 py-2 text-left ${sel === i ? 'bg-brand-50' : ''}`}>
+                  {r.icon ? <r.icon size={16} className="shrink-0 text-slate-400" /> : null}
                   <div className="min-w-0 flex-1">
                     <div className="truncate text-sm text-slate-900">{r.title}</div>
                     {r.sub?.trim() && <div className="truncate text-xs text-slate-500">{r.sub}</div>}
                   </div>
-                  {sel === i && <CornerDownLeft size={14} className="text-slate-400" />}
+                  {sel === i && <CornerDownLeft size={14} className="hidden shrink-0 text-slate-400 sm:block" />}
                 </button>
               </div>
             ))
