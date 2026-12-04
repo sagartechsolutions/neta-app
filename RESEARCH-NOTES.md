@@ -15,7 +15,9 @@ File: shared/library/funds.core.ts (imports helper files in shared/library/funds
 - rdd_2515_people_rep_works, jansuvidha_special_grant: district scheme notes (s387fc... 202506051214149722.pdf, 202506051798228756.pdf)
   + ZP Thane GP dept page (https://cdnbbsr.s3waas.gov.in/s36a8f9f273fec2edea9cdecb88b4cf447/uploads/2025/04/20250402348540970.pdf). Base 2515 GR not found.
 
-## Read, verified, still to WRITE as entries
+- nagari_suvidha_large_gp, finance_commission_16_rural, gram_nidhi_own_fund, zp_ps_own_fund_cess: WRITTEN (sources in the block below).
+
+## Sources for the four entries just above (already written)
 - Nagari Suvidha (large GPs > 5000): ZP Satara https://www.zpsatara.gov.in/?p=6809 (GR 16.9.2010; market, public lighting, gardens, study centres)
   + ZP Thane page above (market, public toilets, gardens, study centre, village roads, underground drains; CEO ZP approves).
 - 16th FC rural grants: https://www.indiabudget.gov.in/doc/16fc.pdf (memorandum 1 Feb 2026) and FC report ch.10
@@ -32,4 +34,4 @@ File: shared/library/funds.core.ts (imports helper files in shared/library/funds
   76 full + 38 partial talukas in 22 districts per order 15.6.2018, later 64 new sub-group talukas added (plan site).
 
 ## Next
-write nagari suvidha, 16th FC, gram nidhi, ZP cess (facts above); then research corporator fund, hill area, DMF, CM relief fund, adarsh gram.
+research and write: corporator / ward fund, hill area (facts noted below), DMF, CM relief fund, adarsh gram.

@@ -4,9 +4,13 @@ import { type FundScheme } from './types';
 import { CORE_LEGISLATORS } from './funds/coreLegislators';
 import { CORE_DISTRICT_PLAN } from './funds/coreDistrictPlan';
 import { CORE_RURAL_GRANTS } from './funds/coreRuralGrants';
+import { CORE_RURAL_GRANTS_2 } from './funds/coreRuralGrants2';
+import { CORE_OWN_FUNDS } from './funds/coreOwnFunds';
 
 export const FUNDS_CORE: FundScheme[] = [
   ...CORE_LEGISLATORS,
   ...CORE_DISTRICT_PLAN,
   ...CORE_RURAL_GRANTS,
+  ...CORE_RURAL_GRANTS_2,
+  ...CORE_OWN_FUNDS,
 ];
