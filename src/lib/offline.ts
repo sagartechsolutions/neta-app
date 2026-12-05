@@ -41,6 +41,8 @@ type Entry = {
   title?: string;
   createdAt: number;
   error?: string; status?: number;
+  /** Was sent at least once (the answer may have been lost): later changes become their own entry, never merged into it. */
+  tried?: boolean;
 };
 
 // ---------- Words ----------
@@ -169,16 +171,14 @@ export function ready(): Promise<void> {
   return loaded;
 }
 async function load() {
-  await (async () => {
-    try {
-      entries = (await idb<Entry[]>('outbox', 'readonly', (s) => s.getAll())).sort(bySeq);
-      const old = Date.now() - 30 * 864e5;
-      for (const m of await idb<{ temp: string; real: string; at: number }[]>('ids', 'readonly', (s) => s.getAll())) {
-        if (m.at > old) ids.set(m.temp, m.real); else idb('ids', 'readwrite', (s) => s.delete(m.temp)).catch(() => {});
-      }
-    } catch { /* no storage on this browser: offline entries are not possible, everything else works */ }
-    emit();
-  })();
+  try {
+    entries = (await idb<Entry[]>('outbox', 'readonly', (s) => s.getAll())).sort(bySeq);
+    const old = Date.now() - 30 * 864e5;
+    for (const m of await idb<{ temp: string; real: string; at: number }[]>('ids', 'readonly', (s) => s.getAll())) {
+      if (m.at > old) ids.set(m.temp, m.real); else idb('ids', 'readwrite', (s) => s.delete(m.temp)).catch(() => {});
+    }
+  } catch { /* no storage on this browser: offline entries are not possible, everything else works */ }
+  emit();
 }
 
 // ---------- Live view for screens ----------
@@ -296,10 +296,10 @@ function warmUp(officeId: string) {
   warmed.add(officeId);
   const k = 'neta:warm:' + officeId;
   if (Date.now() - Number(localStorage.getItem(k) || 0) < 6 * 3600e3) return;
-  localStorage.setItem(k, String(Date.now()));
   setTimeout(() => {
-    for (const p of ['info', 'members']) fetch(`/api/o/${officeId}/${p}`, { credentials: 'same-origin' }).catch(() => {});
-  }, 4000);
+    Promise.all(['info', 'members'].map((p) => fetch(`/api/o/${officeId}/${p}`, { credentials: 'same-origin' }).then((r) => { if (!r.ok) throw new Error(); })))
+      .then(() => localStorage.setItem(k, String(Date.now())), () => {});
+  }, 2500);
 }
 /** Home-screen shortcuts open /?go=<where>; send them to the right screen of the last used office before the app starts. */
 export function openShortcut() {
@@ -324,17 +324,20 @@ let lastSeq = 0;
 const nextSeq = () => (lastSeq = Math.max(Date.now(), lastSeq + 1, ...entries.map((e) => e.seq + 1)));
 
 class KeepError extends Error {}
-/** Keeps a write on this phone and answers at once, as the server would (with a temporary id and `_queued: true`). */
-export async function enqueue(rule: Rule, method: string, path: string, body: unknown, key: string): Promise<unknown> {
+/**
+ * Keeps a write on this phone and answers at once, as the server would (with a temporary id and `_queued: true`).
+ * `tried`: it was already sent once and the answer did not come back (it may have arrived).
+ */
+export async function enqueue(rule: Rule, method: string, path: string, body: unknown, key: string, tried = false): Promise<unknown> {
   await ready();
   if (!uid) throw new KeepError(offlineText('needsNet'));
   const b = body && !(body instanceof FormData) ? { ...(body as Record<string, unknown>) } : undefined;
-  if (rule.kind === 'edit') {
-    // A second change to the same thing while the first still waits: one entry with both changes.
-    const same = entries.find((e) => e.kind === 'edit' && e.uid === uid && e.path === path && !e.error && !inFlight.has(e.id));
+  if (rule.kind === 'edit' && !tried) {
+    // A second change to the same thing while the first still waits (and was never sent): one entry with both changes.
+    const same = entries.find((e) => e.kind === 'edit' && e.uid === uid && e.path === path && !e.error && !e.tried && !inFlight.has(e.id));
     if (same) { same.body = { ...same.body, ...b }; await keep(same, true); return { ok: true, _queued: true }; }
   }
-  const e: Entry = { id: key, seq: nextSeq(), uid, officeId: rule.officeId, method, path, kind: rule.kind, resource: rule.resource, createdAt: Date.now() };
+  const e: Entry = { id: key, seq: nextSeq(), uid, officeId: rule.officeId, method, path, kind: rule.kind, resource: rule.resource, createdAt: Date.now(), tried };
   if (rule.kind === 'file' && body instanceof FormData) {
     const f = body.get('file');
     if (!(f instanceof Blob)) throw new KeepError(offlineText('cannotKeep'));
@@ -374,14 +377,14 @@ export async function tempWrite(method: string, path: string, body: unknown): Pr
   await ready();
   const owner = entries.find((e) => e.tempId === last);
   if (method === 'DELETE') { if (owner) await discard(owner.id); return { ok: true }; }
-  if (owner && !inFlight.has(owner.id) && body && !(body instanceof FormData)) {
+  if (owner && !owner.tried && !inFlight.has(owner.id) && body && !(body instanceof FormData)) {
     owner.body = { ...owner.body, ...(body as Record<string, unknown>) };
     owner.title = titleOf(owner.body) ?? owner.title;
     if (owner.error) { owner.error = undefined; owner.status = undefined; } // changed after it was refused: try again
     await keep(owner, true);
     return { ok: true, _queued: true };
   }
-  return undefined; // being uploaded right now: queued as a change that follows it (see api.ts)
+  return undefined; // sent before or being sent now: the change becomes its own entry that follows it (see api.ts)
 }
 
 // ---------- Answering reads from the outbox ----------
@@ -509,7 +512,11 @@ async function run(): Promise<number> {
       if (needs(e).length) continue; // waits for the entry it belongs to
       let res: Response;
       inFlight.add(e.id);
-      try { res = await send(e); } catch { reachable = false; break; } finally { inFlight.delete(e.id); }
+      try { res = await send(e); } catch {
+        reachable = false;
+        if (!e.tried) { e.tried = true; await put(e).catch(() => {}); }
+        break;
+      } finally { inFlight.delete(e.id); }
       reachable = true;
       if (res.ok) {
         const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
@@ -647,7 +654,11 @@ if (typeof window !== 'undefined') {
   window.addEventListener('online', () => { reachable = true; savedAt = null; emit(); schedule(800); });
   window.addEventListener('offline', () => emit());
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && waitingCount()) schedule(1000); });
-  // Every 30 seconds while something waits.
-  setInterval(() => { if (waitingCount() && !syncing && navigator.onLine !== false) flush(); }, 30e3);
+  // Every 30 seconds: upload what waits; after a failed request, check whether the server can be reached again.
+  setInterval(() => {
+    if (navigator.onLine === false) return;
+    if (waitingCount() && !syncing) flush();
+    else if (!reachable) fetch('/sw.js', { method: 'HEAD', cache: 'no-store' }).then(() => reach(true), () => {});
+  }, 30e3);
   ready();
 }

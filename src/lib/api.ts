@@ -40,8 +40,8 @@ async function request<T>(method: string, path: string, body?: unknown, retried 
   }
   const rule = method === 'GET' ? null : queueRule(method, path, body);
   if (rule) key ??= newKey();
-  const keepHere = async () => {
-    try { return (await enqueue(rule!, method, path, body, key!)) as T; } catch (e) { throw isKeepError(e) ? new ApiError(0, (e as Error).message, 'offline') : e; }
+  const keepHere = async (tried = false) => {
+    try { return (await enqueue(rule!, method, path, body, key!, tried)) as T; } catch (e) { throw isKeepError(e) ? new ApiError(0, (e as Error).message, 'offline') : e; }
   };
   if (method !== 'GET') {
     // Uses an entry that is still waiting on this phone: it has to wait for it.
@@ -73,7 +73,7 @@ async function request<T>(method: string, path: string, body?: unknown, retried 
     res = await send('/api' + path, init, rule ? (body instanceof FormData ? 90e3 : 25e3) : 0);
   } catch {
     reach(false);
-    if (rule) return keepHere();
+    if (rule) return keepHere(true);
     throw noNetwork(method === 'GET' ? 'notSaved' : 'needsNet');
   }
   reach(true);

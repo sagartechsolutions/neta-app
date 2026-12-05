@@ -201,7 +201,7 @@ export function OutboxSheet({ onClose }: { onClose: () => void }) {
             {s.items.map((i) => (
               <li key={i.id} className="flex items-start gap-3 px-3 py-2.5">
                 <div className="min-w-0 flex-1">
-                  <div className="text-xs font-medium text-slate-500">{kind(i)} · {resourceName(i.kind === 'attach' ? 'attachments' : i.resource, L)} · {when(i.createdAt)}</div>
+                  <div className="text-xs font-medium text-slate-500">{[kind(i), i.kind === 'file' ? '' : resourceName(i.resource, L), when(i.createdAt)].filter(Boolean).join(' · ')}</div>
                   <div className="break-words text-sm font-medium text-slate-900">{what(i)}</div>
                   {i.error && <div className="mt-1 flex items-start gap-1.5 text-xs text-red-700"><TriangleAlert size={14} className="mt-px shrink-0" /><span><b>{TX.refused[L]}:</b> {i.error}</span></div>}
                   {!i.error && i.blocked && <div className="mt-1 text-xs text-amber-800">{TX.blocked[L]}</div>}
