@@ -11,3 +11,6 @@ Done:
 - sbm_gramin_phase2: checked (PIB 24 Jul 2025, DDWS year-end review 2025, ejalshakti note), kept.
 - pmay_gramin: checked (PIB 9 Aug 2024, State RDD page, PIB Mar 2026 explainer). Land-purchase scheme spelling fixed.
 - state_gharkul_schemes: checked (ZP Satara pages, ZP Latur DRDA page, RDD GR 1 Jan 2025). Modi Awas groups corrected to OBC, SBC and VJNT; added Punyashlok Ahilyadevi Holkar Gharkul (Dhangar).
+- matoshri_gp_bandhani: checked (ZP Kolhapur, Lokmat Times). Removed "own share removed" (single news); sanctionedBy and step softened.
+- rgsa_gp_bhavan: checked (GR 18 Jul 2025, PIB 13 Apr 2022, pmindia 28 Oct 2026). RGSA ended 31 Mar 2026; entry limited to 2025-26 list; district-level approval added; UC step corrected to completion report.
+- gramin_yatrasthal_b_varg: checked (GRs 11 Sep 2025, RDD page), kept.
