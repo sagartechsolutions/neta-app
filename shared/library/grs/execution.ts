@@ -85,4 +85,27 @@ export const GRS_EXECUTION: LibGr[] = [
       'ई-निविदा सीमा से कम के काम जिला काम आवंटन समिति के जरिए शिक्षित बेरोजगार अभियंताओं, मजदूर सहकारी संस्थाओं और अन्य को कैसे बांटे जाएं, इस पर लोक निर्माण विभाग के अलग शासन निर्णय हैं. कौशल्य विकास विभाग के 28 अगस्त 2024 के शासन निर्णय में दर्ज है कि लोक निर्माण विभाग के 29 जुलाई 2021 के शासन निर्णय से इस समिति की सीमा ₹ 10 लाख हुई.',
     ),
   },
+  {
+    id: 'unemployed_societies_works_10_lakh_2024', doc_type: 'gr', topic: 'employment',
+    department: T('Skills, Employment, Entrepreneurship and Innovation Department', 'कौशल्य, रोजगार, उद्योजकता व नाविन्यता विभाग', 'कौशल, रोजगार, उद्यमिता और नवाचार विभाग'),
+    title: T(
+      'Limit raised to ₹ 10 lakh for works given without tender to service co-operative societies of the unemployed and Lok Seva Kendras',
+      'बेरोजगारांच्या सेवा सहकारी संस्था / लोकसेवा केंद्रांना देण्यात येणाऱ्या विनानिविदा कामांच्या वित्तीय मर्यादेत सुधारणा',
+      'बेरोजगारों की सेवा सहकारी संस्थाओं / लोकसेवा केंद्रों को बिना निविदा दिए जाने वाले कामों की वित्तीय सीमा में संशोधन',
+    ),
+    gr_date: '2024-08-28', unique_code: '202408281713281703',
+    summary: T(
+      'Works up to ₹ 10 lakh may be given to registered service co-operative societies of unemployed youth and Lok Seva Kendras without a tender, on quotations from at least 3 parties. The same type of work may not go above ₹ 10 lakh in one year, and a bigger work must not be split. Works are shared out by the district work allocation committee, chaired by the Zilla Parishad CEO (Additional Collector in Mumbai).',
+      'नोंदणीकृत बेरोजगारांच्या सेवा सहकारी संस्था आणि लोकसेवा केंद्रांना ₹ 10 लाखांपर्यंतची कामे निविदेशिवाय, किमान 3 जणांकडून दरपत्रके घेऊन देता येतात. एका आर्थिक वर्षात एकाच प्रकारच्या कामांची रक्कम ₹ 10 लाखांपेक्षा जास्त होऊ नये, आणि मोठ्या कामाचे तुकडे पाडू नयेत. कामांचे वाटप जिल्हा काम वाटप समिती करते. तिचे अध्यक्ष जिल्हा परिषदेचे मुख्य कार्यकारी अधिकारी (मुंबईत अपर जिल्हाधिकारी) असतात.',
+      'पंजीकृत बेरोजगारों की सेवा सहकारी संस्थाओं और लोकसेवा केंद्रों को ₹ 10 लाख तक के काम बिना निविदा, कम से कम 3 पक्षों से दरपत्रक लेकर दिए जा सकते हैं. एक वित्तीय वर्ष में एक ही प्रकार के कामों की राशि ₹ 10 लाख से अधिक न हो, और बड़े काम के टुकड़े न करें. कामों का बंटवारा जिला काम आवंटन समिति करती है. इसके अध्यक्ष जिला परिषद के मुख्य कार्यकारी अधिकारी (मुंबई में अपर जिलाधिकारी) होते हैं.',
+    ),
+    url: 'https://mahaswayam.gov.in/public/upload_excel/GR/120.pdf',
+    verifiedFrom: 'GR PDF opened on mahaswayam.gov.in (Skills Department portal); date, code and limits read from it. The GR number prints in a broken font, so it is left out.',
+    checkedOn: '2026-12-04',
+    amendedNote: T(
+      'Earlier limits: ₹ 5 lakh (GRs of 2002 and 2006), then ₹ 3 lakh (2015). The GR follows the Public Works Department GR of 29 July 2021, under which works below ₹ 10 lakh go through district committees and e-tender is required above ₹ 10 lakh.',
+      'आधीची मर्यादा: ₹ 5 लाख (2002 व 2006 चे शासन निर्णय), नंतर ₹ 3 लाख (2015). हा शासन निर्णय सार्वजनिक बांधकाम विभागाच्या 29 जुलै 2021 च्या शासन निर्णयाच्या धर्तीवर आहे. त्यानुसार ₹ 10 लाखांखालील कामे जिल्हा समित्यांमार्फत आणि ₹ 10 लाखांवरील कामे ई-निविदेने दिली जातात.',
+      'पहले की सीमा: ₹ 5 लाख (2002 और 2006 के शासन निर्णय), फिर ₹ 3 लाख (2015). यह शासन निर्णय लोक निर्माण विभाग के 29 जुलाई 2021 के शासन निर्णय की तर्ज पर है. उसके अनुसार ₹ 10 लाख से कम के काम जिला समितियों के जरिए और ₹ 10 लाख से ऊपर के काम ई-निविदा से दिए जाते हैं.',
+    ),
+  },
 ];

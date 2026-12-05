@@ -31,6 +31,10 @@ Started 2026-12-05 by researcher 2. Found an untracked colleague draft `shared/l
   - Plan site DAP GR list page 1+2: https://plan.maharashtra.gov.in/जिल्हा-वार्षिक-योजने-संध/ (rural pilgrimage base GR .../202508121059869795.pdf is a scan)
   - Rural pilgrimage scheme now "पुण्यश्लोक अहिल्यादेवी होळकर ग्रामीण तीर्थक्षेत्र विकास योजना" ('ब' वर्ग, head 2515, ₹ 800 crore 2025-26) per RDD release GRs 11-09-2025 (rdd file store 2025/09/2025091159254053.pdf); base guideline not found as text.
 
+  - unemployed_societies_works_10_lakh_2024 (grs/execution.ts): mahaswayam.gov.in/public/upload_excel/GR/120.pdf (date, code, limits; GR no. garbled -> left out)
+  - GeM: state GR संकीर्ण-2016/प्र.क्र.215/उद्योग-4 dt 24-08-2017 only seen cited (marathi.gov.in/GR/201801311332368533.pdf); own copy not found -> no entry
+  - SC/NB vasti rural: only ZP Kolhapur scheme page (limits by population, no GR no.) -> not added. Urban "Annabhau Sathe Dalit vasti" only news.
+
 ## Dead ends
 - plan site DAP GR PDFs (procedure, AA procedure, guiding principles) are scans: no text.
 - gr.maharashtra.gov.in search is postback + captcha: unusable. Use WebSearch -> cdnbbsr PDFs.
