@@ -360,7 +360,7 @@ function VoiceAddSheet({ kind, onClose }: { kind: VoiceKind; onClose: () => void
       const resource = d.kind === 'task' ? 'tasks' : 'events';
       notifyChanged(resource);
       const queued = !!r?._queued;
-      toast(queued ? V.savedPhone[L] : (resource === 'tasks' ? V.savedTask : V.savedEvent)[L]);
+      if (!queued) toast((resource === 'tasks' ? V.savedTask : V.savedEvent)[L]); // a waiting entry gets its own message from the offline feature
       setSaved({ resource, queued, summary: summaryOf({ ...d, assignee }, L, members) });
       setStep('saved');
     } catch (e) {

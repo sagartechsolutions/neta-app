@@ -38,6 +38,7 @@ export function registerVoice(app: Hono<{ Bindings: Env; Variables: Vars }>) {
   // A recorded clip (multipart field "audio", at most 60 seconds / 2 MB) written out as text. ?lang=mr|hi|en
   app.post('/o/:officeId/voice/transcribe', async (c) => {
     const lang = pickLang(c.req.query('lang'));
+    if (Number(c.req.header('content-length') ?? 0) > MAX_BYTES + 64 * 1024) throw new HttpError(413, 'Please keep it under one minute.', 'too_long');
     let form: FormData;
     try { form = await c.req.formData(); } catch { throw bad('Please send the recording as a file.'); }
     const file = form.get('audio');
