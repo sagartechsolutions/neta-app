@@ -110,11 +110,13 @@ export function registerExtra(app: Hono<{ Bindings: Env; Variables: Vars }>) {
     let kind = ['file', 'scan', 'photo', 'logo', 'signature', 'stamp'].includes(String(b.kind)) ? String(b.kind) : 'file';
     const cols = `(id, office_id, resource, record_id, file_key, file_name, mime, size, kind, caption, ocr_text, created_by, tag)`;
     const vals = [id, officeId, resource, recordId, key, str(b.file_name, 200), mime, stored?.size || Number(b.size) || null, kind, str(b.caption, 300), str(b.ocr_text, 50000), c.get('user').id, tag];
+    // A refused attachment does not keep its newly uploaded file (it is not used anywhere else: checked above).
+    const drop = async () => { if (c.env.DOCS) await c.env.DOCS.delete(key).catch(() => {}); };
     if (!tag) {
       await c.env.DB.prepare(`INSERT INTO attachments ${cols} VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).bind(...vals).run();
     } else {
       // A photo place holds a few photos only. The count is checked in the same statement as the insert, so two phones adding at once cannot pass it.
-      if (!/^image\/(jpeg|png|webp|gif|heic|heif|avif)$/.test(mime ?? '')) throw bad('Only photos can be added here.');
+      if (!/^image\/(jpeg|png|webp|gif|heic|heif|avif)$/.test(mime ?? '')) { await drop(); throw bad('Only photos can be added here.'); }
       kind = 'photo'; vals[8] = kind;
       const cap = TAG_MAX[tag] ?? 3;
       const limit = Math.min(cap, Number(b.max) > 0 ? Math.floor(Number(b.max)) : cap);
@@ -122,10 +124,10 @@ export function registerExtra(app: Hono<{ Bindings: Env; Variables: Vars }>) {
       const replace = str(b.replace, 64);
       if (replace) {
         // Refused: the file uploaded for it is not kept.
-        if (!allowed(rule.remove, c.get('office').role)) { if (c.env.DOCS) await c.env.DOCS.delete(key).catch(() => {}); guard(c, rule.remove); }
+        if (!allowed(rule.remove, c.get('office').role)) { await drop(); guard(c, rule.remove); }
         const old = await c.env.DB.prepare('SELECT id, file_key FROM attachments WHERE id = ? AND office_id = ? AND resource = ? AND record_id = ? AND tag = ?')
           .bind(replace, officeId, resource, recordId, tag).first<{ id: string; file_key: string }>();
-        if (!old) throw new HttpError(404, 'The photo to replace was not found. Please reload.');
+        if (!old) { await drop(); throw new HttpError(404, 'The photo to replace was not found. Please reload.'); }
         await c.env.DB.prepare('UPDATE attachments SET file_key = ?, file_name = ?, mime = ?, size = ?, created_by = ?, updated_at = datetime(\'now\') WHERE id = ? AND office_id = ?')
           .bind(key, vals[5], mime, vals[7], c.get('user').id, old.id, officeId).run();
         if (c.env.DOCS && old.file_key !== key && old.file_key.startsWith(officeId + '/')) await c.env.DOCS.delete(old.file_key).catch(() => {});
@@ -136,7 +138,7 @@ export function registerExtra(app: Hono<{ Bindings: Env; Variables: Vars }>) {
         WHERE (SELECT COUNT(*) FROM attachments WHERE office_id = ? AND resource = ? AND record_id = ? AND tag = ?) < ?`)
         .bind(...vals, officeId, resource, recordId, tag, limit).run();
       if (!r.meta.changes) {
-        if (c.env.DOCS) await c.env.DOCS.delete(key).catch(() => {});
+        await drop();
         throw new HttpError(409, `Only ${limit} photos fit here. Remove one to add another.`, 'photo_limit');
       }
     }
