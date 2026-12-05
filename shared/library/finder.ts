@@ -693,7 +693,8 @@ export function findSchemes(input: FinderInput, data: FinderData = {}): FinderRe
     const isNamed = named.has(fi);
     if (area && !f.area.includes(area) && !isNamed) return;
     const only = (f.community ?? []).filter((c) => c !== 'general');
-    if (only.length && comm && !only.includes(comm)) return;
+    // A locality fund is dropped when the person chose another kind of locality ("General" included)
+    if (only.length && (comm ? !only.includes(comm) : community === 'general')) return;
     const own = !!level && f.ownFundOf.includes(level);
     const matched = f.works.map((id) => WORK_TYPE[id]).filter((w): w is WorkType => !!w && rel.has(w.id));
     let score = 0;

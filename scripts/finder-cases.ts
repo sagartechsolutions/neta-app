@@ -830,7 +830,7 @@ function main() {
     const d = run('दलित वस्तीत रस्ता', { level: 'sarpanch' });
     ok('"दलित वस्ती" is read as SC', d.detected?.community === 'sc' && !!hit(d, 'fx_sc_vasti') && !hit(d, 'fx_tanda') && wids(d)[0] === 'internal_road');
     const g = run('दलित वस्तीत रस्ता', { level: 'sarpanch', community: 'general' });
-    ok('"General" chosen wins over the words', g.used?.community === 'general' && hit(g, 'fx_sc_vasti')?.onlyFor?.[0] === 'sc');
+    ok('"General" chosen wins over the words: locality funds are dropped', g.used?.community === 'general' && !hit(g, 'fx_sc_vasti') && g.detected?.community === 'sc' && wids(g)[0] === 'internal_road');
     const o = run('दलित वस्तीत रस्ता', { level: 'sarpanch', community: 'st' });
     ok('another locality chosen wins over the words', !hit(o, 'fx_sc_vasti') && !!hit(o, 'fx_thakkar_bappa'));
     for (const [text, comm, fund] of [
