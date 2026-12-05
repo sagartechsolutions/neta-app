@@ -18,3 +18,4 @@ Done:
 - galmukt_dharan_galyukt_shivar: checked (budget 2025-26, FPJ 19 Aug 2026, Navbharat 18 Jun 2026). Removed single-source machine/fuel payment and "before monsoon".
 - gramin_mulbhut_suvidha_2515: checked (RDD page, works list matches), kept.
 - dpc_women_child_3pc_anganwadi: checked (WCD GR 31 Jan 2022). "nursing mothers room" corrected to waiting room for mothers; "bore well" dropped.
+- mskvy_2: checked (Mahavitaran FAQ and features pages), kept; Hindi word for developer simplified.
