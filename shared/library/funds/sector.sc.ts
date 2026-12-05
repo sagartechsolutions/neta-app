@@ -17,15 +17,15 @@ export const SECTOR_SC: FundScheme[] = [
     community: ['sc'],
     works: ['sc_vasti_amenities', 'drinking_water', 'drainage', 'approach_road', 'internal_road', 'electric_supply', 'community_hall'],
     about: T(
-      'State scheme run through the Zilla Parishad for basic amenities in village localities of Scheduled Castes and Nav-Bauddhas. Works are taken in this order: water supply, drainage, approach road, internal roads, electricity supply, samaj mandir, then paver blocks and a Constitution hall (Samvidhan Sabhagruha).',
-      'ग्रामीण भागातील अनुसूचित जाती व नवबौद्ध वस्त्यांमध्ये मूलभूत सुविधा देण्यासाठी जिल्हा परिषदेमार्फत राबविली जाणारी राज्य योजना. कामांचा प्राधान्यक्रम: पाणीपुरवठा, मलनिःसारण, जोड रस्ते, अंतर्गत रस्ते, वीजपुरवठा, समाज मंदिर, त्यानंतर पेव्हर ब्लॉक व संविधान सभागृह.',
-      'ग्रामीण क्षेत्र की अनुसूचित जाति और नवबौद्ध बस्तियों में मूलभूत सुविधाओं के लिए जिला परिषद के माध्यम से चलने वाली राज्य योजना. कामों का क्रम: जलापूर्ति, मल निकासी, संपर्क सड़क, अंदरूनी सड़कें, बिजली आपूर्ति, समाज मंदिर, उसके बाद पेवर ब्लॉक और संविधान सभागृह.',
+      'State scheme run through the Zilla Parishad for basic amenities in village localities of Scheduled Castes and Nav-Bauddhas. Works are taken in this order: water supply, drainage, approach road, internal roads, electricity supply, samaj mandir, then a Constitution hall (Samvidhan Sabhagruha) and paver blocks.',
+      'ग्रामीण भागातील अनुसूचित जाती व नवबौद्ध वस्त्यांमध्ये मूलभूत सुविधा देण्यासाठी जिल्हा परिषदेमार्फत राबविली जाणारी राज्य योजना. कामांचा प्राधान्यक्रम: पाणीपुरवठा, मलनिःसारण, जोड रस्ते, अंतर्गत रस्ते, वीजपुरवठा, समाज मंदिर, त्यानंतर संविधान सभागृह व पेव्हर ब्लॉक.',
+      'ग्रामीण क्षेत्र की अनुसूचित जाति और नवबौद्ध बस्तियों में मूलभूत सुविधाओं के लिए जिला परिषद के माध्यम से चलने वाली राज्य योजना. कामों का क्रम: जलापूर्ति, मल निकासी, संपर्क सड़क, अंदरूनी सड़कें, बिजली आपूर्ति, समाज मंदिर, उसके बाद संविधान सभागृह और पेवर ब्लॉक.',
     ),
     ownFundOf: [],
     whoRecommends: T(
-      'The Gram Panchayat, by a resolution, for a locality that is in the Zilla Parishad list of declared localities and in its comprehensive plan. The proposal goes through the Block Development Officer.',
-      'जिल्हा परिषदेने घोषित केलेल्या व बृहत आराखड्यात असलेल्या वस्तीसाठी ग्रामपंचायत ठराव करून प्रस्ताव देते. प्रस्ताव गट विकास अधिकारी यांच्यामार्फत जातो.',
-      'जिला परिषद द्वारा घोषित और बृहत आराखड़े में शामिल बस्ती के लिए ग्राम पंचायत प्रस्ताव पारित कर भेजती है. प्रस्ताव खंड विकास अधिकारी के माध्यम से जाता है.',
+      'The Gram Panchayat, by a resolution, for a locality that is in the Zilla Parishad list of declared localities and in its comprehensive plan. The proposal goes through the Panchayat Samiti (Block Development Officer).',
+      'जिल्हा परिषदेने घोषित केलेल्या व बृहत आराखड्यात असलेल्या वस्तीसाठी ग्रामपंचायत ठराव करून प्रस्ताव देते. प्रस्ताव पंचायत समितीमार्फत (गट विकास अधिकारी) जातो.',
+      'जिला परिषद द्वारा घोषित और बृहत आराखड़े में शामिल बस्ती के लिए ग्राम पंचायत प्रस्ताव पारित कर भेजती है. प्रस्ताव पंचायत समिति (खंड विकास अधिकारी) के माध्यम से जाता है.',
     ),
     sanctionedBy: T(
       'Zilla Parishad. The proposal is sent to the District Social Welfare Officer of the Zilla Parishad.',
@@ -54,9 +54,9 @@ export const SECTOR_SC: FundScheme[] = [
         'काम का प्राक्कलन (अंदाजपत्रक) बनवाएँ. स्थल का नक्शा और फोटो जोड़ें.',
       ),
       T(
-        'Send the proposal through the Block Development Officer to the District Social Welfare Officer, Zilla Parishad.',
-        'प्रस्ताव गट विकास अधिकारी यांच्यामार्फत जिल्हा समाज कल्याण अधिकारी, जिल्हा परिषद यांच्याकडे पाठवा.',
-        'प्रस्ताव खंड विकास अधिकारी के माध्यम से जिला समाज कल्याण अधिकारी, जिला परिषद को भेजें.',
+        'Send the proposal to the Panchayat Samiti. It sends it with its recommendation to the District Social Welfare Officer, Zilla Parishad.',
+        'प्रस्ताव पंचायत समितीकडे पाठवा. पंचायत समिती तो शिफारशीसह जिल्हा समाज कल्याण अधिकारी, जिल्हा परिषद यांच्याकडे पाठवते.',
+        'प्रस्ताव पंचायत समिति को भेजें. पंचायत समिति उसे अपनी सिफारिश के साथ जिला समाज कल्याण अधिकारी, जिला परिषद को भेजती है.',
       ),
       T(
         'After administrative approval and release of the grant, complete the work and give the utilisation certificate.',
@@ -65,7 +65,7 @@ export const SECTOR_SC: FundScheme[] = [
       ),
     ],
     papers: [
-      T('Application in the prescribed form, with the demand of the residents of the locality', 'विहित नमुन्यातील अर्ज व वस्तीतील नागरिकांची मागणी', 'निर्धारित प्रारूप में आवेदन और बस्ती के नागरिकों की माँग'),
+      T('Application of the residents of the declared locality asking for the work', 'घोषित वस्तीतील नागरिकांचा कामाच्या मागणीचा अर्ज', 'घोषित बस्ती के नागरिकों का काम की माँग का आवेदन'),
       T('Gram Panchayat resolution', 'ग्रामपंचायत ठराव', 'ग्राम पंचायत का प्रस्ताव'),
       T('Estimate of the work', 'कामाचे अंदाजपत्रक', 'काम का प्राक्कलन'),
       T('Map and photographs of the site, and the site extract', 'कामाच्या जागेचा नकाशा, छायाचित्रे व जागेचा उतारा', 'कार्य स्थल का नक्शा, फोटो और जगह का उतारा'),
@@ -73,7 +73,7 @@ export const SECTOR_SC: FundScheme[] = [
       T('The five-year comprehensive plan of works for the locality', 'वस्तीचा पंचवार्षिक बृहत आराखडा', 'बस्ती का पंचवार्षिक बृहत आराखड़ा'),
     ],
     sourceUrl: 'https://socialwelfare.maharashtra.gov.in/scheme/%E0%A4%85%E0%A4%A8%E0%A5%81%E0%A4%B8%E0%A5%82%E0%A4%9A%E0%A4%BF%E0%A4%A4-%E0%A4%9C%E0%A4%BE%E0%A4%A4%E0%A5%80-%E0%A4%B5-%E0%A4%A8%E0%A4%B5%E0%A4%AC%E0%A5%8C%E0%A4%A7%E0%A5%8D%E0%A4%A6-%E0%A4%98-2/',
-    sourceNote: 'Commissionerate of Social Welfare scheme page (updated 27 June 2025), citing GR No. Sankirna-2021/Pra.Kra.79/Ajak dated 6 October 2021 and GR dated 5 December 2011. Proposal route seen on the Social Justice Department scheme page; papers seen on the Kolhapur Zilla Parishad Social Welfare scheme sheet (June 2025).',
+    sourceNote: 'Commissionerate of Social Welfare scheme page (updated 27 June 2025), citing GR No. Sankirna-2021/Pra.Kra.79/Ajak dated 6 October 2021 and GR dated 5 December 2011. Proposal route (Gram Panchayat, Panchayat Samiti, District Social Welfare Officer) and papers seen on the Kolhapur Zilla Parishad Social Welfare scheme sheet (June 2025).',
     checkedOn: '2026-12-04',
   },
   {
@@ -106,6 +106,11 @@ export const SECTOR_SC: FundScheme[] = [
       'राज्य शासन, सामाजिक न्याय व विशेष सहाय्य विभाग. जिल्ह्यात संपर्क: सहाय्यक आयुक्त, समाज कल्याण.',
       'राज्य शासन, सामाजिक न्याय और विशेष सहायता विभाग. जिले में संपर्क: सहायक आयुक्त, समाज कल्याण.',
     ),
+    limit: T(
+      'The department page says each work gets a grant between ₹ 1 crore and ₹ 15 crore. Small works below ₹ 1 crore do not fit this scheme.',
+      'विभागाच्या योजना पानानुसार प्रत्येक काम ₹ 1 कोटी ते ₹ 15 कोटी अनुदानाच्या मर्यादेत घेतले जाते. ₹ 1 कोटीपेक्षा लहान कामे या योजनेत बसत नाहीत.',
+      'विभाग के योजना पृष्ठ के अनुसार हर काम ₹ 1 करोड़ से ₹ 15 करोड़ अनुदान की सीमा में लिया जाता है. ₹ 1 करोड़ से छोटे काम इस योजना में नहीं आते.',
+    ),
     steps: [
       T(
         'Choose a work inside a Scheduled Caste or Nav-Bauddha locality and get its estimate and site papers ready through the local body or the works department.',
@@ -135,7 +140,7 @@ export const SECTOR_SC: FundScheme[] = [
       T('Resolution of the Gram Panchayat or urban local body', 'ग्रामपंचायत किंवा नागरी स्थानिक स्वराज्य संस्थेचा ठराव', 'ग्राम पंचायत या शहरी स्थानीय निकाय का प्रस्ताव'),
     ],
     sourceUrl: 'https://sjsa.maharashtra.gov.in/scheme/%E0%A4%AD%E0%A4%BE%E0%A4%B0%E0%A4%A4%E0%A4%B0%E0%A4%A4%E0%A5%8D%E0%A4%A8-%E0%A4%A1%E0%A5%89-%E0%A4%AC%E0%A4%BE%E0%A4%AC%E0%A4%BE%E0%A4%B8%E0%A4%BE%E0%A4%B9%E0%A5%87%E0%A4%AC-%E0%A4%86%E0%A4%82-2/',
-    sourceNote: 'Social Justice and Special Assistance Department scheme page (updated 13 April 2025), citing GR No. Davsu-2015/Pra.Kra.347/Ajak dated 9 March 2018 and later GRs of 2021. Same text on the Commissionerate of Social Welfare page.',
+    sourceNote: 'Social Justice and Special Assistance Department scheme page (updated 13 April 2025), citing GR No. Davsu-2015/Pra.Kra.347/Ajak dated 9 March 2018 and later GRs of 2021 (corrigendum 28 July 2021, GRs 30 September and 8 October 2021). The ₹ 1 crore to ₹ 15 crore per-work limit is shown under the nature of benefit on the same page.',
     checkedOn: '2026-12-04',
   },
 ];

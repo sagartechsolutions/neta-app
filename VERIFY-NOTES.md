@@ -1,3 +1,8 @@
 # Verify notes (checker)
 
 Entries checked so far:
+- sc_vasti_vikas: done (works order, route via Panchayat Samiti, papers wording)
+- ambedkar_samajik_vikas: done (added per-work limit 1 to 15 crore from dept page)
+- thakkar_bappa_adivasi_vasti: done (approval route softened, not on source)
+- vasantrao_naik_tanda_vasti: done (kept)
+- sant_sevalal_tanda_samruddhi: done (about and route reworded to match GR, notFor added)

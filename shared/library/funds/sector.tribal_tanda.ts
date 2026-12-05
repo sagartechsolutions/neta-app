@@ -23,14 +23,14 @@ export const SECTOR_TRIBAL_TANDA: FundScheme[] = [
     ),
     ownFundOf: [],
     whoRecommends: T(
-      'The Gram Panchayat proposes the work. The Project Office of the Integrated Tribal Development Project prepares the plan.',
-      'ग्रामपंचायत कामाचा प्रस्ताव देते. एकात्मिक आदिवासी विकास प्रकल्प कार्यालय आराखडा तयार करते.',
-      'ग्राम पंचायत काम का प्रस्ताव देती है. एकात्मिक आदिवासी विकास प्रकल्प कार्यालय आराखड़ा तैयार करता है.',
+      'The Gram Panchayat asks for the work by a resolution. The scheme is handled by the Integrated Tribal Development Project office of the area.',
+      'ग्रामपंचायत ठराव करून कामाची मागणी करते. योजनेचे काम क्षेत्रातील एकात्मिक आदिवासी विकास प्रकल्प कार्यालयामार्फत चालते.',
+      'ग्राम पंचायत प्रस्ताव पारित कर काम की माँग करती है. योजना का काम क्षेत्र के एकात्मिक आदिवासी विकास प्रकल्प कार्यालय के माध्यम से चलता है.',
     ),
     sanctionedBy: T(
-      'Tribal Development Department, through the Project Officer, Integrated Tribal Development Project. Estimates go for administrative approval as per the plan made by the Project Office.',
-      'आदिवासी विकास विभाग, प्रकल्प अधिकारी, एकात्मिक आदिवासी विकास प्रकल्प यांच्यामार्फत. प्रकल्प कार्यालयाने केलेल्या आराखड्यानुसार अंदाजपत्रके प्रशासकीय मान्यतेसाठी सादर होतात.',
-      'आदिवासी विकास विभाग, प्रकल्प अधिकारी, एकात्मिक आदिवासी विकास प्रकल्प के माध्यम से. प्रकल्प कार्यालय के आराखड़े के अनुसार प्राक्कलन प्रशासकीय मान्यता के लिए भेजे जाते हैं.',
+      'Tribal Development Department, as per its GR dated 3 February 2023. Ask the Project Officer, Integrated Tribal Development Project, which office gives administrative approval in your district.',
+      'आदिवासी विकास विभाग, शासन निर्णय दि. 3 फेब्रुवारी 2023 नुसार. आपल्या जिल्ह्यात प्रशासकीय मान्यता कोण देते, हे प्रकल्प अधिकारी, एकात्मिक आदिवासी विकास प्रकल्प यांच्याकडे विचारा.',
+      'आदिवासी विकास विभाग, शासन निर्णय दि. 3 फरवरी 2023 के अनुसार. आपके जिले में प्रशासकीय मान्यता कौन देता है, यह प्रकल्प अधिकारी, एकात्मिक आदिवासी विकास प्रकल्प से पूछें.',
     ),
     limit: T(
       'The money limit for a village, pada or locality is fixed by its tribal population (GR dated 3 February 2023). One or more works can be taken within that limit over 5 years. Ask the Project Office for the current slab.',
@@ -49,14 +49,14 @@ export const SECTOR_TRIBAL_TANDA: FundScheme[] = [
         'काम का प्राक्कलन बनवाएँ. गाँव, पाड़ा या बस्ती की आदिवासी जनसंख्या दर्ज करें.',
       ),
       T(
-        'Send the proposal to the Project Officer, Integrated Tribal Development Project of your area, usually through the Block Development Officer.',
-        'प्रस्ताव आपल्या क्षेत्राच्या प्रकल्प अधिकारी, एकात्मिक आदिवासी विकास प्रकल्प यांच्याकडे पाठवा. तो सहसा गट विकास अधिकारी यांच्यामार्फत जातो.',
-        'प्रस्ताव अपने क्षेत्र के प्रकल्प अधिकारी, एकात्मिक आदिवासी विकास प्रकल्प को भेजें. यह प्रायः खंड विकास अधिकारी के माध्यम से जाता है.',
+        'Give the proposal to the Project Officer, Integrated Tribal Development Project of your area. Ask how much of the money limit for that locality is still unused.',
+        'प्रस्ताव आपल्या क्षेत्राच्या प्रकल्प अधिकारी, एकात्मिक आदिवासी विकास प्रकल्प यांच्याकडे द्या. त्या वस्तीच्या आर्थिक मर्यादेपैकी किती रक्कम शिल्लक आहे, हे विचारा.',
+        'प्रस्ताव अपने क्षेत्र के प्रकल्प अधिकारी, एकात्मिक आदिवासी विकास प्रकल्प को दें. उस बस्ती की आर्थिक सीमा में से कितनी राशि शेष है, यह पूछें.',
       ),
       T(
-        'The Project Office includes the work in its plan and the estimate goes for administrative approval. After approval the implementing agency carries out the work.',
-        'प्रकल्प कार्यालय काम आराखड्यात घेते व अंदाजपत्रक प्रशासकीय मान्यतेसाठी सादर होते. मान्यतेनंतर अंमलबजावणी यंत्रणा काम करते.',
-        'प्रकल्प कार्यालय काम को आराखड़े में लेता है और प्राक्कलन प्रशासकीय मान्यता के लिए जाता है. मान्यता के बाद कार्यान्वयन एजेंसी काम करती है.',
+        'Follow up for administrative approval. After approval the implementing agency carries out the work.',
+        'प्रशासकीय मान्यतेसाठी पाठपुरावा करा. मान्यतेनंतर अंमलबजावणी यंत्रणा काम करते.',
+        'प्रशासकीय मान्यता के लिए संपर्क बनाए रखें. मान्यता के बाद कार्यान्वयन एजेंसी काम करती है.',
       ),
     ],
     papers: [
@@ -67,7 +67,7 @@ export const SECTOR_TRIBAL_TANDA: FundScheme[] = [
       T('Details of works taken earlier in the same locality under this scheme', 'या योजनेतून त्याच वस्तीत यापूर्वी घेतलेल्या कामांचा तपशील', 'इस योजना से उसी बस्ती में पहले लिए गए कामों का विवरण'),
     ],
     sourceUrl: 'https://chanda.nic.in/en/other-departments',
-    sourceNote: 'Chandrapur district official site, Integrated Tribal Development Project section (works list, 5-year rule, Tribal Development Department GR dated 3 February 2023). Proposal route cross-checked on the Palghar Zilla Parishad scheme page. The population slabs were not on either page, so they are not given.',
+    sourceNote: 'Chandrapur district official site, Integrated Tribal Development Project section (works list, preference to localities without amenities, 5-year rule, Tribal Development Department GR dated 3 February 2023). The population slabs and the approval route were not on the page, so they are not given.',
     checkedOn: '2026-12-04',
   },
   {
@@ -157,15 +157,20 @@ export const SECTOR_TRIBAL_TANDA: FundScheme[] = [
     community: ['vjnt'],
     works: ['tanda_amenities'],
     about: T(
-      'Scheme of the Rural Development Department for basic amenities in Banjara / Labhana tandas. The Government approves works tanda by tanda through district orders and releases the money to the Zilla Parishad in two parts (70 percent, then 30 percent).',
-      'बंजारा / लभाणा तांड्यांमध्ये मूलभूत सुविधा देण्यासाठी ग्राम विकास विभागाची योजना. शासन जिल्हानिहाय आदेशाने तांडानिहाय कामे मंजूर करते व निधी जिल्हा परिषदेला दोन टप्प्यांत (70 टक्के, नंतर 30 टक्के) देते.',
-      'बंजारा / लभाणा तांडों में मूलभूत सुविधाओं के लिए ग्राम विकास विभाग की योजना. शासन जिलेवार आदेश से तांडावार काम मंजूर करता है और निधि जिला परिषद को दो हिस्सों में (70 प्रतिशत, फिर 30 प्रतिशत) देता है.',
+      'Scheme of the Rural Development Department for basic amenities in Banjara / Labhana tandas. The Government sanctions works for listed tandas by Government order (an order of 9 October 2024 covered 1,348 tandas). It releases the money to the Zilla Parishad in two parts: 70 percent first, then 30 percent after the utilisation certificate.',
+      'बंजारा / लभाणा तांड्यांमध्ये मूलभूत सुविधा देण्यासाठी ग्राम विकास विभागाची योजना. शासन आदेशाद्वारे यादीतील तांड्यांची कामे मंजूर करते (दि. 9 ऑक्टोबर 2024 च्या आदेशात 1,348 तांडे होते). निधी जिल्हा परिषदेला दोन टप्प्यांत मिळतो: आधी 70 टक्के, उपयोगिता प्रमाणपत्रानंतर उर्वरित 30 टक्के.',
+      'बंजारा / लभाणा तांडों में मूलभूत सुविधाओं के लिए ग्राम विकास विभाग की योजना. शासन आदेश द्वारा सूची के तांडों के काम मंजूर करता है (दि. 9 अक्टूबर 2024 के आदेश में 1,348 तांडे थे). निधि जिला परिषद को दो हिस्सों में मिलती है: पहले 70 प्रतिशत, उपयोगिता प्रमाणपत्र के बाद शेष 30 प्रतिशत.',
+    ),
+    notFor: T(
+      'The money is only for the sanctioned work. It cannot go to a work already funded from another scheme.',
+      'निधी फक्त मंजूर कामावरच खर्च करायचा. दुसऱ्या योजनेतून निधी मिळालेल्या कामावर तो खर्च करता येत नाही.',
+      'निधि केवल मंजूर काम पर ही खर्च होगी. दूसरी योजना से निधि पाए काम पर इसे खर्च नहीं किया जा सकता.',
     ),
     ownFundOf: [],
     whoRecommends: T(
-      'The Zilla Parishad sends the list of tandas and works with its demand to the Rural Development Department.',
-      'जिल्हा परिषद तांडे व कामांची यादी मागणीसह ग्राम विकास विभागाकडे पाठवते.',
-      'जिला परिषद तांडों और कामों की सूची माँग के साथ ग्राम विकास विभाग को भेजती है.',
+      'The Zilla Parishad sends its demand for the sanctioned tandas to the Rural Development Department.',
+      'जिल्हा परिषद मंजूर तांड्यांसाठी निधीची मागणी ग्राम विकास विभागाकडे पाठवते.',
+      'जिला परिषद मंजूर तांडों के लिए निधि की माँग ग्राम विकास विभाग को भेजती है.',
     ),
     sanctionedBy: T(
       'State Government, Rural Development Department, by Government order. The Chief Executive Officer of the Zilla Parishad is the controlling officer for the funds.',
@@ -179,9 +184,9 @@ export const SECTOR_TRIBAL_TANDA: FundScheme[] = [
         'आपका तांडा योजना की मंजूर सूची में है या नहीं, यह जिला परिषद के पंचायत विभाग से पूछें.',
       ),
       T(
-        'If it is not, give the Gram Panchayat resolution and the list of basic works needed in the tanda to the Zilla Parishad for the next proposal to the Government.',
-        'नसल्यास, शासनाकडे जाणाऱ्या पुढील प्रस्तावासाठी ग्रामपंचायतीचा ठराव व तांड्यात आवश्यक मूलभूत कामांची यादी जिल्हा परिषदेकडे द्या.',
-        'यदि नहीं है, तो शासन को जाने वाले अगले प्रस्ताव के लिए ग्राम पंचायत का प्रस्ताव और तांडा में ज़रूरी मूलभूत कामों की सूची जिला परिषद को दें.',
+        'If it is not, give the Gram Panchayat resolution and the list of basic works needed in the tanda to the Zilla Parishad, and ask whether new tandas are being taken up.',
+        'नसल्यास, ग्रामपंचायतीचा ठराव व तांड्यात आवश्यक मूलभूत कामांची यादी जिल्हा परिषदेकडे द्या आणि नवीन तांडे घेतले जात आहेत का, हे विचारा.',
+        'यदि नहीं है, तो ग्राम पंचायत का प्रस्ताव और तांडा में ज़रूरी मूलभूत कामों की सूची जिला परिषद को दें और पूछें कि नए तांडे लिए जा रहे हैं या नहीं.',
       ),
       T(
         'After the Government order approving the works, the Zilla Parishad gets the first 70 percent, carries out the works and then asks for the remaining 30 percent.',
@@ -195,7 +200,7 @@ export const SECTOR_TRIBAL_TANDA: FundScheme[] = [
       T('Proof of ownership of the site', 'जागेच्या मालकीचा पुरावा', 'जगह के स्वामित्व का प्रमाण'),
     ],
     sourceUrl: 'https://cdnbbsr.s3waas.gov.in/s38a7c30f86cf0485f10ab51b351d9e6ba/uploads/2026/01/202601111214401581.pdf',
-    sourceNote: 'Rural Development Department GR No. Purak-2024/Pra.Kra.16/Astha-5 dated 5 January 2026 (fund release under head 2515 2753), which cites the scheme GR No. Tansuyo-2019/Pra.Kra.67/Astha-5 dated 23 February 2024. The scheme GR itself could not be opened, so the list of works and the per-tanda limit are not given here.',
+    sourceNote: 'Rural Development Department GR No. Purak-2024/Pra.Kra.16/Astha-5 dated 5 January 2026 (fund release under head 2515 2753), which cites GR No. Tansuyo-2019/Pra.Kra.67/Astha-5 dated 23 February 2024 and the sanction order of 9 October 2024 (1,348 tandas). The scheme GR itself could not be opened, so the list of works and the per-tanda limit are not given here.',
     checkedOn: '2026-12-04',
   },
 ];
