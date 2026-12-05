@@ -17,9 +17,9 @@ export const URBAN_STATE: FundScheme[] = [
       'राज्य की सभी महानगरपालिकाओं, नगर परिषदों और नगर पंचायतों में बुनियादी ढांचे के लिए 2010 से चल रहा अभियान. अब 22 फरवरी 2024 के शासन निर्णय के अनुसार चलता है. जलापूर्ति, सीवरेज, वर्षा जल निकासी नाली, रेलवे ओवरब्रिज, तथा राष्ट्रीय राजमार्ग और प्रमुख हवाई अड्डे / रेलवे स्टेशन तक जाने वाली मुख्य सड़कों के लिए भूमि अधिग्रहण के काम होते हैं. ड वर्ग महानगरपालिका, नगर परिषद और नगर पंचायत में नागरी परिवहन, सौर ऊर्जा और सामाजिक सुविधाओं के काम भी हो सकते हैं. इसके अलावा जिला स्तर नगरोत्थान से भी निधि मिलती है; उसके लिए जिलाधिकारी कार्यालय से पूछें.',
     ),
     notFor: T(
-      'In AMRUT 2.0 cities, new water supply and sewerage projects should as far as possible not be sanctioned under Nagarotthan; they go to AMRUT 2.0 (state AMRUT 2.0 GR, 14 July 2022).',
-      'अमृत 2.0 अभियानातील शहरांसाठी नगरोत्थानमधून शक्यतो नवीन पाणीपुरवठा व मलनिस्सारण प्रकल्प मंजूर करू नयेत. असे प्रकल्प अमृत 2.0 मध्ये घ्यावेत (अमृत 2.0 बाबत शासन निर्णय, 14 जुलै 2022).',
-      'अमृत 2.0 वाले शहरों में नगरोत्थान से यथासंभव नए जलापूर्ति और सीवरेज प्रकल्प मंजूर नहीं किए जाते. ऐसे प्रकल्प अमृत 2.0 में लिए जाते हैं (अमृत 2.0 शासन निर्णय, 14 जुलाई 2022).',
+      'While AMRUT 2.0 runs, new water supply and sewerage projects should as far as possible not be sanctioned under Nagarotthan; they go to AMRUT 2.0 (state AMRUT 2.0 GR, 14 July 2022).',
+      'अमृत 2.0 अभियान राबविले जात असताना नगरोत्थानमधून शक्यतो नवीन पाणीपुरवठा व मलनिस्सारण प्रकल्प मंजूर करू नयेत. असे प्रकल्प अमृत 2.0 मध्ये घ्यावेत (अमृत 2.0 बाबत शासन निर्णय, 14 जुलै 2022).',
+      'अमृत 2.0 चलने तक नगरोत्थान से यथासंभव नए जलापूर्ति और सीवरेज प्रकल्प मंजूर नहीं किए जाते. ऐसे प्रकल्प अमृत 2.0 में लिए जाते हैं (अमृत 2.0 शासन निर्णय, 14 जुलाई 2022).',
     ),
     ownFundOf: [],
     whoRecommends: T(
@@ -119,8 +119,8 @@ export const URBAN_STATE: FundScheme[] = [
     kind: 'state_scheme', scope: 'maharashtra', department: UDD, area: ['urban'],
     works: ['fire_disaster'],
     about: T(
-      'State scheme (UDD GR of 31 August 2009) to strengthen fire services in towns: building fire stations and buying fire engines. Covers D class municipal corporations, municipal councils and nagar panchayats; new bodies were added in 2016. Cost limits were last revised on 12 March 2021.',
-      'शहरांतील अग्निशमन सेवा बळकट करण्यासाठी राज्य शासनाची योजना (नगर विकास विभाग शासन निर्णय, 31 ऑगस्ट 2009): अग्निशमन केंद्र बांधणी व अग्निशमन वाहन खरेदी. ड वर्ग महानगरपालिका, नगरपरिषदा व नगरपंचायतींना लागू; नवीन संस्थांचा समावेश 2016 मध्ये. खर्चमर्यादा 12 मार्च 2021 रोजी सुधारित.',
+      'State scheme (UDD GR of 31 August 2009) to strengthen fire services in towns: building fire stations and buying fire engines. Covers D class municipal corporations, municipal councils and nagar panchayats; new bodies were added in 2016. Cost limits were revised on 12 March 2021.',
+      'शहरांतील अग्निशमन सेवा बळकट करण्यासाठी राज्य शासनाची योजना (नगर विकास विभाग शासन निर्णय, 31 ऑगस्ट 2009): अग्निशमन केंद्र बांधणी व अग्निशमन वाहन खरेदी. ड वर्ग महानगरपालिका, नगरपरिषदा व नगरपंचायतींना लागू. 2016 मध्ये नव्याने स्थापन झालेल्या संस्थांचाही समावेश केला. खर्चमर्यादा 12 मार्च 2021 रोजी सुधारित केली.',
       'शहरों में अग्निशमन सेवा मजबूत करने की राज्य योजना (नगर विकास विभाग शासन निर्णय, 31 अगस्त 2009): अग्निशमन केंद्र निर्माण और अग्निशमन वाहन खरीद. ड वर्ग महानगरपालिका, नगर परिषद और नगर पंचायत पर लागू; नए निकाय 2016 में जोड़े गए. खर्च सीमा 12 मार्च 2021 को संशोधित.',
     ),
     notFor: T(
@@ -172,7 +172,7 @@ export const URBAN_STATE: FundScheme[] = [
     about: T(
       'Every corporation, council and nagar panchayat must spend at least 5% of its net revenue (after committed expenses) on women and child welfare, from the list in the UDD GR of 29 March 2022. Works include toilets for women and girls, a gym for women and children, study rooms, hostels and night shelters for women, creches and urban anganwadi buildings.',
       'प्रत्येक महानगरपालिका, नगरपरिषद व नगरपंचायतीने बांधील खर्च वजा जाता उरलेल्या निव्वळ महसुलाच्या किमान 5% रक्कम महिला व बालकल्याणासाठी खर्च करावी (नगर विकास विभाग शासन निर्णय, 29 मार्च 2022 मधील यादीतील योजना). कामांमध्ये महिला व मुलींसाठी स्वच्छतागृहे, महिला व बालकांसाठी व्यायामशाळा, अभ्यासिका, महिलांसाठी वसतिगृह व रात्र निवारा, पाळणाघर व नागरी अंगणवाडी इमारत यांचा समावेश.',
-      'हर महानगरपालिका, नगर परिषद और नगर पंचायत को बंधे खर्च घटाकर बचे शुद्ध राजस्व का कम से कम 5% महिला और बाल कल्याण पर खर्च करना होता है (नगर विकास विभाग शासन निर्णय, 29 मार्च 2022 की सूची). कामों में महिलाओं व लड़कियों के लिए शौचालय, महिला व बच्चों के लिए व्यायामशाला, अध्ययन कक्ष, महिलाओं के लिए छात्रावास व रात्रि आश्रय, पालना घर और शहरी आंगनवाड़ी भवन शामिल हैं.',
+      'हर महानगरपालिका, नगर परिषद और नगर पंचायत को प्रतिबद्ध खर्च घटाकर बचे शुद्ध राजस्व का कम से कम 5% महिला और बाल कल्याण पर खर्च करना होता है (नगर विकास विभाग शासन निर्णय, 29 मार्च 2022 की सूची). कामों में महिलाओं व लड़कियों के लिए शौचालय, महिला व बच्चों के लिए व्यायामशाला, अध्ययन कक्ष, महिलाओं के लिए छात्रावास व रात्रि आश्रय, पालना घर और शहरी आंगनवाड़ी भवन शामिल हैं.',
     ),
     notFor: T(
       'Not for schemes meant for men. Nothing can be sanctioned without the recommendation of the Women and Child Welfare Committee.',
