@@ -46,7 +46,7 @@ export const URBAN_STATE: FundScheme[] = [
       T('Resolution of the general body of the local body', 'स्थानिक संस्थेच्या सर्वसाधारण सभेचा ठराव', 'स्थानीय निकाय की आम सभा का प्रस्ताव'),
       T('Detailed project report, estimate and plans with technical sanction', 'तांत्रिक मान्यतेसह सविस्तर प्रकल्प अहवाल, अंदाजपत्रक व नकाशे', 'तकनीकी मंजूरी सहित विस्तृत परियोजना रिपोर्ट, अनुमान और नक्शे'),
       T('Proof that the land is with the body or available for the project', 'जागा स्थानिक संस्थेच्या ताब्यात / उपलब्ध असल्याचा पुरावा', 'जमीन निकाय के कब्जे में / उपलब्ध होने का प्रमाण'),
-      T('Undertaking to bear the body\'s own share and later upkeep', 'स्वहिस्सा व पुढील देखभाल खर्च उचलण्याचे हमीपत्र', 'अपना हिस्सा और आगे का रखरखाव खर्च उठाने का वचनपत्र'),
+      T('Undertaking to bear any own share and later upkeep', 'स्वहिस्सा (लागू असल्यास) व पुढील देखभाल खर्च उचलण्याचे हमीपत्र', 'अपना हिस्सा (यदि लागू हो) और आगे का रखरखाव खर्च उठाने का वचनपत्र'),
     ],
     sourceUrl: 'https://urban.maharashtra.gov.in/scheme/%e0%a4%a8%e0%a4%97%e0%a4%b0%e0%a5%8b%e0%a4%a4%e0%a5%8d%e0%a4%a5%e0%a4%be%e0%a4%a8-%e0%a4%ae%e0%a4%b9%e0%a4%be%e0%a4%ad%e0%a4%bf%e0%a4%af%e0%a4%be%e0%a4%a8/',
     sourceNote: 'Urban Development Department scheme page "नगरोत्थान महाभियान" (cites GR of 22 February 2024); full name and AMRUT rule from UDD GR on AMRUT 2.0 dated 14 July 2022 (copy on mbmc.gov.in); district-level part named in Pudhari (18 Sep 2026) and Dhyeya News (6 Mar 2025) reports',
