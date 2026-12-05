@@ -37,7 +37,10 @@ const TX = {
 
 // ---------- What kind of file ----------
 // The stored key is "office/id/name.pdf", sent as one encoded path part: the name is its last piece.
-const nameOf = (v: ViewItem) => v.name || decodeURIComponent(new URL(v.url, location.href).pathname.split('/').pop() || '').split('/').pop() || 'file';
+const nameOf = (v: ViewItem) => {
+  if (v.name) return v.name;
+  try { return decodeURIComponent(new URL(v.url, location.href).pathname.split('/').pop() || '').split('/').pop() || 'file'; } catch { return 'file'; }
+};
 function kindOf(v: ViewItem): 'image' | 'pdf' | 'other' {
   const m = (v.mime || '').toLowerCase();
   if (/^image\/(jpeg|png|webp|gif|avif)$/.test(m)) return 'image';
