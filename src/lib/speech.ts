@@ -313,6 +313,7 @@ export const speakingNow = () => speakingKey;
 /** Read text aloud. Stops anything already being read. `key` names who asked (to show a stop button there). */
 export function speak(text: string, lang: Lang, opts: { key?: string; rate?: number; onEnd?: () => void } = {}): void {
   const s = synth();
+  const busy = !!s && (s.speaking || s.pending);
   stopSpeaking();
   const pick = pickVoice(lang);
   const pieces = speechPieces(text);
@@ -330,9 +331,14 @@ export function speak(text: string, lang: Lang, opts: { key?: string; rate?: num
     return u;
   });
   setSpeaking(opts.key ?? 'any');
-  // Chrome sometimes stays paused after an earlier cancel.
-  try { s.resume(); } catch { /* nothing to resume */ }
-  for (const u of held) s.speak(u);
+  const go = () => {
+    if (token !== seq) return;
+    // Chrome sometimes stays paused after an earlier cancel.
+    try { s.resume(); } catch { /* nothing to resume */ }
+    for (const u of held) s.speak(u);
+  };
+  // Some phones drop what is spoken right after a cancel: give the cancel a moment.
+  if (busy) window.setTimeout(go, 80); else go();
 }
 export function stopSpeaking(): void {
   seq++;
