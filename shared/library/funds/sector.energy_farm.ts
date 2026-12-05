@@ -18,16 +18,16 @@ export const SECTOR_ENERGY_FARM: FundScheme[] = [
       'नवीन और नवीकरणीय ऊर्जा मंत्रालय, भारत सरकार. जिला स्तरीय समिति और राज्य की नोडल संस्था के माध्यम से',
     ),
     area: ['rural'],
-    works: ['solar_project', 'street_light'],
+    works: ['solar_project'],
     about: T(
-      'One village in each district gets ₹ 1 crore of central help to become a solar village. Revenue villages with more than 5,000 people take part in a competition. The village that installs the most solar and other renewable power in 6 months after it is listed by the District Level Committee wins. The money is used for public solar works in that village as per a project report, such as rooftop solar on public buildings and solar public lighting.',
-      'प्रत्येक जिल्ह्यातील एका गावाला सौर गाव बनविण्यासाठी ₹ 1 कोटी केंद्रीय अर्थसहाय्य मिळते. 5,000 पेक्षा जास्त लोकसंख्येची महसुली गावे स्पर्धेत भाग घेतात. जिल्हास्तरीय समितीने यादीत घेतल्यापासून 6 महिन्यांत सर्वाधिक सौर व इतर अपारंपरिक ऊर्जा क्षमता उभारणारे गाव निवडले जाते. हा निधी त्या गावातील सार्वजनिक सौर कामांवर प्रकल्प अहवालानुसार खर्च होतो, उदा. सार्वजनिक इमारतींवर छतावरील सौर संच, सौर सार्वजनिक दिवे.',
-      'हर जिले के एक गाँव को सौर गाँव बनाने के लिए ₹ 1 करोड़ की केंद्रीय सहायता मिलती है. 5,000 से अधिक आबादी वाले राजस्व गाँव प्रतियोगिता में भाग लेते हैं. जिला स्तरीय समिति द्वारा सूची में लेने के 6 महीने में सबसे अधिक सौर और अन्य नवीकरणीय ऊर्जा क्षमता लगाने वाला गाँव चुना जाता है. यह राशि उस गाँव के सार्वजनिक सौर कामों पर परियोजना रिपोर्ट के अनुसार खर्च होती है, जैसे सार्वजनिक भवनों पर छत पर सौर संयंत्र, सौर सार्वजनिक रोशनी.',
+      'One village in each district gets ₹ 1 crore of central help to become a solar village. Revenue villages with more than 5,000 people take part in a competition. The village that installs the most solar and other renewable power in about 6 months after it is listed by the District Level Committee wins. The money goes to solar works in that village under the watch of the District Level Committee.',
+      'प्रत्येक जिल्ह्यातील एका गावाला सौर गाव बनविण्यासाठी ₹ 1 कोटी केंद्रीय अर्थसहाय्य मिळते. 5,000 पेक्षा जास्त लोकसंख्येची महसुली गावे स्पर्धेत भाग घेतात. जिल्हास्तरीय समितीने यादीत घेतल्यापासून सुमारे 6 महिन्यांत सर्वाधिक सौर व इतर अपारंपरिक ऊर्जा क्षमता उभारणारे गाव निवडले जाते. हा निधी जिल्हास्तरीय समितीच्या देखरेखीखाली त्या गावातील सौर कामांवर खर्च होतो.',
+      'हर जिले के एक गाँव को सौर गाँव बनाने के लिए ₹ 1 करोड़ की केंद्रीय सहायता मिलती है. 5,000 से अधिक आबादी वाले राजस्व गाँव प्रतियोगिता में भाग लेते हैं. जिला स्तरीय समिति द्वारा सूची में लेने के लगभग 6 महीने में सबसे अधिक सौर और अन्य नवीकरणीय ऊर्जा क्षमता लगाने वाला गाँव चुना जाता है. यह राशि जिला स्तरीय समिति की देखरेख में उस गाँव के सौर कामों पर खर्च होती है.',
     ),
     notFor: T(
-      'Only one village per district gets the ₹ 1 crore. Villages with 5,000 people or less are not eligible, unless the District Level Committee nominates them because the district has fewer than ten such villages.',
-      'एका जिल्ह्यात एकाच गावाला ₹ 1 कोटी मिळतात. 5,000 किंवा त्यापेक्षा कमी लोकसंख्येची गावे पात्र नाहीत. मात्र जिल्ह्यात अशी दहापेक्षा कमी गावे असल्यास जिल्हास्तरीय समिती सर्वाधिक लोकसंख्येची गावे नामनिर्देशित करू शकते.',
-      'एक जिले में एक ही गाँव को ₹ 1 करोड़ मिलते हैं. 5,000 या उससे कम आबादी वाले गाँव पात्र नहीं हैं. पर जिले में ऐसे दस से कम गाँव हों तो जिला स्तरीय समिति सबसे अधिक आबादी वाले गाँव नामित कर सकती है.',
+      'Only one village per district gets the ₹ 1 crore. The competition is meant for revenue villages with more than 5,000 people.',
+      'एका जिल्ह्यात एकाच गावाला ₹ 1 कोटी मिळतात. ही स्पर्धा 5,000 पेक्षा जास्त लोकसंख्येच्या महसुली गावांसाठी आहे.',
+      'एक जिले में एक ही गाँव को ₹ 1 करोड़ मिलते हैं. यह प्रतियोगिता 5,000 से अधिक आबादी वाले राजस्व गाँवों के लिए है.',
     ),
     ownFundOf: [],
     whoRecommends: T(
@@ -36,7 +36,7 @@ export const SECTOR_ENERGY_FARM: FundScheme[] = [
       'जिला स्तरीय समिति प्रतियोगिता के गाँवों की सूची तय करती है. सरपंच और ग्राम पंचायत 6 महीने में लोगों को छत पर सौर संयंत्र और अन्य सौर काम लगाने के लिए प्रेरित करते हैं.',
     ),
     sanctionedBy: T(
-      'The District Level Committee declares the winning village and oversees the work. The State nodal agency carries it out with central funds from the Ministry of New and Renewable Energy.',
+      'The District Level Committee declares the winning village and oversees the work. The State renewable energy development agency carries it out with central funds from the Ministry of New and Renewable Energy.',
       'जिल्हास्तरीय समिती विजेते गाव जाहीर करते व कामावर देखरेख ठेवते. राज्याची नोडल संस्था केंद्र शासनाच्या निधीतून काम राबवते.',
       'जिला स्तरीय समिति विजेता गाँव घोषित करती है और काम की देखरेख करती है. राज्य की नोडल संस्था केंद्र सरकार की निधि से काम कराती है.',
     ),
@@ -62,9 +62,9 @@ export const SECTOR_ENERGY_FARM: FundScheme[] = [
         '6 महीने में गाँव में अधिक से अधिक सौर संयंत्र लगवाएँ (घर, खेत, सार्वजनिक भवन).',
       ),
       T(
-        'If the village wins, help the agency prepare the project report of public solar works. The District Level Committee approves and monitors it.',
-        'गाव विजेते ठरल्यास सार्वजनिक सौर कामांचा प्रकल्प अहवाल तयार करण्यास संस्थेला मदत करा. जिल्हास्तरीय समिती त्याला मान्यता देऊन देखरेख करते.',
-        'गाँव विजेता बने तो सार्वजनिक सौर कामों की परियोजना रिपोर्ट बनाने में संस्था की मदद करें. जिला स्तरीय समिति उसे मंजूर कर निगरानी करती है.',
+        'If the village wins, work with the State renewable energy development agency on the solar works. The District Level Committee oversees them.',
+        'गाव विजेते ठरल्यास सौर कामांसाठी राज्याच्या अपारंपरिक ऊर्जा विकास संस्थेशी समन्वय ठेवा. जिल्हास्तरीय समिती कामांवर देखरेख ठेवते.',
+        'गाँव विजेता बने तो सौर कामों के लिए राज्य की नवीकरणीय ऊर्जा विकास एजेंसी से तालमेल रखें. जिला स्तरीय समिति कामों की देखरेख करती है.',
       ),
     ],
     papers: [
@@ -73,7 +73,7 @@ export const SECTOR_ENERGY_FARM: FundScheme[] = [
       T('Record of solar systems installed in the village during the competition', 'स्पर्धेच्या काळात गावात बसविलेल्या सौर संचांची नोंद', 'प्रतियोगिता के दौरान गाँव में लगे सौर संयंत्रों का रिकॉर्ड'),
     ],
     sourceUrl: 'https://static.pib.gov.in/WriteReadData/specificdocs/documents/2024/aug/doc2024812373601.pdf',
-    sourceNote: 'Ministry of New and Renewable Energy release of 12 August 2024 on the Model Solar Village guidelines (PIB), and New India Samachar of 1-15 February 2026 (PIB) on two years of PM Surya Ghar. The revised guidelines of July 2025 (project report items, nomination of villages) were read in two trade reports and agree.',
+    sourceNote: 'Ministry of New and Renewable Energy release of 12 August 2024 on the Model Solar Village guidelines (PIB), and New India Samachar of 1-15 February 2026 (PIB) on two years of PM Surya Ghar. What the ₹ 1 crore may be spent on is not given in the PIB release, so no list of items is written here.',
     checkedOn: '2026-12-04',
   },
   {
@@ -94,9 +94,9 @@ export const SECTOR_ENERGY_FARM: FundScheme[] = [
     area: ['rural', 'urban'],
     works: ['godown_agri'],
     about: T(
-      'A bank loan with interest help for farm storage and post-harvest works: warehouses and godowns, silos, cold storage, sorting and grading units, primary processing, ripening chambers, and community farm assets. It is not a grant. It suits a cooperative society (PACS), farmer producer company, Agricultural Produce Market Committee (APMC), self-help group or a farmer who wants to build a godown.',
-      'शेतमाल साठवणूक व काढणीपश्चात कामांसाठी व्याज सवलतीसह बँक कर्ज: गोदाम, सायलो, शीतगृह, प्रतवारी व वर्गीकरण केंद्र, प्राथमिक प्रक्रिया, पिकवणी कक्ष व सामूहिक शेती मालमत्ता. हे अनुदान नसून कर्ज आहे. विविध कार्यकारी सहकारी संस्था (विकास सोसायटी), शेतकरी उत्पादक कंपनी, कृषी उत्पन्न बाजार समिती, बचत गट किंवा गोदाम बांधू इच्छिणाऱ्या शेतकऱ्यासाठी उपयुक्त.',
-      'कृषि उपज भंडारण और कटाई के बाद के कामों के लिए ब्याज छूट के साथ बैंक ऋण: गोदाम, साइलो, शीतगृह, छँटाई और ग्रेडिंग इकाई, प्राथमिक प्रसंस्करण, पकाने के कक्ष और सामूहिक कृषि संपत्ति. यह अनुदान नहीं, ऋण है. प्राथमिक कृषि सहकारी समिति (पैक्स), किसान उत्पादक कंपनी, कृषि उपज मंडी समिति, स्वयं सहायता समूह या गोदाम बनाना चाहने वाले किसान के लिए उपयोगी.',
+      'A bank loan with interest help for farm storage and post-harvest works: warehouses and godowns, silos, cold storage, sorting and grading units, primary processing, ripening chambers, and community farm assets. It is not a grant. It suits a cooperative society (PACS), farmer producer company, Agricultural Produce Market Committee (APMC), federation of self-help groups, or a farmer who wants to build a godown.',
+      'शेतमाल साठवणूक व काढणीपश्चात कामांसाठी व्याज सवलतीसह बँक कर्ज: गोदाम, सायलो, शीतगृह, प्रतवारी व वर्गीकरण केंद्र, प्राथमिक प्रक्रिया, पिकवणी कक्ष व सामूहिक शेती मालमत्ता. हे अनुदान नसून कर्ज आहे. विविध कार्यकारी सहकारी संस्था (विकास सोसायटी), शेतकरी उत्पादक कंपनी, कृषी उत्पन्न बाजार समिती, बचत गटांचे महासंघ किंवा गोदाम बांधू इच्छिणाऱ्या शेतकऱ्यासाठी उपयुक्त.',
+      'कृषि उपज भंडारण और कटाई के बाद के कामों के लिए ब्याज छूट के साथ बैंक ऋण: गोदाम, साइलो, शीतगृह, छँटाई और ग्रेडिंग इकाई, प्राथमिक प्रसंस्करण, पकाने के कक्ष और सामूहिक कृषि संपत्ति. यह अनुदान नहीं, ऋण है. प्राथमिक कृषि सहकारी समिति (पैक्स), किसान उत्पादक कंपनी, कृषि उपज मंडी समिति, स्वयं सहायता समूहों के महासंघ या गोदाम बनाना चाहने वाले किसान के लिए उपयोगी.',
     ),
     notFor: T(
       'It is a loan, not free money; the project must be viable and the bank decides. A Gram Panchayat or municipal body cannot borrow under it on its own; local bodies come in only as sponsors of public-private partnership projects.',
@@ -121,6 +121,11 @@ export const SECTOR_ENERGY_FARM: FundScheme[] = [
     ),
     steps: [
       T(
+        'Before you start, ask the District Agriculture Officer or the lead bank of the district whether new loans are still being given under the fund this year.',
+        'सुरुवातीलाच जिल्हा कृषी अधिकारी किंवा जिल्ह्याच्या अग्रणी बँकेकडे या वर्षी या निधीतून नवीन कर्जे दिली जात आहेत का, याची खात्री करा.',
+        'शुरू करने से पहले जिला कृषि अधिकारी या जिले के अग्रणी बैंक से पूछ लें कि इस वर्ष इस कोष से नए ऋण दिए जा रहे हैं या नहीं.',
+      ),
+      T(
         'Decide the project (for example a godown of the village cooperative society) and get a project report with cost and income worked out.',
         'प्रकल्प निश्चित करा (उदा. गावातील सहकारी संस्थेचे गोदाम) व खर्च आणि उत्पन्न दर्शविणारा प्रकल्प अहवाल तयार करा.',
         'परियोजना तय करें (जैसे गाँव की सहकारी समिति का गोदाम) और लागत व आय दर्शाने वाली परियोजना रिपोर्ट बनाएँ.',
@@ -135,11 +140,6 @@ export const SECTOR_ENERGY_FARM: FundScheme[] = [
         'बँक प्रकल्प तपासून कर्ज मंजूर करते. व्याज सवलत बँकेमार्फत मिळते.',
         'बैंक परियोजना जाँचकर ऋण मंजूर करता है. ब्याज छूट बैंक के माध्यम से मिलती है.',
       ),
-      T(
-        'For help, contact the District Agriculture Officer or the lead bank of the district.',
-        'मदतीसाठी जिल्हा कृषी अधिकारी किंवा जिल्ह्याच्या अग्रणी बँकेशी संपर्क साधा.',
-        'सहायता के लिए जिला कृषि अधिकारी या जिले के अग्रणी बैंक से संपर्क करें.',
-      ),
     ],
     papers: [
       T('Project report with cost estimate', 'खर्चाच्या अंदाजासह प्रकल्प अहवाल', 'लागत अनुमान सहित परियोजना रिपोर्ट'),
@@ -148,7 +148,7 @@ export const SECTOR_ENERGY_FARM: FundScheme[] = [
       T('KYC and bank account details', 'केवायसी व बँक खात्याचा तपशील', 'केवाईसी और बैंक खाते का विवरण'),
     ],
     sourceUrl: 'https://agriinfra.dac.gov.in/',
-    sourceNote: 'Agriculture Infrastructure Fund portal of the Department of Agriculture and Farmers Welfare, and the revised scheme guidelines of January 2023 (eligible bodies, projects, 3 percent interest help up to ₹ 2 crore, District Level Monitoring Committee under the Collector). A district press release of July 2026 shows loan targets still being set in 2026-27.',
+    sourceNote: 'Agriculture Infrastructure Fund portal of the Department of Agriculture and Farmers Welfare, and the revised scheme guidelines of January 2023 (eligible bodies, projects, 3 percent interest help up to ₹ 2 crore, District Level Monitoring Committee under the Collector). The portal says the scheme runs from 2020-21 to 2032-33 and that loan disbursement completes in six years, so check that new loans are still open.',
     checkedOn: '2026-12-04',
   },
 ];

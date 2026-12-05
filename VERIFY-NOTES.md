@@ -12,3 +12,5 @@ Entries checked so far:
 - divyang_5_percent_nidhi: done (unspent-money rule made exact)
 - vyayamshala_vikas_anudan: done (kept; corrigendum and Sports Department notification confirmed)
 - kridangan_vikas_anudan: done (kept)
+- pm_surya_ghar_model_solar_village: done (street_light removed; spend items and nomination rule not on official source, softened)
+- agriculture_infrastructure_fund: done (added check that new loans are open; SHG federations)
