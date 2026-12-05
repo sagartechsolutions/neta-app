@@ -488,6 +488,8 @@ const MAX_FILE = 15 * 1024 * 1024;
 const INLINE_OK = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'application/pdf', 'text/plain']);
 const cleanType = (t: unknown) => { const v = String(t ?? '').toLowerCase().split(';')[0].trim(); return /^[a-z0-9][\w.+-]*\/[\w.+-]+$/.test(v) ? v.slice(0, 100) : 'application/octet-stream'; };
 app.post('/o/:officeId/files', async (c) => {
+  // Refuse an oversized upload before reading it (the form around the file adds only a few bytes).
+  if (Number(c.req.header('content-length') || 0) > MAX_FILE + 512 * 1024) throw bad('File is larger than 15 MB');
   const form = await c.req.formData();
   const file = form.get('file');
   if (!(file instanceof File)) throw bad('No file');
@@ -500,6 +502,8 @@ app.post('/o/:officeId/files', async (c) => {
     const sig = new Uint8Array(await file.slice(0, 3).arrayBuffer());
     if (sig[0] !== 0x1f || sig[1] !== 0x8b || sig[2] !== 8) throw bad('The file could not be read. Please try again.');
     type = cleanType(form.get('mime'));
+    // Photos and PDFs are never packed by the app (they open inside it): refuse them packed.
+    if (INLINE_OK.has(type) && type !== 'text/plain') throw bad('The file could not be read. Please try again.');
   }
   const safe = (file.name || 'file').replace(/[^\w.\-() \u0900-\u097F]+/g, '_').slice(-120);
   const key = `${c.get('office').id}/${newId()}/${safe}`;

@@ -27,8 +27,6 @@ const TX = {
   zoomOut: T('Smaller', 'लहान करा', 'छोटा करें'),
   fit: T('Fit to screen', 'स्क्रीनएवढे', 'स्क्रीन जितना'),
   opening: T('Opening…', 'उघडत आहे…', 'खुल रहा है…'),
-  page: T('Page', 'पान', 'पेज'),
-  of: T('of', 'पैकी', 'में से'),
   noPhoto: T('This photo could not be opened. Check the internet and try again, or download it.', 'हा फोटो उघडता आला नाही. इंटरनेट तपासून पुन्हा प्रयत्न करा, किंवा डाउनलोड करा.', 'यह फोटो नहीं खुल सका. इंटरनेट जाँचकर फिर कोशिश करें, या डाउनलोड करें.'),
   noPdf: T('This PDF could not be opened here. Check the internet and try again, or download it.', 'ही PDF इथे उघडता आली नाही. इंटरनेट तपासून पुन्हा प्रयत्न करा, किंवा डाउनलोड करा.', 'यह PDF यहाँ नहीं खुल सकी. इंटरनेट जाँचकर फिर कोशिश करें, या डाउनलोड करें.'),
   password: T('This PDF is locked with a password. Download it and open it on the phone.', 'ही PDF पासवर्डने बंद आहे. डाउनलोड करून फोनवर उघडा.', 'यह PDF पासवर्ड से बंद है. डाउनलोड करके फोन पर खोलें.'),
@@ -436,7 +434,7 @@ function PdfView({ url, L }: { url: string; L: Lang }) {
       </div>
       {doc && (
         <>
-          <div className="pointer-events-none absolute left-3 top-3 rounded-full bg-black/60 px-3 py-1 text-xs text-white">{TX.page[L]} {cur} {TX.of[L]} {sizes.length}</div>
+          <div className="pointer-events-none absolute left-3 top-3 rounded-full bg-black/60 px-3 py-1 text-xs text-white">{T(`Page ${cur} of ${sizes.length}`, `पान ${cur} / ${sizes.length}`, `पेज ${cur} / ${sizes.length}`)[L]}</div>
           <div className="absolute bottom-[max(0.75rem,var(--safe-b))] right-3 flex gap-2">
             {zoom !== 1 && <button className={ctl} onClick={() => setZoomKeep(1)} aria-label={TX.fit[L]} title={TX.fit[L]}><Maximize2 size={18} /></button>}
             <button className={ctl} onClick={() => setZoomKeep(zoom / 1.3)} aria-label={TX.zoomOut[L]} title={TX.zoomOut[L]}><Minus size={20} /></button>

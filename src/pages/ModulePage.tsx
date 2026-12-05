@@ -70,6 +70,7 @@ export function ModulePage({ m }: { m: ModuleDef }) {
   return (
     <RecordPage
       resource={m.id} title={title} singular={modText(m.singular, L)} subtitle={modText(m.subtitle, L)}
+      emptyText={L === 'en' ? undefined : T('', 'इथे अजून काही नोंदलेले नाही.', 'यहाँ अभी कुछ दर्ज नहीं है.')[L]}
       photoSlots={photoSlots}
       canWrite={m.write === 'all' ? undefined : (m.write as Role[])}
       canDelete={m.remove}

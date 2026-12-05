@@ -100,12 +100,16 @@ export function registerExtra(app: Hono<{ Bindings: Env; Variables: Vars }>) {
     const held = await c.env.DB.prepare(`SELECT ${fileTables().map((t) => `EXISTS (SELECT 1 FROM ${t} WHERE office_id = ?1 AND file_key = ?2) OR `).join('')}
       EXISTS (SELECT 1 FROM offices WHERE id = ?1 AND instr(COALESCE(profile, ''), ?2) > 0) AS held`).bind(officeId, key).first<{ held: number }>();
     if (held?.held) throw bad('Upload the file first');
+    // The file must really be in the store; its type and size are taken from there, not from the phone.
+    const stored = c.env.DOCS ? await c.env.DOCS.head(key) : null;
+    if (c.env.DOCS && !stored) throw bad('Upload the file first');
     const id = newId();
     const tag = b.tag ? tagOf(b.tag) : null;
-    const mime = str(b.mime, 100);
+    const sType = str(stored?.httpMetadata?.contentType, 100);
+    const mime = sType && sType !== 'application/octet-stream' ? sType : str(b.mime, 100); // some phones send photos without a type
     let kind = ['file', 'scan', 'photo', 'logo', 'signature', 'stamp'].includes(String(b.kind)) ? String(b.kind) : 'file';
     const cols = `(id, office_id, resource, record_id, file_key, file_name, mime, size, kind, caption, ocr_text, created_by, tag)`;
-    const vals = [id, officeId, resource, recordId, key, str(b.file_name, 200), mime, Number(b.size) || null, kind, str(b.caption, 300), str(b.ocr_text, 50000), c.get('user').id, tag];
+    const vals = [id, officeId, resource, recordId, key, str(b.file_name, 200), mime, stored?.size || Number(b.size) || null, kind, str(b.caption, 300), str(b.ocr_text, 50000), c.get('user').id, tag];
     if (!tag) {
       await c.env.DB.prepare(`INSERT INTO attachments ${cols} VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).bind(...vals).run();
     } else {
