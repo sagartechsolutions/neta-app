@@ -17,3 +17,9 @@ Second tester (continuing, 06:30):
 - Committed the colleague's pending three-language empty lists and the letters request fix.
 - Found: PDF page counter word order wrong in mr/hi ("पान 1 पैकी 10"); module pages show "No <Marathi title> yet."
 - Server: packed (gzip) uploads accepted for any claimed type (photo/PDF could be sent packed); no early size refusal.
+- Fixed and committed: page count words; module empty lists; server refuses oversized upload early, packed photo/PDF,
+  ghost file keys, takes type/size from the store; "today" on new issues; waiting word; files grid on narrow columns;
+  "waiting to upload" mark on photos/files kept on the phone; Original-size too-big message; server refusals in 3 languages;
+  offline: waiting packed file served unpacked by sw.js (outside ownership, one line).
+- Re-checked working: hi phone + en desktop issue photo places, viewer zoom/Back/Esc, 10-page scan 14 MB -> 3.1 MB readable,
+  csv/doc byte-identical, 35 MB photo -> 935 KB, offline photo + file then upload, roles via API (t-api.mjs, t-api2.mjs).
