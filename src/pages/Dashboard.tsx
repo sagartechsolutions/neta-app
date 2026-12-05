@@ -179,7 +179,7 @@ export function Dashboard() {
           <div className="min-w-0">
             <div className="text-[13px] text-white/75">{formatDate(s?.today ?? new Date().toISOString().slice(0, 10), L, 'long_day')}</div>
             <h1 className="mt-0.5 break-words text-2xl font-semibold tracking-tight sm:text-[1.75rem]">{greet}, {me?.user?.full_name?.split(' ')[0] ?? ''} <span className="inline-block origin-bottom-right animate-[wave_1.6s_ease-in-out_1]">🙏</span></h1>
-            <div className="mt-0.5 truncate text-sm text-white/80">{office.name}</div>
+            <div className="mt-0.5 line-clamp-2 break-words text-sm text-white/80">{office.name}</div>
           </div>
           {s && (
             <div className="flex flex-wrap gap-2 text-xs">
