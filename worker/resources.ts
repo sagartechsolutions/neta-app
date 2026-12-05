@@ -1,4 +1,5 @@
 import type { Role } from './lib';
+import { HttpError } from './http';
 import { MODULES, columnsOf } from '../shared/modules';
 
 // Office-scoped record types exposed through the generic CRUD API.
@@ -17,7 +18,25 @@ export type ResourceDef = {
   dateCol?: string;
   // Column shown in the activity log.
   titleCol?: string;
+  /** Column holding an Indian mobile number (10 digits, starting 6 to 9). Required when a record is added; checked whenever it is sent. */
+  mobile?: string;
 };
+
+/**
+ * Checks and tidies the mobile number of a resource that declares one (see `mobile`). Throws a 400 HttpError when it is
+ * missing on create, or sent empty or wrong on an edit. An old record without a number can still be read and partly
+ * edited; a full save from the form sends the number and so asks for it.
+ */
+export function checkMobile(d: ResourceDef, data: Record<string, unknown>, creating: boolean) {
+  const k = d.mobile;
+  if (!k || (!creating && !(k in data))) return;
+  const raw = data[k];
+  if (raw === undefined || raw === null || String(raw).trim() === '') throw new HttpError(400, 'Mobile number is required (10 digits).', 'mobile_required');
+  const digits = String(raw).replace(/\D/g, '');
+  const ten = digits.length === 12 && digits.startsWith('91') ? digits.slice(2) : digits.length === 11 && digits.startsWith('0') ? digits.slice(1) : digits;
+  if (!/^[6-9]\d{9}$/.test(ten)) throw new HttpError(400, 'Enter a valid 10-digit mobile number (starting with 6, 7, 8 or 9).', 'mobile_invalid');
+  data[k] = ten;
+}
 
 const ALL = 'all' as const;
 const SENIOR: Role[] = ['leader', 'pa'];
@@ -185,14 +204,17 @@ export const RESOURCES: Record<string, ResourceDef> = {
     dateCol: 'starts_at',
     titleCol: 'title',
   },
+  // Worker network, each with a profile. A mobile number is required for every new karyakarta.
   karyakartas: {
     table: 'karyakartas',
-    fields: ['name', 'phone', 'village_ward', 'booth_no', 'position', 'dob', 'notes'],
+    fields: ['name', 'phone', 'village_ward', 'booth_no', 'position', 'wing', 'dob', 'gender', 'blood_group', 'occupation', 'email', 'address',
+      'joined_on', 'active', 'photo_key', 'photo_name', 'notes'],
     required: ['name'],
+    mobile: 'phone',
     read: ['leader', 'pa', 'staff'], write: ['leader', 'pa', 'staff'], remove: SENIOR,
     order: 'name COLLATE NOCASE',
-    search: ['name', 'phone', 'village_ward', 'booth_no', 'position'],
-    filters: ['village_ward', 'booth_no'],
+    search: ['name', 'phone', 'village_ward', 'booth_no', 'position', 'wing', 'occupation'],
+    filters: ['village_ward', 'booth_no', 'wing', 'active', 'gender', 'phone'],
     titleCol: 'name',
   },
   officers: {

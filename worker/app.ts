@@ -4,7 +4,7 @@ import {
   type Env, type User, type Role, ROLES,
   ensureSchema, hashPassword, timingSafeEqual, randomToken, sha256, newId, joinCode,
 } from './lib';
-import { RESOURCES } from './resources';
+import { RESOURCES, checkMobile } from './resources';
 import { runAi, runVisionOcr, checkAiQuota, logAiUse, AI_TASKS, type AiTask, type Turn } from './ai';
 import { type C, type Vars, HttpError, bad, body, str, need, needStepup, istToday, logActivity, nextNumber, sqlNow } from './http';
 import { smsMode, otpChannels, sendOtp, checkOtp, phone10, validMobile } from './otp';
@@ -15,6 +15,7 @@ import { registerFinder } from './finder';
 import { registerLibrary } from './library';
 import { registerVoice } from './voice';
 import { idempotency } from './offline';
+import { INDEPENDENT, PARTY } from '../shared/library/parties';
 
 const SESSION_DAYS = 30;
 const COOKIE = 'neta_sid';
@@ -124,7 +125,9 @@ app.get('/auth/me', async (c) => {
      FROM office_members m JOIN offices o ON o.id = m.office_id WHERE m.user_id = ? ORDER BY o.created_at`,
   ).bind(user.id).all();
   const canClaimAdmin = !user.is_admin && isAdminEmail(c.env, user.email);
-  return c.json({ user: publicUser(user), offices: offices.results, appName: c.env.APP_NAME || 'Neta App', canClaimAdmin, sms: !!smsMode(c.env, c.req.url) });
+  // Profile photo and personal settings are read here only (not on every request): they are bigger than the rest of the user row.
+  const extra = await c.env.DB.prepare('SELECT avatar, prefs FROM users WHERE id = ?').bind(user.id).first<{ avatar: string | null; prefs: string | null }>();
+  return c.json({ user: { ...publicUser(user), avatar: extra?.avatar ?? null, prefs: readPrefs(extra?.prefs) }, offices: offices.results, appName: c.env.APP_NAME || 'Neta App', canClaimAdmin, sms: !!smsMode(c.env, c.req.url) });
 });
 
 // ---------- Public citizen portal (no login) ----------
@@ -177,10 +180,52 @@ app.use('*', async (c, next) => {
 app.patch('/me', async (c) => {
   const b = await body(c);
   const u = c.get('user');
+  // Profile photo: a small picture made on the phone (256 x 256). No code is needed to change or remove it.
+  if ('avatar' in b) {
+    const avatar = b.avatar === null || b.avatar === '' ? null : cleanAvatar(b.avatar);
+    await c.env.DB.prepare('UPDATE users SET avatar = ? WHERE id = ?').bind(avatar, u.id).run();
+    if (b.full_name === undefined && b.lang === undefined) return c.json({ ok: true, avatar });
+  }
   const lang = ['en', 'mr', 'hi'].includes(String(b.lang)) ? String(b.lang) : u.lang;
   const name = str(b.full_name, 120);
   if (name && name !== u.full_name) needStepup(c);
   await c.env.DB.prepare('UPDATE users SET full_name = COALESCE(?, full_name), lang = ? WHERE id = ?').bind(name, lang, u.id).run();
+  return c.json({ ok: true });
+});
+
+const AVATAR_MAX = 60 * 1024;
+const AVATAR_SIG: Record<string, (d: Uint8Array) => boolean> = {
+  jpeg: (d) => d[0] === 0xff && d[1] === 0xd8 && d[2] === 0xff,
+  png: (d) => d[0] === 0x89 && d[1] === 0x50 && d[2] === 0x4e && d[3] === 0x47,
+  webp: (d) => d[0] === 0x52 && d[1] === 0x49 && d[2] === 0x46 && d[3] === 0x46 && d[8] === 0x57 && d[9] === 0x45 && d[10] === 0x42 && d[11] === 0x50,
+};
+/** Only a real JPEG, PNG or WebP picture as a data URL, at most 60 KB. */
+function cleanAvatar(v: unknown): string {
+  const m = /^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/]+={0,2})$/.exec(typeof v === 'string' ? v : '');
+  if (!m) throw bad('This photo could not be used. Please choose a JPEG, PNG or WebP picture.');
+  if (m[2].length > Math.ceil(AVATAR_MAX / 3) * 4) throw bad('This photo is too large. Please try again.');
+  let head: Uint8Array;
+  try { head = Uint8Array.from(atob(m[2].slice(0, 16)), (ch) => ch.charCodeAt(0)); } catch { throw bad('This photo could not be used. Please choose a JPEG, PNG or WebP picture.'); }
+  if (!AVATAR_SIG[m[1]](head)) throw bad('This photo could not be used. Please choose a JPEG, PNG or WebP picture.');
+  return v as string;
+}
+
+// Small personal settings that follow the person to another phone (pinned shortcuts, voice choices...). One key at a time; no code needed.
+const PREFS_MAX = 8 * 1024;
+function readPrefs(raw: string | null | undefined): Record<string, unknown> {
+  try { const v = JSON.parse(raw || '{}'); return v && typeof v === 'object' && !Array.isArray(v) ? v as Record<string, unknown> : {}; } catch { return {}; }
+}
+app.patch('/me/prefs', async (c) => {
+  const b = await body(c);
+  const u = c.get('user');
+  const key = String(b.key ?? '');
+  if (!/^[a-z_]{1,24}$/.test(key)) throw bad('Unknown setting');
+  const row = await c.env.DB.prepare('SELECT prefs FROM users WHERE id = ?').bind(u.id).first<{ prefs: string | null }>();
+  const prefs = readPrefs(row?.prefs);
+  if (b.value === undefined || b.value === null) delete prefs[key]; else prefs[key] = b.value;
+  const json = JSON.stringify(prefs);
+  if (new TextEncoder().encode(json).length > PREFS_MAX) throw bad('Too many settings saved. Remove some pinned items and try again.');
+  await c.env.DB.prepare('UPDATE users SET prefs = ? WHERE id = ?').bind(json, u.id).run();
   return c.json({ ok: true });
 });
 
@@ -255,14 +300,24 @@ app.post('/offices', async (c) => {
   if (!name || !leader) throw bad('Office name and leader name are required');
   if (!LEVELS.includes(level)) throw bad('Choose a valid level');
   const id = newId();
+  // A party picked from the ready list keeps its id in the office profile; its name goes in `party` as before.
+  const partyId = cleanPartyId(b.party_id);
+  const party = partyId && PARTY[partyId] ? PARTY[partyId].name.en : str(b.party, 120);
   await c.env.DB.batch([
-    c.env.DB.prepare(`INSERT INTO offices (id, name, leader_name, level, state, district, constituency, party, phone, join_code, created_by)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
-      .bind(id, name, leader, level, str(b.state, 60) ?? 'Maharashtra', str(b.district, 80), str(b.constituency, 120), str(b.party, 120), str(b.phone, 20), joinCode(), u.id),
+    c.env.DB.prepare(`INSERT INTO offices (id, name, leader_name, level, state, district, constituency, party, phone, join_code, created_by, profile)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+      .bind(id, name, leader, level, str(b.state, 60) ?? 'Maharashtra', str(b.district, 80), str(b.constituency, 120), party, str(b.phone, 20), joinCode(), u.id,
+        partyId ? JSON.stringify({ party_id: partyId }) : null),
     c.env.DB.prepare("INSERT INTO office_members (office_id, user_id, role, active) VALUES (?, ?, 'leader', 1)").bind(id, u.id),
   ]);
   return c.json({ id });
 });
+
+/** A party id from the ready list, 'independent', or null. Anything else is ignored. */
+function cleanPartyId(v: unknown): string | null {
+  const id = typeof v === 'string' ? v.trim() : '';
+  return id && (PARTY[id] || id === INDEPENDENT.id) ? id : null;
+}
 
 app.post('/offices/join', async (c) => {
   const b = await body(c);
@@ -302,20 +357,37 @@ app.patch('/o/:officeId/info', async (c) => {
   need(c, ['leader', 'pa']);
   const b = await body(c);
   if (typeof b.profile === 'string') { try { b.profile = JSON.parse(b.profile); } catch { delete b.profile; } }
+  let partySet = false;
   if (b.name !== undefined && c.get('office').role === 'leader') {
+    // Picking the party from the list is the same change as typing the party name: both need a fresh confirmation.
+    if (b.party_id !== undefined) {
+      partySet = true;
+      const pid = cleanPartyId(b.party_id);
+      if (pid && PARTY[pid]) b.party = PARTY[pid].name.en;
+      const curProf = await c.env.DB.prepare('SELECT profile FROM offices WHERE id = ?').bind(c.get('office').id).first<{ profile: string | null }>();
+      let prof: Record<string, unknown> = {};
+      try { prof = JSON.parse(curProf?.profile || '{}'); } catch { /* empty */ }
+      if ((prof.party_id ?? null) !== pid) {
+        needStepup(c);
+        if (b.profile === undefined) b.profile = prof;
+      }
+      if (b.profile && typeof b.profile === 'object') { if (pid) (b.profile as Record<string, unknown>).party_id = pid; else delete (b.profile as Record<string, unknown>).party_id; }
+    }
     const cur = await c.env.DB.prepare('SELECT name, leader_name, level, state, district, constituency, party, phone FROM offices WHERE id = ?').bind(c.get('office').id).first<Record<string, string | null>>();
     if (cur && Object.keys(cur).some((k) => (str(b[k], 200) ?? null) !== (cur[k] ?? null))) needStepup(c);
   }
   if (b.profile !== undefined) {
-    const prof = JSON.stringify(b.profile ?? {});
-    if (prof.length > 20000) throw bad('Profile is too large');
+    if (!b.profile || typeof b.profile !== 'object' || Array.isArray(b.profile)) b.profile = {};
+    if (JSON.stringify(b.profile).length > 20000) throw bad('Profile is too large');
     const cur = await c.env.DB.prepare('SELECT profile FROM offices WHERE id = ?').bind(c.get('office').id).first<{ profile: string | null }>();
     let old: Record<string, unknown> = {};
     try { old = JSON.parse(cur?.profile || '{}'); } catch { /* empty */ }
     const next = (b.profile ?? {}) as Record<string, unknown>;
+    // The party id changes only with the office details (leader, above); other saves keep what is stored.
+    if (!partySet) { if (old.party_id !== undefined) next.party_id = old.party_id; else delete next.party_id; }
     const changed = [...new Set([...Object.keys(old), ...Object.keys(next)])].filter((k) => JSON.stringify(old[k] ?? null) !== JSON.stringify(next[k] ?? null));
     if (changed.some((k) => !FREE_PROFILE_KEYS.has(k))) needStepup(c);
-    await c.env.DB.prepare('UPDATE offices SET profile = ? WHERE id = ?').bind(prof, c.get('office').id).run();
+    await c.env.DB.prepare('UPDATE offices SET profile = ? WHERE id = ?').bind(JSON.stringify(next), c.get('office').id).run();
     await logActivity(c, 'update', 'office_profile', c.get('office').id, 'Letterhead / branding');
   }
   if (c.get('office').role !== 'leader' || b.name === undefined) return c.json({ ok: true });
@@ -345,7 +417,7 @@ app.post('/o/:officeId/public', async (c) => {
 
 app.get('/o/:officeId/members', async (c) => {
   const r = await c.env.DB.prepare(
-    `SELECT m.user_id, u.full_name, u.email, u.phone, m.role, m.area, m.active FROM office_members m JOIN users u ON u.id = m.user_id
+    `SELECT m.user_id, u.full_name, u.email, u.phone, u.avatar, m.role, m.area, m.active FROM office_members m JOIN users u ON u.id = m.user_id
      WHERE m.office_id = ? ORDER BY m.active DESC, m.role, u.full_name`,
   ).bind(c.get('office').id).all();
   return c.json({ items: r.results });
@@ -690,6 +762,7 @@ app.post('/o/:officeId/r/:resource', async (c) => {
   need(c, d.write);
   const data = clean(d, await body(c));
   for (const r of d.required) if (data[r] === undefined || data[r] === null || data[r] === '') throw bad(`${r.replace(/_/g, ' ')} is required`);
+  checkMobile(d, data, true); // profiles feature: resources that declare a mobile number need a valid one
   if (d.table === 'ledger_entries') {
     if (!['in', 'out'].includes(String(data.direction)) || !['cash', 'bank'].includes(String(data.mode))) throw bad('Invalid entry');
     if (!(Number(data.amount) >= 0)) throw bad('Amount must be a positive number');
@@ -739,6 +812,7 @@ app.patch('/o/:officeId/r/:resource/:id', async (c) => {
   const d = def(c);
   need(c, d.write);
   const data = clean(d, await body(c));
+  checkMobile(d, data, false); // profiles feature
   if (d.table === 'issues' && data.status !== undefined) {
     data.resolved_at = CLOSED.includes(String(data.status)) ? new Date().toISOString() : null;
   }

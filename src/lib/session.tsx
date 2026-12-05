@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import { api, type Me, type OfficeRef, type Role } from './api';
 import { t as translate } from './i18n';
+import { loadAccountPrefs } from './prefs';
 
 type Session = {
   me: Me | null;
@@ -21,6 +22,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const refresh = useCallback(async () => {
     try {
       const m = await api.get<Me>('/auth/me');
+      loadAccountPrefs(m.user?.id ?? null, m.user?.prefs);
       setMe(m);
       if (m.user?.lang && !localStorage.getItem('lang')) setLangState(m.user.lang);
     } catch {
