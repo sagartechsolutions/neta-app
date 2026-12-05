@@ -24,6 +24,10 @@ File: shared/library/grs.welfare.ts imports group files in shared/library/grs/.
   - ladki_bahin_gr_2024: zpjalgaon 28-6-2024.pdf + 03-07-2024.pdf; e-KYC Sep 2025 (Business Standard); ₹1,500 still in 2026 (GoodReturns, SarkariYojana)
   - sanjay_gandhi_shravan_bal: thane.nic.in page + gadchiroli page; divyang ₹2,500 from Oct 2025 (FPJ)
 
+- welfare_localbody.ts (verified):
+  - village_panchayats_act_1959: India Code village.pdf (as on 4 Apr 2025), s.7/8; Act XLII of 2022 s3waas 202502081834760629.pdf
+  - zp_ps_act_1961: India Code handle 19697 (record + notifications only)
+
 ## Note
 WebSearch budget ran out in session 2 (only WebFetch of already-seen URLs possible after that).
 
