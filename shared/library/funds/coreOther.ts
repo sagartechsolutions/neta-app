@@ -100,14 +100,14 @@ export const CORE_OTHER: FundScheme[] = [
     ),
     ownFundOf: [],
     whoRecommends: T(
-      'Gram Panchayats, local bodies, departments and people\'s representatives of the mining-affected area give proposals to the District Mineral Foundation at the Collector\'s office (District Mining Officer).',
-      'खाणबाधित क्षेत्रातील ग्रामपंचायती, स्थानिक स्वराज्य संस्था, शासकीय विभाग व लोकप्रतिनिधी जिल्हाधिकारी कार्यालयातील जिल्हा खनिज प्रतिष्ठानकडे (जिल्हा खनिकर्म अधिकारी) प्रस्ताव देतात.',
-      'खनन प्रभावित क्षेत्र की ग्राम पंचायतें, स्थानीय निकाय, सरकारी विभाग और जनप्रतिनिधि जिलाधिकारी कार्यालय के जिला खनिज प्रतिष्ठान (जिला खनिकर्म अधिकारी) को प्रस्ताव देते हैं.',
+      'Gram Panchayats, local bodies, departments and people\'s representatives of the mining-affected area give proposals to the District Mineral Foundation at the Collector\'s office (District Mining Officer). Elected representatives are among the members of the trust\'s Governing Council.',
+      'खाणबाधित क्षेत्रातील ग्रामपंचायती, स्थानिक स्वराज्य संस्था, शासकीय विभाग व लोकप्रतिनिधी जिल्हाधिकारी कार्यालयातील जिल्हा खनिज प्रतिष्ठानकडे (जिल्हा खनिकर्म अधिकारी) प्रस्ताव देतात. न्यासाच्या नियामक परिषदेत लोकप्रतिनिधीही सदस्य असतात.',
+      'खनन प्रभावित क्षेत्र की ग्राम पंचायतें, स्थानीय निकाय, सरकारी विभाग और जनप्रतिनिधि जिलाधिकारी कार्यालय के जिला खनिज प्रतिष्ठान (जिला खनिकर्म अधिकारी) को प्रस्ताव देते हैं. न्यास की शासी परिषद में जनप्रतिनिधि भी सदस्य होते हैं.',
     ),
     sanctionedBy: T(
-      'The Managing Committee of the trust prepares the yearly action plan and budget. The Governing Council of the trust approves it.',
-      'न्यासाची व्यवस्थापकीय समिती वार्षिक कृती आराखडा व अर्थसंकल्प तयार करते. न्यासाची नियामक परिषद त्यास मान्यता देते.',
-      'न्यास की प्रबंध समिति वार्षिक कार्य योजना और बजट तैयार करती है. न्यास की शासी परिषद उसे मंज़ूरी देती है.',
+      'The Managing Committee of the trust (chairperson: District Collector, member-secretary: District Mining Officer) prepares the yearly action plan and proposes the works. The Governing Council of the trust, also chaired by the District Collector, approves the works.',
+      'न्यासाची व्यवस्थापकीय समिती (Managing Committee; अध्यक्ष: जिल्हाधिकारी, सदस्य सचिव: जिल्हा खनिकर्म अधिकारी) वार्षिक कृती आराखडा तयार करून कामे प्रस्तावित करते. जिल्हाधिकाऱ्यांच्याच अध्यक्षतेखालील न्यासाची नियामक परिषद (Governing Council) कामांना मान्यता देते.',
+      'न्यास की प्रबंध समिति (Managing Committee; अध्यक्ष: जिलाधिकारी, सदस्य सचिव: जिला खनिकर्म अधिकारी) वार्षिक कार्य योजना बनाकर काम प्रस्तावित करती है. जिलाधिकारी की ही अध्यक्षता वाली न्यास की शासी परिषद (Governing Council) कामों को मंज़ूरी देती है.',
     ),
     steps: [
       T(
@@ -121,9 +121,9 @@ export const CORE_OTHER: FundScheme[] = [
         'ज़रूरत, जगह और प्राक्कलन के साथ प्रस्ताव देकर उसे वार्षिक कार्य योजना में लेने की माँग करें.',
       ),
       T(
-        'The Managing Committee takes the work in the plan and the Governing Council approves the plan.',
-        'व्यवस्थापकीय समिती काम आराखड्यात घेते आणि नियामक परिषद आराखड्यास मान्यता देते.',
-        'प्रबंध समिति काम को योजना में लेती है और शासी परिषद योजना को मंज़ूरी देती है.',
+        'The Managing Committee takes the work in the plan and the Governing Council approves the work.',
+        'व्यवस्थापकीय समिती काम आराखड्यात घेते आणि नियामक परिषद कामास मान्यता देते.',
+        'प्रबंध समिति काम को योजना में लेती है और शासी परिषद काम को मंज़ूरी देती है.',
       ),
       T(
         'The implementing department or local body gets the work done and reports the spending to the trust.',
@@ -138,15 +138,15 @@ export const CORE_OTHER: FundScheme[] = [
       T('Land paper of the site', 'जागेचा उतारा', 'जगह का उतारा'),
     ],
     sourceUrl: 'https://pib.gov.in/FactsheetDetails.aspx?Id=151048',
-    sourceNote: 'PIB factsheet on Pradhan Mantri Khanij Kshetra Kalyan Yojana dated 17 September 2026 (revised guidelines of January 2024, 70% / 30% sectors). Maharashtra District Mineral Foundation Trust Rules, 2016 and the roles of the Managing Committee and Governing Council: CAG report on implementation of PMKKKY including DMF trusts in Maharashtra. Who may send proposals is described from usual practice, not from the rules.',
+    sourceNote: 'PIB factsheet on Pradhan Mantri Khanij Kshetra Kalyan Yojana dated 17 September 2026 (revised guidelines of January 2024, 70% / 30% sectors). Maharashtra District Mineral Foundation Trust Rules, 2016 (notified 1 September 2016, amended in 2021 so that the District Collector chairs both the Governing Council and the Managing Committee), and their roles: CAG audit report on PMKKKY in Maharashtra, Chapter II (2025). The Marathi and Hindi names of the two bodies were not read in an official text, so the English names are given with them. Who may send proposals is described from usual practice, not from the rules. The affected-area radius is left out because the current figure could not be confirmed.',
     checkedOn: '2026-12-04',
   },
   {
     id: 'cm_relief_fund_medical',
     name: T(
-      'Chief Minister\'s Relief Fund: medical help (Chief Minister\'s Medical Assistance Fund and Charity Hospital Help Cell)',
-      'मुख्यमंत्री सहायता निधी: वैद्यकीय मदत (मुख्यमंत्री वैद्यकीय सहाय्यता निधी व धर्मादाय रुग्णालय मदत कक्ष)',
-      'मुख्यमंत्री सहायता निधि: चिकित्सा सहायता (मुख्यमंत्री वैद्यकीय सहायता निधि व धर्मादाय अस्पताल मदद कक्ष)',
+      'Chief Minister\'s Relief Fund: medical help (Chief Minister\'s Medical Assistance Fund)',
+      'मुख्यमंत्री सहायता निधी: वैद्यकीय मदत (मुख्यमंत्री वैद्यकीय सहायता निधी)',
+      'मुख्यमंत्री सहायता निधि: चिकित्सा सहायता (मुख्यमंत्री वैद्यकीय सहायता निधि)',
     ),
     short: T('CM Relief Fund', 'मुख्यमंत्री सहायता निधी', 'मुख्यमंत्री सहायता निधि'),
     kind: 'state_scheme',
@@ -155,14 +155,14 @@ export const CORE_OTHER: FundScheme[] = [
     area: ['rural', 'urban'],
     works: ['medical_help'],
     about: T(
-      'Money help for poor patients for the treatment of serious illness such as cancer, heart disease and brain and nerve disorders. The whole process is online. The hospital attached to the Cell sends the application with the patient\'s papers. The approved amount goes straight to the hospital\'s bank account, not to the patient. From April 2025 to March 2026 about ₹ 333 crore was given to 40,776 patients.',
-      'कर्करोग, हृदयरोग, मेंदू व मज्जासंस्थेचे विकार अशा गंभीर आजारांच्या उपचारासाठी गरीब व गरजू रुग्णांना अर्थसहाय्य. संपूर्ण प्रक्रिया ऑनलाइन आहे. कक्षाशी संलग्न रुग्णालय रुग्णाच्या कागदपत्रांसह अर्ज पाठविते. मंजूर रक्कम थेट रुग्णालयाच्या बँक खात्यात जमा होते, रुग्णाला दिली जात नाही. एप्रिल 2025 ते मार्च 2026 या काळात 40,776 रुग्णांना सुमारे ₹ 333 कोटी देण्यात आले.',
-      'कैंसर, हृदय रोग, मस्तिष्क और तंत्रिका रोग जैसी गंभीर बीमारियों के इलाज के लिए गरीब और ज़रूरतमंद मरीज़ों को आर्थिक सहायता. पूरी प्रक्रिया ऑनलाइन है. कक्ष से जुड़ा अस्पताल मरीज़ के कागज़ों के साथ आवेदन भेजता है. मंज़ूर रकम सीधे अस्पताल के बैंक खाते में जाती है, मरीज़ को नहीं. अप्रैल 2025 से मार्च 2026 तक 40,776 मरीज़ों को लगभग ₹ 333 करोड़ दिए गए.',
+      'Money help for poor patients for the treatment of serious illness, for example cancer, organ transplant or dialysis. The whole process is online. The hospital attached to the Cell sends the application with the patient\'s papers. The approved amount goes straight to the hospital\'s bank account, not to the patient. From April 2025 to March 2026 about ₹ 333 crore was given to 40,776 patients.',
+      'कर्करोग, अवयव प्रत्यारोपण, डायलिसिस अशा गंभीर आजारांच्या उपचारासाठी गरीब व गरजू रुग्णांना अर्थसहाय्य. संपूर्ण प्रक्रिया ऑनलाइन आहे. कक्षाशी संलग्न रुग्णालय रुग्णाच्या कागदपत्रांसह अर्ज पाठविते. मंजूर रक्कम थेट रुग्णालयाच्या बँक खात्यात जमा होते, रुग्णाला दिली जात नाही. एप्रिल 2025 ते मार्च 2026 या काळात 40,776 रुग्णांना सुमारे ₹ 333 कोटी देण्यात आले.',
+      'कैंसर, अंग प्रत्यारोपण, डायलिसिस जैसी गंभीर बीमारियों के इलाज के लिए गरीब और ज़रूरतमंद मरीज़ों को आर्थिक सहायता. पूरी प्रक्रिया ऑनलाइन है. कक्ष से जुड़ा अस्पताल मरीज़ के कागज़ों के साथ आवेदन भेजता है. मंज़ूर रकम सीधे अस्पताल के बैंक खाते में जाती है, मरीज़ को नहीं. अप्रैल 2025 से मार्च 2026 तक 40,776 मरीज़ों को लगभग ₹ 333 करोड़ दिए गए.',
     ),
     notFor: T(
-      'Money is not paid to the patient or the family. The Cell checks the case against Mahatma Jyotirao Phule Jan Arogya Yojana and Ayushman Bharat so that help is not given twice. The list of illnesses, the income limit and the amount for each illness are fixed by the Cell. Confirm them on the helpline before promising help.',
-      'रक्कम रुग्णाला किंवा नातेवाइकांना दिली जात नाही. एकाच उपचारासाठी दोनदा मदत होऊ नये म्हणून कक्ष महात्मा ज्योतिराव फुले जन आरोग्य योजना व आयुष्मान भारत योजनेशी पडताळणी करतो. आजारांची यादी, उत्पन्न मर्यादा व आजारानुसार मदतीची रक्कम कक्ष ठरवितो. मदतीचे आश्वासन देण्यापूर्वी हेल्पलाइनवर खात्री करावी.',
-      'रकम मरीज़ या परिवार को नहीं दी जाती. एक ही इलाज के लिए दो बार मदद न हो, इसलिए कक्ष महात्मा ज्योतिराव फुले जन आरोग्य योजना और आयुष्मान भारत से मिलान करता है. बीमारियों की सूची, आय सीमा और बीमारी के अनुसार सहायता राशि कक्ष तय करता है. मदद का वादा करने से पहले हेल्पलाइन पर पुष्टि करें.',
+      'Money is not paid to the patient or the family. The Cell checks the case against other Government health schemes so that help is not given twice. The list of illnesses, the income limit and the amount for each illness are fixed by the Cell. Confirm them on the helpline before promising help.',
+      'रक्कम रुग्णाला किंवा नातेवाइकांना दिली जात नाही. एकाच उपचारासाठी दोनदा मदत होऊ नये म्हणून कक्ष इतर शासकीय आरोग्य योजनांशी पडताळणी करतो. आजारांची यादी, उत्पन्न मर्यादा व आजारानुसार मदतीची रक्कम कक्ष ठरवितो. मदतीचे आश्वासन देण्यापूर्वी हेल्पलाइनवर खात्री करावी.',
+      'रकम मरीज़ या परिवार को नहीं दी जाती. एक ही इलाज के लिए दो बार मदद न हो, इसलिए कक्ष अन्य सरकारी स्वास्थ्य योजनाओं से मिलान करता है. बीमारियों की सूची, आय सीमा और बीमारी के अनुसार सहायता राशि कक्ष तय करता है. मदद का वादा करने से पहले हेल्पलाइन पर पुष्टि करें.',
     ),
     ownFundOf: [],
     whoRecommends: T(
@@ -204,7 +204,7 @@ export const CORE_OTHER: FundScheme[] = [
       T('Any other paper the hospital or the Cell asks for the illness (for example scan reports)', 'आजारानुसार रुग्णालय किंवा कक्ष मागेल ती इतर कागदपत्रे (उदा. स्कॅन अहवाल)', 'बीमारी के अनुसार अस्पताल या कक्ष जो अन्य कागज़ माँगे (जैसे स्कैन रिपोर्ट)'),
     ],
     sourceUrl: 'https://newsonair.gov.in/mr/301-crore-distributed-to-patients-from-chief-ministers-medical-assistance-fund/',
-    sourceNote: 'The official site cmrf.maharashtra.gov.in did not open during research. Facts are from an All India Radio news item (online process) and three news reports of April and May 2026 that agree (hospital sends the application, helpline 1800 123 2211, 8 working hours, district cells, ₹ 333 crore to 40,776 patients in 2025-26). The list of papers is the usual one and was not read on an official page. Income limit, illness list and amounts are left out because they could not be read on an official page.',
+    sourceNote: 'The official site cmrf.maharashtra.gov.in did not open during research. Facts are from All India Radio items of 2 August 2024 (online process, Mumbai and Nagpur offices) and 21 April 2026 (new online system launched, duplication with other schemes prevented) and from news reports of April and May 2026 that agree (hospital sends the application, helpline 1800 123 2211, 8 working hours, district cells, ₹ 333 crore to 40,776 patients in 2025-26). The list of papers is the usual one and was not read on an official page. Income limit, illness list and amounts are left out because they could not be read on an official page.',
     checkedOn: '2026-12-04',
   },
 ];

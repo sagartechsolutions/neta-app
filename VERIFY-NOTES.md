@@ -12,3 +12,6 @@ Done (checked against sources, fixes committed):
 - finance_commission_16_rural: confirmed on the official GR at gr.maharashtra.gov.in (code 202606151435248020); sourceUrl switched to it; added 2026-27 all basic grant and the 2028-29 unspent 15th FC condition.
 - gram_nidhi_own_fund: 15%/10% not found on an official page; softened to "as given in guidance, confirm with Gram Sevak"; dropped unverified "half of disability share to individuals".
 - zp_ps_own_fund_cess: kept; Dharashiv budget re-read; added ZP Sangli (10% cess for women and child) and a PS cess budget showing 20/10/5 heads.
+- municipal_corporator_ward_fund: kept as is (BMC ward committee page re-read: section 50TT, "नगरसेवक निधी", delegated functions).
+- district_mineral_foundation: corrected approval roles from CAG Maharashtra audit (Collector chairs both bodies since 2021; MC proposes works, GC approves works; elected reps sit on GC); English names added beside Marathi/Hindi names.
+- cm_relief_fund_medical: dropped unverified "Charity Hospital Help Cell" name and the named-scheme duplication check; illness examples changed to cancer, organ transplant, dialysis (FPJ + Navbharat agree); AIR April 2026 added.
