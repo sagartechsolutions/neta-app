@@ -12,3 +12,8 @@ Found (fixing):
 2. Remove / Replace offered to roles the server refuses (staff on issues; everyone on documents and letters).
    A refused replace leaves the uploaded file behind.
 3. Replace loses the photo's place when photos were added in the same second.
+
+Second tester (continuing, 06:30):
+- Committed the colleague's pending three-language empty lists and the letters request fix.
+- Found: PDF page counter word order wrong in mr/hi ("पान 1 पैकी 10"); module pages show "No <Marathi title> yet."
+- Server: packed (gzip) uploads accepted for any claimed type (photo/PDF could be sent packed); no early size refusal.
