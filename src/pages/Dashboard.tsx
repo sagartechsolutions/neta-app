@@ -4,8 +4,8 @@ import {
   AlarmClock, ArrowDown, ArrowLeftRight, ArrowRight, ArrowUp, Cake, CalendarDays, Flag, Heart, HardHat, IndianRupee, ListChecks, Megaphone, MessageCircle,
   Pencil, Plus, UsersRound, AlertTriangle, Check, X,
 } from 'lucide-react';
-import { stageLabel } from '../projects/stages';
-import { Chip, ErrorNote, Modal, Spinner, Stat } from '../components/ui';
+import { STAGE, stageLabel } from '../projects/stages';
+import { Chip, ErrorNote, Modal, Spinner, Stat, toast } from '../components/ui';
 import { ShortcutTile } from '../components/CreateSheet';
 import { api, inr, label } from '../lib/api';
 import { useOffice, useSession } from '../lib/session';
@@ -13,7 +13,7 @@ import { useBrand } from '../lib/brand';
 import { formatDate, waLink } from '../lib/format';
 import { lhFor } from '../lib/profile';
 import { GREETINGS, fillGreeting } from '../lib/greetings';
-import { MAX_SHORTCUTS, useRunShortcut, useShortcuts, type Shortcut } from '../lib/shortcuts';
+import { MAX_SHORTCUTS, canOpen, useRunShortcut, useShortcuts, visibleCreate, type Shortcut } from '../lib/shortcuts';
 import { T, type L3, type Lang } from '../../shared/library/types';
 
 type Summary = {
@@ -83,6 +83,7 @@ const TX = {
   checkReply: T('check for their reply', 'उत्तर आले का पाहा', 'जवाब आया या नहीं देखें'),
   markDone: T('Mark as done', 'झाले म्हणून नोंदवा', 'हो गया दर्ज करें'),
   no: T('No.', 'क्र.', 'क्र.'),
+  rti: T('RTI', 'आरटीआय', 'आरटीआई'),
   // Shortcut editor
   edTitle: T('Your shortcuts', 'तुमचे शॉर्टकट', 'आपके शॉर्टकट'),
   edIntro: T(
@@ -124,13 +125,27 @@ const WORDS: Record<string, L3> = {
   citizen: T('Citizen', 'नागरिक', 'नागरिक'), karyakarta: T('Karyakarta', 'कार्यकर्ता', 'कार्यकर्ता'),
   new: T('New', 'नवीन', 'नई'), in_progress: T('In progress', 'काम सुरू', 'काम जारी'), with_department: T('With department', 'विभागाकडे', 'विभाग के पास'),
   urgent: T('Urgent', 'तातडीचे', 'बहुत ज़रूरी'), high: T('High', 'महत्त्वाचे', 'ज़रूरी'), normal: T('Normal', 'साधारण', 'सामान्य'), low: T('Low', 'कमी', 'कम'),
+  // states of works saved before projects had stages
+  proposed: T('Proposed', 'प्रस्तावित', 'प्रस्तावित'), sanctioned: T('Sanctioned', 'मंजूर', 'मंजूर'), tendered: T('Tendered', 'निविदा निघाली', 'निविदा जारी'),
+};
+// What is due next on an RTI application (the server sends a code and an English note).
+const RTI_NEXT: Record<string, L3> = {
+  reply: T('Reply due from the Information Officer', 'जन माहिती अधिकाऱ्याकडून उत्तराची मुदत', 'जन सूचना अधिकारी से जवाब की तारीख'),
+  first_appeal: T('Last date for the first appeal', 'प्रथम अपिलाची शेवटची तारीख', 'पहली अपील की आख़िरी तारीख'),
+  faa_decision: T('First appeal decision due', 'प्रथम अपिलाच्या निर्णयाची मुदत', 'पहली अपील पर फ़ैसले की तारीख'),
+  second_appeal: T('Last date for the second appeal', 'द्वितीय अपिलाची शेवटची तारीख', 'दूसरी अपील की आख़िरी तारीख'),
 };
 const word = (v: unknown, L: Lang) => WORDS[String(v ?? '')]?.[L] ?? label(v);
 const LOCALE: Record<Lang, string> = { en: 'en-IN', mr: 'mr-IN-u-nu-latn', hi: 'hi-IN-u-nu-latn' };
 const dayMonth = (iso: unknown, L: Lang) => formatDate(String(iso ?? '').slice(0, 10), L, 'long').replace(/ \d{4}$/, '');
+// Marathi and Hindi name the part of the day (सकाळी, संध्याकाळी) instead of AM / PM.
+const DAY_PART: Record<'mr' | 'hi', [string, string, string, string]> = { mr: ['सकाळी', 'दुपारी', 'संध्याकाळी', 'रात्री'], hi: ['सुबह', 'दोपहर', 'शाम', 'रात'] };
 const dateTime = (s: unknown, L: Lang) => {
   const d = new Date(String(s));
-  return isNaN(d.getTime()) ? String(s ?? '') : d.toLocaleString(LOCALE[L], { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+  if (isNaN(d.getTime())) return String(s ?? '');
+  if (L === 'en') return d.toLocaleString(LOCALE[L], { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+  const h = d.getHours(), part = DAY_PART[L][h >= 4 && h < 12 ? 0 : h >= 12 && h < 17 ? 1 : h >= 17 && h < 20 ? 2 : 3];
+  return `${d.toLocaleDateString(LOCALE[L], { day: 'numeric', month: 'short' })}, ${part} ${h % 12 || 12}:${String(d.getMinutes()).padStart(2, '0')}`;
 };
 
 export function Dashboard() {
@@ -153,6 +168,9 @@ export function Dashboard() {
   const leaderSign = lhFor(profile, office, L).name || office.leader_name;
   const maxCat = Math.max(1, ...(s?.openByCategory.map((c) => c.n) ?? [1]));
   const open = n(['new', 'in_progress', 'with_department']);
+  // Links only to screens this person may open (an associate does not see the inward / outward register).
+  const may = (to: string) => canOpen(to, office.role, office.level);
+  const canAddEvent = visibleCreate(office.role).some((a) => a.id === 'event');
 
   return (
     <div>
@@ -161,7 +179,7 @@ export function Dashboard() {
           <div className="min-w-0">
             <div className="text-[13px] text-white/75">{formatDate(s?.today ?? new Date().toISOString().slice(0, 10), L, 'long_day')}</div>
             <h1 className="mt-0.5 break-words text-2xl font-semibold tracking-tight sm:text-[1.75rem]">{greet}, {me?.user?.full_name?.split(' ')[0] ?? ''} <span className="inline-block origin-bottom-right animate-[wave_1.6s_ease-in-out_1]">🙏</span></h1>
-            <div className="mt-0.5 truncate text-sm text-white/80">{office.name}</div>
+            <div className="mt-0.5 line-clamp-2 break-words text-sm text-white/80">{office.name}</div>
           </div>
           {s && (
             <div className="flex flex-wrap gap-2 text-xs">
@@ -169,8 +187,8 @@ export function Dashboard() {
                 { n: open, l: TX.openIssuesLc[L], s: TX.issuesShort[L], to: 'issues' },
                 { n: s.darbarWaiting, l: TX.waitingDarbar[L], s: TX.waitingShort[L], to: 'darbar' },
                 { n: s.pendingReplies, l: TX.lettersToReplyLc[L], s: TX.toReplyShort[L], to: 'documents' },
-              ].map((x) => (
-                <Link key={x.to} to={`${base}/${x.to}`} className="flex min-h-9 items-center gap-1 rounded-xl bg-white/12 px-2.5 py-1 ring-1 ring-white/20 backdrop-blur-sm transition hover:bg-white/20 sm:px-3 sm:py-1.5">
+              ].filter((x) => may(x.to)).map((x) => (
+                <Link key={x.to} to={`${base}/${x.to}`} className="flex min-h-9 items-center pointer-coarse:min-h-10 gap-1 rounded-xl bg-white/12 px-2.5 py-1 ring-1 ring-white/20 backdrop-blur-sm transition hover:bg-white/20 sm:px-3 sm:py-1.5">
                   <b className="text-sm font-semibold sm:text-base">{x.n}</b> <span className="text-white/80 sm:hidden">{x.s}</span><span className="hidden text-white/80 sm:inline">{x.l}</span>
                 </Link>
               ))}
@@ -180,7 +198,7 @@ export function Dashboard() {
         {/* The person's own shortcuts: pinned first, then what they use most. Four in a row on a phone, eight on a wide screen. */}
         <div className="relative z-10 mt-4 flex items-center justify-between gap-2 px-1 sm:px-0">
           <h2 className="text-[13px] font-medium text-white/85">{TX.shortcuts[L]}</h2>
-          <button type="button" onClick={() => setEditing(true)} className="-mr-1 flex min-h-9 items-center gap-1.5 rounded-full px-3 text-xs font-medium text-white/90 ring-1 ring-white/25 transition hover:bg-white/15"><Pencil size={13} /> {TX.edit[L]}</button>
+          <button type="button" onClick={() => setEditing(true)} className="-mr-1 flex min-h-9 items-center pointer-coarse:min-h-10 gap-1.5 rounded-full px-3 text-xs font-medium text-white/90 ring-1 ring-white/25 transition hover:bg-white/15"><Pencil size={13} /> {TX.edit[L]}</button>
         </div>
         <div className="relative z-10 mt-2 grid grid-cols-4 gap-2 sm:gap-2.5 lg:grid-cols-8" data-shortcuts>
           {shortcuts.items.map((q) => (
@@ -210,7 +228,7 @@ export function Dashboard() {
               tone={s.overdueIssues ? 'red' : 'brand'} onClick={() => nav(`${base}/issues${s.overdueIssues ? '?tab=overdue' : ''}`)} />
             <Stat icon={<UsersRound size={18} />} tone="sky" label={TX.darbarToday[L]} value={s.visitorsToday}
               hint={s.darbarWaiting ? T(`${s.darbarWaiting} waiting now`, `${s.darbarWaiting} जण प्रतीक्षेत`, `${s.darbarWaiting} लोग प्रतीक्षा में`)[L] : TX.noneWaiting[L]} onClick={() => nav(`${base}/darbar`)} />
-            <Stat icon={<ArrowLeftRight size={18} />} tone="amber" label={TX.lettersToReply[L]} value={s.pendingReplies} hint={TX.lettersHint[L]} onClick={() => nav(`${base}/documents`)} />
+            {may('documents') && <Stat icon={<ArrowLeftRight size={18} />} tone="amber" label={TX.lettersToReply[L]} value={s.pendingReplies} hint={TX.lettersHint[L]} onClick={() => nav(`${base}/documents`)} />}
             <Stat icon={<ListChecks size={18} />} tone="violet" label={TX.pendingTasks[L]} value={s.openTasks} onClick={() => nav(`${base}/tasks`)} />
             <Stat icon={<HardHat size={18} />} tone="green" label={TX.projects[L]} value={(works?.n ?? 0) - (works?.done ?? 0)}
               hint={T(`active · ${works?.done ?? 0} completed · ${inr(works?.sanc)} sanctioned`, `सुरू · ${works?.done ?? 0} पूर्ण · ${inr(works?.sanc)} मंजूर`, `चालू · ${works?.done ?? 0} पूरे · ${inr(works?.sanc)} मंजूर`)[L]} onClick={() => nav(`${base}/projects`)} />
@@ -225,7 +243,7 @@ export function Dashboard() {
             <div className="card min-w-0 p-4 lg:col-span-2">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
                 <h3 className="flex items-center gap-2 font-semibold"><AlertTriangle size={17} className="shrink-0 text-amber-500" /> {TX.attention[L]}</h3>
-                <Link to={`${base}/issues`} className="flex min-h-9 items-center gap-1 text-sm text-brand-700 hover:underline">{TX.allIssues[L]} <ArrowRight size={14} /></Link>
+                <Link to={`${base}/issues`} className="flex min-h-9 items-center pointer-coarse:min-h-10 gap-1 text-sm text-brand-700 hover:underline">{TX.allIssues[L]} <ArrowRight size={14} /></Link>
               </div>
               {s.openIssues.length === 0 ? <p className="py-6 text-center text-sm text-slate-500">{TX.nothingOpen[L]}</p> : (
                 <ul className="divide-y divide-slate-100">
@@ -276,9 +294,9 @@ export function Dashboard() {
             <div className="card min-w-0 p-4">
               <div className="mb-3 flex items-center justify-between gap-2">
                 <h3 className="flex items-center gap-2 font-semibold"><CalendarDays size={17} className="shrink-0 text-brand-600" /> {TX.comingUp[L]}</h3>
-                <Link to={`${base}/events`} className="flex min-h-9 items-center text-sm text-brand-700 hover:underline">{TX.calendar[L]}</Link>
+                <Link to={`${base}/events`} className="flex min-h-9 items-center pointer-coarse:min-h-10 text-sm text-brand-700 hover:underline">{TX.calendar[L]}</Link>
               </div>
-              {s.upcoming.length === 0 ? <p className="text-sm text-slate-500">{TX.noEvents[L]} <Link className="font-medium text-brand-700 hover:underline" to={`${base}/events?new=1`}>{TX.addOne[L]}</Link></p> : (
+              {s.upcoming.length === 0 ? <p className="text-sm text-slate-500">{TX.noEvents[L]} {canAddEvent && <Link className="font-medium text-brand-700 hover:underline" to={`${base}/events?new=1`}>{TX.addOne[L]}</Link>}</p> : (
                 <ul className="divide-y divide-slate-100">
                   {s.upcoming.map((e) => (
                     <li key={e.id} className="py-2 text-sm">
@@ -394,32 +412,37 @@ type Follow = {
   reminders: { id: string; title: string; due_date: string; link_resource: string | null; link_id: string | null; link_title: string | null }[];
   projects: { id: string; ref_no: string; title: string; status: string; next_followup: string; department: string | null }[];
   letters: { id: string; ref_no: string | null; subject: string; followup_date: string; department: string | null }[];
-  rti: { id: string; ref_no: string; subject: string; next: { note: string; due: string } }[];
+  rti: { id: string; ref_no: string; subject: string; next: { what?: string; note: string; due: string } }[];
   today: string;
 };
 
 /** Everything whose follow-up date has come: reminders, projects, letters awaiting reply and RTI deadlines. */
 function FollowUps() {
-  const { base } = useOffice();
+  const { base, office } = useOffice();
   const { lang } = useSession();
   const L: Lang = lang === 'mr' || lang === 'hi' ? lang : 'en';
   const [f, setF] = useState<Follow | null>(null);
   const load = () => api.get<Follow>(`${base}/followups`).then(setF).catch(() => {});
   useEffect(() => { load(); }, [base]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!f) return null;
-  const route = (r: Follow['reminders'][number]) => (r.link_resource === 'works' ? `projects/${r.link_id}` : r.link_resource === 'rti' ? `rti?open=${r.link_id}` : r.link_resource === 'documents' ? `documents?open=${r.link_id}` : `tasks?open=${r.id}`);
+  const may = (to: string) => canOpen(to, office.role, office.level);
+  // A reminder opens what it is about, or the reminder itself when this person may not open that screen.
+  const route = (r: Follow['reminders'][number]) => {
+    const to = r.link_resource === 'works' ? `projects/${r.link_id}` : r.link_resource === 'rti' ? `rti?open=${r.link_id}` : r.link_resource === 'documents' ? `documents?open=${r.link_id}` : '';
+    return to && r.link_id && may(to) ? to : `tasks?open=${r.id}`;
+  };
   const items = [
     ...f.reminders.map((r) => ({ key: 't' + r.id, to: route(r), title: r.title, sub: r.link_title ?? TX.reminder[L], due: r.due_date, tone: 'bg-amber-100 text-amber-800', tag: TX.reminder[L], done: r.id })),
-    ...f.projects.map((p) => ({ key: 'p' + p.id, to: `projects/${p.id}`, title: p.title, sub: [p.ref_no, stageLabel(p.status, L), p.department].filter(Boolean).join(' · '), due: p.next_followup, tone: 'bg-brand-100 text-brand-800', tag: TX.project[L], done: null })),
+    ...f.projects.map((p) => ({ key: 'p' + p.id, to: `projects/${p.id}`, title: p.title, sub: [p.ref_no, STAGE[p.status] ? stageLabel(p.status, L) : word(p.status, L), p.department].filter(Boolean).join(' · '), due: p.next_followup, tone: 'bg-brand-100 text-brand-800', tag: TX.project[L], done: null })),
     ...f.letters.map((l) => ({ key: 'l' + l.id, to: `letters/${l.id}`, title: l.subject, sub: [l.ref_no ? `${TX.no[L]} ${l.ref_no}` : null, l.department, TX.checkReply[L]].filter(Boolean).join(' · '), due: l.followup_date, tone: 'bg-violet-100 text-violet-800', tag: TX.letter[L], done: null })),
-    ...f.rti.map((r) => ({ key: 'r' + r.id, to: `rti?open=${r.id}`, title: r.subject, sub: `${r.ref_no} · ${r.next.note}`, due: r.next.due, tone: 'bg-orange-100 text-orange-800', tag: 'RTI', done: null })),
+    ...f.rti.map((r) => ({ key: 'r' + r.id, to: `rti?open=${r.id}`, title: r.subject, sub: `${r.ref_no} · ${RTI_NEXT[r.next.what ?? '']?.[L] ?? r.next.note}`, due: r.next.due, tone: 'bg-orange-100 text-orange-800', tag: TX.rti[L], done: null })),
   ].sort((a, b) => (a.due < b.due ? -1 : 1));
   if (!items.length) return null;
   return (
     <div className="card mt-5 min-w-0 border-amber-200 p-4">
       <div className="mb-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
         <h3 className="flex items-center gap-2 font-semibold"><AlarmClock size={17} className="shrink-0 text-amber-600" /> {TX.followUp[L]} <span className="chip bg-amber-100 text-amber-800">{items.length}</span></h3>
-        <Link to={`${base}/pending`} className="flex min-h-9 items-center gap-1 text-sm text-brand-700 hover:underline">{TX.allPending[L]} <ArrowRight size={14} /></Link>
+        {may('pending') && <Link to={`${base}/pending`} className="flex min-h-9 items-center pointer-coarse:min-h-10 gap-1 text-sm text-brand-700 hover:underline">{TX.allPending[L]} <ArrowRight size={14} /></Link>}
       </div>
       <ul className="divide-y divide-slate-100">
         {items.slice(0, 12).map((i) => (
@@ -430,7 +453,7 @@ function FollowUps() {
               <div className="truncate text-xs text-slate-500">{i.sub}</div>
             </Link>
             <span className={`shrink-0 text-xs ${i.due < f.today ? 'font-medium text-red-600' : 'text-slate-500'}`}>{i.due === f.today ? TX.today[L] : dayMonth(i.due, L)}</span>
-            {i.done && <button className="btn-ghost btn-sm shrink-0 px-2" title={TX.markDone[L]} aria-label={TX.markDone[L]} onClick={async () => { await api.patch(`${base}/r/tasks/${i.done}`, { done: 1 }); load(); }}><Check size={15} /></button>}
+            {i.done && <button className="btn-ghost btn-sm shrink-0 px-2" title={TX.markDone[L]} aria-label={TX.markDone[L]} onClick={async () => { try { await api.patch(`${base}/r/tasks/${i.done}`, { done: 1 }); } catch (e) { toast((e as Error).message, 'error'); } load(); }}><Check size={15} /></button>}
           </li>
         ))}
       </ul>

@@ -208,6 +208,12 @@ export function screenIdOf(rest: string): string | null {
   const to = parts[0] === 'm' && parts[1] ? `m/${parts[1]}` : parts[0];
   return NAV.some((g) => g.items.some((i) => i.to === to)) ? `s:${to}` : null;
 }
+/** May this role open the screen at this address (the part after `/o/<office>/`)? Places that are not in the menu are open to everyone. */
+export function canOpen(rest: string, role: Role, level: string) {
+  const id = screenIdOf(rest.split('?')[0]);
+  const item = id ? NAV.flatMap((g) => g.items).find((i) => `s:${i.to}` === id) : null;
+  return !item || allowed(item, role, level);
+}
 function readUse(officeId: string): { pins: string[] | null; n: Record<string, number> } {
   const u = read()[officeId] ?? {};
   const n = { ...(u.n ?? {}) };
@@ -221,7 +227,7 @@ export function savePins(officeId: string, pins: string[] | null) {
   const s = read();
   const u = (s[officeId] ??= {});
   if (pins) u.pins = [...new Set(pins)].slice(0, MAX_SHORTCUTS); else delete u.pins;
-  setPref(KEY, tidy(s));
+  try { setPref(KEY, tidy(s)); } catch { /* storage full or switched off: the list stays as it was */ }
   window.dispatchEvent(new Event(PINS_EVENT));
 }
 
