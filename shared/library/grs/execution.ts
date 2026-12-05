@@ -108,4 +108,26 @@ export const GRS_EXECUTION: LibGr[] = [
       'पहले की सीमा: ₹ 5 लाख (2002 और 2006 के शासन निर्णय), फिर ₹ 3 लाख (2015). यह शासन निर्णय लोक निर्माण विभाग के 29 जुलाई 2021 के शासन निर्णय की तर्ज पर है. उसके अनुसार ₹ 10 लाख से कम के काम जिला समितियों के जरिए और ₹ 10 लाख से ऊपर के काम ई-निविदा से दिए जाते हैं.',
     ),
   },
+  {
+    id: 'gem_purchase_2017', doc_type: 'gr', topic: 'office_procedure', department: IND,
+    title: T(
+      'Purchases by Government offices through the Government e-Marketplace (GeM) portal',
+      'शासकीय कार्यालयांची गव्हर्नमेंट ई-मार्केटप्लेस (GeM) पोर्टलद्वारे खरेदी',
+      'सरकारी कार्यालयों की गवर्नमेंट ई-मार्केटप्लेस (GeM) पोर्टल से खरीद',
+    ),
+    gr_no: 'संकीर्ण-2016/प्र.क्र.215/उद्योग-4', gr_date: '2017-08-24',
+    summary: T(
+      'The State GR that brings Government purchases onto the central GeM portal. Departments quote it, together with the purchase manual of 1 December 2016, when they buy vehicles, computers and other goods through GeM.',
+      'शासकीय खरेदी केंद्र शासनाच्या GeM पोर्टलवरून करण्याबाबतचा राज्याचा शासन निर्णय. वाहने, संगणक व इतर वस्तू GeM वरून खरेदी करताना विभाग हा शासन निर्णय आणि 1 डिसेंबर 2016 ची खरेदी नियमपुस्तिका यांचा संदर्भ देतात.',
+      'सरकारी खरीद केंद्र सरकार के GeM पोर्टल से करने के बारे में राज्य का शासन निर्णय. वाहन, कंप्यूटर और अन्य सामान GeM से खरीदते समय विभाग इस शासन निर्णय और 1 दिसंबर 2016 की खरीद नियमपुस्तिका का संदर्भ देते हैं.',
+    ),
+    url: 'https://cdnbbsr.s3waas.gov.in/s3ea80421fc06a2ed5c7adc1018e0026df/uploads/2025/12/202512201460177647.pdf',
+    verifiedFrom: 'Number and date read as a reference ("procurement via GeM") in two later GRs: Public Works Department GR of 13 November 2025 (code 202511131141055018, linked) and Marathi Language Department GR of 31 January 2018 (marathi.gov.in). The 2017 GR itself was not opened.',
+    checkedOn: '2026-12-04',
+    amendedNote: T(
+      'A further Industries Department GR of 8 December 2017 (संकीर्ण-2017/प्र.क्र.204/उद्योग-4) is cited along with it in the 2018 GR. Check the GeM portal and the latest purchase GRs before buying.',
+      'उद्योग विभागाचा 8 डिसेंबर 2017 चा शासन निर्णयही (संकीर्ण-2017/प्र.क्र.204/उद्योग-4) 2018 च्या शासन निर्णयात याच्यासोबत नमूद आहे. खरेदीपूर्वी GeM पोर्टल व नवीनतम खरेदीविषयक शासन निर्णय तपासावेत.',
+      'उद्योग विभाग का 8 दिसंबर 2017 का शासन निर्णय भी (संकीर्ण-2017/प्र.क्र.204/उद्योग-4) 2018 के शासन निर्णय में इसके साथ दर्ज है. खरीद से पहले GeM पोर्टल और नवीनतम खरीद संबंधी शासन निर्णय देखें.',
+    ),
+  },
 ];
