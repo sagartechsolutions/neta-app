@@ -1,0 +1,115 @@
+// State schemes for works in municipal corporations, municipal councils and nagar panchayats (Maharashtra).
+// Every entry was checked against the official source named in sourceUrl / sourceNote.
+import { T, type FundScheme } from '../types';
+
+const UDD = T('Urban Development Department', 'नगर विकास विभाग', 'नगर विकास विभाग');
+
+export const URBAN_STATE: FundScheme[] = [
+  {
+    id: 'nagarotthan_mahabhiyan',
+    name: T('Maharashtra Suvarna Jayanti Nagarotthan Mahabhiyan', 'महाराष्ट्र सुवर्ण जयंती नगरोत्थान महाभियान', 'महाराष्ट्र सुवर्ण जयंती नगरोत्थान महाअभियान'),
+    short: T('Nagarotthan', 'नगरोत्थान', 'नगरोत्थान'),
+    kind: 'state_scheme', scope: 'maharashtra', department: UDD, area: ['urban'],
+    works: ['drinking_water', 'water_tank', 'drainage', 'municipal_road_infra', 'solar_project'],
+    about: T(
+      'State campaign since 2010 for basic infrastructure in all municipal corporations, municipal councils and nagar panchayats. Now run under the GR of 22 February 2024. Covers water supply, sewerage, storm water drains, railway over-bridges and land for main roads. D class corporations, councils and nagar panchayats can also take civic transport, solar energy and social amenities.',
+      'राज्यातील सर्व महानगरपालिका, नगरपरिषदा व नगरपंचायतींच्या क्षेत्रात पायाभूत सुविधा निर्माण करण्यासाठी 2010 पासून राबविण्यात येणारे अभियान. सध्या 22 फेब्रुवारी 2024 च्या शासन निर्णयानुसार राबविले जाते. पाणीपुरवठा, मलनिस्सारण, पर्जन्य जल निचरा वाहिनी, रेल्वे उड्डाणपूल व प्रमुख रस्त्यांसाठी भूसंपादन ही कामे घेता येतात. ड वर्ग महानगरपालिका, नगरपरिषदा व नगरपंचायतींना नागरी दळणवळण, सौर ऊर्जा व सामाजिक सोयी-सुविधांची कामेही घेता येतात.',
+      'राज्य की सभी महानगरपालिकाओं, नगर परिषदों और नगर पंचायतों में बुनियादी ढांचे के लिए 2010 से चल रहा अभियान. अब 22 फरवरी 2024 के शासन निर्णय के अनुसार चलता है. जलापूर्ति, सीवरेज, वर्षा जल निकासी नाली, रेलवे ओवरब्रिज और मुख्य सड़कों के लिए भूमि अधिग्रहण के काम होते हैं. ड वर्ग महानगरपालिका, नगर परिषद और नगर पंचायत में नागरी परिवहन, सौर ऊर्जा और सामाजिक सुविधाओं के काम भी हो सकते हैं.',
+    ),
+    notFor: T(
+      'In AMRUT 2.0 cities, new water supply and sewerage projects should as far as possible not be sanctioned under Nagarotthan; they go to AMRUT 2.0 (state AMRUT 2.0 GR, 14 July 2022).',
+      'अमृत 2.0 अभियानातील शहरांसाठी नगरोत्थानमधून शक्यतो नवीन पाणीपुरवठा व मलनिस्सारण प्रकल्प मंजूर करू नयेत. असे प्रकल्प अमृत 2.0 मध्ये घ्यावेत (अमृत 2.0 बाबत शासन निर्णय, 14 जुलै 2022).',
+      'अमृत 2.0 वाले शहरों में नगरोत्थान से यथासंभव नए जलापूर्ति और सीवरेज प्रकल्प मंजूर नहीं किए जाते. ऐसे प्रकल्प अमृत 2.0 में लिए जाते हैं (अमृत 2.0 शासन निर्णय, 14 जुलाई 2022).',
+    ),
+    ownFundOf: [],
+    whoRecommends: T(
+      'The municipal corporation, municipal council or nagar panchayat, by a resolution of its body.',
+      'संबंधित महानगरपालिका, नगरपरिषद किंवा नगरपंचायत (सभागृहाच्या ठरावाद्वारे).',
+      'संबंधित महानगरपालिका, नगर परिषद या नगर पंचायत (सदन के प्रस्ताव द्वारा).',
+    ),
+    sanctionedBy: T('State Government, Urban Development Department', 'राज्य शासन, नगर विकास विभाग', 'राज्य सरकार, नगर विकास विभाग'),
+    steps: [
+      T('The local body chooses the project (water supply, sewer line, storm water drain and so on) and passes a resolution in its general body.',
+        'स्थानिक संस्था प्रकल्प निश्चित करते (पाणीपुरवठा, मलनिस्सारण वाहिनी, पर्जन्य जल निचरा वाहिनी इ.) व सर्वसाधारण सभेत ठराव करते.',
+        'स्थानीय निकाय प्रकल्प तय करता है (जलापूर्ति, सीवर लाइन, वर्षा जल नाली आदि) और आम सभा में प्रस्ताव पारित करता है.'),
+      T('A detailed project report and estimate are prepared and technically checked by the competent technical authority.',
+        'सविस्तर प्रकल्प अहवाल (DPR) व अंदाजपत्रक तयार करून सक्षम तांत्रिक प्राधिकाऱ्याकडून तांत्रिक मान्यता घेतली जाते.',
+        'विस्तृत प्रकल्प रिपोर्ट (DPR) और अनुमान बनाकर सक्षम तकनीकी प्राधिकारी से तकनीकी मंजूरी ली जाती है.'),
+      T('The proposal is sent to the Urban Development Department as laid down in the GR of 22 February 2024.',
+        '22 फेब्रुवारी 2024 च्या शासन निर्णयातील कार्यपद्धतीनुसार प्रस्ताव नगर विकास विभागाकडे पाठविला जातो.',
+        '22 फरवरी 2024 के शासन निर्णय की प्रक्रिया के अनुसार प्रस्ताव नगर विकास विभाग को भेजा जाता है.'),
+      T('After the State gives administrative approval and releases funds, the body e-tenders the work and issues the work order.',
+        'शासनाची प्रशासकीय मान्यता व निधी मिळाल्यानंतर स्थानिक संस्था ई-निविदा काढून कार्यारंभ आदेश देते.',
+        'शासन की प्रशासनिक मंजूरी और निधि मिलने के बाद निकाय ई-निविदा कर कार्यारंभ आदेश देता है.'),
+    ],
+    papers: [
+      T('Resolution of the general body of the local body', 'स्थानिक संस्थेच्या सर्वसाधारण सभेचा ठराव', 'स्थानीय निकाय की आम सभा का प्रस्ताव'),
+      T('Detailed project report, estimate and plans with technical sanction', 'तांत्रिक मान्यतेसह सविस्तर प्रकल्प अहवाल, अंदाजपत्रक व नकाशे', 'तकनीकी मंजूरी सहित विस्तृत प्रकल्प रिपोर्ट, अनुमान और नक्शे'),
+      T('Proof that the land is with the body or available for the project', 'जागा स्थानिक संस्थेच्या ताब्यात / उपलब्ध असल्याचा पुरावा', 'जमीन निकाय के कब्जे में / उपलब्ध होने का प्रमाण'),
+      T('Undertaking to bear the body\'s own share and later upkeep', 'स्वहिस्सा व पुढील देखभाल खर्च उचलण्याचे हमीपत्र', 'अपना हिस्सा और आगे का रखरखाव खर्च उठाने का वचनपत्र'),
+    ],
+    sourceUrl: 'https://urban.maharashtra.gov.in/scheme/%e0%a4%a8%e0%a4%97%e0%a4%b0%e0%a5%8b%e0%a4%a4%e0%a5%8d%e0%a4%a5%e0%a4%be%e0%a4%a8-%e0%a4%ae%e0%a4%b9%e0%a4%be%e0%a4%ad%e0%a4%bf%e0%a4%af%e0%a4%be%e0%a4%a8/',
+    sourceNote: 'Urban Development Department scheme page "नगरोत्थान महाभियान" (cites GR of 22 February 2024); full name and AMRUT rule from UDD GR on AMRUT 2.0 dated 14 July 2022 (copy on mbmc.gov.in)',
+    checkedOn: '2026-12-04',
+  },
+  {
+    id: 'vaishishtyapurna_nagarparishad',
+    name: T('Special grant to municipal councils for distinctive works', 'नगरपरिषदांना वैशिष्ट्यपूर्ण कामांसाठी विशेष अनुदान', 'नगर परिषदों को विशिष्ट कार्यों के लिए विशेष अनुदान'),
+    short: T('Vaishishtyapurna fund', 'वैशिष्ट्यपूर्ण निधी', 'वैशिष्ट्यपूर्ण निधि'),
+    kind: 'state_scheme', scope: 'maharashtra', department: UDD, area: ['urban'],
+    works: ['garden_park'],
+    about: T(
+      'State grant to municipal councils and nagar panchayats for distinctive public works. Criteria are in UDD GRs of 17 November 2017 and 30 September 2020. In 2025 it was used for one "Namo Udyan" park in every council and nagar panchayat.',
+      'राज्यातील नगरपरिषदा व नगरपंचायतींना "वैशिष्ट्यपूर्ण" कामांसाठी दिले जाणारे विशेष अनुदान. योजनेचे निकष व मार्गदर्शक तत्त्वे नगर विकास विभागाच्या 17 नोव्हेंबर 2017 व 30 सप्टेंबर 2020 च्या शासन निर्णयात आहेत. 2025 मध्ये याच योजनेतून प्रत्येक नगरपरिषद व नगरपंचायतीत एक "नमो उद्यान" विकसित करण्यास मान्यता दिली.',
+      'नगर परिषदों और नगर पंचायतों को "वैशिष्ट्यपूर्ण" (विशिष्ट) कार्यों के लिए राज्य का विशेष अनुदान. मापदंड नगर विकास विभाग के 17 नवंबर 2017 और 30 सितंबर 2020 के शासन निर्णयों में हैं. 2025 में इसी योजना से हर नगर परिषद और नगर पंचायत में एक "नमो उद्यान" बनाने की मंजूरी दी गई.',
+    ),
+    notFor: T(
+      'No repair or maintenance work. Only on public land, no private work. Not for works already done from another scheme or from the body\'s own income. Do not split a work into small pieces to avoid e-tender.',
+      'दुरुस्ती व देखभालीची कामे घेता येत नाहीत. कामे सार्वजनिक मालकीच्या जागेवरच, खासगी कामे नाहीत. अन्य योजनेतून किंवा स्वउत्पन्नातून होणारी कामे यात घेऊ नयेत. ई-निविदा टाळण्यासाठी कामांचे तुकडे करू नयेत.',
+      'मरम्मत और रखरखाव के काम नहीं. काम केवल सार्वजनिक जमीन पर, निजी काम नहीं. दूसरी योजना या अपनी आय से होने वाले काम इसमें नहीं. ई-निविदा से बचने के लिए काम के टुकड़े नहीं करने चाहिए.',
+    ),
+    ownFundOf: [],
+    whoRecommends: T(
+      'The municipal council or nagar panchayat, with its proposal to the Urban Development Department',
+      'संबंधित नगरपरिषद / नगरपंचायत, नगर विकास विभागाकडे प्रस्ताव',
+      'संबंधित नगर परिषद / नगर पंचायत, नगर विकास विभाग को प्रस्ताव',
+    ),
+    sanctionedBy: T(
+      'Urban Development Department sanctions the grant by GR; the District Collector gives administrative approval to the works (as in the 2025 Namo Udyan GR)',
+      'नगर विकास विभाग शासन निर्णयाद्वारे निधी मंजूर करतो; कामांना प्रशासकीय मान्यता जिल्हाधिकारी देतात (2025 च्या नमो उद्यान शासन निर्णयाप्रमाणे)',
+      'नगर विकास विभाग शासन निर्णय से निधि मंजूर करता है; कामों को प्रशासनिक मंजूरी जिलाधिकारी देते हैं (2025 के नमो उद्यान शासन निर्णय के अनुसार)',
+    ),
+    limit: T(
+      'Namo Udyan (2025): ₹ 1 crore to each council and nagar panchayat for one park. In each division the best three parks get further works of ₹ 5 crore, ₹ 3 crore and ₹ 2 crore.',
+      'नमो उद्यान (2025): प्रत्येक नगरपरिषद / नगरपंचायतीला एका उद्यानासाठी ₹ 1 कोटी. प्रत्येक विभागातील पहिल्या तीन उद्यानांना ₹ 5 कोटी, ₹ 3 कोटी व ₹ 2 कोटींची अतिरिक्त कामे.',
+      'नमो उद्यान (2025): हर नगर परिषद / नगर पंचायत को एक उद्यान के लिए ₹ 1 करोड़. हर विभाग के सर्वश्रेष्ठ तीन उद्यानों को ₹ 5 करोड़, ₹ 3 करोड़ और ₹ 2 करोड़ के अतिरिक्त काम.',
+    ),
+    steps: [
+      T('The council picks a public work on its own land that fits the development plan, and passes a resolution.',
+        'नगरपरिषद विकास आराखड्याशी सुसंगत, सार्वजनिक जागेवरील काम निश्चित करून ठराव करते.',
+        'नगर परिषद विकास योजना के अनुरूप, सार्वजनिक जमीन पर काम तय करके प्रस्ताव पारित करती है.'),
+      T('Estimate and plan are prepared and technical sanction is taken from the competent engineer.',
+        'अंदाजपत्रक व नकाशे तयार करून सक्षम अभियंत्याकडून तांत्रिक मान्यता घेतली जाते.',
+        'अनुमान और नक्शे बनाकर सक्षम अभियंता से तकनीकी मंजूरी ली जाती है.'),
+      T('The Urban Development Department sanctions the grant by GR and releases it through the District Collector.',
+        'नगर विकास विभाग शासन निर्णयाद्वारे अनुदान मंजूर करून जिल्हाधिकाऱ्यांमार्फत वितरित करतो.',
+        'नगर विकास विभाग शासन निर्णय से अनुदान मंजूर कर जिलाधिकारी के माध्यम से जारी करता है.'),
+      T('The Collector gives administrative approval: a separate one for each work of ₹ 10 lakh or more. Then e-tender and work order.',
+        'जिल्हाधिकारी प्रशासकीय मान्यता देतात: ₹ 10 लाख व त्याहून अधिक किमतीच्या प्रत्येक कामाला स्वतंत्र मान्यता. नंतर ई-निविदा व कार्यारंभ आदेश.',
+        'जिलाधिकारी प्रशासनिक मंजूरी देते हैं: ₹ 10 लाख या अधिक के हर काम को अलग मंजूरी. फिर ई-निविदा और कार्यारंभ आदेश.'),
+      T('Photos before and after the work, third party audit, and utilisation certificate to the government.',
+        'कामापूर्वी व नंतरचे छायाचित्र, त्रयस्थ पक्ष तपासणी व उपयोगिता प्रमाणपत्र शासनाला सादर.',
+        'काम से पहले और बाद की तस्वीरें, तृतीय पक्ष जांच और उपयोगिता प्रमाणपत्र शासन को.'),
+    ],
+    papers: [
+      T('Resolution of the council / nagar panchayat', 'नगरपरिषद / नगरपंचायतीचा ठराव', 'नगर परिषद / नगर पंचायत का प्रस्ताव'),
+      T('Estimate and plan with technical sanction', 'तांत्रिक मान्यतेसह अंदाजपत्रक व नकाशा', 'तकनीकी मंजूरी सहित अनुमान और नक्शा'),
+      T('Proof that the site is public land and fits the development plan', 'जागा सार्वजनिक मालकीची व विकास आराखड्याशी सुसंगत असल्याचा पुरावा', 'जमीन सार्वजनिक है और विकास योजना के अनुरूप है, इसका प्रमाण'),
+      T('Certificate that the work is not taken under any other scheme or own income', 'काम अन्य योजनेतून / स्वउत्पन्नातून घेतलेले नसल्याचे प्रमाणपत्र', 'काम किसी अन्य योजना / अपनी आय से नहीं लिया गया, इसका प्रमाणपत्र'),
+      T('Photographs of the site', 'जागेची छायाचित्रे', 'स्थल की तस्वीरें'),
+    ],
+    sourceUrl: 'https://cdnbbsr.s3waas.gov.in/s3524e7ce0a1c6e07eab12cfa2ff7d8865/uploads/2025/09/202509221710805325.pdf',
+    sourceNote: 'Urban Development Department GR dated 17 September 2025 (Namo Udyan under the Vaishishtyapurna scheme), listed on urban.maharashtra.gov.in',
+    checkedOn: '2026-12-04',
+  },
+];
