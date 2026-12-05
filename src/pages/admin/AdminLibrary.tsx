@@ -1,7 +1,7 @@
 // Admin › Library (owned by the library feature): the platform team adds or corrects ready-library entries between app
 // releases. Entries that ship with the app are listed with the team's own; a correction keeps the same id and replaces
 // the shipped entry on every phone, switching one off hides it. English only, like the rest of the admin screens.
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AlertTriangle, CheckCircle2, Loader2, Pencil, Plus, Search, Trash2, Undo2 } from 'lucide-react';
 import { api, fmtDateTime } from '../../lib/api';
 import { Empty, ErrorNote, Modal, Segmented, Spinner, toast } from '../../components/ui';
@@ -180,6 +180,13 @@ function tidyGr(d: Entry): Entry {
   return out;
 }
 
+/** The GR form's own names for the fields, used in the problem list instead of the JSON keys. */
+const GR_LABEL: Record<string, string> = {
+  id: 'Id', doc_type: 'Type', topic: 'Topic', department: 'Department', title: 'Title', gr_no: 'GR number', gr_date: 'GR date', unique_code: 'Unique code',
+  summary: 'What it says', url: 'Official copy link', verifiedFrom: 'How it was verified', checkedOn: 'Checked on', amendedNote: 'Changed later by',
+};
+const formWords = (p: string) => p.replace(/^([A-Za-z_]+)(\.(?:en|mr|hi))?:/, (m, k: string, sub?: string) => (GR_LABEL[k] ? `${GR_LABEL[k]}${sub ? ` (${({ '.en': 'English', '.mr': 'Marathi', '.hi': 'Hindi' } as Record<string, string>)[sub]})` : ''}:` : m));
+
 function Editor({ edit, rows, onClose, onSaved }: { edit: Edit; rows: AdminRow[]; onClose: () => void; onSaved: () => void }) {
   const asForm = edit.kind === 'gr';
   const [gr, setGr] = useState<Entry>(() => ({ ...newGr(), ...edit.data }));
@@ -202,10 +209,12 @@ function Editor({ edit, rows, onClose, onSaved }: { edit: Edit; rows: AdminRow[]
     if (edit.isNew && id && rows.some((r) => r.id === libRowId(edit.kind, id))) p.unshift(`id: "${id}" was already added. Close this and correct it in the list.`);
     return { data, problems: p };
   }
-  function check() { const r = current(); setProblems(r.problems); setError(null); }
+  const top = useRef<HTMLDivElement>(null);
+  const show = (p: string[]) => { setProblems(asForm ? p.map(formWords) : p); setTimeout(() => top.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 0); };
+  function check() { const r = current(); show(r.problems); setError(null); }
   async function save() {
     const r = current();
-    setProblems(r.problems);
+    show(r.problems);
     if (r.problems.length || !r.data) return;
     setBusy(true); setError(null);
     try {
@@ -226,6 +235,7 @@ function Editor({ edit, rows, onClose, onSaved }: { edit: Edit; rows: AdminRow[]
         <button className="btn-ghost ml-auto" onClick={onClose}>Cancel</button>
       </div>
     }>
+      <div ref={top} />
       {!edit.isNew && edit.shipped && !edit.row && <div className="mb-3 rounded-lg bg-sky-50 px-3 py-2 text-sm text-sky-900">This entry ships with the app. Saving makes a correction that replaces it on every phone. You can undo it later.</div>}
       {shippedId && <div className="mb-3 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">This id belongs to an entry that ships with the app: saving will replace that entry.</div>}
       <ErrorNote error={error} />
