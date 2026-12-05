@@ -25,5 +25,7 @@ Validator for doc keys / keywords: see scratchpad vcheck.ts (not committed); `np
 - housing.ts all verified: pmay_g (PIB PRID=2043921 + zpsatara ?p=9006), pmay_u (pmaymis FAQ), ramai (?p=9134), shabari (?p=9130),
   modi_awas (zpsatara en/scheme/modi-awas...), yashwantrao_mukta_vasahat (?p=9117), ahilyadevi_holkar_gharkul (?p=9019), pdu_jaga_kharedi (amount left out)
 
+- health.ts verified: pmjay (nha.gov.in/PM-JAY), mjpjay (zpyavatmal + jeevandayee), ayushman_vay_vandana (NHA FAQ pdf), cm_relief_fund (newsonair Apr 2026 + FPJ Apr 2026)
+
 ## Next
 Re-verify the rest of the 21, then add new schemes by category.

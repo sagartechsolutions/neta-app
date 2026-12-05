@@ -40,6 +40,8 @@ export const DOCS: Record<string, L3> = {
   property: T('Property / plot document', 'जागेचा / मालमत्तेचा पुरावा', 'भूखंड / संपत्ति दस्तावेज'),
   farmer_id: T('AgriStack Farmer ID', 'ॲग्रिस्टॅक शेतकरी ओळख क्रमांक (फार्मर आयडी)', 'एग्रीस्टैक किसान आईडी (फार्मर आईडी)'),
   gram_sabha: T('Gram Sabha resolution / recommendation', 'ग्रामसभेचा ठराव / शिफारस', 'ग्राम सभा का प्रस्ताव / अनुशंसा'),
+  hospital_estimate: T('Hospital estimate of treatment cost', 'रुग्णालयाचे उपचार खर्चाचे अंदाजपत्रक', 'अस्पताल का इलाज खर्च का अनुमान पत्र'),
+  medical_reports: T('Medical reports and doctor certificate', 'वैद्यकीय अहवाल व डॉक्टरांचे प्रमाणपत्र', 'मेडिकल रिपोर्ट व डॉक्टर का प्रमाणपत्र'),
   death_cert: T('Death certificate', 'मृत्यू दाखला', 'मृत्यु प्रमाणपत्र'),
   accident_papers: T('Police FIR / panchnama and post-mortem report (for accidental death)', 'पोलीस एफआयआर / पंचनामा व शवविच्छेदन अहवाल (अपघाती मृत्यूसाठी)', 'पुलिस FIR / पंचनामा व पोस्टमार्टम रिपोर्ट (दुर्घटना में मृत्यु हेतु)'),
   e_peek: T('e-Pik Pahani crop entry for the season', 'हंगामाची ई-पीक पाहणी नोंद', 'मौसम की ई-पीक पाहणी (फसल) प्रविष्टि'),
