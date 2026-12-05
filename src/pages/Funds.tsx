@@ -209,7 +209,7 @@ export function SchemeGuidePage() {
   }, [q, cat]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const index = useMemo(() => lib.schemes.map((s) => ({
-    s, key: searchKey([s.name.en, s.name.mr, s.name.hi, s.who.en, s.who.mr, s.who.hi, ...(s.keywords ?? []), catName(s.cat, 'en'), catName(s.cat, 'mr'), catName(s.cat, 'hi')].join(' ')),
+    s, key: searchKey([s.id, s.name.en, s.name.mr, s.name.hi, s.who.en, s.who.mr, s.who.hi, ...(s.keywords ?? []), catName(s.cat, 'en'), catName(s.cat, 'mr'), catName(s.cat, 'hi')].join(' ')),
   })), [lib.schemes]);
   const sq = searchKey(q);
   const searched = index.filter((x) => (scope === 'all' || x.s.scope === scope) && hasAll(x.key, sq)).map((x) => x.s);

@@ -6,7 +6,7 @@ import type { Hono } from 'hono';
 import type { Env } from './lib';
 import { newId } from './lib';
 import { type C, type Vars, HttpError, bad, body } from './http';
-import { ID_RE, LIB_KINDS, checkLibEntry, libRowId, type LibKind } from '../shared/libraryCheck';
+import { ID_RE, LIB_KINDS, MAX_ENTRY_BYTES, checkLibEntry, libRowId, type LibKind } from '../shared/libraryCheck';
 
 type Row = { id: string; kind: string; data: string; active: number; created_by?: string | null; created_at?: string; updated_at: string | null };
 
@@ -19,6 +19,11 @@ const hideOnly = (d: unknown) => !!d && typeof d === 'object' && Object.keys(d).
 
 function admin(c: C) {
   if (!c.get('user')?.is_admin) throw new HttpError(403, 'Admins only');
+}
+/** The request body, refused before reading when it is far over the size of one entry. */
+async function entryBody(c: C) {
+  if (Number(c.req.header('content-length') ?? 0) > 4 * MAX_ENTRY_BYTES) throw new HttpError(413, `The entry is too large: at most ${MAX_ENTRY_BYTES / 1024} KB is allowed`);
+  return body(c);
 }
 function check(kind: string, data: unknown) {
   const problems = checkLibEntry(kind, data);
@@ -52,7 +57,7 @@ export function registerLibrary(app: Hono<{ Bindings: Env; Variables: Vars }>) {
 
   app.post('/admin/library', async (c) => {
     admin(c);
-    const b = await body(c);
+    const b = await entryBody(c);
     const kind = String(b.kind ?? '');
     if (!LIB_KINDS.includes(kind as LibKind)) throw bad(`Unknown kind (use ${LIB_KINDS.join(', ')})`);
     const off = b.active === 0 || b.active === false;
@@ -73,7 +78,7 @@ export function registerLibrary(app: Hono<{ Bindings: Env; Variables: Vars }>) {
     const id = c.req.param('id');
     const row = await c.env.DB.prepare('SELECT id, kind, data, active FROM library_items WHERE id = ?').bind(id).first<Row>();
     if (!row) throw new HttpError(404, 'This entry is not in the list any more. Reload the page.');
-    const b = await body(c);
+    const b = await entryBody(c);
     const sets: string[] = [];
     const p: unknown[] = [];
     if (b.data !== undefined) {

@@ -24,6 +24,8 @@ const SHIPPED: Record<LibKind, Entry[]> = {
   gr: LIB_GRS as unknown as Entry[], fund: FUND_SCHEMES as unknown as Entry[], scheme: SCHEMES as unknown as Entry[], rights: RIGHTS as unknown as Entry[],
 };
 const KIND_L: Record<LibKind, string> = { gr: 'GRs', fund: 'Funds for works', scheme: 'Citizen schemes', rights: 'Rights and duties' };
+/** Shorter names for the kind switch on a phone. */
+const KIND_S: Record<LibKind, string> = { gr: 'GRs', fund: 'Funds', scheme: 'Schemes', rights: 'Rights' };
 const ADD_L: Record<LibKind, string> = { gr: 'Add GR', fund: 'Add fund', scheme: 'Add scheme', rights: 'Add rights guide' };
 const STATUS: Record<Status, { l: string; c: string }> = {
   shipped: { l: 'Ships with the app', c: 'bg-slate-100 text-slate-600' },
@@ -121,7 +123,7 @@ export function AdminLibrary() {
         </p>
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        <Segmented value={kind} onChange={(k) => { setKind(k); setShow(''); }} items={(['gr', 'fund', 'scheme', 'rights'] as LibKind[]).map((k) => ({ k, l: <>{KIND_L[k]} <span className="ml-1 text-xs text-slate-400">{counts[k]}</span></> }))} />
+        <Segmented value={kind} onChange={(k) => { setKind(k); setShow(''); }} items={(['gr', 'fund', 'scheme', 'rights'] as LibKind[]).map((k) => ({ k, l: <span className="whitespace-nowrap"><span className="sm:hidden">{KIND_S[k]}</span><span className="hidden sm:inline">{KIND_L[k]}</span> <span className="ml-0.5 text-xs text-slate-400">{counts[k]}</span></span> }))} />
         <button className="btn-primary ml-auto" onClick={() => setEdit({ kind, isNew: true, data: kind === 'gr' ? newGr() : { ...TEMPLATE[kind] } })}><Plus size={16} /> {ADD_L[kind]}</button>
       </div>
       <div className="flex flex-wrap gap-2">
