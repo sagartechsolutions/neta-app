@@ -1,7 +1,7 @@
 import { prepareUpload, type PrepareOpts } from './compress';
 import {
   enqueue, hasWaitingId, isKeepError, localAnswer, mergeAnswer, newKey, offlineText, queueRule, reach, ready, rememberOffice,
-  rewriteBody, rewritePath, sawData, sawUser, signedIn, signedOut, tempWrite,
+  rewriteBody, rewritePath, sawData, sawUser, sendWait, signedIn, signedOut, tempWrite,
 } from './offline';
 
 export class ApiError extends Error {
@@ -70,7 +70,7 @@ async function request<T>(method: string, path: string, body?: unknown, retried 
   if (key) headers['Idempotency-Key'] = key;
   let res: Response;
   try {
-    res = await send('/api' + path, init, rule ? (body instanceof FormData ? 90e3 : 25e3) : 0);
+    res = await send('/api' + path, init, rule ? sendWait(body) : 0);
   } catch {
     reach(false);
     if (rule) return keepHere(true);

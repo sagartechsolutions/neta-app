@@ -23,6 +23,8 @@ export type QueuedItem = {
   fileName?: string;
   /** Waits for another entry that was not accepted. */
   blocked?: boolean;
+  /** When not accepted: the server's answer status and code (for a reason in the person's language). */
+  status?: number; code?: string;
 };
 type Kind = 'create' | 'edit' | 'file' | 'attach';
 
@@ -40,7 +42,7 @@ type Entry = {
   blob?: Blob; fileName?: string; mime?: string; stored?: string;
   title?: string;
   createdAt: number;
-  error?: string; status?: number;
+  error?: string; status?: number; code?: string;
   /** Was sent at least once (the answer may have been lost): later changes become their own entry, never merged into it. */
   tried?: boolean;
 };
@@ -212,7 +214,7 @@ function visible(): QueuedItem[] {
   return entries.filter((e) => e.uid === uid).map((e) => {
     const n = needs(e);
     return {
-      id: e.id, method: e.method, path: e.path, createdAt: e.createdAt, error: e.error, kind: e.kind, resource: e.resource, title: e.title, fileName: e.fileName,
+      id: e.id, method: e.method, path: e.path, createdAt: e.createdAt, error: e.error, status: e.status, code: e.code, kind: e.kind, resource: e.resource, title: e.title, fileName: e.fileName,
       label: `${resourceName(e.kind === 'file' ? 'files' : e.kind === 'attach' ? 'attachments' : e.resource, 'en')}${e.title ? ': ' + e.title : ''}`,
       blocked: n.some((t) => { const o = entries.find((x) => x.tempId === t); return !o || !!o.error; }),
     };
@@ -360,9 +362,16 @@ export async function enqueue(rule: Rule, method: string, path: string, body: un
   if (rule.kind === 'attach') return { id: e.tempId, _queued: true };
   return { ok: true, _queued: true };
 }
+let askedKeep = false;
 async function keep(e: Entry, existing = false) {
   try { await put(e); } catch { throw new KeepError(offlineText('cannotKeep')); }
   if (!existing) entries.push(e);
+  if (!askedKeep) {
+    // Ask the phone not to clear the waiting entries when space runs low. Chrome decides quietly; some other browsers
+    // would ask the person a puzzling question, so only Chrome-like browsers ask.
+    askedKeep = true;
+    try { if ('userAgentData' in navigator) navigator.storage?.persist?.().catch(() => false); } catch { /* fine without */ }
+  }
   emit();
   window.dispatchEvent(new CustomEvent(QUEUED_EVENT, { detail: { kind: e.kind, resource: e.resource } }));
   schedule(1500);
@@ -382,7 +391,7 @@ export async function tempWrite(method: string, path: string, body: unknown): Pr
   if (owner && !owner.tried && !inFlight.has(owner.id) && body && !(body instanceof FormData)) {
     owner.body = { ...owner.body, ...(body as Record<string, unknown>) };
     owner.title = titleOf(owner.body) ?? owner.title;
-    if (owner.error) { owner.error = undefined; owner.status = undefined; } // changed after it was refused: try again
+    if (owner.error) { owner.error = undefined; owner.status = undefined; owner.code = undefined; } // changed after it was refused: try again
     await keep(owner, true);
     return { ok: true, _queued: true };
   }
@@ -530,11 +539,14 @@ async function run(): Promise<number> {
         if (e.resource === 'issue_updates') changed.add('issues');
         continue;
       }
-      // Not now (signed out, busy, server trouble): stop and try again later. Anything else: the server refused this one.
-      if ([401, 408, 409, 425, 429].includes(res.status) || res.status >= 500) break;
-      const d = (await res.json().catch(() => ({}))) as { error?: string };
+      // Not now (signed out, still being saved, office paused, busy, server trouble): stop and try again later.
+      // Anything else (a full photo place, a wrong field, no permission): the server refused this one; the rest go on.
+      const d = (await res.json().catch(() => ({}))) as { error?: string; code?: string };
+      if ([401, 408, 423, 425, 429].includes(res.status) || res.status >= 500 || (res.status === 409 && LATER.includes(d.code ?? ''))
+        || (res.status === 428 && d.code === 'phone')) break;
       e.error = d.error || `Not accepted (${res.status})`;
       e.status = res.status;
+      e.code = d.code;
       await put(e).catch(() => {});
       changed.add(e.kind === 'file' ? '' : e.resource); // lists show it as not accepted
     }
@@ -551,8 +563,24 @@ async function run(): Promise<number> {
   return sent;
 }
 
+/** 409 answers that mean "try again later" (worker/offline.ts), not "refused". */
+const LATER = ['in_progress', 'other_user'];
+/**
+ * How long a write may take before it is given up on (and kept / tried again). Photos and files get time for their size
+ * on a slow village network (about 8 KB a second), so a big file is never cut off and retried forever.
+ */
+export function sendWait(body: unknown): number {
+  if (!(body instanceof FormData)) return 25e3;
+  let bytes = 0;
+  body.forEach((v) => { if (v instanceof Blob) bytes += v.size; });
+  return fileWait(bytes);
+}
+const fileWait = (bytes: number) => 90e3 + bytes / 8;
+
 async function send(e: Entry): Promise<Response> {
-  const headers: Record<string, string> = { 'Idempotency-Key': e.id };
+  // X-Neta-User: the server refuses ("later") an entry made by someone other than who is signed in now (another window
+  // may have signed in someone else), so one person's entries are never saved under another person's name.
+  const headers: Record<string, string> = { 'Idempotency-Key': e.id, 'X-Neta-User': e.uid };
   let body: BodyInit;
   if (e.kind === 'file' && e.blob) {
     const fd = new FormData();
@@ -564,7 +592,7 @@ async function send(e: Entry): Promise<Response> {
     headers['Content-Type'] = 'application/json';
   }
   const ctl = new AbortController();
-  const t = setTimeout(() => ctl.abort(), e.kind === 'file' ? 120e3 : 30e3);
+  const t = setTimeout(() => ctl.abort(), e.kind === 'file' ? fileWait(e.blob?.size ?? 0) : 30e3);
   try {
     return await fetch('/api' + rewritePath(e.path), { method: e.method, credentials: 'same-origin', headers, body, signal: ctl.signal });
   } finally { clearTimeout(t); }
@@ -623,20 +651,48 @@ export function applyUpdate(silent = false) {
   }, silent ? 10000 : 8000);
 }
 
+/** The page's own main script (/assets/index-....js): which version of the app this page runs. */
+function pageScript() {
+  try { const s = document.querySelector<HTMLScriptElement>('script[type="module"][src*="/assets/"]'); return s ? new URL(s.src).pathname : ''; } catch { return ''; }
+}
+/** Does this page already run the waiting new version's code? (It was opened with network after that version went live.) */
+function sameCode(w: ServiceWorker): Promise<boolean> {
+  return new Promise((resolve) => {
+    const mine = pageScript();
+    if (!mine) { resolve(false); return; }
+    const ch = new MessageChannel();
+    const t = setTimeout(() => resolve(false), 3000);
+    ch.port1.onmessage = (e) => { clearTimeout(t); const core = (e.data as { core?: unknown } | null)?.core; resolve(Array.isArray(core) && core.includes(mine)); };
+    try { w.postMessage({ type: 'VERSION' }, [ch.port2]); } catch { clearTimeout(t); resolve(false); }
+  });
+}
+
 /** Registers public/sw.js (production builds only, see main.tsx). Never lets a failure here stop the app. */
 export function registerServiceWorker() {
   if (!('serviceWorker' in navigator)) return;
+  // Has the person started using the page? Then the page is never reloaded under their fingers.
+  let touched = false;
+  for (const ev of ['pointerdown', 'keydown']) window.addEventListener(ev, () => { touched = true; }, { capture: true, once: true, passive: true });
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (reloading) location.reload(); });
   const start = async () => {
     try {
       const reg = await navigator.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' });
-      const waiting = (w: ServiceWorker | null) => { if (w && navigator.serviceWorker.controller) { waitingSw = w; emit(); } };
-      // A new version downloaded during an earlier visit and never switched to: switch now, silently, as the app starts.
-      if (reg.waiting && navigator.serviceWorker.controller && performance.now() < 15000 && !sessionStorage.getItem('neta:sw-switched')) {
-        sessionStorage.setItem('neta:sw-switched', '1');
-        waitingSw = reg.waiting;
-        applyUpdate(true);
-      } else waiting(reg.waiting);
+      const waiting = async (w: ServiceWorker | null, atStart = false) => {
+        if (!w || !navigator.serviceWorker.controller) return;
+        // This page already runs the new version: switch quietly, nothing on screen changes, nothing to reload.
+        if (await sameCode(w)) { w.postMessage({ type: 'SKIP_WAITING' }); return; }
+        // The page came from the copy saved on this phone (older version). Downloaded during an earlier visit: switch now,
+        // silently, as the app starts, if the person has not touched anything yet. Otherwise offer it on the strip.
+        if (atStart && !touched && performance.now() < 15000 && !sessionStorage.getItem('neta:sw-switched')) {
+          sessionStorage.setItem('neta:sw-switched', '1');
+          waitingSw = w;
+          applyUpdate(true);
+          return;
+        }
+        waitingSw = w;
+        emit();
+      };
+      waiting(reg.waiting, true);
       reg.addEventListener('updatefound', () => {
         const w = reg.installing;
         w?.addEventListener('statechange', () => { if (w.state === 'installed') waiting(w); });

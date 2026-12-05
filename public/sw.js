@@ -6,14 +6,21 @@
 //  - shows photos taken without network (they wait in the phone's database until they upload).
 // Safety first: whatever goes wrong in here, the request falls through to the network. Never brick the live app.
 // The build adds `self.__NETA_BUILD__ = { version, core, rest }` at the top of this file (see vite.config.ts).
+//
+// EMERGENCY SWITCH: if this worker ever misbehaves, set OFF to true below and deploy. On every phone the new worker then
+// takes over at once, deletes everything it saved, unregisters itself and reloads the open app from the network; from
+// then on the app runs as a plain website. Set it back to false (and deploy) to switch offline use on again.
+// Never delete sw.js to switch it off: the site answers a missing file with the app page, so phones would keep the old worker.
 
 /* global self, caches, indexedDB */
+const OFF = false;
 const BUILD = self.__NETA_BUILD__ || { version: 'dev', core: [], rest: [] };
 const SHELL = 'neta-shell-' + BUILD.version; // this version of the app: page, scripts, styles, fonts
 const OCR = 'neta-ocr-v1';                   // text-reading engine and language data, saved when first used
 const API = 'neta-api-v1';                   // saved copies of screens' data (wiped on log out)
 const FILES = 'neta-files-v1';               // files the person opened (wiped on log out)
 const MAX_FILES = 80;
+const MAX_SAVED = 400;   // saved screen answers kept (every search is its own answer); the oldest go first
 const MAX_FILE_BYTES = 15 * 1024 * 1024;
 const PAGE_WAIT = 5000;  // a page load waits this long for the network before opening the saved app
 const DATA_WAIT = 6000;  // a screen's data waits this long for the network before showing the saved copy
@@ -23,16 +30,18 @@ const TEMP = /^offline-[0-9a-z]{16}$/;
 let wipedAt = 0; // answers asked for before a wipe are not saved after it
 
 self.addEventListener('install', (event) => {
+  if (OFF) { self.skipWaiting(); return; }
   event.waitUntil((async () => {
     const cache = await caches.open(SHELL);
     // The page itself and what it needs to start must all be saved, or this version is not installed.
-    await cache.addAll(BUILD.core.map((u) => new Request(u, { cache: u === '/' ? 'no-cache' : 'default' })));
-    // The other screens' scripts and the fonts: best effort, the rest is saved when first used.
-    await Promise.allSettled(BUILD.rest.map((u) => cache.add(u)));
+    await Promise.all(BUILD.core.map((u) => fetchKeep(cache, u, true)));
+    // The other screens' scripts and the fonts: best effort, the rest is saved when first used (or by topUp).
+    await Promise.allSettled(BUILD.rest.map((u) => fetchKeep(cache, u)));
   })());
 });
 
 self.addEventListener('activate', (event) => {
+  if (OFF) { event.waitUntil(switchOff()); return; }
   event.waitUntil((async () => {
     for (const k of await caches.keys()) {
       if (k.startsWith('neta-shell-') && k !== SHELL) await caches.delete(k);
@@ -42,6 +51,16 @@ self.addEventListener('activate', (event) => {
   })());
 });
 
+// The emergency switch (OFF above): forget everything, step aside, reload the open app from the network.
+async function switchOff() {
+  try { for (const k of await caches.keys()) if (k.startsWith('neta-')) await caches.delete(k); } catch { /* nothing saved */ }
+  try { await self.registration.unregister(); } catch { /* already gone */ }
+  try {
+    // Only pages this worker was looking after; a page that opens later is not looked after, so this never loops.
+    for (const c of await self.clients.matchAll({ type: 'window' })) c.navigate(c.url).catch(() => {});
+  } catch { /* pages reload by themselves next time */ }
+}
+
 self.addEventListener('message', (event) => {
   const d = event.data || {};
   const reply = (v) => { try { if (event.ports && event.ports[0]) event.ports[0].postMessage(v); } catch { /* page gone */ } };
@@ -50,10 +69,11 @@ self.addEventListener('message', (event) => {
     // Log out, or another person signed in on this phone: forget saved screens and files.
     wipedAt = Date.now();
     event.waitUntil(Promise.all([caches.delete(API), caches.delete(FILES)]).then(() => reply({ ok: true }), () => reply({ ok: false })));
-  } else if (d.type === 'VERSION') reply({ version: BUILD.version });
+  } else if (d.type === 'VERSION') reply({ version: BUILD.version, core: BUILD.core, off: OFF });
 });
 
 self.addEventListener('fetch', (event) => {
+  if (OFF) return;
   let work = null;
   try { work = route(event); } catch { work = null; }
   if (!work) return; // not ours: the browser handles it as if there were no service worker
@@ -82,9 +102,33 @@ async function page(event) {
   if (!saved) return fetch(event.request);
   try {
     const res = await withTimeout(fetch(event.request), PAGE_WAIT);
-    if (res) return res;
+    if (res) {
+      if (res.ok) event.waitUntil(topUp());
+      return res;
+    }
   } catch { /* no network */ }
   return saved;
+}
+
+// Screens' scripts that could not be saved when this version was installed (weak network): save them now, once, while
+// there is network, so every screen opens later without network.
+let toppedUp = false;
+async function topUp() {
+  if (toppedUp) return;
+  toppedUp = true;
+  try {
+    const cache = await caches.open(SHELL);
+    for (const u of BUILD.rest) if (!(await cache.match(u))) await fetchKeep(cache, u).catch(() => {});
+  } catch { /* try again next time the worker starts */ toppedUp = false; }
+}
+
+// Saves one file of this version. The site answers a file that is gone (a newer version is live) with the app page:
+// never keep that in place of a script. `must`: throw, so a version that cannot be saved whole is not installed.
+async function fetchKeep(cache, u, must = false) {
+  const res = await fetch(new Request(u, { cache: u === '/' ? 'no-cache' : 'default' }));
+  const html = (res.headers.get('content-type') || '').includes('text/html');
+  if (res.ok && res.status === 200 && (u === '/' || !html)) return cache.put(u, res);
+  if (must) throw new Error('not saved: ' + u);
 }
 
 async function cacheFirst(event, cacheName) {
@@ -139,8 +183,14 @@ async function save(req, res, asked) {
     const h = new Headers(res.headers);
     h.set('X-Neta-Saved-At', String(Date.now()));
     await cache.put(req, new Response(await res.blob(), { status: res.status, statusText: res.statusText, headers: h }));
+    if (++saves % 25 === 0) {
+      // Keep the newest answers only (who is signed in always stays).
+      const keys = (await cache.keys()).filter((k) => !k.url.endsWith('/api/auth/me'));
+      for (let i = 0; i < keys.length - MAX_SAVED; i++) await cache.delete(keys[i]);
+    }
   } catch { /* storage full or similar: just not saved */ }
 }
+let saves = 0;
 
 function marked(saved) {
   const h = new Headers(saved.headers);

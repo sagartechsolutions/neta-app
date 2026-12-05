@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.tsx'
 import { openShortcut, registerServiceWorker } from './lib/offline'
+import { AppGuard } from './components/Offline'
 
 // Home-screen shortcuts (public/manifest.webmanifest) open /?go=...: send them to the right screen first.
 openShortcut()
@@ -11,6 +12,9 @@ if (import.meta.env.PROD) registerServiceWorker()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    {/* A screen that fails to load (e.g. never opened, now without network) shows a kind message, never a blank page. */}
+    <AppGuard>
+      <App />
+    </AppGuard>
   </StrictMode>,
 )
