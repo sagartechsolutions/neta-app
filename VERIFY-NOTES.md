@@ -14,3 +14,5 @@ Done:
 - matoshri_gp_bandhani: checked (ZP Kolhapur, Lokmat Times). Removed "own share removed" (single news); sanctionedBy and step softened.
 - rgsa_gp_bhavan: checked (GR 18 Jul 2025, PIB 13 Apr 2022, pmindia 28 Oct 2026). RGSA ended 31 Mar 2026; entry limited to 2025-26 list; district-level approval added; UC step corrected to completion report.
 - gramin_yatrasthal_b_varg: checked (GRs 11 Sep 2025, RDD page), kept.
+- jalyukt_shivar_2: checked (GRs 6 Aug and 22 Aug 2025). Departments list corrected; convergence rule added; fund flow reworded; Jalyukt Shivar 3.0 Cabinet approval of 1 Dec 2026 noted (FPJ + UNI).
+- galmukt_dharan_galyukt_shivar: checked (budget 2025-26, FPJ 19 Aug 2026, Navbharat 18 Jun 2026). Removed single-source machine/fuel payment and "before monsoon".

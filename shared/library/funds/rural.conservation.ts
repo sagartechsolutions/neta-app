@@ -13,14 +13,14 @@ export const RURAL_CONSERVATION: FundScheme[] = [
     area: ['rural'],
     works: ['bandhara'],
     about: T(
-      'State campaign for soil and water conservation works in the villages selected for it. It runs under the Soil and Water Conservation Department Government Resolution of 3 January 2023. Works are done by several departments, such as Agriculture, Water Resources, Soil and Water Conservation, Rural Development and the Zilla Parishad. A district level committee under the Collector guides the campaign.',
-      'निवडलेल्या गावांमध्ये मृद व जलसंधारणाची कामे करण्यासाठीचे राज्य शासनाचे अभियान. ते मृद व जलसंधारण विभागाच्या 3 जानेवारी 2023 च्या शासन निर्णयानुसार राबवले जाते. कामे कृषी, जलसंपदा, मृद व जलसंधारण, ग्रामविकास, जिल्हा परिषद अशा अनेक विभागांमार्फत होतात. जिल्हाधिकाऱ्यांच्या अध्यक्षतेखालील जिल्हास्तरीय समिती अभियानाचे संनियंत्रण करते.',
-      'चुने गए गाँवों में मृदा और जल संरक्षण के काम करने का राज्य शासन का अभियान। यह मृदा एवं जल संरक्षण विभाग के 3 जनवरी 2023 के शासन निर्णय के अनुसार चलता है। काम कृषि, जल संसाधन, मृदा एवं जल संरक्षण, ग्राम विकास, जिला परिषद जैसे कई विभागों से होते हैं। जिलाधिकारी की अध्यक्षता वाली जिला स्तरीय समिति अभियान की निगरानी करती है।',
+      'State campaign for soil and water conservation works in the villages selected for it. It runs under the Soil and Water Conservation Department Government Resolution of 3 January 2023. Works are done by several departments, such as Agriculture, Water Resources, Soil and Water Conservation, Water Supply, Employment Guarantee and the Zilla Parishad. A district level committee under the Collector guides the campaign. On 1 December 2026 the State Cabinet approved a third phase, Jalyukt Shivar 3.0, for about 18,000 villages over five years. Follow its Government Resolution once it is issued.',
+      'निवडलेल्या गावांमध्ये मृद व जलसंधारणाची कामे करण्यासाठीचे राज्य शासनाचे अभियान. ते मृद व जलसंधारण विभागाच्या 3 जानेवारी 2023 च्या शासन निर्णयानुसार राबवले जाते. कामे कृषी, जलसंपदा, मृद व जलसंधारण, पाणी पुरवठा, रोजगार हमी, जिल्हा परिषद अशा अनेक विभागांमार्फत होतात. जिल्हाधिकाऱ्यांच्या अध्यक्षतेखालील जिल्हास्तरीय समिती अभियानाचे संनियंत्रण करते. राज्य मंत्रिमंडळाने 1 डिसेंबर 2026 रोजी सुमारे 18,000 गावांसाठी पाच वर्षांच्या "जलयुक्त शिवार अभियान 3.0" या तिसऱ्या टप्प्याला मान्यता दिली. त्याचा शासन निर्णय निघाल्यावर त्यानुसार कार्यवाही करा.',
+      'चुने गए गाँवों में मृदा और जल संरक्षण के काम करने का राज्य शासन का अभियान। यह मृदा एवं जल संरक्षण विभाग के 3 जनवरी 2023 के शासन निर्णय के अनुसार चलता है। काम कृषि, जल संसाधन, मृदा एवं जल संरक्षण, जल आपूर्ति, रोजगार गारंटी, जिला परिषद जैसे कई विभागों से होते हैं। जिलाधिकारी की अध्यक्षता वाली जिला स्तरीय समिति अभियान की निगरानी करती है। राज्य मंत्रिमंडल ने 1 दिसंबर 2026 को लगभग 18,000 गाँवों के लिए पाँच साल के तीसरे चरण "जलयुक्त शिवार अभियान 3.0" को मंजूरी दी। उसका शासन निर्णय जारी होने पर उसी के अनुसार काम करें।',
     ),
     notFor: T(
-      'Money of the campaign can be spent only on works in the villages selected under it.',
-      'अभियानाचा निधी फक्त अभियानात निवडलेल्या गावांतील कामांवरच खर्च करता येतो.',
-      'अभियान का पैसा केवल अभियान में चुने गए गाँवों के कामों पर ही खर्च हो सकता है।',
+      'Money of the campaign can be spent only on works in the villages selected under it, and only on works that cannot be funded by joining other schemes (convergence).',
+      'अभियानाचा निधी फक्त अभियानात निवडलेल्या गावांतील कामांवरच, आणि इतर योजनांच्या अभिसरणातून निधी मिळू शकत नाही अशाच कामांवर खर्च करता येतो.',
+      'अभियान का पैसा केवल अभियान में चुने गए गाँवों के कामों पर, और केवल उन कामों पर खर्च हो सकता है जिन्हें दूसरी योजनाओं के अभिसरण से पैसा नहीं मिल सकता।',
     ),
     ownFundOf: [],
     whoRecommends: T(
@@ -29,9 +29,9 @@ export const RURAL_CONSERVATION: FundScheme[] = [
       'गाँव की योजना के कामों के लिए ग्राम सभा प्रस्ताव से। प्रस्ताव काम करने वाले विभाग के तालुका कार्यालय के माध्यम से जाता है।',
     ),
     sanctionedBy: T(
-      'The district level committee chaired by the Collector approves the works and gives the money to the departments. Each department gives technical sanction and administrative approval under its own powers.',
-      'जिल्हाधिकाऱ्यांच्या अध्यक्षतेखालील जिल्हास्तरीय समिती कामांना मान्यता देते व विभागांना निधी वितरित करते. तांत्रिक मान्यता व प्रशासकीय मान्यता प्रत्येक विभाग आपल्या अधिकारांनुसार देतो.',
-      'जिलाधिकारी की अध्यक्षता वाली जिला स्तरीय समिति कामों को मंजूरी देती है और विभागों को पैसा देती है। तकनीकी स्वीकृति और प्रशासकीय स्वीकृति हर विभाग अपने अधिकारों के अनुसार देता है।',
+      'The district level committee chaired by the Collector oversees the works. The District Soil and Water Conservation Officer releases the money to the departments with the approval of this committee. Each department gives technical sanction and administrative approval under its own powers.',
+      'जिल्हाधिकाऱ्यांच्या अध्यक्षतेखालील जिल्हास्तरीय समिती कामांवर देखरेख ठेवते. या समितीच्या मान्यतेने जिल्हा मृद व जलसंधारण अधिकारी संबंधित विभागांना निधी वितरित करतात. तांत्रिक मान्यता व प्रशासकीय मान्यता प्रत्येक विभाग आपल्या अधिकारांनुसार देतो.',
+      'जिलाधिकारी की अध्यक्षता वाली जिला स्तरीय समिति कामों की निगरानी करती है। इसी समिति की मंजूरी से जिला मृदा एवं जल संरक्षण अधिकारी संबंधित विभागों को पैसा जारी करते हैं। तकनीकी स्वीकृति और प्रशासकीय स्वीकृति हर विभाग अपने अधिकारों के अनुसार देता है।',
     ),
     steps: [
       T(
@@ -67,7 +67,7 @@ export const RURAL_CONSERVATION: FundScheme[] = [
       T('Photographs of the site before the work', 'कामापूर्वीची जागेची छायाचित्रे', 'काम से पहले की जगह की तस्वीरें'),
     ],
     sourceUrl: 'https://cdnbbsr.s3waas.gov.in/s301a0683665f38d8e5e567b3b15ca98bf/uploads/2025/01/20250829481208108.pdf',
-    sourceNote: 'Soil and Water Conservation Department GR dated 6 August 2025 (release of funds for Jalyukt Shivar Abhiyan 2.0, cites the main GR of 3 January 2023) and GR dated 22 August 2025 (outside evaluation of works), on the department website',
+    sourceNote: 'Soil and Water Conservation Department GR dated 6 August 2025 (release of funds for Jalyukt Shivar Abhiyan 2.0, cites the main GR of 3 January 2023) and GR dated 22 August 2025 (outside evaluation of works, departments), on the department website; Free Press Journal and UNI reports of 1 December 2026 (Cabinet approval of Jalyukt Shivar 3.0)',
     checkedOn: '2026-12-04',
   },
   {
@@ -84,9 +84,9 @@ export const RURAL_CONSERVATION: FundScheme[] = [
     area: ['rural'],
     works: ['bandhara'],
     about: T(
-      'Silt is dug out of tanks, bandharas and nalas so that they hold more water, and farmers carry the fertile silt to their fields. The State pays the cost of machines and fuel to the voluntary organisation or agency that digs the silt. Farmers get help for carrying the silt to their land.',
-      'तलाव, बंधारे व नाल्यांमधील गाळ काढून त्यांची साठवण क्षमता वाढवली जाते आणि सुपीक गाळ शेतकरी आपल्या शेतात नेतात. गाळ काढणाऱ्या अशासकीय संस्थेला किंवा यंत्रणेला यंत्रसामुग्री व इंधनाचा खर्च शासन देते. गाळ शेतात वाहून नेण्यासाठी शेतकऱ्यांना अनुदान मिळते.',
-      'तालाबों, बंधारों और नालों से गाद निकालकर उनकी भंडारण क्षमता बढ़ाई जाती है और उपजाऊ गाद किसान अपने खेत में ले जाते हैं। गाद निकालने वाली स्वयंसेवी संस्था या एजेंसी को मशीन और ईंधन का खर्च शासन देता है। गाद खेत तक ले जाने के लिए किसानों को अनुदान मिलता है।',
+      'Silt is dug out of tanks, bandharas and nalas so that they hold more water, and farmers carry the fertile silt to their fields. The work is done by a voluntary organisation or a government agency under the scheme rules. Eligible farmers get help for carrying the silt to their land.',
+      'तलाव, बंधारे व नाल्यांमधील गाळ काढून त्यांची साठवण क्षमता वाढवली जाते आणि सुपीक गाळ शेतकरी आपल्या शेतात नेतात. गाळ काढण्याचे काम योजनेच्या नियमांनुसार अशासकीय संस्था किंवा शासकीय यंत्रणा करते. गाळ शेतात वाहून नेण्यासाठी पात्र शेतकऱ्यांना अनुदान मिळते.',
+      'तालाबों, बंधारों और नालों से गाद निकालकर उनकी भंडारण क्षमता बढ़ाई जाती है और उपजाऊ गाद किसान अपने खेत में ले जाते हैं। गाद निकालने का काम योजना के नियमों के अनुसार स्वयंसेवी संस्था या सरकारी एजेंसी करती है। गाद खेत तक ले जाने के लिए पात्र किसानों को अनुदान मिलता है।',
     ),
     ownFundOf: [],
     whoRecommends: T(
@@ -116,9 +116,9 @@ export const RURAL_CONSERVATION: FundScheme[] = [
         'ग्राम पंचायत के प्रस्ताव के साथ माँग जिला जल संरक्षण अधिकारी या जिला परिषद के लघु सिंचाई विभाग को दें।',
       ),
       T(
-        'After administrative approval, the organisation or agency digs the silt with machines before the monsoon. The quantity dug is measured.',
-        'प्रशासकीय मान्यतेनंतर संस्था किंवा यंत्रणा पावसाळ्यापूर्वी यंत्रांनी गाळ काढते. काढलेल्या गाळाचे मोजमाप केले जाते.',
-        'प्रशासकीय स्वीकृति के बाद संस्था या एजेंसी बरसात से पहले मशीनों से गाद निकालती है। निकाली गई गाद की नाप होती है।',
+        'After administrative approval, the organisation or agency digs the silt with machines. The quantity dug is measured.',
+        'प्रशासकीय मान्यतेनंतर संस्था किंवा यंत्रणा यंत्रांनी गाळ काढते. काढलेल्या गाळाचे मोजमाप केले जाते.',
+        'प्रशासकीय स्वीकृति के बाद संस्था या एजेंसी मशीनों से गाद निकालती है। निकाली गई गाद की नाप होती है।',
       ),
       T(
         'Farmers carry the silt to their fields. The help for carrying silt is paid to eligible farmers as per the scheme rules.',
