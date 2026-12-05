@@ -85,7 +85,7 @@ const CASES: Case[] = [
   { t: 'कल दोपहर 12 बजे कलेक्टर से मिलना है', k: 'meeting', d: '2026-12-06', tm: '12:00', pe: 'कलेक्टर', tx: 'कलेक्टर से मिलना' },
   { t: 'तुरंत पानी की टंकी की मरम्मत करवानी है', k: 'task', pr: 'urgent', tx: 'पानी की टंकी की मरम्मत करवानी' },
   { t: 'सोमवार को सुबह साढ़े नौ बजे जनता दरबार', k: 'event', d: '2026-12-07', tm: '09:30', tx: 'जनता दरबार', et: 'janata_darbar' },
-  { t: '3 दिन बाद सड़क निरीक्षण', k: 'task', d: '2026-12-08', tx: 'सडक निरीक्षण' },
+  { t: '3 दिन बाद सड़क निरीक्षण', k: 'task', d: '2026-12-08', tx: 'सड़क निरीक्षण' },
   { t: 'कल शाम 7 बजे वर्मा जी के घर शादी', k: 'event', d: '2026-12-06', tm: '19:00', pl: 'वर्मा जी के घर', tx: 'शादी', et: 'wedding' },
   { t: 'बुधवार को बीडीओ साहब को फोन करना', k: 'task', d: '2026-12-09', pe: 'बीडीओ साहब', tx: 'बीडीओ साहब को फोन करना' },
   { t: 'अगले शुक्रवार को सुबह 10 बजे स्कूल में वार्षिक समारोह', k: 'event', d: '2026-12-11', tm: '10:00', pl: 'स्कूल', tx: 'वार्षिक समारोह' },
@@ -168,6 +168,19 @@ const CASES: Case[] = [
   // The screen's kind is used when nothing says otherwise
   { t: 'उद्या सकाळी ११ वाजता गावभेट', k: 'event', d: '2026-12-06', tm: '11:00', tx: 'गावभेट', opt: 'event' },
   { t: 'शनिवारी फाईल तपासणे', k: 'task', d: '2026-12-12', tx: 'फाईल तपासणे', opt: 'event' },
+  // ---------------- The phrases named in the request, and dates that were not said ----------------
+  { t: 'Site visit on 12th at 4 pm', k: 'event', d: '2026-12-12', tm: '16:00', tx: 'Site visit', et: 'visit' },
+  { t: '5 डिसेंबर सकाळी ११ वाजता रक्तदान शिबिर', k: 'event', d: '2026-12-05', tm: '11:00', tx: 'रक्तदान शिबिर' },
+  { t: 'परवा दुपारी साडेतीन आढावा बैठक', k: 'meeting', d: '2026-12-07', tm: '15:30', tx: 'आढावा बैठक' },
+  { t: 'रस्त्याच्या कामाचा अहवाल मागवा', k: 'task', tx: 'रस्त्याच्या कामाचा अहवाल मागवा' },
+  { t: 'पानी की टंकी की सफाई करवानी है', k: 'task', tx: 'पानी की टंकी की सफाई करवानी' },
+  { t: 'Call the tehsildar', k: 'task', pe: 'tehsildar', tx: 'Call the tehsildar' },
+  { t: 'अगले मंगलवार शाम 6 बजे पार्टी कार्यालय में बैठक', k: 'meeting', d: '2026-12-08', tm: '18:00', pl: 'पार्टी कार्यालय', tx: 'बैठक' },
+  { t: 'ज़रूरी: कल सुबह 9 बजे कलेक्टर से मिलना', k: 'meeting', d: '2026-12-06', tm: '09:00', pe: 'कलेक्टर', pr: 'urgent', tx: 'कलेक्टर से मिलना' },
+  { t: 'next Monday 10:30 review meeting with BDO at panchayat samiti', k: 'meeting', d: '2026-12-07', tm: '10:30', pe: 'BDO', pl: 'panchayat samiti', tx: 'Review meeting with BDO' },
+  { t: 'udya sakali 10 vajta gram sabha', k: 'meeting', d: '2026-12-06', tm: '10:00', tx: 'Gram sabha' },
+  { t: 'वाचनालयाच्या इमारतीचा प्रस्ताव तयार करा', k: 'task', tx: 'वाचनालयाच्या इमारतीचा प्रस्ताव तयार करा' },
+  { t: 'Prepare the budget note for the ward committee', k: 'task', tx: 'Prepare the budget note for the ward committee' },
 ];
 
 const verbose = process.argv.includes('-v');
@@ -179,7 +192,7 @@ function check(c: Case, p: VoiceParse): string[] {
     ['kind', c.k, p.kind], ['date', c.d, p.date], ['time', c.tm, p.time], ['place', c.pl, p.place], ['person', c.pe, p.person], ['priority', c.pr, p.priority],
   ];
   for (const [f, a, b] of want) if (!eq(a, b)) bad.push(`${f}: want ${JSON.stringify(a ?? null)} got ${JSON.stringify(b)}`);
-  if (c.tx !== undefined && p.title !== c.tx) bad.push(`title: want ${JSON.stringify(c.tx)} got ${JSON.stringify(p.title)}`);
+  if (c.tx !== undefined && p.title.normalize('NFC') !== c.tx.normalize('NFC')) bad.push(`title: want ${JSON.stringify(c.tx)} got ${JSON.stringify(p.title)}`);
   if (c.ti !== undefined && !p.title.includes(c.ti)) bad.push(`title should contain ${JSON.stringify(c.ti)}, got ${JSON.stringify(p.title)}`);
   if (c.asg !== undefined && p.assignee !== c.asg) bad.push(`assignee: want ${c.asg} got ${p.assignee}`);
   if (!!c.approx !== p.dateApprox) bad.push(`dateApprox: want ${!!c.approx} got ${p.dateApprox}`);
@@ -216,11 +229,10 @@ const N: [unknown, Partial<VoiceParse>][] = [
   [{ kind: 'event', eventType: 'wedding', place: 'x'.repeat(500), person: 42 }, { eventType: 'wedding', person: '42' }],
 ];
 for (const [raw, want] of N) {
-  const got = normalizeParse(raw, 'text', 'event') as unknown as Record<string, unknown>;
-  const fallbackKind = typeof raw === 'object' ? undefined : 'event';
+  // An object without a known kind falls back to a task, anything else to the screen's kind (here: event)
+  const got = normalizeParse(raw, 'text', typeof raw === 'object' ? 'task' : 'event') as unknown as Record<string, unknown>;
   for (const [k, v] of Object.entries(want)) if (got[k] !== v) { fail++; console.log(`FAIL  normalize ${JSON.stringify(raw).slice(0, 60)}: ${k} want ${JSON.stringify(v)} got ${JSON.stringify(got[k])}`); }
   if (typeof got.place === 'string' && (got.place as string).length > 120) { fail++; console.log('FAIL  normalize: place not cut to size'); }
-  void fallbackKind;
 }
 
 const total = CASES.length + M.length + N.length;

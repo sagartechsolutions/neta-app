@@ -136,11 +136,11 @@ const MARK = 'वाजता|वाजत|वाजेपर्यंत|वा
 const FRAC = 'साडे|साढे|sade|saade|sadhe|saadhe|सव्वा|सवा|sawa|savva|sava|पावणे|पौने|pavne|paune|paavne|half\\s+past|quarter\\s+past|quarter\\s+to';
 
 // ---------- Kinds ----------
-const MEETING_W = 'बैठक|मीटिंग|मिटिंग|meeting|मुलाकात|mulakat|मुलाखत|भेट(?!वस्तू)|भेटायच|भेटायला|भेटणे|मिलना|मिलने|baithak|baithak|bhet|meet';
-const EVENT_W = 'कार्यक्रम|karyakram|programme|program|event|function|समारंभ|सोहळा|उद्घाटन|लोकार्पण|भूमिपूजन|शिलान्यास|inauguration|inaugurate|opening|लग्न|विवाह|शादी|wedding|marriage|अंत्यविधी|अंत्यसंस्कार|अंतिम\\s+संस्कार|funeral|दशक्रिया|श्रद्धांजली|शोकसभा|जयंती|पुण्यतिथी|महोत्सव|उत्सव|सण|festival|त्योहार|जत्रा|यात्रा|दौरा|daura|visit|tour|जनता\\s+दरबार|janata\\s+darbar|darbar|सभा(?![\\p{L}\\p{M}])|सभेला|सभेत|सभेच|rally|रॅली|रैली|मेळावा|melava|सत्कार|felicitation|कीर्तन|शिबिर|camp|हळद';
+const MEETING_W = 'ग्रामसभा|ग्राम\\s+सभा|gram\\s*sabha|चर्चा|संवाद|discussion|बातचीत|बैठक|मीटिंग|मिटिंग|meeting|मुलाकात|mulakat|मुलाखत|भेट(?!वस्तू)|भेटायच|भेटायला|भेटणे|मिलना|मिलने|baithak|baithak|bhet|meet';
+const EVENT_W = 'कार्यक्रम|karyakram|programme|program|event|function|समारंभ|सोहळा|उद्घाटन|लोकार्पण|भूमिपूजन|शिलान्यास|inauguration|inaugurate|opening|लग्न|विवाह|शादी|wedding|marriage|अंत्यविधी|अंत्यसंस्कार|अंतिम\\s+संस्कार|funeral|दशक्रिया|श्रद्धांजली|शोकसभा|जयंती|पुण्यतिथी|महोत्सव|उत्सव|सण|festival|त्योहार|जत्रा|यात्रा|दौरा|daura|visit|tour|जनता\\s+दरबार|janata\\s+darbar|darbar|(?<!ग्राम\\s)सभा(?![\\p{L}\\p{M}])|सभेला|सभेत|सभेच|पत्रकार\\s+परिषद|press\\s+conference|प्रेस\\s+कॉन्फ्रेंस|प्रेस\\s+वार्ता|पत्रकार\\s+वार्ता|मोहीम|अभियान|campaign|जेवण|स्नेहभोजन|भोजन|भंडारा|dinner(?!\\s+meeting)|lunch(?!\\s+meeting)|स्पर्धा|प्रतियोगिता|competition|tournament|फेरी|पदयात्रा|मोर्चा|ध्वजारोहण|झेंडावंदन|flag\\s+hoisting|शिविर|समारोह|सम्मेलन|संमेलन|conference|convention|rally|रॅली|रैली|मेळावा|melava|सत्कार|felicitation|कीर्तन|शिबिर|camp|हळद';
 const TASK_STRONG = 'आठवण|athavan|aathvan|remind|reminder|रिमाइंडर|याद\\s+दिला|याद\\s+दिलाना|yaad|task|टास्क|todo|to-do|to\\s+do';
 const TASK_WEAK = 'फोन|call|कॉल|पाठव|send|पाठपुरावा|follow|भरायच|भरणे|भरा(?![\\p{L}\\p{M}])|pay|submit|जमा(?![\\p{L}\\p{M}])|पत्र|letter|अर्ज|application|करायच|करणे|करना|करनी|करा(?![\\p{L}\\p{M}])|check|तपास|भेजना|भेजो|भेज|सांगा(?![\\p{L}\\p{M}])|सांगायच|लिहा(?![\\p{L}\\p{M}])|लिहायच|write|email|ईमेल|मेसेज|message|बात\\s+करनी|kaam|काम|कार्य(?!क्रम)';
-const ABOUT_AFTER = /^(?:\S*?(?:बद्दल|विषयी|संदर्भात|बाबत))|^\S*\s+(?:बद्दल|विषयी|संदर्भात|बाबत|के\s+बारे|के\s+लिए|about|regarding)/u;
+const ABOUT_AFTER = /^(?:\S*?(?:बद्दल|विषयी|संदर्भात|बाबत|साठी))|^\S*\s+(?:बद्दल|विषयी|संदर्भात|बाबत|के\s+बारे|के\s+लिए|about|regarding)/u;
 const ABOUT_BEFORE = /(?:about|regarding|for)(?:\s+the)?\s*$/u;
 
 const EVENT_TYPE_W: [EventType, string][] = [
@@ -169,6 +169,9 @@ const PLACE_NOUNS: [string, string][] = [
   ['विश्रामगृह', 'विश्रामगृहात'], ['मंडप', 'मंडपात'], ['बंगला', 'बंगल्यावर'], ['सभामंडप', 'सभामंडपात'],
 ];
 const PLACE_FORMS = alt(PLACE_NOUNS.flatMap(([, f]) => f.split('|')).map(n));
+const PLACE_WORD = new RegExp(`^(?:${PLACE_FORMS})$`, 'u');
+/** Nouns that only look like they end in the Marathi "to" (ला). */
+const LA_NOUN = /^(?:जिला|महिला|किला|मोहल्ला|बंगला|शाला|पाठशाला|कला|माला|गल्ला)$/u;
 const placeBase = (form: string) => { const f = n(form); for (const [b, l] of PLACE_NOUNS) if (l.split('|').some((x) => new RegExp(`^${n(x)}$`, 'u').test(f))) return b; return form; };
 const HI_PLACE = 'चौक|स्टेशन|मैदान|ऑफिस|कार्यालय|बाजार|मंदिर|घाट';
 
@@ -179,15 +182,26 @@ const STOP = new Set([
   ...['and', 'or', 'on', 'at', 'in', 'to', 'for', 'by', 'from', 'with', 'about', 'regarding', 'tomorrow', 'today', 'tonight', 'next', 'this', 'that',
     'me', 'us', 'him', 'her', 'them', 'everyone', 'all', 'is', 'are', 'was', 'be', 'please', 'before', 'after', 'sharp', 'am', 'pm', 'of', 'a', 'an',
     'morning', 'evening', 'afternoon', 'night', 'week', 'day', 'days', 'regarding', 'it', 'up', 'so', 'then', 'urgent', 'important'],
+  ...['kara', 'karaycha', 'karaychi', 'karayche', 'karaych', 'karayla', 'karave', 'karne', 'karna', 'karni', 'karo', 'kar', 'kare', 'sanga', 'sangaa', 'sangayche',
+    'bola', 'bolo', 'kaho', 'kaha', 'dya', 'de', 'do', 'dena', 'ghya', 'ghe', 'lena', 'pathva', 'pathvayche', 'bhejna', 'bhejo', 'aahe', 'ahe', 'hai', 'hain', 'aaj', 'udya', 'kal'],
 ]);
 const KIND_ANY = new RegExp(`^(?:${n(`${MEETING_W}|${EVENT_W}|${TASK_STRONG}`)})`, 'u');
 const PRONOUN = /^(?:त्य|त्यां|त्या|मल|मला|आम्ह|आम्हां|तुम्ह|तुम्हां|सर्व|सर्वां|सगळ्य|सगळ्यां|लोक|लोकां|ह्य|ह्यां|यां|य|me|him|her|them|us)$/u;
+/** Groups of people ("to the beneficiaries"), not one person to meet or call. */
+const GROUP = /^(?:लाभार्थ्य|लाभार्थ|नागरिक|शेतकर्य|विद्यार्थ्य|महिल|ग्रामस्थ|गावकर्य|कार्यकर्त्य|सदस्य|लोक|मुल|पालक|नागरीक|कर्मचार्य)$/u;
 const POSTPOS = /(?:साठी|बद्दल|विषयी|बाबत|संदर्भात|ने|शी|मुळे|कडून|चे|ची|चा|च्या|ला)$/u;
 const ROLE_STEMS: Record<string, string> = {
   'जिल्हाधिकार्य': 'जिल्हाधिकारी', 'अधिकार्य': 'अधिकारी', 'अभियंत्य': 'अभियंता', 'मंत्र्य': 'मंत्री', 'कर्मचार्य': 'कर्मचारी', 'शिक्षक': 'शिक्षक',
   'साहेब': 'साहेब', 'आयुक्त': 'आयुक्त', 'तहसीलदार': 'तहसीलदार', 'ग्रामसेवक': 'ग्रामसेवक', 'सरपंच': 'सरपंच', 'आमदार': 'आमदार', 'खासदार': 'खासदार',
   'नगरसेवक': 'नगरसेवक', 'सचिव': 'सचिव', 'ठेकेदार': 'ठेकेदार', 'कंत्राटदार': 'कंत्राटदार', 'डॉक्टर': 'डॉक्टर', 'पत्रकार': 'पत्रकार', 'ताई': 'ताई', 'भाऊ': 'भाऊ', 'दादा': 'दादा',
 };
+
+/** A role word in its plain form, also from the form before ला (ठेकेदारा → ठेकेदार, अभियंत्या → अभियंता). */
+function roleBase(x: string): string | null {
+  if (ROLE_STEMS[x]) return ROLE_STEMS[x];
+  if (x.endsWith('ा') && ROLE_STEMS[x.slice(0, -1)]) return ROLE_STEMS[x.slice(0, -1)];
+  return null;
+}
 
 // ---------- The parser ----------
 type Work = { s: string; low: string; cuts: [number, number][] };
@@ -201,7 +215,7 @@ const NUKTA: Record<string, string> = { 'क': '\u0958', 'ख': '\u0959', 'ग':
 const PLAIN: Record<string, string> = Object.fromEntries(Object.entries(NUKTA).map(([a, b]) => [b, a]));
 
 /** Words before position `at` that may belong to a place or name: up to `max`, stopping at a removed part, a stop word or a kind word. */
-function wordsBefore(w: Work, at: number, max: number, opts: { allowPostpos?: boolean } = {}): number {
+function wordsBefore(w: Work, at: number, max: number, opts: { allowPostpos?: boolean; person?: boolean } = {}): number {
   let i = at, start = at, count = 0;
   while (count < max) {
     let j = i;
@@ -211,7 +225,8 @@ function wordsBefore(w: Work, at: number, max: number, opts: { allowPostpos?: bo
     while (k > 0 && w.low[k - 1] !== ' ') k--;
     const word = w.low.slice(k, j).replace(/[,.;:!?]+$/u, '');
     if (!word || /[,.;:!?]$/.test(w.low.slice(k, j)) || STOP.has(word) || KIND_ANY.test(word) || /^\d/.test(word)) break;
-    if (!opts.allowPostpos && POSTPOS.test(word) && !/^(?:यांच्या|यांचे|यांची)$/u.test(word)) break;
+    if (!opts.allowPostpos && POSTPOS.test(word) && !/^(?:यांच्या|यांचे|यांची)$/u.test(word) && !LA_NOUN.test(word)) break;
+    if (opts.person && PLACE_WORD.test(word)) break;
     start = k; i = k; count++;
   }
   return start;
@@ -226,7 +241,8 @@ function wordsAfter(w: Work, at: number, max: number): number {
     let k = j;
     while (k < w.low.length && w.low[k] !== ' ') k++;
     const raw = w.low.slice(j, k), word = raw.replace(/[,.;:!?]+$/u, '');
-    if (!word || STOP.has(word) || /^\d/.test(word) || (count > 0 && KIND_ANY.test(word))) break;
+    const numbered = /^\d+$/.test(word) && /(?:^|\s)(?:ward|booth|no\.?|number|sector|plot|room|gate|प्रभाग|वार्ड|वॉर्ड|बूथ|क्रमांक|नंबर)\s*$/u.test(w.low.slice(0, j));
+    if (!word || STOP.has(word) || (/^\d/.test(word) && !numbered) || (count > 0 && KIND_ANY.test(word))) break;
     end = j + word.length; i = k; count++;
     if (raw !== word) break; // punctuation ends the run
   }
@@ -339,7 +355,7 @@ export function parseVoice(text: string, opts: ParseOpts): VoiceParse {
 
   // ---- Time ----
   let time: string | null = null, dayPart: DayPart | null = null;
-  const pre = `(?:(?<p1>${PODW})\\s+)?`, post = `(?:\\s+(?<p2>${PODW}))?`;
+  const pre = `(?:(?<p1>${PODW})\\s+)?(?:(?:ठीक|बरोबर|exactly|ठीक\\s+समय\\s+पर)\\s+)?`, post = `(?:\\s+sharp)?(?:\\s+(?<p2>${PODW}))?`;
   const T: [string, (g: Record<string, string | undefined>) => [number, number] | null][] = [
     [`${pre}(?<h>${HOUR})\\s*(?:वाजून|बजकर|vajun|bajkar)\\s*(?<m>\\d{1,2})\\s*(?:मिनिटांनी|मिनिटे|मिनिट|मिनट|minutes?|min)?${post}`, (g) => [numOf(g.h), Number(g.m)]],
     [`${pre}(?<f>${FRAC})\\s*(?<h>${HOUR})(?:\\s*(?:${MARK}))?(?:ला)?${post}`, (g) => {
@@ -409,7 +425,7 @@ export function parseVoice(text: string, opts: ParseOpts): VoiceParse {
   if (!person) {
     const sep = first(R('(?<w>यांना|यांच्याशी|यांच्यासोबत|यांच्या\\s+सोबत|यांच्याबरोबर|यांच्या\\s+बरोबर|यांची\\s+भेट|यांच्याकडे|सोबत|बरोबर|जी\\s+के\\s+साथ|के\\s+साथ|के\\s+संग|जी\\s+से|जी\\s+को|yanna|yana|yaanna|sobat|barobar|ke\\s+saath|ke\\s+sath|ji\\s+se)'), w.low);
     if (sep) {
-      const a = wordsBefore(w, sep.start, 3);
+      const a = wordsBefore(w, sep.start, 3, { person: true });
       if (a < sep.start) {
         const sw = w.low.slice(sep.start, sep.end);
         const hon = /^जी/.test(sw) ? ' जी' : /^ji/.test(sw) ? ' ji' : '';
@@ -420,10 +436,10 @@ export function parseVoice(text: string, opts: ParseOpts): VoiceParse {
   }
   // Attached endings: पाटील साहेबांना, तहसीलदारांशी, जिल्हाधिकाऱ्यांसोबत
   if (!person) {
-    for (const at of scan(R('(?<stem>[\\p{L}\\p{M}]+?)(?<end>ांना|ांशी|ांसोबत|ांबरोबर|ांच्याशी|ांच्यासोबत|ांकडे)'), w.low)) {
+    for (const at of scan(R('(?<stem>[\\p{L}\\p{M}]+?)(?<end>ांना|ांशी|ांसोबत|ांबरोबर|ांच्याशी|ांच्यासोबत|ांकडे|ांची(?=\\s+(?:भेट|मुलाखत)))'), w.low)) {
       const stemLow = at.g.stem ?? '';
-      if (stemLow.length < 2 || PRONOUN.test(stemLow)) continue;
-      const a = wordsBefore(w, at.start, 2);
+      if (stemLow.length < 2 || PRONOUN.test(stemLow) || GROUP.test(stemLow)) continue;
+      const a = wordsBefore(w, at.start, 2, { person: true });
       const raw = S(at.start, at.start + stemLow.length);
       const stem = ROLE_STEMS[stemLow] ?? (/्य$/.test(stemLow) ? raw.replace(/्य$/, 'ी').replace(/ऱी$/, 'री') : raw);
       const asg = /कडे/.test(at.g.end ?? '') && /^\s*(?:सोपव|द्या|दे)/u.test(w.low.slice(at.end));
@@ -432,20 +448,21 @@ export function parseVoice(text: string, opts: ParseOpts): VoiceParse {
   }
   // रमेशला सांगा, कलेक्टरला फोन करा, रमेश को बोलो, Ramesh la sanga
   if (!person) {
-    const la = first(R('(?<nm>[\\p{L}\\p{M}]+?)(?:ला|ना)\\s+(?<v>सांग|फोन|कॉल|कळव|निरोप|विचार|मेसेज|सोपव)|(?<nm2>[\\p{L}\\p{M}]+)\\s+(?:जी\\s+)?(?:को|ko|la)\\s+(?<v2>बोल|कह|बता|फोन|कॉल|याद|सौंप|bol|kah|bata|phone|call|sang)', true), w.low);
+    const la = first(R('(?<nm>[\\p{L}\\p{M}]+?)(?:ला|ना)\\s+(?<v>सांग|फोन|कॉल|कळव|निरोप|विचार|मेसेज|सोपव)|(?<nm2>[\\p{L}\\p{M}]+)\\s+(?:जी\\s+)?(?:को|ko|la|ला)\\s+(?<v2>बोल|कह|बता|फोन|कॉल|याद|सौंप|सांग|कळव|सोपव|bol|kah|bata|phone|call|sang)', true), w.low);
     const nmLow = la ? la.g.nm ?? la.g.nm2 ?? '' : '';
     if (la && nmLow.length >= 2 && !STOP.has(nmLow) && !KIND_ANY.test(nmLow) && !PRONOUN.test(nmLow)) {
-      const a = wordsBefore(w, la.start, 1);
+      const a = wordsBefore(w, la.start, 1, { person: true });
       const v = la.g.v ?? la.g.v2 ?? '';
       const asg = /^(?:सांग|सोपव|बोल|कह|सौंप|bol|kah|sang)/.test(v);
       const vEnd = la.end + (w.low.slice(la.end).match(/^[^\s,.]*/)?.[0].length ?? 0);
-      setPerson((a < la.start ? S(a, la.start) : '') + S(la.start, la.start + nmLow.length), asg, asg ? [a, vEnd] : undefined);
+      const role = roleBase(nmLow);
+      setPerson((a < la.start ? S(a, la.start) : '') + (role ?? S(la.start, la.start + nmLow.length)), asg, asg ? [a, vEnd] : undefined);
     }
   }
   // Hindi "कलेक्टर से मिलना", in English letters "collector se milna"
   if (!person) {
     const se = first(R('(?:से|se)\\s+(?=मिल|बात|मुलाकात|मीटिंग|बैठक|milna|milne|baat|meeting)', true), w.low);
-    if (se) { const a = wordsBefore(w, se.start, 2); if (a < se.start) setPerson(S(a, se.start), false); }
+    if (se) { const a = wordsBefore(w, se.start, 2, { person: true }); if (a < se.start) setPerson(S(a, se.start), false); }
   }
   if (person) found.add('person');
   const pc = personCut as [number, number] | null;
@@ -461,7 +478,8 @@ export function parseVoice(text: string, opts: ParseOpts): VoiceParse {
   }
   // कार्यालयात, शाळेत, हॉलमध्ये, with up to two words before: तहसील कार्यालयात
   if (!place && (ph = first(R(`(?<f>${PLACE_FORMS})`), w.low))) {
-    const a = wordsBefore(w, ph.start, 2);
+    const home = placeBase(w.low.slice(ph.start, ph.end)) === 'घरी';
+    const a = wordsBefore(w, ph.start, 2, { allowPostpos: home });
     const before = a < ph.start ? S(a, ph.start) : '';
     place = clean(`${before}${before && !/\s$/.test(before) ? ' ' : ''}${placeBase(w.low.slice(ph.start, ph.end))}`);
     placeCut = [a, ph.end];
@@ -521,11 +539,13 @@ const TRAIL = /(?:\s+(?:please|pls|kindly|कृपया|आहे|आहेत
 function makeTitle(w: Work): string {
   const cuts = [...w.cuts].sort((a, b) => a[0] - b[0]);
   let out = '', at = 0;
-  for (const [a, b] of cuts) { if (a > at) out += w.s.slice(at, a); out += ' '; at = Math.max(at, b); }
+  for (const [a, b] of cuts) { if (a > at) out += w.s.slice(at, a); out += ' \u0001 '; at = Math.max(at, b); }
   out += w.s.slice(at);
-  let t = out.replace(/\s+/g, ' ').trim();
+  let t = out.replace(/\u0001\s*(?:तक|पर्यंत|पासून|पूर्वी|के\s+पहले|से\s+पहले|रोजी)(?![\p{L}\p{M}])/gu, '\u0001')
+    .replace(/\u0001\s*(?:है|आहे|hai|ahe)\s*[,:.!]/gu, '\u0001')
+    .replace(/\u0001/g, ' ').replace(/\s+/g, ' ').trim();
   // Command words around the thing itself
-  t = t.replace(/^(?:मला\s+)?आठवण\s+करून\s+(?:द्या|दे)\s+(?:की\s+)?/u, '').replace(/^(?:मुझे\s+)?याद\s+दिला(?:ना|ओ|एं|\s+देना)\s+(?:कि\s+)?/u, '');
+  t = t.replace(/^(?:मला\s+)?आठवण\s+करून\s+(?:द्या|दे)[\s,:]+(?:की\s+)?/u, '').replace(/^(?:मुझे\s+)?याद\s+दिला(?:ना|ओ|एं|\s+देना)\s+(?:कि\s+)?/u, '');
   t = t.replace(/\s*(?:अशी|असे)?\s*(?:आठवण\s+करून\s+(?:द्या|दे|देणे)|आठवण\s+ठेवा|नोंद\s+करा|याद\s+दिला(?:ना|ओ|एं|\s+देना)(?:\s+है)?)\s*$/u, '');
   for (let i = 0; i < 3; i++) { t = t.replace(LEAD, '').replace(TRAIL, ''); }
   // Verb endings
@@ -533,7 +553,7 @@ function makeTitle(w: Work): string {
   t = t.replace(/(\S+(?:ना|नी|ने))\s+(?:है|हैं|था|थी)(?=$|[\s,.])/gu, '$1');
   for (let i = 0; i < 2; i++) { t = t.replace(LEAD, '').replace(TRAIL, ''); }
   t = t.replace(/\s+([,.])/g, '$1').replace(/\s+/g, ' ').trim();
-  if (/^[a-z]/.test(t)) t = t[0].toUpperCase() + t.slice(1);
+  if (/^[a-z]/.test(t) && !/[\u0900-\u097F]/.test(t)) t = t[0].toUpperCase() + t.slice(1);
   return t.slice(0, 200);
 }
 
