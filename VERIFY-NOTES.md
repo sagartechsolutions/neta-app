@@ -7,3 +7,4 @@ Entries done:
 - amrut_2 (kept; added mission-period caution)
 - swachh_bharat_urban_2 (corrected 500 m rule; softened approver; added caution)
 - pmay_urban_2 (kept; 'at least 2.5 lakh', ISS loan caps, geo-tagging wording)
+- urban_challenge_fund (core kept from PIB; unverified guideline details softened: committee names, 30/50/20 tranches, escrow, 5-year O&M removed)
