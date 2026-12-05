@@ -8,5 +8,6 @@ import { SECTOR_SOCIAL } from './funds/sector.social';
 import { SECTOR_SPORTS } from './funds/sector.sports';
 import { SECTOR_ENERGY_FARM } from './funds/sector.energy_farm';
 import { SECTOR_TOURISM } from './funds/sector.tourism';
+import { SECTOR_ENVIRONMENT } from './funds/sector.environment';
 
-export const FUNDS_SECTOR: FundScheme[] = [...SECTOR_SC, ...SECTOR_TRIBAL_TANDA, ...SECTOR_MINORITY, ...SECTOR_SOCIAL, ...SECTOR_SPORTS, ...SECTOR_ENERGY_FARM, ...SECTOR_TOURISM];
+export const FUNDS_SECTOR: FundScheme[] = [...SECTOR_SC, ...SECTOR_TRIBAL_TANDA, ...SECTOR_MINORITY, ...SECTOR_SOCIAL, ...SECTOR_SPORTS, ...SECTOR_ENERGY_FARM, ...SECTOR_TOURISM, ...SECTOR_ENVIRONMENT];
