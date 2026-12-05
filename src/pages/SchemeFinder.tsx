@@ -218,7 +218,7 @@ export function SchemeFinderPage() {
     if (!q) { toast(W.typeFirst[L], 'error'); return; }
     setAi({ for: q, busy: true });
     try {
-      const answer = await api.post<AiAnswer>(`${base}/scheme-finder/ask`, { text: q, level, area: input.area, community: input.community, lang: L });
+      const answer = await api.post<AiAnswer>(`${base}/scheme-finder/ask`, { text: q, level, area: res.used?.area, community: res.used?.community, lang: L });
       setAi({ for: q, answer });
     } catch (e) {
       const err = e instanceof ApiError ? (e.status === 429 ? W.aiLimit : W.aiOff) : (typeof navigator !== 'undefined' && !navigator.onLine ? W.aiNet : W.aiOff);
@@ -270,7 +270,7 @@ export function SchemeFinderPage() {
         <div className="relative">
           <textarea id="finder-q" rows={2} value={text} onChange={(e) => setText(e.target.value)} placeholder={W.placeholder[L]} maxLength={500}
             onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); find(); } }}
-            className="input min-h-[76px] resize-none pr-12 text-base leading-snug" enterKeyHint="search" />
+            className="input min-h-[76px] resize-none pr-[5.5rem] text-base leading-snug" enterKeyHint="search" />
           <div className="absolute bottom-2 right-2 flex items-center gap-1">
             {text && <button type="button" onClick={() => { setText(''); setParams({ q: null, w: null, x: null }); }} aria-label={W.clear[L]} title={W.clear[L]}
               className="flex h-10 w-10 items-center justify-center rounded-full text-slate-400 hover:bg-slate-100 hover:text-slate-600"><X size={18} /></button>}

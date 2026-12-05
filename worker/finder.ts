@@ -61,7 +61,7 @@ function parseAnswer(raw: string, ids: Set<string>): { picks: { id: string; why:
     const id = String((p as { id?: unknown })?.id ?? '').trim();
     if (!ids.has(id) || seen.has(id)) continue;
     seen.add(id);
-    picks.push({ id, why: oneLine((p as { why?: unknown })?.why, 300) });
+    picks.push({ id, why: oneLine((p as { why?: unknown })?.why, 300).replace(/[—–]/g, '-') });
     if (picks.length >= 6) break;
   }
   return { picks, advice: String(data.advice ?? '').replace(/[—–]/g, '-').trim().slice(0, 1200) };

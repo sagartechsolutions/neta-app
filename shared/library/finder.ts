@@ -731,7 +731,7 @@ export function findSchemes(input: FinderInput, data: FinderData = {}): FinderRe
     if (only.length) {
       const who = joinL3(only.map((c) => COMMUNITY_NAMES[c]), '; ');
       if (comm) { hit.score += 45; reasons.push(T(`Made for: ${who.en}`, `खास यासाठी: ${who.mr}`, `खास इनके लिए: ${who.hi}`)); }
-      else { hit.score -= 35; hit.onlyFor = only; reasons.push(T(`Only for: ${who.en}`, `फक्त यासाठी: ${who.mr}`, `केवल इनके लिए: ${who.hi}`)); }
+      else { hit.score -= 100; hit.onlyFor = only; reasons.push(T(`Only for: ${who.en}`, `फक्त यासाठी: ${who.mr}`, `केवल इनके लिए: ${who.hi}`)); }
     }
     if (f.area.length === 1) {
       if (area) hit.score += 3;
