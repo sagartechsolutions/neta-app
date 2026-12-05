@@ -130,7 +130,7 @@ export function RightsPage() {
         {d.sections.map((s, i) => (
           <div key={i} style={{ breakInside: 'avoid', marginBottom: 10 }}>
             <div style={{ fontWeight: 700, margin: '8px 0 2px' }}>{i + 1}. {s.heading[L]}</div>
-            <ul style={{ margin: '0 0 0 18px' }}>{s.points.map((p, j) => <li key={j} style={{ padding: '1px 0' }}>{p[L]}</li>)}</ul>
+            <ul style={{ margin: '0 0 0 18px', listStyle: 'disc' }}>{s.points.map((p, j) => <li key={j} style={{ padding: '1px 0' }}>{p[L]}</li>)}</ul>
           </div>
         ))}
         <div style={{ marginTop: 14, fontSize: '9pt', color: '#444' }}>
