@@ -14,7 +14,7 @@ import { formatDate, waLink } from '../lib/format';
 import { lhFor } from '../lib/profile';
 import { GREETINGS, fillGreeting } from '../lib/greetings';
 import { MAX_SHORTCUTS, useRunShortcut, useShortcuts, type Shortcut } from '../lib/shortcuts';
-import { T, type Lang } from '../../shared/library/types';
+import { T, type L3, type Lang } from '../../shared/library/types';
 
 type Summary = {
   deadlines: { kind: string; title: string; due: string; path: string }[];
@@ -103,6 +103,29 @@ const TX = {
   edSave: T('Save', 'जतन करा', 'सहेजें'),
   edCancel: T('Cancel', 'रद्द करा', 'रद्द करें'),
 };
+// Words that come from the office's records (kinds, types, states), shown in the person's language. Anything new falls back to English.
+const WORDS: Record<string, L3> = {
+  // what is due
+  'Hearing': T('Hearing', 'सुनावणी', 'सुनवाई'), 'Hoarding permission ends': T('Hoarding permission ends', 'होर्डिंग परवानगी संपते', 'होर्डिंग अनुमति खत्म'),
+  'Renewal': T('Renewal', 'नूतनीकरण', 'नवीनीकरण'), 'Work deadline': T('Work deadline', 'कामाची मुदत', 'काम की आख़िरी तारीख'),
+  'Follow-up': T('Follow-up', 'पाठपुरावा', 'फॉलो-अप'), 'Reply due': T('Reply due', 'उत्तर बाकी', 'जवाब बाकी'), 'Task': T('Task', 'काम', 'कार्य'),
+  // issue types
+  water: T('Water', 'पाणी', 'पानी'), roads: T('Roads', 'रस्ते', 'सड़कें'), electricity: T('Electricity', 'वीज', 'बिजली'),
+  drainage_sanitation: T('Drainage and cleanliness', 'गटार व स्वच्छता', 'नाली व सफ़ाई'), health_medical_aid: T('Health and medical help', 'आरोग्य व वैद्यकीय मदत', 'स्वास्थ्य व इलाज में मदद'),
+  education_admission: T('Education and admission', 'शिक्षण व प्रवेश', 'शिक्षा व दाख़िला'), land_revenue: T('Land and revenue', 'जमीन व महसूल', 'ज़मीन व राजस्व'),
+  police: T('Police', 'पोलीस', 'पुलिस'), certificates_documents: T('Certificates and papers', 'दाखले व कागदपत्रे', 'प्रमाणपत्र व कागज़ात'),
+  pension_schemes: T('Pension and schemes', 'पेन्शन व योजना', 'पेंशन व योजनाएँ'), housing: T('Housing', 'घरकुल', 'आवास'), agriculture: T('Farming', 'शेती', 'खेती'),
+  employment: T('Jobs', 'रोजगार', 'रोज़गार'), personal_help: T('Personal help', 'वैयक्तिक मदत', 'व्यक्तिगत मदद'), other: T('Other', 'इतर', 'अन्य'),
+  // events
+  meeting: T('Meeting', 'बैठक', 'बैठक'), janata_darbar: T('Janata Darbar', 'जनता दरबार', 'जनता दरबार'), program: T('Programme', 'कार्यक्रम', 'कार्यक्रम'),
+  inauguration: T('Inauguration', 'उद्घाटन', 'उद्घाटन'), wedding: T('Wedding', 'लग्न', 'शादी'), funeral: T('Funeral', 'अंत्यविधी', 'अंतिम संस्कार'),
+  festival: T('Festival', 'सण-उत्सव', 'त्योहार'), visit: T('Visit', 'भेट', 'दौरा'), party: T('Party', 'पक्षाचा कार्यक्रम', 'पार्टी कार्यक्रम'),
+  // people, issue states and urgency
+  citizen: T('Citizen', 'नागरिक', 'नागरिक'), karyakarta: T('Karyakarta', 'कार्यकर्ता', 'कार्यकर्ता'),
+  new: T('New', 'नवीन', 'नई'), in_progress: T('In progress', 'काम सुरू', 'काम जारी'), with_department: T('With department', 'विभागाकडे', 'विभाग के पास'),
+  urgent: T('Urgent', 'तातडीचे', 'बहुत ज़रूरी'), high: T('High', 'महत्त्वाचे', 'ज़रूरी'), normal: T('Normal', 'साधारण', 'सामान्य'), low: T('Low', 'कमी', 'कम'),
+};
+const word = (v: unknown, L: Lang) => WORDS[String(v ?? '')]?.[L] ?? label(v);
 const LOCALE: Record<Lang, string> = { en: 'en-IN', mr: 'mr-IN-u-nu-latn', hi: 'hi-IN-u-nu-latn' };
 const dayMonth = (iso: unknown, L: Lang) => formatDate(String(iso ?? '').slice(0, 10), L, 'long').replace(/ \d{4}$/, '');
 const dateTime = (s: unknown, L: Lang) => {
@@ -210,7 +233,7 @@ export function Dashboard() {
                     <li key={i.id}>
                       <Link to={`${base}/issues/${i.id}`} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-2.5 text-sm hover:text-brand-700">
                         <span className="min-w-0 flex-1 basis-40 truncate"><span className="mr-1.5 font-mono text-xs text-slate-400">{i.ref_no}</span>{i.title}</span>
-                        <span className="flex shrink-0 items-center gap-1.5"><Chip value={i.priority} /><Chip value={i.status} /></span>
+                        <span className="flex shrink-0 items-center gap-1.5"><Chip value={i.priority} text={word(i.priority, L)} /><Chip value={i.status} text={word(i.status, L)} /></span>
                       </Link>
                     </li>
                   ))}
@@ -223,7 +246,7 @@ export function Dashboard() {
                 <div className="space-y-2.5">
                   {s.openByCategory.map((c) => (
                     <Link key={c.category} to={`${base}/issues?category=${c.category}`} className="block py-0.5 text-sm hover:text-brand-700">
-                      <div className="flex justify-between gap-2"><span className="min-w-0 break-words">{label(c.category)}</span><span className="text-slate-500">{c.n}</span></div>
+                      <div className="flex justify-between gap-2"><span className="min-w-0 break-words">{word(c.category, L)}</span><span className="text-slate-500">{c.n}</span></div>
                       <div className="mt-1 h-1.5 rounded bg-slate-100"><div className="h-1.5 rounded bg-brand-500" style={{ width: `${(c.n / maxCat) * 100}%` }} /></div>
                     </Link>
                   ))}
@@ -242,7 +265,7 @@ export function Dashboard() {
                   {s.deadlines.map((d, i) => (
                     <li key={i}>
                       <Link to={`${base}/${['legal', 'hoardings', 'family'].includes(d.path) ? 'm/' + d.path : d.path}`} className="flex items-center justify-between gap-2 py-2.5 text-sm hover:text-brand-700">
-                        <span className="min-w-0 truncate"><span className="text-xs text-slate-400">{d.kind}</span> {d.title}</span>
+                        <span className="min-w-0 truncate"><span className="text-xs text-slate-400">{word(d.kind, L)}</span> {d.title}</span>
                         <span className={`shrink-0 text-xs font-medium ${d.due <= s.today ? 'text-red-600' : 'text-amber-700'}`}>{d.due === s.today ? TX.today[L] : dayMonth(d.due, L)}</span>
                       </Link>
                     </li>
@@ -260,7 +283,7 @@ export function Dashboard() {
                   {s.upcoming.map((e) => (
                     <li key={e.id} className="py-2 text-sm">
                       <div className="truncate font-medium text-slate-800">{e.title}</div>
-                      <div className="break-words text-xs text-slate-500">{dateTime(e.starts_at, L)} · {label(e.kind)}{e.place ? ` · ${e.place}` : ''}</div>
+                      <div className="break-words text-xs text-slate-500">{dateTime(e.starts_at, L)} · {word(e.kind, L)}{e.place ? ` · ${e.place}` : ''}</div>
                     </li>
                   ))}
                 </ul>
@@ -279,7 +302,7 @@ export function Dashboard() {
                       <li key={c.kind + c.id} className="flex items-center justify-between gap-2 py-2 text-sm">
                         <span className="min-w-0">
                           <span className="flex items-center gap-1.5 font-medium">{c.kind === 'birthday' ? <Cake size={14} className="shrink-0 text-pink-500" /> : <Heart size={14} className="shrink-0 text-rose-500" />}<span className="min-w-0 break-words">{c.name}</span></span>
-                          <span className="text-xs text-slate-500">{isToday ? TX.today[L] : dayMonth(s.today.slice(0, 4) + c.d.slice(4, 10), L)} · {label(c.who)}{c.village_ward ? ` · ${c.village_ward}` : ''}</span>
+                          <span className="text-xs text-slate-500">{isToday ? TX.today[L] : dayMonth(s.today.slice(0, 4) + c.d.slice(4, 10), L)} · {word(c.who, L)}{c.village_ward ? ` · ${c.village_ward}` : ''}</span>
                         </span>
                         {c.phone ? (
                           <a className="btn-soft btn-sm shrink-0" target="_blank" rel="noreferrer" href={waLink(c.phone, fillGreeting(g.text[L], c.name, leaderSign))}><MessageCircle size={14} /> {TX.wish[L]}</a>

@@ -280,7 +280,7 @@ export function Layout() {
                 <button className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-slate-600 hover:bg-slate-100 sm:hidden" onClick={() => setSearch(true)} aria-label="Search" title={TX.search[L]}><Search size={20} /></button>
                 <NavLink to={`${base}/scan`} aria-label="Scan" title={TX.scanTitle[L]}
                   className={({ isActive }) => `flex h-10 min-w-10 shrink-0 items-center justify-center gap-1.5 rounded-full px-2.5 text-[13px] font-semibold transition lg:hidden ${isActive ? 'bg-brand-600 text-white shadow-sm' : 'bg-brand-50 text-brand-700 ring-1 ring-inset ring-brand-200 hover:bg-brand-100'}`}>
-                  <ScanLine size={19} /><span className="max-[379px]:hidden">{TX.scan[L]}</span>
+                  <ScanLine size={19} /><span className="max-[349px]:hidden">{TX.scan[L]}</span>
                 </NavLink>
                 <span className="flex min-w-0 shrink items-center empty:hidden"><SyncBadge /></span>
                 <button className="btn-ai hidden shrink-0 px-3.5 sm:inline-flex" onClick={() => setAssistant({})} title={TX.askAiTitle[L]}><Sparkles size={17} />{TX.askAi[L]}</button>
