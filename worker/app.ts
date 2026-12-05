@@ -480,17 +480,31 @@ app.get('/o/:officeId/ledger-summary', async (c) => {
 });
 
 // ---------- Files (R2) ----------
+// The 15 MB limit is on the stored bytes: phones make photos and PDFs smaller before uploading (src/lib/compress.ts).
+// Files that pack well without loss (csv, txt, old .doc / .xls...) arrive gzip-packed with stored=gzip and their real type;
+// they are kept packed and sent with "Content-Encoding: gzip", so the browser unpacks them and the person gets the original file.
 const MAX_FILE = 15 * 1024 * 1024;
+// Only these are ever shown inside the browser; everything else (html, svg, xml...) is always downloaded, so no file can run scripts.
+const INLINE_OK = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'application/pdf', 'text/plain']);
+const cleanType = (t: unknown) => { const v = String(t ?? '').toLowerCase().split(';')[0].trim(); return /^[a-z0-9][\w.+-]*\/[\w.+-]+$/.test(v) ? v.slice(0, 100) : 'application/octet-stream'; };
 app.post('/o/:officeId/files', async (c) => {
   const form = await c.req.formData();
   const file = form.get('file');
   if (!(file instanceof File)) throw bad('No file');
   if (file.size > MAX_FILE) throw bad('File is larger than 15 MB');
+  if (!file.size) throw bad('The file is empty');
   if (!c.env.DOCS) throw new HttpError(503, 'File storage is not switched on yet. You can save the record without a file for now.');
+  const packed = form.get('stored') === 'gzip';
+  let type = cleanType(file.type);
+  if (packed) {
+    const sig = new Uint8Array(await file.slice(0, 3).arrayBuffer());
+    if (sig[0] !== 0x1f || sig[1] !== 0x8b || sig[2] !== 8) throw bad('The file could not be read. Please try again.');
+    type = cleanType(form.get('mime'));
+  }
   const safe = (file.name || 'file').replace(/[^\w.\-() \u0900-\u097F]+/g, '_').slice(-120);
   const key = `${c.get('office').id}/${newId()}/${safe}`;
-  await c.env.DOCS.put(key, file.stream(), { httpMetadata: { contentType: file.type || 'application/octet-stream' } });
-  return c.json({ file_key: key, file_name: safe });
+  await c.env.DOCS.put(key, file.stream(), { httpMetadata: { contentType: type, ...(packed ? { contentEncoding: 'gzip' } : {}) } });
+  return c.json({ file_key: key, file_name: safe, size: file.size, mime: type });
 });
 
 app.get('/o/:officeId/files/*', async (c) => {
@@ -499,12 +513,23 @@ app.get('/o/:officeId/files/*', async (c) => {
   if (!c.env.DOCS) throw new HttpError(404, 'Not found');
   const obj = await c.env.DOCS.get(key);
   if (!obj) throw new HttpError(404, 'Not found');
-  const h = new Headers();
-  obj.writeHttpMetadata(h);
+  const type = cleanType(obj.httpMetadata?.contentType);
+  const packed = /^gzip$/i.test(obj.httpMetadata?.contentEncoding ?? '');
+  const inline = !!c.req.query('inline') && INLINE_OK.has(type);
   const fname = (key.split('/').pop() || 'file').replace(/"/g, '');
-  h.set('Content-Disposition', `${c.req.query('inline') ? 'inline' : 'attachment'}; filename="${fname}"; filename*=UTF-8''${encodeURIComponent(fname)}`);
+  const h = new Headers();
+  h.set('Content-Type', type === 'text/plain' ? 'text/plain; charset=utf-8' : type);
+  h.set('Content-Disposition', `${inline ? 'inline' : 'attachment'}; filename="${fname.replace(/[^\x20-\x7e]/g, '_')}"; filename*=UTF-8''${encodeURIComponent(fname)}`);
+  h.set('X-Content-Type-Options', 'nosniff');
   h.set('Cache-Control', 'private, max-age=3600');
-  return new Response(obj.body, { headers: h });
+  if (obj.httpEtag) h.set('ETag', obj.httpEtag);
+  if (!packed) return new Response(obj.body, { headers: h });
+  // Packed: send the packed bytes as they are and let the browser unpack them ("manual" stops the runtime packing them again).
+  if (/\bgzip\b/i.test(c.req.header('accept-encoding') ?? '')) {
+    h.set('Content-Encoding', 'gzip');
+    return new Response(obj.body, { headers: h, encodeBody: 'manual' });
+  }
+  return new Response(obj.body.pipeThrough(new DecompressionStream('gzip')), { headers: h });
 });
 
 // ---------- AI assistant ----------
