@@ -44,5 +44,9 @@ Validator for doc keys / keywords: see scratchpad vcheck.ts (not committed); `np
 - Left out: PMEGP (period 2021-22 to 2025-26; continuation in 2026-27 not confirmed on any official page)
 - Lead for farmers: ThePrint reports a 2026 Maharashtra crop loan waiver ("third list of 3.51 lakh farmers") -> check if time allows.
 
+- students.ts verified: post_matric (mahadbt list + PIB PRID=2294509; income limit kept general), girls_free_higher_education (dhepune FAQ pdf + mu.ac.in circular, GR 8 Jul 2024),
+  shahu_fee_reimbursement + punjabrao_hostel_allowance (dhepune scholarshipinfon.pdf; hostel amounts illegible -> left out)
+- Swadhar: only news (Navbharat 9 Jan 2026) found so far; official page not opened.
+
 ## Next
-Re-verify students (post_matric); then add students, disability, youth (Yuva Karya Prashikshan), more farmers / women / health.
+Swadhar / minority scholarship if an official page opens; then disability (UDID), youth (Yuva Karya Prashikshan), more farmers / women / health (JSSK/JSY zpsatara pages).
