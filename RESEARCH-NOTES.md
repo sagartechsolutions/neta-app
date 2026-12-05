@@ -32,5 +32,12 @@ Validator for doc keys / keywords: see scratchpad vcheck.ts (not committed); `np
 - NOTE: WebSearch budget is exhausted in this run. Only WebFetch on URLs already seen works. Useful hubs: sjsa.maharashtra.gov.in pages,
   sas.mahait.org (SGNAY/Shravanbal details), zpsatara.gov.in scheme pages, mahadbt.maharashtra.gov.in.
 
+- pension.ts verified (session 2): sgnay + shravanbal (https://sas.mahait.org/ + gadchiroli.gov.in/sanjay-gandhi-yojana/; Rs 1,500; divyang Rs 2,500 from Oct 2025
+  only in news FPJ/Lokmat -> text says "higher amount"), indira_gandhi_pensions + nfbs (gadchiroli page, Rs 20,000), apy (PIB PRID=2259251, 9 May 2026)
+- insurance.ts verified: pmjjby, pmsby (PIB PRID=2259251: 436 / 20, ages 18-50 / 18-70)
+- workers.ts verified: bocw (mahabocw.in + pension GR 19 Jun 2025), eshram (PIB PRID=2303053), pm_sym (PIB PRID=2108082)
+- Left out: domestic workers board (Act exists, current registration status not confirmed)
+- WebSearch works again in session 2.
+
 ## Next
-Re-verify the rest of the 21, then add new schemes by category.
+Re-verify students (post_matric) and business (mudra, svanidhi, vishwakarma); then add new schemes: students, youth / self-employment, disability, more farmers / women.

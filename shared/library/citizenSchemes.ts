@@ -46,6 +46,7 @@ export const DOCS: Record<string, L3> = {
   mcp_card: T('Pregnancy registration / mother and child (MCP) card', 'गर्भधारणा नोंदणी / माता-बाल संरक्षण (MCP) कार्ड', 'गर्भावस्था पंजीकरण / मातृ-शिशु सुरक्षा (MCP) कार्ड'),
   death_cert: T('Death certificate', 'मृत्यू दाखला', 'मृत्यु प्रमाणपत्र'),
   accident_papers: T('Police FIR / panchnama and post-mortem report (for accidental death)', 'पोलीस एफआयआर / पंचनामा व शवविच्छेदन अहवाल (अपघाती मृत्यूसाठी)', 'पुलिस FIR / पंचनामा व पोस्टमार्टम रिपोर्ट (दुर्घटना में मृत्यु हेतु)'),
+  bpl: T('Extract showing the family in the BPL list', 'दारिद्र्यरेषेखालील (बीपीएल) यादीतील नावाचा उतारा', 'बीपीएल सूची में नाम का उद्धरण'),
   e_peek: T('e-Pik Pahani crop entry for the season', 'हंगामाची ई-पीक पाहणी नोंद', 'मौसम की ई-पीक पाहणी (फसल) प्रविष्टि'),
 };
 
