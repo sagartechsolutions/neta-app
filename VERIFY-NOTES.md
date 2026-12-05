@@ -17,3 +17,4 @@ Entries checked so far:
 - maha_destination_development: done (kept; source sections made exact)
 - prashad_central: done (kept; unverifiable Lok Sabha detail dropped from sourceNote)
 - nagar_van_yojana: done (kept; Hindi wording)
+- nhm_district_health_plan: done (kept)
