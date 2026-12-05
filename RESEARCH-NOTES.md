@@ -39,5 +39,10 @@ Validator for doc keys / keywords: see scratchpad vcheck.ts (not committed); `np
 - Left out: domestic workers board (Act exists, current registration status not confirmed)
 - WebSearch works again in session 2.
 
+- business.ts verified: mudra (PIB 8 Apr 2026 pdf), svanidhi (pmindia 27 Aug 2025, till Mar 2030), vishwakarma (PIB 16 Sep 2025 pdf), cmegp (bankofmaharashtra.bank.in/cmegp
+  + Lokmat 20 Nov 2025; service limit conflict left out), annasaheb_patil (GR 2017 on udyog.mahaswayam.gov.in; limits left out), stand_up_india (pmindia 11 Nov 2026, till Mar 2031)
+- Left out: PMEGP (period 2021-22 to 2025-26; continuation in 2026-27 not confirmed on any official page)
+- Lead for farmers: ThePrint reports a 2026 Maharashtra crop loan waiver ("third list of 3.51 lakh farmers") -> check if time allows.
+
 ## Next
-Re-verify students (post_matric) and business (mudra, svanidhi, vishwakarma); then add new schemes: students, youth / self-employment, disability, more farmers / women.
+Re-verify students (post_matric); then add students, disability, youth (Yuva Karya Prashikshan), more farmers / women / health.
