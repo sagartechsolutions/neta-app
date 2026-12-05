@@ -93,7 +93,7 @@ export function MicButton({ lang, onText, className, size = 18, title, big, auto
       className={`relative inline-flex shrink-0 items-center justify-center rounded-full transition active:scale-95 disabled:opacity-80 ${on
         ? 'bg-red-500 text-white shadow-md shadow-red-500/30'
         : big ? 'icon-badge shadow-lg shadow-brand-900/20' : 'text-brand-700 hover:bg-brand-50'} ${className ?? ''}`}>
-      {on && <span className="pointer-events-none absolute inset-0 animate-ping rounded-full bg-red-400/40" aria-hidden="true" />}
+      {on && <span className={`pointer-events-none absolute inset-0 rounded-full ${big ? 'animate-ping bg-red-400/40' : 'animate-pulse ring-4 ring-red-300/70'}`} aria-hidden="true" />}
       {busy ? <Loader2 size={size} className="animate-spin" /> : on ? <Square size={Math.round(size * 0.8)} fill="currentColor" /> : <Mic size={size} />}
     </button>
   );
@@ -177,6 +177,7 @@ const V = {
   aiDown: T('AI is not available right now. The details above are from the phone itself; check them and save.', 'आत्ता AI उपलब्ध नाही. वरील तपशील फोननेच काढले आहेत; ते तपासून जतन करा.', 'अभी AI उपलब्ध नहीं है. ऊपर का विवरण फ़ोन ने ही निकाला है; जाँचकर सहेजें.'),
   aiLimit: T('The office has used today\'s AI requests. Check the details yourself and save.', 'कार्यालयाच्या आजच्या AI विनंत्या संपल्या. तपशील स्वतः तपासून जतन करा.', 'कार्यालय के आज के AI अनुरोध पूरे हो गए. विवरण खुद जाँचकर सहेजें.'),
   aiOffline: T('No network for AI. Check the details yourself and save; it works without AI too.', 'AI साठी नेटवर्क नाही. तपशील स्वतः तपासून जतन करा; AI शिवायही चालते.', 'AI के लिए नेटवर्क नहीं है. विवरण खुद जाँचकर सहेजें; बिना AI के भी चलता है.'),
+  reset: T('Undo changes', 'बदल रद्द करा', 'बदलाव रद्द करें'),
   readBack: T('Read it back to me', 'मला वाचून दाखवा', 'मुझे पढ़कर सुनाएँ'),
   cancel: T('Cancel', 'रद्द करा', 'रद्द करें'),
   waitFor: T('Fill in the marked boxes to save.', 'जतन करण्यासाठी खूण केलेले रकाने भरा.', 'सहेजने के लिए निशान वाले खाने भरें.'),
@@ -301,7 +302,7 @@ function VoiceAddSheet({ kind, onClose }: { kind: VoiceKind; onClose: () => void
     const t = text.trim();
     if (!t) return;
     const p = parseVoice(t, { today: indiaToday(), kind: scope });
-    setD(toDraft(p, members, L, allowEvents));
+    setD(toDraft({ ...p, text: t.replace(/\s+/g, ' ').slice(0, 600) }, members, L, allowEvents)); // the words exactly as heard
     setAiNote(null); setErr(null); setTried(false);
     setStep('check');
   };
@@ -469,7 +470,7 @@ function VoiceAddSheet({ kind, onClose }: { kind: VoiceKind; onClose: () => void
           )}
 
           <div className="grid grid-cols-2 gap-3">
-            <Field label={d.kind === 'task' ? V.due[L] : V.date[L]} need={d.kind !== 'task' && !d.date} L={L} id="voice-date">
+            <Field label={d.kind === 'task' ? V.due[L] : V.date[L]} need={d.kind !== 'task' ? !d.date : undefined} L={L} id="voice-date">
               <input id="voice-date" type="date" className={inputCls(d.kind !== 'task' && !d.date)} value={d.date} onChange={(e) => { set('date', e.target.value); set('approx', false); }} />
               {d.date && <p className="mt-1 text-xs text-slate-500">{formatDate(d.date, L, 'long_day')}</p>}
               {d.approx && <p className="mt-1 text-xs font-medium text-amber-700">{V.approx[L]}</p>}
@@ -525,9 +526,9 @@ function VoiceAddSheet({ kind, onClose }: { kind: VoiceKind; onClose: () => void
             <button type="button" className="btn-ai btn-sm min-h-10" onClick={improve} disabled={busy !== null} data-voice-ai>
               {busy === 'ai' ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} />} {busy === 'ai' ? V.improving[L] : V.improve[L]}
             </button>
-            <button type="button" className="btn-ghost btn-sm min-h-10" onClick={() => understand(d.text)} title={V.again[L]}><RotateCcw size={14} /></button>
+            <button type="button" className="btn-ghost btn-sm min-h-10" onClick={() => understand(d.text)}><RotateCcw size={14} /> {V.reset[L]}</button>
           </div>
-          {aiNote && <p className={`rounded-lg px-3 py-2 text-sm ${aiNote.tone === 'ok' ? 'bg-violet-50 text-violet-800' : 'bg-amber-50 text-amber-800'}`} role="status">{aiNote.text}</p>}
+          {aiNote && <p ref={(el) => el?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })} className={`rounded-lg px-3 py-2 text-sm ${aiNote.tone === 'ok' ? 'bg-violet-50 text-violet-800' : 'bg-amber-50 text-amber-800'}`} role="status">{aiNote.text}</p>}
           {err && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">{err}</p>}
         </div>
       )}
