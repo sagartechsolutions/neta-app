@@ -240,7 +240,7 @@ export function InstallButton({ variant = 'menu', onDone }: { variant?: 'menu' |
 
 function IosSteps({ onClose }: { onClose: () => void }) {
   const L = useL();
-  const steps: [ReactNode, string][] = [[<Share size={18} />, TX.ios1[L]], [<SquarePlus size={18} />, TX.ios2[L]], [<CheckCircle2 size={18} />, TX.ios3[L]]];
+  const steps: [ReactNode, string][] = [[<Share key="s" size={18} />, TX.ios1[L]], [<SquarePlus key="a" size={18} />, TX.ios2[L]], [<CheckCircle2 key="d" size={18} />, TX.ios3[L]]];
   return (
     <Modal title={TX.iosTitle[L]} onClose={onClose} footer={<div className="flex justify-end"><button className="btn-primary" onClick={onClose}>{TX.ok[L]}</button></div>}>
       <ol className="grid gap-3">

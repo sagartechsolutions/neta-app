@@ -43,7 +43,7 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('message', (event) => {
   const d = event.data || {};
-  const reply = (v) => { try { event.ports && event.ports[0] && event.ports[0].postMessage(v); } catch { /* page gone */ } };
+  const reply = (v) => { try { if (event.ports && event.ports[0]) event.ports[0].postMessage(v); } catch { /* page gone */ } };
   if (d.type === 'SKIP_WAITING') self.skipWaiting();
   else if (d.type === 'WIPE') {
     // Log out, or another person signed in on this phone: forget saved screens and files.
