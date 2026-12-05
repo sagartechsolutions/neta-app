@@ -39,7 +39,8 @@ let timer = 0;
 let sending = false;
 /** When each key was last saved: an account answer fetched just before that is older than this phone. */
 const saved = new Map<string, number>();
-function schedule(ms = 1500) {
+// Wait a few seconds so a burst of changes (e.g. counting which screens are used) goes as one save.
+function schedule(ms = 5000) {
   if (!user || typeof window === 'undefined') return;
   window.clearTimeout(timer);
   timer = window.setTimeout(push, ms);
@@ -68,7 +69,11 @@ async function push() {
     if (dirty().length && user === who && !timer) schedule(30_000);
   }
 }
-if (typeof window !== 'undefined') window.addEventListener('online', () => schedule(500));
+if (typeof window !== 'undefined') {
+  window.addEventListener('online', () => schedule(500));
+  // Leaving the app or switching away: save now (after other parts have written their last changes). Anything not sent goes at the next start.
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && timer) window.setTimeout(push, 0); });
+}
 
 /**
  * Called when the account is loaded (lib/session.tsx). The account's settings replace those on this phone, except ones

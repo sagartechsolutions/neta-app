@@ -80,7 +80,8 @@ const PX = {
   typeOwn: T('Other: type the name', 'इतर: नाव लिहा', 'अन्य: नाम लिखें'),
   typeHint: T('Party name', 'पक्षाचे नाव', 'पार्टी का नाम'),
   use: T('Use this name', 'हे नाव वापरा', 'यह नाम रखें'),
-  clear: T('Remove party', 'पक्ष काढा', 'पार्टी हटाएँ'),
+  clear: T('Remove party', 'पक्ष हटवा', 'पार्टी हटाएँ'),
+  clearSearch: T('Clear search', 'शोध पुसा', 'खोज मिटाएँ'),
   nothing: T('No party matches. Type the name below.', 'असा पक्ष सापडला नाही. खाली नाव लिहा.', 'ऐसी कोई पार्टी नहीं मिली. नीचे नाम लिखें.'),
   symbol: T('Symbol', 'चिन्ह', 'चिह्न'),
   note: T('Names and symbols belong to the parties. The badge is a simple drawing so your office can show its party.', 'नावे व चिन्हे त्या त्या पक्षांची आहेत. तुमच्या कार्यालयाचा पक्ष दाखवण्यासाठी हे साधे चित्र आहे.', 'नाम और चिह्न संबंधित पार्टियों के हैं. आपके कार्यालय की पार्टी दिखाने के लिए यह साधा चित्र है.'),
@@ -133,7 +134,7 @@ function PartySheet({ L, value, onClose, onPick }: { L: Lang; value: string; onC
       <div className="relative mb-3">
         <Search size={16} className="absolute left-3 top-3 text-slate-400" />
         <input className="input pl-9" value={q} onChange={(e) => setQ(e.target.value)} placeholder={PX.search[L]} aria-label={PX.search[L]} />
-        {q && <button type="button" className="absolute right-1 top-1 flex h-9 w-9 items-center justify-center text-slate-400" onClick={() => setQ('')} aria-label="Clear"><X size={16} /></button>}
+        {q && <button type="button" className="absolute right-1 top-1 flex h-9 w-9 items-center justify-center text-slate-400" onClick={() => setQ('')} aria-label={PX.clearSearch[L]}><X size={16} /></button>}
       </div>
       <div className="space-y-4">
         {groups.map((g) => (

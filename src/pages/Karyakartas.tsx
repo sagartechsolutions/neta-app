@@ -170,7 +170,7 @@ export function KaryakartasPage() {
           <div className="flex items-center gap-3">
             <Avatar name={String(r.name ?? '')} photo={photoOf(base, r)} size={48} />
             <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-1.5"><span className="min-w-0 truncate font-medium text-slate-900">{String(r.name ?? '')}</span>{inactive(r) && <NotActive L={L} />}</div>
+              <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5"><span className="min-w-0 break-words font-medium leading-snug text-slate-900">{String(r.name ?? '')}</span>{inactive(r) && <NotActive L={L} />}</div>
               {role && <div className="truncate text-xs text-slate-600">{role}</div>}
               <div className="truncate text-xs text-slate-500">{[r.phone, where].filter(Boolean).join(' · ')}</div>
             </div>

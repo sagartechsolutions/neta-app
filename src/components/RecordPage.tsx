@@ -4,7 +4,7 @@ import { AlertTriangle, Camera, Download, FileUp, ImagePlus, Pencil, Plus, Print
 import { api, ApiError, CHANGED_EVENT, fileUrl, fmtDate, fmtDateTime, inr, label, uploadFile, type Row, type Role } from '../lib/api';
 import { useOffice, useSession } from '../lib/session';
 import { useBrand } from '../lib/brand';
-import { downloadText, parseCsv, toCsv, todayIso } from '../lib/format';
+import { downloadText, formatDate, parseCsv, toCsv, todayIso } from '../lib/format';
 import { Chip, Drawer, Empty, ErrorNote, KV, Modal, PageHeader, Spinner, printContent, toast } from './ui';
 import { Attachments } from './Attachments';
 import { PhotoStrip } from './PhotoStrip';
@@ -145,6 +145,20 @@ const dupText = (names: string, L: Lang) => T(`This number is already saved for:
 const mobile10 = (v: unknown) => { const d = String(v ?? '').replace(/\D/g, ''); return d.length === 12 && d.startsWith('91') ? d.slice(2) : d.length === 11 && d.startsWith('0') ? d.slice(1) : d; };
 const validMobile = (v: string) => /^[6-9]\d{9}$/.test(v);
 const photoName = (f: Field) => f.nameKey ?? f.key.replace(/_key$/, '') + '_name';
+/** A date in the person's language ("5 डिसेंबर 2026"); a saved time counts on this phone's own day. English keeps the short style. */
+function dateIn(v: unknown, L: Lang): string {
+  const s = String(v ?? '');
+  if (!s || L === 'en') return fmtDate(v);
+  if (s.length <= 10) return formatDate(s, L, 'long');
+  const d = new Date(/[TZ]/.test(s) ? s : s.replace(' ', 'T') + 'Z');
+  if (isNaN(d.getTime())) return s;
+  return formatDate(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`, L, 'long');
+}
+function dateTimeIn(v: unknown, L: Lang): string {
+  if (!v || L === 'en') return fmtDateTime(v);
+  const d = new Date(String(v));
+  return isNaN(d.getTime()) ? String(v) : `${dateIn(v, L)}, ${d.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })}`;
+}
 
 /** Plain greeting in three languages, signed by the office. */
 export function greetMsgs(name: string, sign: string, body: Partial<Record<'mr' | 'hi' | 'en', string>> = {}): WaMsgs {
@@ -159,8 +173,8 @@ export function greetMsgs(name: string, sign: string, body: Partial<Record<'mr' 
 export function fmtValue(f: Field | undefined, v: unknown, L: Lang = 'en'): ReactNode {
   if (v === null || v === undefined || v === '') return null;
   switch (f?.type) {
-    case 'date': return fmtDate(v);
-    case 'datetime': return fmtDateTime(v);
+    case 'date': return dateIn(v, L);
+    case 'datetime': return dateTimeIn(v, L);
     case 'checkbox': return Number(v) ? RX.yes[L] : RX.no[L];
     case 'photo': return null;
     case 'select': return f.optionLabels?.[String(v)] ?? label(v);
@@ -246,8 +260,8 @@ export function RecordPage(p: RecordPageProps) {
     if (c.text) return c.text(r);
     const f = p.fields.find((x) => x.key === c.key);
     const v = r[c.key];
-    if (f?.type === 'date') return fmtDate(v);
-    if (f?.type === 'datetime') return fmtDateTime(v);
+    if (f?.type === 'date') return dateIn(v, L);
+    if (f?.type === 'datetime') return dateTimeIn(v, L);
     if (f?.type === 'select') return f.optionLabels?.[String(v)] ?? label(v);
     if (f?.type === 'checkbox') return v === null || v === undefined ? '' : Number(v) ? RX.yes[L] : RX.no[L];
     return v === null || v === undefined ? '' : String(v);
@@ -269,7 +283,7 @@ export function RecordPage(p: RecordPageProps) {
     const items = await allRows();
     printContent(
       <div className="sheet" style={{ fontFamily: 'var(--font-sans)', fontSize: '9.5pt', lineHeight: 1.4 }}>
-        <ReportHeader office={brand.office} title={p.title} sub={`${items.length} ${RX.records[L]} · ${fmtDate(todayIso())}`} />
+        <ReportHeader office={brand.office} title={p.title} sub={`${items.length} ${RX.records[L]} · ${dateIn(todayIso(), L)}`} />
         <table style={{ width: '100%', borderCollapse: 'collapse' }}>
           <thead><tr>{['#', ...p.columns.map((c) => c.label)].map((h) => <th key={h} style={{ textAlign: 'left', borderBottom: '1.5px solid #333', padding: '4px 6px' }}>{h}</th>)}</tr></thead>
           <tbody>{items.map((r, i) => (
@@ -412,7 +426,7 @@ export function RecordPage(p: RecordPageProps) {
       {viewing && (
         <Drawer
           title={String(viewing.name || viewing.title || viewing.subject || viewing.full_name || viewing.description || viewing[p.columns[0].key] || one).slice(0, 120)}
-          subtitle={[viewing.ref_no, viewing.token_no ? `${RX.token[L]} ${viewing.token_no}` : null, viewing.voucher_no, viewing.created_at ? `${RX.added[L]} ${fmtDate(viewing.created_at)}` : null].filter(Boolean).join(' · ')}
+          subtitle={[viewing.ref_no, viewing.token_no ? `${RX.token[L]} ${viewing.token_no}` : null, viewing.voucher_no, viewing.created_at ? `${RX.added[L]} ${dateIn(viewing.created_at, L)}` : null].filter(Boolean).join(' · ')}
           onClose={() => setViewing(null)}
           actions={<>
             {(() => {
@@ -756,26 +770,28 @@ const IX = {
   how: T('In Excel, choose File › Save As › CSV UTF-8, then pick the file here. The first row must have column headings like:', 'Excel मध्ये File › Save As › CSV UTF-8 निवडा, मग ती फाईल येथे निवडा. पहिल्या ओळीत स्तंभांची नावे असावीत, उदा.:', 'Excel में File › Save As › CSV UTF-8 चुनें, फिर वह फ़ाइल यहाँ चुनें. पहली पंक्ति में कॉलम के नाम हों, जैसे:'),
   template: T('Download empty sheet with headings', 'शीर्षके असलेली रिकामी शीट डाउनलोड करा', 'शीर्षकों वाली ख़ाली शीट डाउनलोड करें'),
   mobileRule: T('A 10-digit mobile number is required for every row. Rows without it, or with a wrong number, are skipped.', 'प्रत्येक ओळीत 10 अंकी मोबाईल नंबर आवश्यक आहे. तो नसलेल्या किंवा चुकीचा असलेल्या ओळी सोडल्या जातील.', 'हर पंक्ति में 10 अंकों का मोबाइल नंबर ज़रूरी है. जिनमें नंबर नहीं है या ग़लत है, वे पंक्तियाँ छोड़ दी जाएँगी.'),
-  found: T('rows found. Check which column goes where:', 'ओळी सापडल्या. कोणता स्तंभ कुठे जातो ते तपासा:', 'पंक्तियाँ मिलीं. कौन सा कॉलम कहाँ जाए, जाँचें:'),
+  found: (n: number, L: Lang) => T(`Rows found: ${n}. Check which column goes where:`, `सापडलेल्या ओळी: ${n}. कोणता स्तंभ कुठे जातो ते तपासा:`, `मिली पंक्तियाँ: ${n}. कौन सा कॉलम कहाँ जाए, जाँचें:`)[L],
   column: T('Column', 'स्तंभ', 'कॉलम'),
   skip: T('Leave out', 'घेऊ नका', 'न लें'),
   pickMobile: T('Choose which column has the mobile number.', 'मोबाईल नंबर कोणत्या स्तंभात आहे ते निवडा.', 'मोबाइल नंबर किस कॉलम में है, चुनें.'),
   skipDup: T('Leave out numbers that are already in the list', 'यादीत आधीच असलेले नंबर घेऊ नका', 'सूची में पहले से मौजूद नंबर न लें'),
-  run: (n: number, L: Lang) => T(`Add ${n} rows`, `${n} ओळी जोडा`, `${n} पंक्तियाँ जोड़ें`)[L],
+  run: (n: number, L: Lang) => T(n === 1 ? 'Add 1 row' : `Add ${n} rows`, `ओळी जोडा (${n})`, `पंक्तियाँ जोड़ें (${n})`)[L],
   doing: (d: number, n: number, L: Lang) => T(`Adding ${d} of ${n}…`, `${n} पैकी ${d} जोडत आहे…`, `${n} में से ${d} जोड़ रहे हैं…`)[L],
-  added: (n: number, L: Lang) => T(`${n} added.`, `${n} जोडले.`, `${n} जोड़े गए.`)[L],
-  noMobile: (n: number, L: Lang) => T(`${n} skipped: no mobile number.`, `${n} सोडल्या: मोबाईल नंबर नाही.`, `${n} छोड़ी गईं: मोबाइल नंबर नहीं.`)[L],
-  wrongMobile: (n: number, L: Lang) => T(`${n} skipped: wrong mobile number.`, `${n} सोडल्या: मोबाईल नंबर चुकीचा.`, `${n} छोड़ी गईं: मोबाइल नंबर ग़लत.`)[L],
-  dupSkipped: (n: number, L: Lang) => T(`${n} skipped: number already in the list.`, `${n} सोडल्या: नंबर आधीच यादीत आहे.`, `${n} छोड़ी गईं: नंबर पहले से सूची में है.`)[L],
-  dupAdded: (n: number, L: Lang) => T(`${n} added with a number that was already in the list.`, `${n} अशा नंबरसह जोडल्या जो आधीच यादीत होता.`, `${n} ऐसे नंबर के साथ जोड़ी गईं जो पहले से सूची में था.`)[L],
-  failed: (n: number, L: Lang) => T(`${n} could not be saved.`, `${n} जतन झाल्या नाहीत.`, `${n} सहेजी नहीं जा सकीं.`)[L],
-  preNoMobile: (a: number, b: number, L: Lang) => T(`${a} rows have no mobile number and ${b} have a wrong one: they will be skipped.`, `${a} ओळींमध्ये मोबाईल नंबर नाही आणि ${b} मध्ये चुकीचा आहे: त्या सोडल्या जातील.`, `${a} पंक्तियों में मोबाइल नंबर नहीं है और ${b} में ग़लत है: वे छोड़ दी जाएँगी.`)[L],
-  preDup: (n: number, L: Lang) => T(`${n} rows have a number that is already in your list (or twice in the sheet).`, `${n} ओळींमधील नंबर आधीच तुमच्या यादीत आहे (किंवा शीटमध्ये दोनदा आहे).`, `${n} पंक्तियों का नंबर पहले से आपकी सूची में है (या शीट में दो बार है).`)[L],
+  added: (n: number, L: Lang) => T(`Added: ${n}.`, `जोडलेल्या नोंदी: ${n}.`, `जोड़ी गई प्रविष्टियाँ: ${n}.`)[L],
+  noMobile: (n: number, L: Lang) => T(`Left out, no mobile number: ${n}.`, `मोबाईल नंबर नसल्याने सोडलेल्या ओळी: ${n}.`, `मोबाइल नंबर न होने से छोड़ी गई पंक्तियाँ: ${n}.`)[L],
+  wrongMobile: (n: number, L: Lang) => T(`Left out, wrong mobile number: ${n}.`, `मोबाईल नंबर चुकीचा असल्याने सोडलेल्या ओळी: ${n}.`, `मोबाइल नंबर ग़लत होने से छोड़ी गई पंक्तियाँ: ${n}.`)[L],
+  dupSkipped: (n: number, L: Lang) => T(`Left out, number already in the list: ${n}.`, `नंबर आधीच यादीत असल्याने सोडलेल्या ओळी: ${n}.`, `नंबर पहले से सूची में होने से छोड़ी गई पंक्तियाँ: ${n}.`)[L],
+  dupAdded: (n: number, L: Lang) => T(`Added with a number already in the list: ${n}.`, `आधीच यादीत असलेल्या नंबरसह जोडलेल्या ओळी: ${n}.`, `पहले से सूची में मौजूद नंबर के साथ जोड़ी गई पंक्तियाँ: ${n}.`)[L],
+  failed: (n: number, L: Lang) => T(`Could not be saved: ${n}. Please try them again.`, `जतन न झालेल्या ओळी: ${n}. त्या पुन्हा जोडून पाहा.`, `सहेजी न जा सकी पंक्तियाँ: ${n}. उन्हें फिर से जोड़कर देखें.`)[L],
+  preNoMobile: (a: number, b: number, L: Lang) => T(`Rows without a mobile number: ${a}. Rows with a wrong number: ${b}. These will be left out.`, `मोबाईल नंबर नसलेल्या ओळी: ${a}. चुकीचा नंबर असलेल्या ओळी: ${b}. या ओळी सोडल्या जातील.`, `बिना मोबाइल नंबर वाली पंक्तियाँ: ${a}. ग़लत नंबर वाली पंक्तियाँ: ${b}. ये पंक्तियाँ छोड़ दी जाएँगी.`)[L],
+  preDup: (n: number, L: Lang) => T(`Rows with a number already in your list (or twice in the sheet): ${n}.`, `तुमच्या यादीत आधीच असलेल्या (किंवा शीटमध्ये दोनदा आलेल्या) नंबरच्या ओळी: ${n}.`, `आपकी सूची में पहले से मौजूद (या शीट में दो बार आए) नंबर वाली पंक्तियाँ: ${n}.`)[L],
   done: T('Done', 'झाले', 'हो गया'),
   cancel: T('Cancel', 'रद्द करा', 'रद्द करें'),
   bad: T('This file could not be read. Save it from Excel as CSV UTF-8 and try again.', 'ही फाईल वाचता आली नाही. Excel मधून CSV UTF-8 म्हणून जतन करून पुन्हा प्रयत्न करा.', 'यह फ़ाइल पढ़ी नहीं जा सकी. Excel से CSV UTF-8 के रूप में सहेजकर फिर कोशिश करें.'),
 };
 const MOBILE_HEAD = /mobile|phone|mob\b|contact|मोबा|फोन|फ़ोन|संपर्क/i;
+/** Headings compared without spaces, dots and slashes: "Village / ward" matches the key village_ward, "Booth no." matches booth_no. */
+const squash = (v: string) => v.toLowerCase().replace(/[^a-z0-9\u0900-\u097f]+/g, '');
 
 /** Import rows from an Excel sheet saved as CSV. Columns are matched by heading. A mobile field is checked the same way as in the form. */
 function ImportCsv({ resource, fields, onClose, onDone }: { resource: string; fields: Field[]; onClose: () => void; onDone: () => void }) {
@@ -804,9 +820,12 @@ function ImportCsv({ resource, fields, onClose, onDone }: { resource: string; fi
     const m: Record<number, string> = {};
     data[0].forEach((h, i) => {
       const n = h.replace(/^﻿/, '').replace(/\*/g, '').trim().toLowerCase();
-      if (!n) return;
-      const hit = usable.find((x) => !Object.values(m).includes(x.key) && (x.key === n || x.label.toLowerCase() === n || (n.length >= 3 && x.label.toLowerCase().startsWith(n))))
-        ?? usable.find((x) => !Object.values(m).includes(x.key) && x.type === 'tel' && MOBILE_HEAD.test(n));
+      const sq = squash(n);
+      if (!sq) return;
+      const free = (x: Field) => !Object.values(m).includes(x.key);
+      const hit = usable.find((x) => free(x) && (x.key === n || squash(x.key) === sq || x.label.toLowerCase() === n || squash(x.label) === sq))
+        ?? usable.find((x) => free(x) && sq.length >= 3 && (squash(x.label).startsWith(sq) || sq.startsWith(squash(x.key))))
+        ?? usable.find((x) => free(x) && x.type === 'tel' && MOBILE_HEAD.test(n));
       if (hit) m[i] = hit.key;
     });
     setMap(m);
@@ -881,7 +900,7 @@ function ImportCsv({ resource, fields, onClose, onDone }: { resource: string; fi
         </div>
       ) : (
         <div className="space-y-3 text-sm">
-          <p><b>{body.length}</b> {IX.found[L]}</p>
+          <p className="font-medium">{IX.found(body.length, L)}</p>
           <div className="grid gap-2 sm:grid-cols-2">
             {rows[0].map((h, i) => (
               <div key={i} className="flex items-center gap-2">
