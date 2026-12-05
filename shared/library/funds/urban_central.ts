@@ -141,9 +141,9 @@ export const URBAN_CENTRAL: FundScheme[] = [
       'राज्य स्तरीय स्वीकृति एवं निगरानी समिति प्रकल्प मंजूर करती है; केंद्रीय स्वीकृति एवं निगरानी समिति (मंत्रालय) केंद्रीय सहायता मंजूर करती है',
     ),
     limit: T(
-      'BLC and AHP: ₹ 2.5 lakh per house in Maharashtra (Centre ₹ 1.5 lakh, State at least ₹ 1 lakh). House 30 to 45 sq m. Yearly family income: EWS up to ₹ 3 lakh, LIG ₹ 3 to 6 lakh, MIG ₹ 6 to 9 lakh. ISS: 4% subsidy on the first ₹ 8 lakh of loan, at most ₹ 1.80 lakh.',
-      'BLC व AHP: महाराष्ट्रात प्रति घर ₹ 2.5 लाख (केंद्र ₹ 1.5 लाख, राज्य किमान ₹ 1 लाख). घराचे चटई क्षेत्र 30 ते 45 चौ.मी. कुटुंबाचे वार्षिक उत्पन्न: आर्थिकदृष्ट्या दुर्बल ₹ 3 लाखांपर्यंत, अल्प उत्पन्न ₹ 3 ते 6 लाख, मध्यम उत्पन्न ₹ 6 ते 9 लाख. ISS: पहिल्या ₹ 8 लाख कर्जावर 4% व्याज अनुदान, कमाल ₹ 1.80 लाख.',
-      'BLC और AHP: महाराष्ट्र में प्रति मकान ₹ 2.5 लाख (केंद्र ₹ 1.5 लाख, राज्य कम से कम ₹ 1 लाख). कारपेट क्षेत्र 30 से 45 वर्ग मी. परिवार की वार्षिक आय: ईडब्ल्यूएस ₹ 3 लाख तक, एलआईजी ₹ 3 से 6 लाख, एमआईजी ₹ 6 से 9 लाख. ISS: पहले ₹ 8 लाख ऋण पर 4% ब्याज सब्सिडी, अधिकतम ₹ 1.80 लाख.',
+      'BLC and AHP: at least ₹ 2.5 lakh per house in Maharashtra (Centre ₹ 1.5 lakh, State at least ₹ 1 lakh); the family also puts in part of the cost. House 30 to 45 sq m. Yearly family income: EWS up to ₹ 3 lakh, LIG ₹ 3 to 6 lakh, MIG ₹ 6 to 9 lakh. ISS: for loans up to ₹ 25 lakh on a house worth up to ₹ 35 lakh, 4% subsidy on the first ₹ 8 lakh of loan, at most ₹ 1.80 lakh.',
+      'BLC व AHP: महाराष्ट्रात प्रति घर किमान ₹ 2.5 लाख (केंद्र ₹ 1.5 लाख, राज्य किमान ₹ 1 लाख); खर्चाचा काही भाग लाभार्थी कुटुंबाने भरायचा असतो. घराचे चटई क्षेत्र 30 ते 45 चौ.मी. कुटुंबाचे वार्षिक उत्पन्न: आर्थिकदृष्ट्या दुर्बल ₹ 3 लाखांपर्यंत, अल्प उत्पन्न ₹ 3 ते 6 लाख, मध्यम उत्पन्न ₹ 6 ते 9 लाख. ISS: ₹ 35 लाखांपर्यंत किमतीच्या घरासाठी ₹ 25 लाखांपर्यंतच्या कर्जावर, पहिल्या ₹ 8 लाख कर्जावर 4% व्याज अनुदान, कमाल ₹ 1.80 लाख.',
+      'BLC और AHP: महाराष्ट्र में प्रति मकान कम से कम ₹ 2.5 लाख (केंद्र ₹ 1.5 लाख, राज्य कम से कम ₹ 1 लाख); लागत का कुछ हिस्सा लाभार्थी परिवार को देना होता है. कारपेट क्षेत्र 30 से 45 वर्ग मी. परिवार की वार्षिक आय: ईडब्ल्यूएस ₹ 3 लाख तक, एलआईजी ₹ 3 से 6 लाख, एमआईजी ₹ 6 से 9 लाख. ISS: ₹ 35 लाख तक के मकान के लिए ₹ 25 लाख तक के ऋण पर, पहले ₹ 8 लाख ऋण पर 4% ब्याज सब्सिडी, अधिकतम ₹ 1.80 लाख.',
     ),
     steps: [
       T('The family registers on the PMAY-U 2.0 portal or applies at the municipal office.',
@@ -155,9 +155,9 @@ export const URBAN_CENTRAL: FundScheme[] = [
       T('The State committee appraises and approves; the Central committee sanctions central help.',
         'राज्यस्तरीय समिती छाननी करून मंजुरी देते; केंद्रीय समिती केंद्र हिस्सा मंजूर करते.',
         'राज्य समिति जांच कर मंजूरी देती है; केंद्रीय समिति केंद्रीय सहायता मंजूर करती है.'),
-      T('For BLC, money comes in stages after geo-tagged photos of each stage of the house.',
-        'BLC मध्ये घरबांधणीच्या प्रत्येक टप्प्याच्या जिओ-टॅग छायाचित्रानंतर हप्ते मिळतात.',
-        'BLC में मकान के हर चरण की जियो-टैग फोटो के बाद किस्तें मिलती हैं.'),
+      T('For BLC, money comes in 3 instalments as the house is built, after each stage is geo-tagged.',
+        'BLC मध्ये घरबांधणीच्या प्रत्येक टप्प्याचे जिओ-टॅगिंग झाल्यानंतर 3 हप्त्यांत अनुदान मिळते.',
+        'BLC में मकान के हर चरण की जियो-टैगिंग के बाद 3 किस्तों में अनुदान मिलता है.'),
     ],
     papers: [
       T('Aadhaar and identity papers of family members', 'कुटुंबातील सदस्यांचे आधार व ओळखपत्र', 'परिवार के सदस्यों का आधार और पहचान पत्र'),
