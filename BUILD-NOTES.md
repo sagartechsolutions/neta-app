@@ -9,16 +9,19 @@
 6. Browser run on port 8801 (phone + desktop, mr/hi/en), screenshots in /tmp/claude-0/r4/b-finder/.
 
 ## Status
-- DONE + tested: engine and keywords (all 1538 checks pass: `node scripts/run-finder-cases.mjs`).
-- DONE (type checked, not yet run): `check:finder` line, server routes in worker/finder.ts, migration 11 (finder_misses).
-- Screen written (type checks pass), NOT yet seen in the browser.
-- NEXT: build, run on port 8801, Playwright phone + desktop in mr/hi/en.
+- DONE + tested: engine and keywords (all 1538 checks pass: `npm run check:finder`).
+- DONE + run for real: server routes (ask -> 503 kindly without AI locally; miss: 30/day/office, duplicates skipped, bad level dropped; admin list 403 until admin), migration 11.
+- DONE + seen in browser (fixture build): screen on phone mr/hi and desktop en; letter prefill; WhatsApp/copy; AI answer (mocked route); pick by hand; URL state.
+- NEXT: real-data build check, offline check, final checks, delete this file.
 
 ## Decisions
 - "for X" / "Xसाठी" / "X के लिए" marks X as the beneficiary (counts 0.85), so "ambulance for the PHC" is an ambulance.
 - Locality kinds of work (SC vasti, tribal, tanda, minority) step behind the actual work when both are named.
 - A word that can mean village or city ("वस्ती") does not beat the office level; a clear one ("गावात", "ward") does.
 - A fund the person names comes first, even before their own fund.
+- Locality-only funds, when no locality is chosen, go after all general funds (score -100) with "Only for: ...".
+- Choosing "General" locality drops locality-only funds (it is a choice of another locality).
+- Browser tests use a build with the test fixture swapped in (/tmp/claude-0/r4/b-finder/build-fixture.sh, never committed); restart the server after it.
 - Runner needs `tsc --ignoreConfig` (TypeScript 7 refuses files on the command line when tsconfig.json exists).
 
 ## How to run
