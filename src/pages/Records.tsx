@@ -51,7 +51,7 @@ export function DarbarPage() {
         items={[{ k: 'queue', l: <><UsersRound size={15} /> {tr("Today's queue", 'आजची रांग', 'आज की कतार')}</> }, { k: 'register', l: <><List size={15} /> {tr('Visitor register', 'भेट नोंदवही', 'आगंतुक रजिस्टर')}</> }]} />
       {view === 'queue' ? <DarbarQueue /> : (
         <RecordPage
-          resource="visitors" title={t('Janata Darbar')} singular={tr('Visitor', 'भेट', 'आगंतुक')} icon={<UsersRound size={22} />}
+          resource="visitors" emptyText={tr('No visitors yet.', 'अजून भेटी नोंदलेल्या नाहीत.', 'अभी कोई आगंतुक दर्ज नहीं.')} title={t('Janata Darbar')} singular={tr('Visitor', 'भेट', 'आगंतुक')} icon={<UsersRound size={22} />}
           subtitle={tr('Everyone who came to meet you, by date. Search by name, mobile or village.', 'तुम्हाला भेटायला आलेले सर्व, तारखेनुसार. नाव, मोबाईल किंवा गावाने शोधा.', 'आपसे मिलने आए सभी लोग, तारीख के अनुसार. नाम, मोबाइल या गाँव से खोजें.')}
           fields={fields} dateFilter="visit_date"
           whatsapp={(r, sign) => r.phone ? { phone: String(r.phone), title: tr('Message the visitor', 'भेट दिलेल्यांना संदेश', 'आगंतुक को संदेश'), messages: greetMsgs(String(r.name ?? ''), sign, {
@@ -217,7 +217,7 @@ export function CitizensPage() {
   const { base } = useOffice();
   return (
     <RecordPage
-      resource="citizens" title={t('Citizens')} singular={tr('Citizen', 'नागरिक', 'नागरिक')} icon={<Contact size={22} />}
+      resource="citizens" emptyText={tr('No citizens yet.', 'अजून नागरिक नोंदलेले नाहीत.', 'अभी कोई नागरिक दर्ज नहीं.')} title={t('Citizens')} singular={tr('Citizen', 'नागरिक', 'नागरिक')} icon={<Contact size={22} />}
       subtitle={tr('Your own contact book of people in your area. Keep only what people have agreed to share.', 'तुमच्या भागातील लोकांची तुमची स्वतःची संपर्क वही. लोकांनी देण्यास संमती दिलेलीच माहिती ठेवा.', 'आपके क्षेत्र के लोगों की आपकी अपनी संपर्क पुस्तिका. वही जानकारी रखें जो लोगों ने देने की सहमति दी है.')}
       importable
       fields={[
@@ -346,7 +346,7 @@ export function DocumentsPage() {
   const S = DOC_STATUS;
   return (
     <RecordPage
-      resource="documents" title={t('Inward / outward')} singular={tr('Paper', 'पत्र', 'पत्र')} icon={<ArrowLeftRight size={22} />}
+      resource="documents" emptyText={tr('No papers yet.', 'अजून पत्रे नोंदलेली नाहीत.', 'अभी कोई पत्र दर्ज नहीं.')} title={t('Inward / outward')} singular={tr('Paper', 'पत्र', 'पत्र')} icon={<ArrowLeftRight size={22} />}
       subtitle={tr('Register of letters and papers received and sent. Scan a paper with the phone camera and its text becomes searchable.', 'आलेल्या व पाठवलेल्या पत्रांची नोंदवही. फोनच्या कॅमेऱ्याने कागद स्कॅन केल्यास त्यातील मजकूर शोधता येतो.', 'आए और भेजे गए पत्रों का रजिस्टर. फोन कैमरे से कागज़ स्कैन करें तो उसका टेक्स्ट खोजा जा सकता है.')}
       canWrite={['leader', 'pa', 'staff']}
       canDelete={[]}
@@ -360,7 +360,7 @@ export function DocumentsPage() {
         chipCol('direction', tr('Type', 'प्रकार', 'प्रकार'), DOC_W, L),
         { key: 'subject', label: tr('Subject', 'विषय', 'विषय'), render: (r) => <div><div className="font-medium">{String(r.subject)}</div><div className="text-xs text-slate-500">{[r.from_to, r.ref_no, r.category].filter(Boolean).join(' · ')}</div></div>, text: (r) => String(r.subject) },
         chipCol('status', tr('Status', 'स्थिती', 'स्थिति'), DOC_W, L),
-        { key: 'file_name', label: tr('File', 'फाईल', 'फ़ाइल'), text: (r) => (r.file_key ? tr('Yes', 'आहे', 'है') : ''), render: (r) => r.file_key ? <a className="inline-flex min-h-10 items-center text-brand-700 hover:underline" href={fileUrl(base, r.file_key, true)} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}>{tr('Open', 'उघडा', 'खोलें')}</a> : null },
+        { key: 'file_name', label: tr('File', 'फाईल', 'फ़ाइल'), text: (r) => (r.file_key ? tr('Has file', 'फाईल आहे', 'फ़ाइल है') : ''), render: (r) => r.file_key ? <a className="inline-flex min-h-10 items-center text-brand-700 hover:underline" href={fileUrl(base, r.file_key, true)} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}>{tr('Open', 'उघडा', 'खोलें')}</a> : null },
       ]}
       detailActions={(r, reload) => (<>
         {r.project_id ? <button className="btn-outline btn-sm" onClick={() => nav(`${base}/projects/${r.project_id}`)}><HardHat size={14} /> {tr('Open project', 'प्रकल्प उघडा', 'परियोजना खोलें')}</button> : null}
@@ -392,7 +392,7 @@ export function TasksPage() {
   return (
     <RecordPage
       key={who}
-      resource="tasks" title={t('Tasks & reminders')} singular={tr('Task', 'काम', 'कार्य')} icon={<ListChecks size={22} />}
+      resource="tasks" emptyText={tr('No tasks yet.', 'अजून कामे नाहीत.', 'अभी कोई कार्य नहीं.')} title={t('Tasks & reminders')} singular={tr('Task', 'काम', 'कार्य')} icon={<ListChecks size={22} />}
       subtitle={tr('The office to-do list and every follow-up reminder set on projects, RTI and papers. Assign work and set a due date.', 'कार्यालयाची कामांची यादी आणि प्रकल्प, माहिती अधिकार व पत्रांवरील प्रत्येक पाठपुराव्याची आठवण. काम सोपवा व तारीख ठरवा.', 'कार्यालय की कार्य सूची और परियोजना, RTI व पत्रों पर हर अनुवर्तन रिमाइंडर. काम सौंपें और तारीख तय करें.')}
       query={query}
       extraActions={<><VoiceAddButton kind="task" /><Segmented value={who} onChange={setWho} items={[{ k: 'all', l: tr('All', 'सर्व', 'सभी') }, { k: 'mine', l: tr('Mine', 'माझी', 'मेरे') }]} /></>}
@@ -450,7 +450,7 @@ export function EventsPage() {
       {view === 'month' ? <MonthCalendar onAdd={() => { sp.set('new', '1'); setSp(sp); setView('list'); }} /> : (
         <RecordPage
           key={range}
-          resource="events" title={t('Calendar & events')} singular={tr('Event', 'कार्यक्रम', 'कार्यक्रम')} icon={<CalendarDays size={22} />}
+          resource="events" emptyText={tr('No events here.', 'इथे कार्यक्रम नाहीत.', 'यहाँ कोई कार्यक्रम नहीं.')} title={t('Calendar & events')} singular={tr('Event', 'कार्यक्रम', 'कार्यक्रम')} icon={<CalendarDays size={22} />}
           subtitle={tr('Meetings, programmes and social obligations: weddings, funerals, festivals. Keep a note of gifts given.', 'बैठका, कार्यक्रम आणि सामाजिक जबाबदाऱ्या: लग्न, अंत्यविधी, सण. दिलेल्या भेटींची नोंद ठेवा.', 'बैठकें, कार्यक्रम और सामाजिक दायित्व: विवाह, अंतिम संस्कार, त्योहार. दी गई भेंटों का रिकॉर्ड रखें.')}
           photoSlots={[{ tag: 'event', label: tr('Programme photos', 'कार्यक्रमाचे फोटो', 'कार्यक्रम के फोटो'), max: 3, hint: tr('Up to 3 photos, for the record and for press notes.', 'जास्तीत जास्त 3 फोटो, नोंदीसाठी व प्रसिद्धीसाठी.', 'अधिकतम 3 फोटो, रिकॉर्ड और प्रेस नोट के लिए.') }]}
           canWrite={['leader', 'pa', 'staff']}
@@ -561,7 +561,7 @@ export function OfficersPage() {
   const { tr } = useTr();
   return (
     <RecordPage
-      resource="officers" title={t('Officer contacts')} singular={tr('Officer', 'अधिकारी', 'अधिकारी')} icon={<Briefcase size={22} />}
+      resource="officers" emptyText={tr('No officers yet.', 'अजून अधिकारी नोंदलेले नाहीत.', 'अभी कोई अधिकारी दर्ज नहीं.')} title={t('Officer contacts')} singular={tr('Officer', 'अधिकारी', 'अधिकारी')} icon={<Briefcase size={22} />}
       subtitle={tr('Government officers you follow up with, by department. Pick them as the recipient when writing a letter.', 'ज्यांच्याकडे पाठपुरावा करता ते सरकारी अधिकारी, विभागानुसार. पत्र लिहिताना त्यांना प्राप्तकर्ता म्हणून निवडा.', 'जिनसे अनुवर्तन करते हैं वे सरकारी अधिकारी, विभाग के अनुसार. पत्र लिखते समय उन्हें प्राप्तकर्ता चुनें.')}
       canWrite={['leader', 'pa', 'staff']}
       whatsapp={(r, sign) => r.phone ? { phone: String(r.phone), title: tr('Message the officer', 'अधिकाऱ्यांना संदेश', 'अधिकारी को संदेश'), messages: {
@@ -618,7 +618,7 @@ export function LedgerPage() {
   }
   return (
     <RecordPage
-      resource="ledger" title={t('Cash book')} singular={tr('Entry', 'नोंद', 'प्रविष्टि')} icon={<IndianRupee size={22} />}
+      resource="ledger" emptyText={tr('No entries yet.', 'अजून नोंदी नाहीत.', 'अभी कोई प्रविष्टि नहीं.')} title={t('Cash book')} singular={tr('Entry', 'नोंद', 'प्रविष्टि')} icon={<IndianRupee size={22} />}
       subtitle={tr('Record-keeping only: no money is held or moved. Each entry gets a voucher number you can print. Visible only to the leader and accountant.', 'फक्त नोंदीसाठी: इथे पैसे ठेवले किंवा पाठवले जात नाहीत. प्रत्येक नोंदीला छापता येणारा व्हाउचर क्रमांक मिळतो. फक्त नेते व लेखापालांना दिसते.', 'केवल रिकॉर्ड के लिए: यहाँ पैसा रखा या भेजा नहीं जाता. हर प्रविष्टि को छापने योग्य वाउचर नंबर मिलता है. केवल नेता व लेखाकार को दिखता है.')}
       canWrite={['leader', 'accountant']}
       canDelete={['leader']}

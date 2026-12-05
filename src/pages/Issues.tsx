@@ -127,6 +127,7 @@ export function IssueDetail() {
   const tr = (en: string, mr: string, hi: string) => T(en, mr, hi)[UL];
   const issueForm = useMemo(() => issueFields(UL), [UL]);
 
+  const canLetters = can(['leader', 'pa', 'staff']); // letters are not shown to associates and the accountant
   const load = useCallback(async () => {
     try {
       const [i, u] = await Promise.all([
@@ -135,10 +136,10 @@ export function IssueDetail() {
       ]);
       setIssue(i.item);
       setUpdates(u.items);
-      api.get<{ items: Row[] }>(`${base}/r/letters?issue_id=${issueId}`).then((r) => setLetters(r.items)).catch(() => {});
+      if (canLetters) api.get<{ items: Row[] }>(`${base}/r/letters?issue_id=${issueId}`).then((r) => setLetters(r.items)).catch(() => {});
       if (i.item.citizen_phone) api.get<{ issues: Row[]; visits: Row[] }>(`${base}/citizen-history?phone=${encodeURIComponent(String(i.item.citizen_phone))}`).then(setHistory).catch(() => {});
     } catch (e) { setError((e as Error).message); }
-  }, [base, issueId]);
+  }, [base, issueId, canLetters]);
   useEffect(() => { load(); }, [load]);
 
   async function addUpdate(e?: React.FormEvent, quick?: { note: string; status: string }) {
@@ -200,7 +201,7 @@ export function IssueDetail() {
             {overdue && <Chip value="overdue" text={tr('past follow-up', 'पाठपुरावा चुकला', 'अनुवर्तन बीता')} />}
           </div>
           <h1 className="text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">{String(issue.title)}</h1>
-          <div className="mt-1 text-sm text-slate-500">{tr('Received', 'आली', 'मिली')} {fmtDate(issue.created_at)} · {T(`${age} day${age === 1 ? '' : 's'} ago`, `${age} दिवसांपूर्वी`, `${age} दिन पहले`)[UL]} · {word(ISSUE_CAT_W, issue.category, UL)}</div>
+          <div className="mt-1 text-sm text-slate-500">{tr('Received', 'आली', 'मिली')} {fmtDate(issue.created_at)} · {age < 1 ? tr('today', 'आज', 'आज') : T(`${age} day${age === 1 ? '' : 's'} ago`, `${age} दिवसांपूर्वी`, `${age} दिन पहले`)[UL]} · {word(ISSUE_CAT_W, issue.category, UL)}</div>
         </div>
         <div className="flex flex-wrap gap-2">
           {issue.citizen_phone ? (

@@ -6,6 +6,7 @@ import { useOffice, useSession } from '../lib/session';
 import { FX, isImage, isViewable, sendFile, smallerNote, uiL, uploadError, viewItem } from '../lib/uploads';
 import { T } from '../../shared/library/types';
 import { Menu, MenuItem, toast } from './ui';
+import { QueuedMark } from './Offline';
 import { openViewer } from './Viewer';
 
 type Job = { id: number; name: string; step: 'wait' | 'shrink' | 'send' };
@@ -18,17 +19,21 @@ export function Attachments({ resource, recordId, canWrite = true, title }: { re
   const nav = useNavigate();
   const loc = useLocation();
   const [items, setItems] = useState<Row[] | null>(null);
+  const [mayRemove, setMayRemove] = useState<boolean | null>(null);
   const [jobs, setJobs] = useState<Job[]>([]);
   const [total, setTotal] = useState(0);
   const cam = useRef<HTMLInputElement>(null);
   const pics = useRef<HTMLInputElement>(null);
   const any = useRef<HTMLInputElement>(null);
   const load = useCallback(() => {
-    api.get<{ items: Row[] }>(`${base}/attachments?resource=${resource}&record_id=${recordId}`).then((r) => setItems(r.items)).catch(() => setItems((x) => x ?? []));
+    api.get<{ items: Row[]; can_remove?: boolean }>(`${base}/attachments?resource=${resource}&record_id=${recordId}`).then((r) => {
+      setItems(r.items.filter((a) => !a.tag)); // photos waiting on this phone for a photo place belong to that place
+      if (typeof r.can_remove === 'boolean') setMayRemove(r.can_remove);
+    }).catch(() => setItems((x) => x ?? []));
   }, [base, resource, recordId]);
   useEffect(() => { load(); }, [load]);
   const busy = jobs.length > 0;
-  const canRemove = canWrite && can(['leader', 'pa', 'staff', 'accountant']);
+  const canRemove = canWrite && (mayRemove ?? can(['leader', 'pa', 'staff', 'accountant']));
 
   async function add(list: FileList | null) {
     const files = Array.from(list ?? []);
@@ -96,7 +101,7 @@ export function Attachments({ resource, recordId, canWrite = true, title }: { re
       {!items ? <div className="text-xs text-slate-400">{FX.loading[L]}</div> : items.length === 0 ? (
         <div className="rounded-lg border border-dashed border-slate-200 px-3 py-4 text-center text-xs text-slate-400">{T('No files yet', 'अजून फाईल नाहीत', 'अभी कोई फ़ाइल नहीं')[L]}</div>
       ) : (
-        <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(5.5rem,1fr))] gap-2">
           {items.map((a) => (
             <div key={a.id} className="relative overflow-hidden rounded-lg border border-slate-200 bg-slate-50">
               <button type="button" className="block w-full text-left" onClick={() => open(a)} title={String(a.file_name ?? '')}>
@@ -110,6 +115,7 @@ export function Attachments({ resource, recordId, canWrite = true, title }: { re
                 )}
                 <div className="truncate border-t border-slate-200 bg-white px-1.5 py-1 text-[11px] text-slate-600">{String(a.caption || a.file_name)}</div>
               </button>
+              {a._queued ? <div className="pointer-events-none absolute bottom-7 left-1 max-w-[calc(100%-0.5rem)] text-[11px]"><QueuedMark row={a} /></div> : null}
               <div className="absolute right-0.5 top-0.5">
                 <Menu button={(o) => <button type="button" className="flex h-9 w-9 items-center justify-center rounded-full bg-white/85 text-slate-600 shadow-sm hover:bg-white pointer-coarse:h-10 pointer-coarse:w-10" onClick={o} aria-label={FX.more[L]}><MoreVertical size={16} /></button>}>
                   {(close) => (<>

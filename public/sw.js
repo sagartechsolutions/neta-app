@@ -181,7 +181,7 @@ async function waitingFile(token, url) {
   try {
     const items = await all(db, 'outbox');
     const it = items.find((x) => x.kind === 'file' && x.tempId === token && x.blob);
-    if (it) return new Response(it.blob, { headers: { 'Content-Type': it.mime || it.blob.type || 'application/octet-stream', 'Cache-Control': 'no-store' } });
+    if (it) return new Response(it.stored === 'gzip' ? it.blob.stream().pipeThrough(new DecompressionStream('gzip')) : it.blob, { headers: { 'Content-Type': it.mime || it.blob.type || 'application/octet-stream', 'Cache-Control': 'no-store' } });
     const map = (await all(db, 'ids')).find((x) => x.temp === token);
     if (map) return fetch(url.pathname.replace(/\/files\/.*$/, '/files/' + encodeURIComponent(map.real)) + url.search, { credentials: 'same-origin' });
   } finally { db.close(); }
