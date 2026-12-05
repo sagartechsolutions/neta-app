@@ -99,7 +99,7 @@ const TX = {
   edDown: T('Move down', 'खाली न्या', 'नीचे करें'),
   edRemove: T('Remove', 'काढा', 'हटाएँ'),
   edPick: T('Add', 'जोडा', 'जोड़ें'),
-  edAuto: T('Show what I use most', 'मी जास्त वापरतो ते दाखवा', 'जो मैं ज़्यादा इस्तेमाल करता हूँ वह दिखाएँ'),
+  edAuto: T('Show what I use most', 'जास्त वापरातले आपोआप दाखवा', 'ज़्यादा इस्तेमाल वाले अपने आप दिखाएँ'),
   edSave: T('Save', 'जतन करा', 'सहेजें'),
   edCancel: T('Cancel', 'रद्द करा', 'रद्द करें'),
 };

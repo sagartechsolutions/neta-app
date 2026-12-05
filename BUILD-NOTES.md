@@ -15,8 +15,11 @@
 - Inward and outward is one create action (`documents?new=1`); the form has the type field. A separate outward link would need a change in Records.tsx (not mine).
 - Events screen reads `?new=1` only when it first opens, so the "+" sheet reloads that screen when the person is already on it.
 
-## Status
-- nothing finished yet
+## Status (second session picked this up at b3570d8)
+- Built and committed: stacking scale (index.css), Menu / Modal / Drawer / Tabs / Segmented fixes (ui.tsx), Back closes sheets and
+  keyboard room (src/lib/layers.ts, new file), shortcuts.ts, CreateSheet.tsx, Layout top bar + bottom bar, Dashboard shortcuts + editor.
+- Now: rebuild, run t3.cjs (feature walk) and audit.cjs (every route at 390 and 360, Marathi), look at screenshots, fix, desktop 1280 check.
+- Then: route-by-route audit list for the report, delete this file.
 
 ## How to test
 - `npm run build && scripts/dev/serve.sh 8806 > /tmp/claude-0/r4/b-phone/serve.log 2>&1 &`
