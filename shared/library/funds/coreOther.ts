@@ -51,17 +51,17 @@ export const CORE_OTHER: FundScheme[] = [
       T(
         'The ward engineer prepares the estimate. The work is approved by the authority that holds the power.',
         'प्रभाग अभियंता अंदाजपत्रक तयार करतात. अधिकार असलेली समिती किंवा अधिकारी कामास मान्यता देतात.',
-        'वार्ड अभियंता अनुमान पत्रक बनाते हैं. अधिकार रखने वाली समिति या अधिकारी काम को मंज़ूरी देते हैं.',
+        'वार्ड अभियंता प्राक्कलन बनाते हैं. अधिकार रखने वाली समिति या अधिकारी काम को मंज़ूरी देते हैं.',
       ),
       T(
         'The municipal body calls tenders, gives the work order and gets the work done.',
         'संस्था निविदा काढून कार्यारंभ आदेश देते व काम करून घेते.',
-        'संस्था निविदा निकालकर कार्यारंभ आदेश देती है और काम करवाती है.',
+        'संस्था निविदा निकालकर कार्यादेश (वर्क ऑर्डर) देती है और काम करवाती है.',
       ),
     ],
     papers: [
       T('Letter of the corporator with the list of works', 'कामांच्या यादीसह नगरसेवकांचे पत्र', 'कामों की सूची के साथ नगरसेवक का पत्र'),
-      T('Estimate and plan prepared by the ward engineer', 'प्रभाग अभियंत्यांनी तयार केलेले अंदाजपत्रक व आराखडा', 'वार्ड अभियंता द्वारा बनाया गया अनुमान पत्रक और नक्शा'),
+      T('Estimate and plan prepared by the ward engineer', 'प्रभाग अभियंत्यांनी तयार केलेले अंदाजपत्रक व आराखडा', 'वार्ड अभियंता द्वारा बनाया गया प्राक्कलन और नक्शा'),
       T('Note that the site is municipal property', 'जागा महापालिकेची / नगरपालिकेची असल्याची नोंद', 'जगह मनपा / नगरपालिका की होने का नोट'),
     ],
     sourceUrl: 'https://www.mcgm.gov.in/irj/portal/anonymous/qlwardcom',
@@ -118,7 +118,7 @@ export const CORE_OTHER: FundScheme[] = [
       T(
         'Give the proposal with the need, the place and the estimate, and ask that it be taken in the yearly action plan.',
         'गरज, ठिकाण व अंदाजपत्रकासह प्रस्ताव देऊन तो वार्षिक कृती आराखड्यात घेण्याची मागणी करावी.',
-        'ज़रूरत, जगह और अनुमान पत्रक के साथ प्रस्ताव देकर उसे वार्षिक कार्य योजना में लेने की माँग करें.',
+        'ज़रूरत, जगह और प्राक्कलन के साथ प्रस्ताव देकर उसे वार्षिक कार्य योजना में लेने की माँग करें.',
       ),
       T(
         'The Managing Committee takes the work in the plan and the Governing Council approves the plan.',
@@ -134,7 +134,7 @@ export const CORE_OTHER: FundScheme[] = [
     papers: [
       T('Proposal letter with the need and the people who will benefit', 'गरज व लाभार्थी नमूद केलेले प्रस्ताव पत्र', 'ज़रूरत और लाभार्थी बताने वाला प्रस्ताव पत्र'),
       T('Resolution of the Gram Panchayat or local body', 'ग्रामपंचायत किंवा स्थानिक स्वराज्य संस्थेचा ठराव', 'ग्राम पंचायत या स्थानीय निकाय का प्रस्ताव'),
-      T('Estimate and plan with technical sanction', 'तांत्रिक मान्यतेसह अंदाजपत्रक व आराखडा', 'तकनीकी मंज़ूरी सहित अनुमान पत्रक और नक्शा'),
+      T('Estimate and plan with technical sanction', 'तांत्रिक मान्यतेसह अंदाजपत्रक व आराखडा', 'तकनीकी स्वीकृति सहित प्राक्कलन और नक्शा'),
       T('Land paper of the site', 'जागेचा उतारा', 'जगह का उतारा'),
     ],
     sourceUrl: 'https://pib.gov.in/FactsheetDetails.aspx?Id=151048',

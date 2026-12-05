@@ -35,7 +35,7 @@ export const CORE_RURAL_GRANTS_2: FundScheme[] = [
     sanctionedBy: T(
       'Chief Executive Officer, Zilla Parishad approves the Gram Panchayat\'s proposal. Technical sanction is given by the competent engineer.',
       'मुख्य कार्यकारी अधिकारी, जिल्हा परिषद ग्रामपंचायतीच्या प्रस्तावास मान्यता देतात. तांत्रिक मान्यता सक्षम अभियंता देतात.',
-      'मुख्य कार्यकारी अधिकारी, जिला परिषद ग्राम पंचायत के प्रस्ताव को मंज़ूरी देते हैं. तकनीकी मंज़ूरी सक्षम अभियंता देते हैं.',
+      'मुख्य कार्यकारी अधिकारी, जिला परिषद ग्राम पंचायत के प्रस्ताव को मंज़ूरी देते हैं. तकनीकी स्वीकृति सक्षम अभियंता देते हैं.',
     ),
     steps: [
       T(
@@ -51,7 +51,7 @@ export const CORE_RURAL_GRANTS_2: FundScheme[] = [
       T(
         'The proposal with estimate, plan and land papers goes through the Block Development Officer to the Zilla Parishad (Panchayat Department).',
         'अंदाजपत्रक, आराखडा व जागेच्या कागदपत्रांसह प्रस्ताव गटविकास अधिकाऱ्यांमार्फत जिल्हा परिषदेकडे (पंचायत विभाग) जातो.',
-        'अनुमान पत्रक, नक्शा और ज़मीन के कागज़ों के साथ प्रस्ताव खंड विकास अधिकारी के माध्यम से जिला परिषद (पंचायत विभाग) को जाता है.',
+        'प्राक्कलन, नक्शा और ज़मीन के कागज़ों के साथ प्रस्ताव खंड विकास अधिकारी के माध्यम से जिला परिषद (पंचायत विभाग) को जाता है.',
       ),
       T(
         'After approval by the Chief Executive Officer and release of the grant from the district plan, the work is done and then maintained by the Gram Panchayat.',
@@ -61,7 +61,7 @@ export const CORE_RURAL_GRANTS_2: FundScheme[] = [
     ],
     papers: [
       T('Plan of works and Gram Sabha resolution', 'कामांचा आराखडा व ग्रामसभेचा ठराव', 'कामों की योजना और ग्राम सभा का प्रस्ताव'),
-      T('Estimate and plan with technical sanction, and a site map', 'तांत्रिक मान्यतेसह अंदाजपत्रक व आराखडा, आणि स्थळदर्शक नकाशा', 'तकनीकी मंज़ूरी सहित अनुमान पत्रक और नक्शा, तथा स्थल नक्शा'),
+      T('Estimate and plan with technical sanction, and a site map', 'तांत्रिक मान्यतेसह अंदाजपत्रक व आराखडा, आणि स्थळदर्शक नकाशा', 'तकनीकी स्वीकृति सहित प्राक्कलन और नक्शा, तथा स्थल नक्शा'),
       T('7/12 extract or Form 8 of the site', 'जागेचा 7/12 उतारा किंवा नमुना 8', 'जगह का 7/12 उतारा या नमूना 8'),
       T('Undertaking of the Gram Panchayat to maintain the asset', 'देखभाल-दुरुस्तीबाबत ग्रामपंचायतीचे हमीपत्र', 'रखरखाव के बारे में ग्राम पंचायत का वचन पत्र'),
       T('Certificate that the work is not sanctioned under any other scheme', 'काम इतर योजनेतून मंजूर नसल्याचे प्रमाणपत्र', 'काम किसी अन्य योजना से मंज़ूर न होने का प्रमाणपत्र'),
@@ -110,7 +110,7 @@ export const CORE_RURAL_GRANTS_2: FundScheme[] = [
     sanctionedBy: T(
       'The Gram Sabha approves the Gram Panchayat\'s works by resolution. The Panchayat Samiti and the Zilla Parishad approve works from their shares by their own resolutions. Technical sanction is by the competent engineer.',
       'ग्रामपंचायतीच्या कामांना ग्रामसभा ठरावाद्वारे मान्यता देते. पंचायत समिती व जिल्हा परिषद आपल्या हिश्शातील कामांना स्वतःच्या ठरावाद्वारे मान्यता देतात. तांत्रिक मान्यता सक्षम अभियंता देतात.',
-      'ग्राम पंचायत के कामों को ग्राम सभा प्रस्ताव से मंज़ूरी देती है. पंचायत समिति और जिला परिषद अपने हिस्से के कामों को अपने प्रस्ताव से मंज़ूरी देती हैं. तकनीकी मंज़ूरी सक्षम अभियंता देते हैं.',
+      'ग्राम पंचायत के कामों को ग्राम सभा प्रस्ताव से मंज़ूरी देती है. पंचायत समिति और जिला परिषद अपने हिस्से के कामों को अपने प्रस्ताव से मंज़ूरी देती हैं. तकनीकी स्वीकृति सक्षम अभियंता देते हैं.',
     ),
     limit: T(
       'Maharashtra\'s rural local bodies are to get ₹ 32,817 crore in 5 years (basic grant ₹ 26,254 crore, performance grant ₹ 6,563 crore). For 2026-27 the amount is ₹ 4,216 crore. Each Gram Panchayat\'s share is fixed on its population (Census 2011).',
@@ -131,7 +131,7 @@ export const CORE_RURAL_GRANTS_2: FundScheme[] = [
       T(
         'The estimate is prepared and technical sanction is taken from the competent engineer.',
         'अंदाजपत्रक तयार करून सक्षम अभियंत्यांची तांत्रिक मान्यता घेतली जाते.',
-        'अनुमान पत्रक बनाकर सक्षम अभियंता की तकनीकी मंज़ूरी ली जाती है.',
+        'प्राक्कलन बनाकर सक्षम अभियंता की तकनीकी स्वीकृति ली जाती है.',
       ),
       T(
         'The work is done as per the rules. Every payment is made online through e-GramSwaraj and PFMS, and the expenditure is uploaded there.',
@@ -147,7 +147,7 @@ export const CORE_RURAL_GRANTS_2: FundScheme[] = [
     papers: [
       T('Gram Sabha resolution naming the work', 'कामाचा उल्लेख असलेला ग्रामसभेचा ठराव', 'काम का उल्लेख करने वाला ग्राम सभा का प्रस्ताव'),
       T('Entry of the work in the approved plan (GPDP) on e-GramSwaraj', 'ई-ग्रामस्वराजवरील मंजूर आराखड्यात (GPDP) कामाची नोंद', 'ई-ग्रामस्वराज पर मंज़ूर योजना (GPDP) में काम की प्रविष्टि'),
-      T('Estimate and plan with technical sanction', 'तांत्रिक मान्यतेसह अंदाजपत्रक व आराखडा', 'तकनीकी मंज़ूरी सहित अनुमान पत्रक और नक्शा'),
+      T('Estimate and plan with technical sanction', 'तांत्रिक मान्यतेसह अंदाजपत्रक व आराखडा', 'तकनीकी स्वीकृति सहित प्राक्कलन और नक्शा'),
       T('Proof that the site belongs to the Gram Panchayat or the Government', 'जागा ग्रामपंचायतीची किंवा शासनाची असल्याचा पुरावा', 'जगह ग्राम पंचायत या सरकार की होने का प्रमाण'),
     ],
     sourceUrl: 'https://www.indiabudget.gov.in/doc/16fc.pdf',

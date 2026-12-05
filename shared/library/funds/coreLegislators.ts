@@ -14,7 +14,7 @@ export const CORE_LEGISLATORS: FundScheme[] = [
     works: [
       'internal_road', 'bridge_culvert', 'drainage', 'street_light', 'drinking_water', 'water_tank', 'public_toilet', 'community_hall',
       'bus_shelter', 'crematorium', 'school_building', 'library_study', 'gym', 'ambulance_equipment', 'solar_project',
-      'bandhara', 'divyang_senior', 'slum_improvement',
+      'bandhara', 'divyang_senior',
     ],
     about: T(
       'Every member of the Legislative Assembly and the Legislative Council can suggest public works of local need. The work must create a lasting asset of the Government or a local body. The District Collector approves it and gets it done through a government agency.',
@@ -35,7 +35,7 @@ export const CORE_LEGISLATORS: FundScheme[] = [
     sanctionedBy: T(
       'District Collector (District Planning Officer\'s office), after the implementing agency gives the estimate with technical sanction.',
       'जिल्हाधिकारी (जिल्हा नियोजन अधिकारी कार्यालय). कार्यान्वयन यंत्रणेकडून तांत्रिक मान्यतेसह अंदाजपत्रक आल्यावर प्रशासकीय मान्यता दिली जाते.',
-      'जिलाधिकारी (जिला नियोजन अधिकारी कार्यालय). कार्यान्वयन एजेंसी से तकनीकी मंज़ूरी के साथ अनुमान पत्रक आने पर प्रशासकीय मंज़ूरी दी जाती है.',
+      'जिलाधिकारी (जिला नियोजन अधिकारी कार्यालय). कार्यान्वयन एजेंसी से तकनीकी स्वीकृति के साथ प्राक्कलन आने पर प्रशासनिक स्वीकृति दी जाती है.',
     ),
     limit: T(
       '₹ 5 crore per member per year. 10% of it is kept for works for the welfare of Scheduled Castes and Scheduled Tribes. The guideline fixes ceilings for some kinds of work (for example gym, sports events, aids for persons with disability). See the latest GR for the ceiling.',
@@ -44,14 +44,14 @@ export const CORE_LEGISLATORS: FundScheme[] = [
     ),
     steps: [
       T(
-        'The member writes the recommendation in the set format (Annexure 1) to the District Collector. Works for the year should be suggested in the first 3 months of the financial year. As per the GR of 30 September 2025, recommendation, approval and fund release are being moved to the "e-Samarth" portal, first in Pune district and then in the whole State.',
-        'सदस्य विहित नमुन्यात (परिशिष्ट 1) जिल्हाधिकाऱ्यांना शिफारस पत्र देतात. वर्षाची कामे आर्थिक वर्षाच्या पहिल्या 3 महिन्यांत सुचवावीत. 30 सप्टेंबर 2025 च्या शासन निर्णयानुसार शिफारस, मान्यता व निधी वितरण ही कार्यवाही "ई-समर्थ" प्रणालीवरून करण्यात येत आहे, प्रथम पुणे जिल्ह्यात आणि नंतर संपूर्ण राज्यात.',
-        'सदस्य तय प्रारूप (परिशिष्ट 1) में जिलाधिकारी को सिफारिश पत्र देते हैं. वर्ष के काम वित्तीय वर्ष के पहले 3 महीनों में सुझाने चाहिए. 30 सितंबर 2025 के शासन निर्णय के अनुसार सिफारिश, मंज़ूरी और निधि वितरण की कार्यवाही "ई-समर्थ" प्रणाली से की जा रही है, पहले पुणे जिले में और फिर पूरे राज्य में.',
+        'The member writes the recommendation in the set format (Annexure 1) to the District Collector. Works for the year should be suggested in the first 3 months of the financial year. The Government is moving this work to an online portal named "e-Samarth", starting in Pune district. Ask the District Planning Officer whether it is in use in your district.',
+        'सदस्य विहित नमुन्यात (परिशिष्ट 1) जिल्हाधिकाऱ्यांना शिफारस पत्र देतात. वर्षाची कामे आर्थिक वर्षाच्या पहिल्या 3 महिन्यांत सुचवावीत. ही कार्यवाही "ई-समर्थ" या ऑनलाइन प्रणालीवर नेण्यात येत असून सुरुवात पुणे जिल्ह्यापासून होत आहे. आपल्या जिल्ह्यात ही प्रणाली सुरू आहे का, याची जिल्हा नियोजन अधिकाऱ्यांकडे खात्री करावी.',
+        'सदस्य तय प्रारूप (परिशिष्ट 1) में जिलाधिकारी को सिफारिश पत्र देते हैं. वर्ष के काम वित्तीय वर्ष के पहले 3 महीनों में सुझाने चाहिए. यह काम "ई-समर्थ" नाम के ऑनलाइन पोर्टल पर ले जाया जा रहा है, शुरुआत पुणे जिले से हो रही है. आपके जिले में यह पोर्टल चालू है या नहीं, जिला नियोजन अधिकारी से पूछ लें.',
       ),
       T(
         'The Collector checks that the work is allowed and sends it to the implementing agency (for example Public Works, Zilla Parishad or the municipal body). The agency sends the estimate with technical sanction within 30 days.',
         'जिल्हाधिकारी काम अनुज्ञेय आहे का ते तपासून कार्यान्वयन यंत्रणेकडे (उदा. सार्वजनिक बांधकाम, जिल्हा परिषद किंवा नगरपालिका) पाठवितात. यंत्रणा 30 दिवसांत तांत्रिक मान्यतेसह अंदाजपत्रक सादर करते.',
-        'जिलाधिकारी जाँचते हैं कि काम की अनुमति है या नहीं और उसे कार्यान्वयन एजेंसी (जैसे लोक निर्माण, जिला परिषद या नगर निकाय) को भेजते हैं. एजेंसी 30 दिन में तकनीकी मंज़ूरी के साथ अनुमान पत्रक देती है.',
+        'जिलाधिकारी जाँचते हैं कि काम की अनुमति है या नहीं और उसे कार्यान्वयन एजेंसी (जैसे लोक निर्माण, जिला परिषद या नगर निकाय) को भेजते हैं. एजेंसी 30 दिन में तकनीकी स्वीकृति के साथ प्राक्कलन देती है.',
       ),
       T(
         'For building work, the land must be of the Government or a local body. The body that will own the asset gives a certificate that it will look after it (Annexure 3). Approval is not given without this certificate.',
@@ -61,23 +61,23 @@ export const CORE_LEGISLATORS: FundScheme[] = [
       T(
         'The Collector gives administrative approval within 45 days of a complete recommendation. If that is not possible, the member is told the reason within 30 days.',
         'परिपूर्ण शिफारस मिळाल्यापासून 45 दिवसांत जिल्हाधिकारी प्रशासकीय मान्यता देतात. ते शक्य नसल्यास 30 दिवसांत सदस्यांना कारण कळविले जाते.',
-        'पूरी सिफारिश मिलने के 45 दिन के भीतर जिलाधिकारी प्रशासकीय मंज़ूरी देते हैं. यह संभव न हो तो 30 दिन में सदस्य को कारण बताया जाता है.',
+        'पूरी सिफारिश मिलने के 45 दिन के भीतर जिलाधिकारी प्रशासनिक स्वीकृति देते हैं. यह संभव न हो तो 30 दिन में सदस्य को कारण बताया जाता है.',
       ),
       T(
         'The agency calls tenders, gives the work order and finishes the work in the time written in the approval order, normally within 1 year.',
         'यंत्रणा निविदा काढून कार्यारंभ आदेश देते आणि मान्यता आदेशात दिलेल्या मुदतीत, साधारणपणे 1 वर्षात, काम पूर्ण करते.',
-        'एजेंसी निविदा निकालकर कार्यारंभ आदेश देती है और मंज़ूरी आदेश में लिखी अवधि में, सामान्यतः 1 वर्ष में, काम पूरा करती है.',
+        'एजेंसी निविदा निकालकर कार्यादेश (वर्क ऑर्डर) देती है और मंज़ूरी आदेश में लिखी अवधि में, सामान्यतः 1 वर्ष में, काम पूरा करती है.',
       ),
     ],
     papers: [
       T('Recommendation letter of the member in the set format (Annexure 1)', 'सदस्यांचे विहित नमुन्यातील शिफारस पत्र (परिशिष्ट 1)', 'सदस्य का तय प्रारूप में सिफारिश पत्र (परिशिष्ट 1)'),
-      T('Estimate and plan with technical sanction of the implementing agency', 'कार्यान्वयन यंत्रणेचे तांत्रिक मान्यतेसह अंदाजपत्रक व आराखडा', 'कार्यान्वयन एजेंसी का तकनीकी मंज़ूरी सहित अनुमान पत्रक और नक्शा'),
+      T('Estimate and plan with technical sanction of the implementing agency', 'कार्यान्वयन यंत्रणेचे तांत्रिक मान्यतेसह अंदाजपत्रक व आराखडा', 'कार्यान्वयन एजेंसी का तकनीकी स्वीकृति सहित प्राक्कलन और नक्शा'),
       T('Proof that the land belongs to the Government or the local body (7/12 extract or property card)', 'जागा शासनाची किंवा स्थानिक स्वराज्य संस्थेची असल्याचा पुरावा (7/12 उतारा किंवा मिळकत पत्रिका)', 'ज़मीन सरकार या स्थानीय निकाय की होने का प्रमाण (7/12 उतारा या प्रॉपर्टी कार्ड)'),
       T('Certificate of the owning body that it will maintain the asset (Annexure 3)', 'मालमत्तेची देखभाल-दुरुस्ती करण्याबाबत संबंधित संस्थेचे प्रमाणपत्र (परिशिष्ट 3)', 'संपत्ति के रखरखाव के बारे में संबंधित संस्था का प्रमाणपत्र (परिशिष्ट 3)'),
       T('No-objection of the local body where the work is in its area', 'काम स्थानिक स्वराज्य संस्थेच्या हद्दीत असल्यास तिचे ना-हरकत प्रमाणपत्र', 'काम स्थानीय निकाय के क्षेत्र में हो तो उसका अनापत्ति प्रमाणपत्र'),
     ],
     sourceUrl: 'https://cdnbbsr.s3waas.gov.in/s3b427426b8acd2c2e53827970f2c2f526/uploads/2025/09/202509141446719410.pdf',
-    sourceNote: 'Planning Department GR No. स्थानिका-0616/प्र.क्र.96/का.1482 dated 12 July 2016 (comprehensive guidelines). ₹ 5 crore per member from 2022-23: programme page on plan.maharashtra.gov.in. e-Samarth portal: Planning Department GR No. स्थानिका-0825/प्र.क्र.113/का.1482 dated 30 September 2025. A Cabinet sub-committee now decides changes in the guidelines (Planning Department GR No. स्थानिका-0425/प्र.क्र.42/का.1482), so later changes are possible. The item-wise list in Annexure 2 could not be read from the scanned pages.',
+    sourceNote: 'Planning Department GR No. स्थानिका-0616/प्र.क्र.96/का.1482 dated 12 July 2016 (comprehensive guidelines; clause 3.16: works not in Annexure 2 are allowed). ₹ 5 crore per member from 2022-23: Planning Department Performance Budget 2025-26 and the planning note of the Divisional Commissioner, Pune. e-Samarth portal: news reports of January 2026 only. The item-wise list in Annexure 2 could not be read from the scanned pages, so street light, water tank, bus shelter, drinking water and culvert are listed as public-utility works not named in the GR text.',
     checkedOn: '2026-12-04',
   },
   {
@@ -134,7 +134,7 @@ export const CORE_LEGISLATORS: FundScheme[] = [
       T(
         'The district authority checks that the work is allowed and that the land is Government-owned, and takes the estimate from the implementing agency.',
         'जिल्हा प्राधिकारी काम अनुज्ञेय आहे का व जागा शासकीय मालकीची आहे का ते तपासतात आणि कार्यान्वयन यंत्रणेकडून अंदाजपत्रक घेतात.',
-        'जिला प्राधिकारी जाँचते हैं कि काम की अनुमति है और ज़मीन सरकारी है, और कार्यान्वयन एजेंसी से अनुमान पत्रक लेते हैं.',
+        'जिला प्राधिकारी जाँचते हैं कि काम की अनुमति है और ज़मीन सरकारी है, और कार्यान्वयन एजेंसी से प्राक्कलन लेते हैं.',
       ),
       T(
         'The work is sanctioned or refused within 45 days of the recommendation. Days under the election code of conduct are not counted.',
@@ -154,7 +154,7 @@ export const CORE_LEGISLATORS: FundScheme[] = [
     ],
     papers: [
       T('Recommendation of the MP on the MPLADS portal', 'MPLADS पोर्टलवरील खासदारांची शिफारस', 'MPLADS पोर्टल पर सांसद की सिफारिश'),
-      T('Estimate and plan of the implementing agency', 'कार्यान्वयन यंत्रणेचे अंदाजपत्रक व आराखडा', 'कार्यान्वयन एजेंसी का अनुमान पत्रक और नक्शा'),
+      T('Estimate and plan of the implementing agency', 'कार्यान्वयन यंत्रणेचे अंदाजपत्रक व आराखडा', 'कार्यान्वयन एजेंसी का प्राक्कलन और नक्शा'),
       T('Proof that the land is Government-owned', 'जागा शासकीय मालकीची असल्याचा पुरावा', 'ज़मीन सरकारी होने का प्रमाण'),
       T('Consent of the user agency to take over, run and maintain the asset', 'मालमत्ता ताब्यात घेऊन चालविण्यास व देखभाल करण्यास वापरकर्त्या संस्थेची संमती', 'संपत्ति लेकर चलाने और रखरखाव करने के लिए उपयोगकर्ता संस्था की सहमति'),
       T('For a society or trust: registration papers showing at least 3 years of existence', 'संस्था किंवा न्यास असल्यास: किमान 3 वर्षे अस्तित्वात असल्याची नोंदणी कागदपत्रे', 'संस्था या ट्रस्ट हो तो: कम से कम 3 वर्ष से अस्तित्व में होने के पंजीकरण कागज़'),

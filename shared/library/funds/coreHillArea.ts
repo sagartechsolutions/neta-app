@@ -34,7 +34,7 @@ export const CORE_HILL_AREA: FundScheme[] = [
     sanctionedBy: T(
       'The programme is handled in the District Collector\'s office by the District Planning Officer. As per the Government Resolution of 30 September 2025, recommendation, administrative approval and release of money are being done on the "e-Samarth" system.',
       'कार्यक्रमाचे कामकाज जिल्हाधिकारी कार्यालयात जिल्हा नियोजन अधिकारी पाहतात. 30 सप्टेंबर 2025 च्या शासन निर्णयानुसार शिफारस, प्रशासकीय मान्यता व निधी वितरण "ई-समर्थ" प्रणालीवरून करण्यात येत आहे.',
-      'कार्यक्रम का कामकाज जिलाधिकारी कार्यालय में जिला नियोजन अधिकारी देखते हैं. 30 सितंबर 2025 के शासन निर्णय के अनुसार सिफारिश, प्रशासकीय मंज़ूरी और निधि वितरण "ई-समर्थ" प्रणाली से किया जा रहा है.',
+      'कार्यक्रम का कामकाज जिलाधिकारी कार्यालय में जिला नियोजन अधिकारी देखते हैं. 30 सितंबर 2025 के शासन निर्णय के अनुसार सिफारिश, प्रशासनिक स्वीकृति और निधि वितरण "ई-समर्थ" प्रणाली से किया जा रहा है.',
     ),
     limit: T(
       '₹ 2 crore a year for a full group taluka and ₹ 1 crore a year for a sub group taluka.',
@@ -55,18 +55,18 @@ export const CORE_HILL_AREA: FundScheme[] = [
       T(
         'The implementing office (for example Zilla Parishad or Public Works) prepares the estimate with technical sanction.',
         'कार्यान्वयन यंत्रणा (उदा. जिल्हा परिषद किंवा सार्वजनिक बांधकाम) तांत्रिक मान्यतेसह अंदाजपत्रक तयार करते.',
-        'कार्यान्वयन एजेंसी (जैसे जिला परिषद या लोक निर्माण) तकनीकी मंज़ूरी के साथ अनुमान पत्रक बनाती है.',
+        'कार्यान्वयन एजेंसी (जैसे जिला परिषद या लोक निर्माण) तकनीकी स्वीकृति के साथ प्राक्कलन बनाती है.',
       ),
       T(
         'After administrative approval the money is released and the office gets the work done.',
         'प्रशासकीय मान्यतेनंतर निधी वितरित होतो व यंत्रणा काम करून घेते.',
-        'प्रशासकीय मंज़ूरी के बाद निधि मिलती है और एजेंसी काम करवाती है.',
+        'प्रशासनिक स्वीकृति के बाद निधि मिलती है और एजेंसी काम करवाती है.',
       ),
     ],
     papers: [
       T('Letter of demand or recommendation naming the work and the village', 'काम व गावाचा उल्लेख असलेले मागणी किंवा शिफारस पत्र', 'काम और गाँव का उल्लेख करने वाला माँग या सिफारिश पत्र'),
       T('Gram Panchayat resolution', 'ग्रामपंचायतीचा ठराव', 'ग्राम पंचायत का प्रस्ताव'),
-      T('Estimate and plan with technical sanction', 'तांत्रिक मान्यतेसह अंदाजपत्रक व आराखडा', 'तकनीकी मंज़ूरी सहित अनुमान पत्रक और नक्शा'),
+      T('Estimate and plan with technical sanction', 'तांत्रिक मान्यतेसह अंदाजपत्रक व आराखडा', 'तकनीकी स्वीकृति सहित प्राक्कलन और नक्शा'),
       T('Proof that the site belongs to the Government or the local body', 'जागा शासनाची किंवा स्थानिक स्वराज्य संस्थेची असल्याचा पुरावा', 'जगह सरकार या स्थानीय निकाय की होने का प्रमाण'),
     ],
     sourceUrl: 'https://divcomnashik.maharashtra.gov.in/%E0%A4%A8%E0%A4%BF%E0%A4%AF%E0%A5%8B%E0%A4%9C%E0%A4%A8-%E0%A4%B6%E0%A4%BE%E0%A4%96%E0%A4%BE/',

@@ -21,7 +21,7 @@ export const CORE_RURAL_GRANTS: FundScheme[] = [
     about: T(
       'A State fund for village roads, drains and other basic amenities inside villages, taken up on the suggestion of people\'s representatives. The works are chosen and approved at the Government level in Mumbai. The approval order with the names of the works and the amounts is sent to the Zilla Parishad.',
       'लोकप्रतिनिधींनी सुचविल्यानुसार गावांतर्गत रस्ते, गटारे व इतर मूलभूत सुविधांची कामे घेण्यासाठी राज्य शासनाचा निधी. कामांची निवड व मान्यता शासन स्तरावर (मंत्रालय) होते. कामांची नावे व रक्कम असलेला प्रशासकीय मान्यता आदेश जिल्हा परिषदेकडे येतो.',
-      'जनप्रतिनिधियों के सुझाव पर गाँव के भीतर सड़क, नाली और अन्य मूलभूत सुविधाओं के काम लेने के लिए राज्य सरकार की निधि. कामों का चयन और मंज़ूरी सरकार के स्तर पर (मंत्रालय) होती है. कामों के नाम और रकम वाला प्रशासकीय मंज़ूरी आदेश जिला परिषद को भेजा जाता है.',
+      'जनप्रतिनिधियों के सुझाव पर गाँव के भीतर सड़क, नाली और अन्य मूलभूत सुविधाओं के काम लेने के लिए राज्य सरकार की निधि. कामों का चयन और मंज़ूरी सरकार के स्तर पर (मंत्रालय) होती है. कामों के नाम और रकम वाला प्रशासनिक स्वीकृति आदेश जिला परिषद को भेजा जाता है.',
     ),
     notFor: T(
       'The work must be on land owned by the Gram Panchayat. A road must be entered in the Gram Panchayat road register (Form 26). If the cost goes above the sanctioned amount, the Gram Panchayat has to bear the extra. Upkeep after completion is the Gram Panchayat\'s job.',
@@ -37,7 +37,7 @@ export const CORE_RURAL_GRANTS: FundScheme[] = [
     sanctionedBy: T(
       'State Government (Rural Development Department), which issues the administrative approval order. The Zilla Parishad then gets the work done.',
       'राज्य शासन (ग्रामविकास विभाग) प्रशासकीय मान्यता आदेश काढते. त्यानंतर जिल्हा परिषद काम करून घेते.',
-      'राज्य सरकार (ग्राम विकास विभाग) प्रशासकीय मंज़ूरी आदेश जारी करती है. उसके बाद जिला परिषद काम करवाती है.',
+      'राज्य सरकार (ग्राम विकास विभाग) प्रशासनिक स्वीकृति आदेश जारी करती है. उसके बाद जिला परिषद काम करवाती है.',
     ),
     steps: [
       T(
@@ -58,7 +58,7 @@ export const CORE_RURAL_GRANTS: FundScheme[] = [
       T(
         'The Zilla Parishad prepares the detailed estimate and plan, gives technical sanction, calls tenders and issues the work order.',
         'जिल्हा परिषद सविस्तर अंदाजपत्रक व आराखडा तयार करून तांत्रिक मान्यता देते, निविदा काढते व कार्यारंभ आदेश देते.',
-        'जिला परिषद विस्तृत अनुमान पत्रक और नक्शा बनाकर तकनीकी मंज़ूरी देती है, निविदा निकालती है और कार्यारंभ आदेश देती है.',
+        'जिला परिषद विस्तृत प्राक्कलन और नक्शा बनाकर तकनीकी स्वीकृति देती है, निविदा निकालती है और कार्यादेश (वर्क ऑर्डर) देती है.',
       ),
       T(
         'The work is to be finished in about 6 months and is then handed to the Gram Panchayat for upkeep.',
@@ -109,7 +109,7 @@ export const CORE_RURAL_GRANTS: FundScheme[] = [
     sanctionedBy: T(
       'The District Planning Committee selects the works on the Zilla Parishad\'s recommendation. Technical sanction is given by the competent engineer.',
       'जिल्हा परिषदेच्या शिफारशीवरून जिल्हा नियोजन समिती कामांची निवड करते. तांत्रिक मान्यता सक्षम अभियंता देतात.',
-      'जिला परिषद की सिफारिश पर जिला नियोजन समिति कामों का चयन करती है. तकनीकी मंज़ूरी सक्षम अभियंता देते हैं.',
+      'जिला परिषद की सिफारिश पर जिला नियोजन समिति कामों का चयन करती है. तकनीकी स्वीकृति सक्षम अभियंता देते हैं.',
     ),
     limit: T(
       'As shown in the district plan scheme note (Government Resolution of 25 January 2018): up to ₹ 20 lakh for crematorium or burial ground works, ₹ 20 lakh for a Gram Panchayat office, ₹ 20 lakh for village roads, solid waste or solar hand pump with RO plant, and ₹ 15 lakh for a weekly market, tank desilting or underground drains. Confirm the present ceiling with the Zilla Parishad.',
@@ -125,7 +125,7 @@ export const CORE_RURAL_GRANTS: FundScheme[] = [
       T(
         'The Gram Panchayat gets the estimate and plan made and sends the proposal with the papers to the Block Development Officer.',
         'ग्रामपंचायत अंदाजपत्रक व आराखडा तयार करून घेते आणि कागदपत्रांसह प्रस्ताव गटविकास अधिकाऱ्यांकडे पाठविते.',
-        'ग्राम पंचायत अनुमान पत्रक और नक्शा बनवाती है और कागज़ों के साथ प्रस्ताव खंड विकास अधिकारी को भेजती है.',
+        'ग्राम पंचायत प्राक्कलन और नक्शा बनवाती है और कागज़ों के साथ प्रस्ताव खंड विकास अधिकारी को भेजती है.',
       ),
       T(
         'The Block Development Officer sends it with a recommendation to the Zilla Parishad.',
@@ -147,7 +147,7 @@ export const CORE_RURAL_GRANTS: FundScheme[] = [
       T('Gram Panchayat demand and Gram Sabha resolution', 'ग्रामपंचायतीची मागणी व ग्रामसभेचा ठराव', 'ग्राम पंचायत की माँग और ग्राम सभा का प्रस्ताव'),
       T('Extract of the land owned by the Gram Panchayat (7/12 or Form 8)', 'ग्रामपंचायतीच्या मालकीच्या जागेचा उतारा (7/12 किंवा नमुना 8)', 'ग्राम पंचायत की ज़मीन का उतारा (7/12 या नमूना 8)'),
       T('For a road: extract of Gram Panchayat Form 26 with the name of the road', 'रस्त्यासाठी: रस्त्याच्या नावासह ग्रामपंचायत नमुना 26 चा उतारा', 'सड़क के लिए: सड़क के नाम सहित ग्राम पंचायत नमूना 26 का उतारा'),
-      T('Estimate and plan with technical sanction, and a site map', 'तांत्रिक मान्यतेसह अंदाजपत्रक व आराखडा, आणि स्थळदर्शक नकाशा', 'तकनीकी मंज़ूरी सहित अनुमान पत्रक और नक्शा, तथा स्थल नक्शा'),
+      T('Estimate and plan with technical sanction, and a site map', 'तांत्रिक मान्यतेसह अंदाजपत्रक व आराखडा, आणि स्थळदर्शक नकाशा', 'तकनीकी स्वीकृति सहित प्राक्कलन और नक्शा, तथा स्थल नक्शा'),
       T('Undertaking of the Gram Panchayat to maintain the asset', 'देखभाल-दुरुस्तीबाबत ग्रामपंचायतीचे हमीपत्र', 'रखरखाव के बारे में ग्राम पंचायत का वचन पत्र'),
       T('Certificate that the work is not sanctioned under any other scheme', 'काम इतर योजनेतून मंजूर नसल्याचे प्रमाणपत्र', 'काम किसी अन्य योजना से मंज़ूर न होने का प्रमाणपत्र'),
     ],

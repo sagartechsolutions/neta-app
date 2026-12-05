@@ -34,7 +34,7 @@ export const CORE_OWN_FUNDS: FundScheme[] = [
     sanctionedBy: T(
       'The Gram Panchayat, by resolution and within its budget. The yearly plan is approved by the Gram Sabha. Technical sanction for a construction work is taken from the engineer of the Panchayat Samiti or Zilla Parishad.',
       'ग्रामपंचायत ठरावाद्वारे, अर्थसंकल्पातील तरतुदीच्या मर्यादेत मान्यता देते. वार्षिक आराखड्यास ग्रामसभा मान्यता देते. बांधकामासाठी तांत्रिक मान्यता पंचायत समिती किंवा जिल्हा परिषदेच्या अभियंत्यांकडून घेतली जाते.',
-      'ग्राम पंचायत प्रस्ताव से, बजट प्रावधान की सीमा में मंज़ूरी देती है. वार्षिक योजना को ग्राम सभा मंज़ूरी देती है. निर्माण कार्य की तकनीकी मंज़ूरी पंचायत समिति या जिला परिषद के अभियंता से ली जाती है.',
+      'ग्राम पंचायत प्रस्ताव से, बजट प्रावधान की सीमा में मंज़ूरी देती है. वार्षिक योजना को ग्राम सभा मंज़ूरी देती है. निर्माण कार्य की तकनीकी स्वीकृति पंचायत समिति या जिला परिषद के अभियंता से ली जाती है.',
     ),
     limit: T(
       'Every year from own income: 15% for backward classes, 10% for women and child welfare, 5% for persons with disability.',
@@ -55,7 +55,7 @@ export const CORE_OWN_FUNDS: FundScheme[] = [
       T(
         'Get the estimate made and take technical sanction.',
         'अंदाजपत्रक तयार करून तांत्रिक मान्यता घ्यावी.',
-        'अनुमान पत्रक बनवाकर तकनीकी मंज़ूरी लें.',
+        'प्राक्कलन बनवाकर तकनीकी स्वीकृति लें.',
       ),
       T(
         'Do the work by the purchase and tender rules that apply to Gram Panchayats, and record it in the Gram Panchayat registers.',
@@ -66,7 +66,7 @@ export const CORE_OWN_FUNDS: FundScheme[] = [
     papers: [
       T('Gram Panchayat resolution (and Gram Sabha resolution for the plan)', 'ग्रामपंचायतीचा ठराव (आराखड्यासाठी ग्रामसभेचा ठराव)', 'ग्राम पंचायत का प्रस्ताव (योजना के लिए ग्राम सभा का प्रस्ताव)'),
       T('Budget provision for the work', 'कामासाठी अर्थसंकल्पीय तरतूद', 'काम के लिए बजट प्रावधान'),
-      T('Estimate with technical sanction', 'तांत्रिक मान्यतेसह अंदाजपत्रक', 'तकनीकी मंज़ूरी सहित अनुमान पत्रक'),
+      T('Estimate with technical sanction', 'तांत्रिक मान्यतेसह अंदाजपत्रक', 'तकनीकी स्वीकृति सहित प्राक्कलन'),
       T('For the compulsory shares: list of beneficiaries approved by the Gram Panchayat', 'बंधनकारक हिश्शासाठी: ग्रामपंचायतीने मंजूर केलेली लाभार्थी यादी', 'अनिवार्य हिस्से के लिए: ग्राम पंचायत द्वारा मंज़ूर लाभार्थी सूची'),
     ],
     sourceUrl: 'https://www.yashada.org/yashada_2019/pdfs/GPDP_BPDP_DPDP_1.pdf',
@@ -108,7 +108,7 @@ export const CORE_OWN_FUNDS: FundScheme[] = [
     sanctionedBy: T(
       'The Zilla Parishad (general body and subject committees) within its budget, with administrative approval by the committee or officer who holds the power under the Zilla Parishad rules.',
       'जिल्हा परिषद (सर्वसाधारण सभा व विषय समित्या) अर्थसंकल्पातील तरतुदीच्या मर्यादेत. प्रशासकीय मान्यता जिल्हा परिषद नियमांनुसार अधिकार असलेली समिती किंवा अधिकारी देतात.',
-      'जिला परिषद (आम सभा और विषय समितियाँ) बजट प्रावधान की सीमा में. प्रशासकीय मंज़ूरी जिला परिषद नियमों के अनुसार अधिकार रखने वाली समिति या अधिकारी देते हैं.',
+      'जिला परिषद (आम सभा और विषय समितियाँ) बजट प्रावधान की सीमा में. प्रशासनिक स्वीकृति जिला परिषद नियमों के अनुसार अधिकार रखने वाली समिति या अधिकारी देते हैं.',
     ),
     steps: [
       T(
@@ -124,18 +124,18 @@ export const CORE_OWN_FUNDS: FundScheme[] = [
       T(
         'The department prepares the estimate. Technical sanction and administrative approval are given.',
         'संबंधित विभाग अंदाजपत्रक तयार करतो. तांत्रिक मान्यता व प्रशासकीय मान्यता दिली जाते.',
-        'संबंधित विभाग अनुमान पत्रक बनाता है. तकनीकी मंज़ूरी और प्रशासकीय मंज़ूरी दी जाती है.',
+        'संबंधित विभाग प्राक्कलन बनाता है. तकनीकी स्वीकृति और प्रशासनिक स्वीकृति दी जाती है.',
       ),
       T(
         'Tender, work order and completion follow the Zilla Parishad rules.',
         'निविदा, कार्यारंभ आदेश व काम पूर्ण करणे जिल्हा परिषदेच्या नियमांनुसार होते.',
-        'निविदा, कार्यारंभ आदेश और काम पूरा करना जिला परिषद के नियमों के अनुसार होता है.',
+        'निविदा, कार्यादेश और काम पूरा करना जिला परिषद के नियमों के अनुसार होता है.',
       ),
     ],
     papers: [
       T('Letter of the member suggesting the work', 'काम सुचविणारे सदस्यांचे पत्र', 'काम सुझाने वाला सदस्य का पत्र'),
       T('Gram Panchayat resolution and land paper of the site', 'ग्रामपंचायतीचा ठराव व जागेचा उतारा', 'ग्राम पंचायत का प्रस्ताव और जगह का उतारा'),
-      T('Estimate and plan with technical sanction', 'तांत्रिक मान्यतेसह अंदाजपत्रक व आराखडा', 'तकनीकी मंज़ूरी सहित अनुमान पत्रक और नक्शा'),
+      T('Estimate and plan with technical sanction', 'तांत्रिक मान्यतेसह अंदाजपत्रक व आराखडा', 'तकनीकी स्वीकृति सहित प्राक्कलन और नक्शा'),
     ],
     sourceUrl: 'https://cdnbbsr.s3waas.gov.in/s3de7092ba6df4276921d27a3704c57998/uploads/2025/04/20250423489415774.pdf',
     sourceNote: 'Budget of Zilla Parishad Dharashiv for 2025-26 (own income heads, the 20% / 10% / 5% / 20% heads and the works paid from own income). The steps describe usual Zilla Parishad practice. Amounts and works differ in every Zilla Parishad.',
