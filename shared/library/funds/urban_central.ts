@@ -16,9 +16,9 @@ export const URBAN_CENTRAL: FundScheme[] = [
     kind: 'central_scheme', scope: 'central', department: MOHUA, area: ['urban'],
     works: ['drinking_water', 'water_tank', 'drainage', 'lake_river', 'garden_park'],
     about: T(
-      'Central mission started on 1 October 2021 in all urban local bodies. In Maharashtra it runs under the UDD GR of 14 July 2022. It funds tap water to every urban home, sewerage and sewage treatment, revival of lakes and water bodies, and green spaces and parks. The Union Budget 2026-27 still has ₹ 8,000 crore for AMRUT.',
-      'केंद्र शासनाचे अभियान, 1 ऑक्टोबर 2021 पासून सर्व नागरी स्थानिक स्वराज्य संस्थांमध्ये. राज्यात 14 जुलै 2022 च्या शासन निर्णयानुसार राबविले जाते. प्रत्येक शहरी घराला नळजोडणी, मलनिस्सारण व सांडपाणी प्रक्रिया, तलाव / जलस्रोतांचे पुनरुज्जीवन, हरित क्षेत्र व उद्याने ही कामे. केंद्रीय अर्थसंकल्प 2026-27 मध्येही अमृतसाठी ₹ 8,000 कोटींची तरतूद आहे.',
-      'केंद्र का मिशन, 1 अक्टूबर 2021 से सभी शहरी स्थानीय निकायों में. महाराष्ट्र में 14 जुलाई 2022 के शासन निर्णय के अनुसार. हर शहरी घर को नल कनेक्शन, सीवरेज और मलजल शोधन, तालाब / जल स्रोतों का पुनरुद्धार, हरित क्षेत्र और उद्यान. केंद्रीय बजट 2026-27 में भी अमृत के लिए ₹ 8,000 करोड़ का प्रावधान है.',
+      'Central mission started on 1 October 2021 in all urban local bodies. In Maharashtra it runs under the UDD GR of 14 July 2022. It funds tap water to every urban home, sewerage and sewage treatment, revival of lakes and water bodies, and green spaces and parks. The Union Budget 2026-27 still has ₹ 8,000 crore for AMRUT. The State GR gave the mission period as 2021-22 to 2025-26, so ask the Urban Development Department whether new projects are still being taken up.',
+      'केंद्र शासनाचे अभियान, 1 ऑक्टोबर 2021 पासून सर्व नागरी स्थानिक स्वराज्य संस्थांमध्ये. राज्यात 14 जुलै 2022 च्या शासन निर्णयानुसार राबविले जाते. प्रत्येक शहरी घराला नळजोडणी, मलनिस्सारण व सांडपाणी प्रक्रिया, तलाव / जलस्रोतांचे पुनरुज्जीवन, हरित क्षेत्र व उद्याने ही कामे. केंद्रीय अर्थसंकल्प 2026-27 मध्येही अमृतसाठी ₹ 8,000 कोटींची तरतूद आहे. शासन निर्णयानुसार अभियानाचा कालावधी 2021-22 ते 2025-26 होता. त्यामुळे नवीन प्रकल्प अजून स्वीकारले जातात का, याची नगर विकास विभागाकडे खात्री करावी.',
+      'केंद्र का मिशन, 1 अक्टूबर 2021 से सभी शहरी स्थानीय निकायों में. महाराष्ट्र में 14 जुलाई 2022 के शासन निर्णय के अनुसार. हर शहरी घर को नल कनेक्शन, सीवरेज और मलजल शोधन, तालाब / जल स्रोतों का पुनरुद्धार, हरित क्षेत्र और उद्यान. केंद्रीय बजट 2026-27 में भी अमृत के लिए ₹ 8,000 करोड़ का प्रावधान है. राज्य शासन निर्णय के अनुसार मिशन की अवधि 2021-22 से 2025-26 थी. इसलिए नए प्रकल्प अब भी लिए जा रहे हैं या नहीं, यह नगर विकास विभाग से पूछें.',
     ),
     notFor: T(
       'Land cost or land acquisition cannot be put in the project cost. The body must keep the asset and plan 5 years of operation and maintenance (through user charges).',
@@ -68,9 +68,9 @@ export const URBAN_CENTRAL: FundScheme[] = [
     kind: 'central_scheme', scope: 'central', department: MOHUA, area: ['urban'],
     works: ['solid_waste', 'public_toilet', 'drainage'],
     about: T(
-      'Mission for garbage-free cities in all corporations, councils and nagar panchayats. Period 2021 to 2026 as per the State page; the Union Budget 2026-27 still has ₹ 2,500 crore for it. Covers waste processing plants, old dumpsite clean-up, community and public toilets, sewage treatment and nala tapping.',
-      'सर्व महानगरपालिका, नगरपरिषदा व नगरपंचायतींसाठी "कचरामुक्त शहर" अभियान. राज्याच्या पृष्ठानुसार कालावधी 2021 ते 2026; केंद्रीय अर्थसंकल्प 2026-27 मध्येही ₹ 2,500 कोटींची तरतूद. घनकचरा प्रक्रिया प्रकल्प, जुन्या कचऱ्याचे बायोमायनिंग, सामुदायिक व सार्वजनिक शौचालये, सांडपाणी प्रक्रिया व नाला अडवणे-वळवणे ही कामे.',
-      'सभी महानगरपालिकाओं, नगर परिषदों और नगर पंचायतों के लिए "कचरा मुक्त शहर" मिशन. राज्य पृष्ठ के अनुसार अवधि 2021 से 2026; केंद्रीय बजट 2026-27 में भी ₹ 2,500 करोड़ का प्रावधान. कचरा प्रसंस्करण संयंत्र, पुराने कचरे का बायोमाइनिंग, सामुदायिक व सार्वजनिक शौचालय, मलजल शोधन और नाला रोकना-मोड़ना.',
+      'Mission for garbage-free cities in all corporations, councils and nagar panchayats. Period 2021 to 2026 as per the State page; the Union Budget 2026-27 still has ₹ 2,500 crore for it. Covers waste processing plants, old dumpsite clean-up, community and public toilets, sewage treatment and nala tapping. Ask the Urban Development Department whether new projects are still being taken up.',
+      'सर्व महानगरपालिका, नगरपरिषदा व नगरपंचायतींसाठी "कचरामुक्त शहर" अभियान. राज्याच्या पृष्ठानुसार कालावधी 2021 ते 2026; केंद्रीय अर्थसंकल्प 2026-27 मध्येही ₹ 2,500 कोटींची तरतूद. घनकचरा प्रक्रिया प्रकल्प, जुन्या कचऱ्याचे बायोमायनिंग, सामुदायिक व सार्वजनिक शौचालये, सांडपाणी प्रक्रिया व नाले अडवणे / वळवणे ही कामे. नवीन प्रकल्प अजून स्वीकारले जातात का, याची नगर विकास विभागाकडे खात्री करावी.',
+      'सभी महानगरपालिकाओं, नगर परिषदों और नगर पंचायतों के लिए "कचरा मुक्त शहर" मिशन. राज्य पृष्ठ के अनुसार अवधि 2021 से 2026; केंद्रीय बजट 2026-27 में भी ₹ 2,500 करोड़ का प्रावधान. कचरा प्रसंस्करण संयंत्र, पुराने कचरे का बायोमाइनिंग, सामुदायिक व सार्वजनिक शौचालय, मलजल शोधन और नालों को रोकना / मोड़ना. नए प्रकल्प अब भी लिए जा रहे हैं या नहीं, यह नगर विकास विभाग से पूछें.',
     ),
     notFor: T(
       'Household toilet help is not for families who already got it under the earlier Swachh Bharat Mission.',
@@ -80,14 +80,14 @@ export const URBAN_CENTRAL: FundScheme[] = [
     ownFundOf: [],
     whoRecommends: T('The urban local body', 'संबंधित नागरी स्थानिक स्वराज्य संस्था', 'संबंधित शहरी स्थानीय निकाय'),
     sanctionedBy: T(
-      'State Government, Urban Development Department (technical and administrative approval of project reports)',
-      'राज्य शासन, नगर विकास विभाग (प्रकल्प अहवालांना तांत्रिक व प्रशासकीय मान्यता)',
-      'राज्य सरकार, नगर विकास विभाग (प्रकल्प रिपोर्ट को तकनीकी व प्रशासनिक मंजूरी)',
+      'State Government, Urban Development Department (State-level approval of project reports)',
+      'राज्य शासन, नगर विकास विभाग (प्रकल्प अहवालांना राज्यस्तरीय मान्यता)',
+      'राज्य सरकार, नगर विकास विभाग (प्रकल्प रिपोर्ट को राज्य स्तर पर मंजूरी)',
     ),
     limit: T(
-      'Household toilet: cost taken as ₹ 30,000; grant Centre ₹ 4,000 plus State ₹ 8,000 (in Brihanmumbai, State ₹ 1,000). A community or public toilet should be within 500 metres of every family without its own toilet.',
-      'वैयक्तिक शौचालय: अंदाजित खर्च ₹ 30,000; अनुदान केंद्र ₹ 4,000 व राज्य ₹ 8,000 (बृहन्मुंबई महानगरपालिकेत राज्य ₹ 1,000). स्वतःचे शौचालय नसलेल्या प्रत्येक कुटुंबापासून 500 मीटरच्या आत सामुदायिक / सार्वजनिक शौचालय असावे.',
-      'व्यक्तिगत शौचालय: अनुमानित खर्च ₹ 30,000; अनुदान केंद्र ₹ 4,000 और राज्य ₹ 8,000 (बृहन्मुंबई में राज्य ₹ 1,000). जिस परिवार के पास शौचालय नहीं, उससे 500 मीटर के भीतर सामुदायिक / सार्वजनिक शौचालय होना चाहिए.',
+      'Household toilet: cost taken as ₹ 30,000; grant Centre ₹ 4,000 plus State ₹ 8,000 (in Brihanmumbai, State ₹ 1,000). Families without their own toilet should have a community toilet. Public toilets and urinals should be within 500 metres of public places.',
+      'वैयक्तिक शौचालय: अंदाजित खर्च ₹ 30,000; अनुदान केंद्र ₹ 4,000 व राज्य ₹ 8,000 (बृहन्मुंबई महानगरपालिकेत राज्य ₹ 1,000). स्वतःचे शौचालय नसलेल्या कुटुंबांसाठी सामुदायिक शौचालय असावे. सार्वजनिक ठिकाणांपासून 500 मीटरच्या आत सार्वजनिक शौचालय व मुतारी असावी.',
+      'व्यक्तिगत शौचालय: अनुमानित खर्च ₹ 30,000; अनुदान केंद्र ₹ 4,000 और राज्य ₹ 8,000 (बृहन्मुंबई में राज्य ₹ 1,000). जिन परिवारों के पास अपना शौचालय नहीं, उनके लिए सामुदायिक शौचालय हो. सार्वजनिक स्थानों से 500 मीटर के भीतर सार्वजनिक शौचालय और मूत्रालय हों.',
     ),
     steps: [
       T('The local body lists the need (waste plant, toilets, sewage treatment) in its city sanitation plan.',

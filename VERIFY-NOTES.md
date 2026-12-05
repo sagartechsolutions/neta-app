@@ -4,3 +4,5 @@ Entries done:
 - vaishishtyapurna_nagarparishad (kept)
 - agnisuraksha_abhiyan (kept; 'last revised' softened)
 - ulb_women_child_5pc (kept; Hindi wording)
+- amrut_2 (kept; added mission-period caution)
+- swachh_bharat_urban_2 (corrected 500 m rule; softened approver; added caution)
