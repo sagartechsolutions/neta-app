@@ -642,7 +642,8 @@ export async function promptInstall(): Promise<boolean> {
  * does not take over quickly, nothing reloads and the "new version" strip is shown instead.
  */
 export function applyUpdate(silent = false) {
-  if (!waitingSw) { location.reload(); return; }
+  // Already took over (another window switched): just reload.
+  if (!waitingSw || waitingSw.state === 'activated' || waitingSw.state === 'redundant') { location.reload(); return; }
   reloading = true;
   waitingSw.postMessage({ type: 'SKIP_WAITING' });
   setTimeout(() => {
@@ -667,13 +668,28 @@ function sameCode(w: ServiceWorker): Promise<boolean> {
   });
 }
 
+let firstWarm = false;
 /** Registers public/sw.js (production builds only, see main.tsx). Never lets a failure here stop the app. */
 export function registerServiceWorker() {
   if (!('serviceWorker' in navigator)) return;
   // Has the person started using the page? Then the page is never reloaded under their fingers.
   let touched = false;
   for (const ev of ['pointerdown', 'keydown']) window.addEventListener(ev, () => { touched = true; }, { capture: true, once: true, passive: true });
-  navigator.serviceWorker.addEventListener('controllerchange', () => { if (reloading) location.reload(); });
+  const firstTime = !navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (reloading) { location.reload(); return; }
+    // First visit on this phone: what loaded before the worker took over was not saved. Ask again for who is signed in
+    // and the office details, so the app opens without network next time (not on the log-in page).
+    if (firstTime && !firstWarm) {
+      firstWarm = true;
+      fetch('/api/auth/me', { credentials: 'same-origin' }).catch(() => {});
+      const o = localStorage.getItem(OFFICE_KEY);
+      if (o) {
+        warmUp(o);
+        for (const p of ['summary', 'followups']) fetch(`/api/o/${o}/${p}`, { credentials: 'same-origin' }).catch(() => {}); // the home screen
+      }
+    }
+  });
   const start = async () => {
     try {
       const reg = await navigator.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' });
