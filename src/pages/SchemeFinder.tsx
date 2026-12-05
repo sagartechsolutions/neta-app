@@ -71,6 +71,11 @@ const W = {
     'नेमके काम ओळखता आले नाही. तुमच्या कार्यालयासाठी नेहमीचे मार्ग खाली दिले आहेत. खाली कामाचा प्रकार निवडा किंवा AI ला विचारा.',
     'ठीक-ठीक काम पहचाना नहीं जा सका. आपके कार्यालय के सामान्य रास्ते नीचे दिए हैं. नीचे काम का प्रकार चुनें या AI से पूछें.',
   ),
+  noMatch: T(
+    'No fund in the list names this kind of work for this place and locality. Here are the usual routes for your office. Change the place or locality above, or ask AI.',
+    'या ठिकाणासाठी व वस्तीसाठी या प्रकारचे काम यादीतील कोणत्याही निधीत नाही. तुमच्या कार्यालयासाठी नेहमीचे मार्ग खाली दिले आहेत. वर ठिकाण किंवा वस्ती बदला, किंवा AI ला विचारा.',
+    'इस जगह और बस्ती के लिए यह काम सूची की किसी निधि में नहीं है. आपके कार्यालय के सामान्य रास्ते नीचे दिए हैं. ऊपर जगह या बस्ती बदलें, या AI से पूछें.',
+  ),
   usual: T('Usual routes for your office', 'तुमच्या कार्यालयाचे नेहमीचे मार्ग', 'आपके कार्यालय के सामान्य रास्ते'),
   funds: T('Funds and schemes', 'निधी व योजना', 'निधि और योजनाएँ'),
   noFund: T(
@@ -220,7 +225,9 @@ export function SchemeFinderPage() {
       const answer = await api.post<AiAnswer>(`${base}/scheme-finder/ask`, { text: q, level, area: res.used?.area, community: res.used?.community, lang: L });
       setAi({ for: q, answer });
     } catch (e) {
-      const err = e instanceof ApiError ? (e.status === 429 ? W.aiLimit : W.aiOff) : (typeof navigator !== 'undefined' && !navigator.onLine ? W.aiNet : W.aiOff);
+      // No network: the app's request helper says so with code 'offline' (status 0).
+      const offline = (e instanceof ApiError && (e.code === 'offline' || e.status === 0)) || (typeof navigator !== 'undefined' && navigator.onLine === false);
+      const err = offline ? W.aiNet : e instanceof ApiError && e.status === 429 ? W.aiLimit : W.aiOff;
       setAi({ for: q, error: err });
     }
   }
@@ -346,7 +353,7 @@ export function SchemeFinderPage() {
 
           {res.general && (
             <Note tone="warn">
-              <p>{W.general[L]}</p>
+              <p>{(res.noMatch ? W.noMatch : W.general)[L]}</p>
               <button type="button" className="btn-ai btn-sm mt-2 min-h-10" onClick={() => { askAi(); document.getElementById('finder-ai')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }} disabled={!!ai?.busy}>
                 <Sparkles size={14} /> {W.ask[L]}
               </button>
@@ -517,9 +524,10 @@ function FundCard({ hit, L, work, ai, onLetter }: { hit: FundHit; L: Lang; work:
           <div className="text-xs text-slate-500">
             {f.sourceUrl && (
               <a href={f.sourceUrl} target="_blank" rel="noreferrer" className="inline-flex min-h-10 items-center gap-1 font-medium text-brand-700 hover:underline">
-                <ExternalLink size={13} /> {W.source[L]}{f.sourceNote ? `: ${f.sourceNote}` : ''}
+                <ExternalLink size={13} /> {W.source[L]}
               </a>
             )}
+            {f.sourceNote && <p className="mb-1 line-clamp-2 break-words text-[11px] leading-snug text-slate-400" title={f.sourceNote}>{f.sourceNote}</p>}
             {f.checkedOn && <div>{W.checked[L]}: {formatDate(f.checkedOn, L)}</div>}
           </div>
           <div className="flex flex-wrap gap-2 border-t border-slate-100 pt-3">
