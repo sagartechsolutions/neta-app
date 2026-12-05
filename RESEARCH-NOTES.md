@@ -12,10 +12,14 @@ Started 2026-12-04. File: shared/library/funds.urban.ts (helpers in shared/libra
 - swachh_bharat_urban_2: UDD scheme page स्वच्छ-महाराष्ट्र-अभियान (2021-2026, components, toilet grant 4000+8000); budget notes (2500 cr)
   (news siasat 12 Nov 2026 says SBM-U 2.0 extended to March 2027: single source, NOT used)
 
+- pmay_urban_2: MoHUA Operational Guidelines https://pmaymis.gov.in/PMAYMIS2_2024/Operational-Guidelines-of-PMAY-U-2.pdf
+- urban_challenge_fund: PIB https://pib.gov.in/PressReleasePage.aspx?PRID=2227986 + PIB PRID=2252186 + guidelines
+  https://www.mohua.gov.in/static/uploads/2026/04/7950afb9b2d5cb773ba3d6c64bde9726.pdf ; Maharashtra GR July 2026 = FPJ + Swarajya news
+- finance_commission_ulb: https://www.indiabudget.gov.in/doc/16fc.pdf + FC report ch.10
+  https://cdnbbsr.s3waas.gov.in/s316026d60ff9b54410b3435b403afd226/uploads/2026/05/202605201532742448.pdf
+
 ## Next
-- AMRUT 2.0 (state page + GR 2022 + PRS/indiabudget for 2026-27), SBM-U 2.0, PMAY-U 2.0, Urban Challenge Fund (PIB PRID=2227986 + MoHUA guidelines),
-  16th FC ULB grants (indiabudget.gov.in/doc/16fc.pdf + FC report ch.10 on cdnbbsr), fire services (mahafireservice.gov.in/gr/),
-  road grants, dalitetar, annabhau sathe nagari vasti, DPC nagari suvidha, slum.
+- fire services (mahafireservice.gov.in/gr/), road grants, dalitetar, annabhau sathe nagari vasti, urban adivasi vasti, DPC nagari suvidha, slum, street vendors.
 
 ## For a successor
 - gr.maharashtra.gov.in search needs captcha; find GR PDFs via district sites / department sites instead.
