@@ -20,6 +20,7 @@ const DATA_WAIT = 6000;  // a screen's data waits this long for the network befo
 // Must match src/lib/offline.ts.
 const DB_NAME = 'neta-offline', DB_VERSION = 1;
 const TEMP = /^offline-[0-9a-z]{16}$/;
+let wipedAt = 0; // answers asked for before a wipe are not saved after it
 
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
@@ -47,6 +48,7 @@ self.addEventListener('message', (event) => {
   if (d.type === 'SKIP_WAITING') self.skipWaiting();
   else if (d.type === 'WIPE') {
     // Log out, or another person signed in on this phone: forget saved screens and files.
+    wipedAt = Date.now();
     event.waitUntil(Promise.all([caches.delete(API), caches.delete(FILES)]).then(() => reply({ ok: true }), () => reply({ ok: false })));
   } else if (d.type === 'VERSION') reply({ version: BUILD.version });
 });
@@ -110,10 +112,11 @@ function apiRoute(event, url) {
 
 async function networkFirst(event) {
   const req = event.request;
+  const asked = Date.now();
   const cache = await caches.open(API);
   const net = fetch(req).then((res) => {
     if (res.ok && res.status === 200 && res.type === 'basic' && !res.headers.has('set-cookie') && (res.headers.get('content-type') || '').includes('application/json')) {
-      event.waitUntil(save(cache, req, res.clone()));
+      event.waitUntil(save(req, res.clone(), asked));
     }
     return res;
   });
@@ -127,8 +130,10 @@ async function networkFirst(event) {
   return marked(saved);
 }
 
-async function save(cache, req, res) {
+async function save(req, res, asked) {
   try {
+    if (asked < wipedAt) return;
+    const cache = await caches.open(API); // opened again: a wipe may have removed the earlier one
     const h = new Headers(res.headers);
     h.set('X-Neta-Saved-At', String(Date.now()));
     await cache.put(req, new Response(await res.blob(), { status: res.status, statusText: res.statusText, headers: h }));
@@ -148,10 +153,17 @@ async function file(event, url) {
   const cache = await caches.open(FILES);
   const hit = await cache.match(event.request);
   if (hit) return hit;
+  const asked = Date.now();
   const res = await fetch(event.request);
   const size = Number(res.headers.get('content-length') || 0);
   if (res.ok && res.status === 200 && res.type === 'basic' && size <= MAX_FILE_BYTES) {
-    event.waitUntil(cache.put(event.request, res.clone()).then(() => trim(cache)).catch(() => {}));
+    const copy = res.clone();
+    event.waitUntil((async () => {
+      if (asked < wipedAt) return;
+      const c = await caches.open(FILES);
+      await c.put(event.request, copy);
+      await trim(c);
+    })().catch(() => {}));
   }
   return res;
 }

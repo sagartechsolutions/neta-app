@@ -233,7 +233,7 @@ export function reach(ok: boolean) {
 export function sawData(path: string, saved: string | null) {
   const v = saved ? Number(saved) || Date.now() : null;
   if (v === savedAt) return;
-  if (!v && !path.startsWith('/o/') && path !== '/auth/me') return;
+  if (!path.startsWith('/o/')) return; // only office screens count, not who is signed in
   savedAt = v;
   emit();
 }

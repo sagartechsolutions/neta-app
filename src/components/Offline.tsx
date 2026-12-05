@@ -11,6 +11,7 @@ import { MenuItem, Modal, toast } from './ui';
 
 const TX = {
   noNet: T('No network', 'नेटवर्क नाही', 'नेटवर्क नहीं'),
+  noNetSignIn: T('No network. Logging in needs the network.', 'नेटवर्क नाही. लॉग इन करण्यासाठी नेटवर्क लागते.', 'नेटवर्क नहीं है। लॉग इन के लिए नेटवर्क चाहिए।'),
   keepWorking: T('No network: you can keep working, entries will upload later.', 'नेटवर्क नाही: काम चालू ठेवा, नोंदी नेटवर्क आल्यावर अपलोड होतील.', 'नेटवर्क नहीं है: काम जारी रखें, प्रविष्टियाँ नेटवर्क आने पर अपलोड होंगी।'),
   savedFrom: T('Showing saved data from {t}.', '{t} ला जतन केलेली माहिती दिसत आहे.', '{t} की सहेजी गई जानकारी दिख रही है।'),
   weak: T('Weak network. Showing saved data from {t}.', 'नेटवर्क कमजोर आहे. {t} ला जतन केलेली माहिती दिसत आहे.', 'नेटवर्क कमज़ोर है। {t} की सहेजी गई जानकारी दिख रही है।'),
@@ -129,7 +130,14 @@ export function OfflineHost() {
   let strip: ReactNode = null;
   if (!s.online) {
     const id = 'offline' + (s.savedAt ?? '');
-    if (hidden !== id) strip = <Strip tone="dark" icon={<WifiOff size={16} className="text-amber-300" />} onClose={() => setHidden(id)}>{TX.keepWorking[L]}{savedText ? <span className="block text-xs text-slate-300">{savedText}</span> : null}</Strip>;
+    if (hidden !== id) {
+      strip = (
+        <Strip tone="dark" icon={<WifiOff size={16} className="text-amber-300" />} onClose={() => setHidden(id)}>
+          {me?.user ? TX.keepWorking[L] : TX.noNetSignIn[L]}
+          {savedText && me?.user ? <span className="block text-xs text-slate-300">{savedText}</span> : null}
+        </Strip>
+      );
+    }
   } else if (s.updateReady && hidden !== 'update') {
     strip = (
       <Strip tone="brand" icon={<RefreshCw size={16} className="text-brand-600" />} onClose={() => setHidden('update')}
