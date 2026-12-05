@@ -23,6 +23,14 @@ Started 2026-12-05 by researcher 2. Found an untracked colleague draft `shared/l
 - matoshree_gp_building_2018 (base no./date cited in 3 RDD Sept 2025 GRs; link = 12-09-2025 GR 202509121151510620.pdf), fc15_tied_grant_release_2026 (RDD GR 23-03-2026, 20260323346342686.pdf; 10:10:80 confirmed, "tied" confirmed in body) (in grs/planRural.ts)
 - NOTE: WebSearch budget exhausted at this point; only WebFetch of URLs already seen works.
 
+- Session 3 (2026-12-05), file grs/districtPlan.ts:
+  - jansuvidha_grant_2018: PDF plan site .../2025/08/20250812624412173.pdf (no., date, code, limits read)
+  - nagari_suvidha_large_gp_2016: PDF .../2025/08/202508122083648321.pdf (no., date, code, 5000 rule)
+  - dpc_rural_roads_3054_5054_2016: base no./date cited in 2 later GRs (.../20250812220859895.pdf corrigendum 15-02-2022, .../202508121730717060.pdf revised order Oct 2016; its date reads 29 Oct but code starts 20161026, so left out)
+  - dap_women_child_3_percent_2022: PDF .../20250812776657335.pdf
+  - Plan site DAP GR list page 1+2: https://plan.maharashtra.gov.in/जिल्हा-वार्षिक-योजने-संध/ (rural pilgrimage base GR .../202508121059869795.pdf is a scan)
+  - Rural pilgrimage scheme now "पुण्यश्लोक अहिल्यादेवी होळकर ग्रामीण तीर्थक्षेत्र विकास योजना" ('ब' वर्ग, head 2515, ₹ 800 crore 2025-26) per RDD release GRs 11-09-2025 (rdd file store 2025/09/2025091159254053.pdf); base guideline not found as text.
+
 ## Dead ends
 - plan site DAP GR PDFs (procedure, AA procedure, guiding principles) are scans: no text.
 - gr.maharashtra.gov.in search is postback + captcha: unusable. Use WebSearch -> cdnbbsr PDFs.
