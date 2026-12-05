@@ -17,9 +17,9 @@ export const RURAL_ROADS: FundScheme[] = [
     area: ['rural'],
     works: ['approach_road', 'bridge_culvert'],
     about: T(
-      'Centrally sponsored scheme for all-weather roads to villages and habitations that have no road. Phase IV runs from 2024-25 to 2028-29 and is for new roads to unconnected habitations, with the bridges needed on them.',
-      'रस्ता नसलेल्या गावांना व वाड्या-वस्त्यांना बारमाही रस्त्याने जोडणारी केंद्र पुरस्कृत योजना. टप्पा 4 हा 2024-25 ते 2028-29 या काळासाठी असून त्यात न जोडलेल्या वस्त्यांना नवीन रस्ते व त्यावरील आवश्यक पूल घेतले जातात.',
-      'बिना सड़क वाले गाँवों और बस्तियों को बारहमासी सड़क से जोड़ने वाली केंद्र प्रायोजित योजना। चरण 4 वर्ष 2024-25 से 2028-29 तक है और इसमें न जुड़ी बस्तियों के लिए नई सड़कें और उन पर जरूरी पुल लिए जाते हैं।',
+      'Centrally sponsored scheme for all-weather roads to villages and habitations that have no road. Phase IV runs from 2024-25 to 2028-29 and is for new roads to unconnected habitations, with the bridges needed on them. Phase III (upgrading main rural roads) has been extended up to March 2028 only to finish works sanctioned before 31 March 2025.',
+      'रस्ता नसलेल्या गावांना व वाड्या-वस्त्यांना बारमाही रस्त्याने जोडणारी केंद्र पुरस्कृत योजना. टप्पा 4 हा 2024-25 ते 2028-29 या काळासाठी असून त्यात न जोडलेल्या वस्त्यांना नवीन रस्ते व त्यावरील आवश्यक पूल घेतले जातात. टप्पा 3 (मुख्य ग्रामीण रस्त्यांची दर्जोन्नती) मार्च 2028 पर्यंत वाढवला आहे, पण तो फक्त 31 मार्च 2025 पूर्वी मंजूर झालेली कामे पूर्ण करण्यासाठी.',
+      'बिना सड़क वाले गाँवों और बस्तियों को बारहमासी सड़क से जोड़ने वाली केंद्र प्रायोजित योजना। चरण 4 वर्ष 2024-25 से 2028-29 तक है और इसमें न जुड़ी बस्तियों के लिए नई सड़कें और उन पर जरूरी पुल लिए जाते हैं। चरण 3 (मुख्य ग्रामीण सड़कों का उन्नयन) मार्च 2028 तक बढ़ाया गया है, पर केवल 31 मार्च 2025 से पहले मंजूर कामों को पूरा करने के लिए।',
     ),
     notFor: T(
       'Phase IV is only for habitations that have no all-weather road and meet the population rule. It is not for internal village lanes or farm roads.',
@@ -75,7 +75,7 @@ export const RURAL_ROADS: FundScheme[] = [
       T('Village map showing the proposed road', 'प्रस्तावित रस्ता दाखवणारा गाव नकाशा', 'प्रस्तावित सड़क दिखाने वाला गाँव का नक्शा'),
     ],
     sourceUrl: 'https://www.pib.gov.in/PressReleaseIframePage.aspx?PRID=2053894&reg=48&lang=2',
-    sourceNote: 'PIB release of 11 September 2024 on Cabinet approval of PMGSY-IV (2024-25 to 2028-29)',
+    sourceNote: 'PIB release of 11 September 2024 on Cabinet approval of PMGSY-IV (2024-25 to 2028-29); PIB release of 18 April 2026 on continuing PMGSY-III up to March 2028; PIB release of 14 May 2026 on PMGSY-IV works for Maharashtra (2026-27, batch I)',
     checkedOn: '2026-12-04',
   },
   {
@@ -88,9 +88,9 @@ export const RURAL_ROADS: FundScheme[] = [
     area: ['rural'],
     works: ['approach_road', 'bridge_culvert'],
     about: T(
-      'State scheme on the lines of PMGSY. It connects habitations that have no all-weather road and upgrades other district roads and village roads in bad condition that PMGSY did not cover. Phase 1 began in 2015, phase 2 with the Government Resolution of 6 January 2022 and phase 3 with that of 16 March 2024.',
-      'प्रधानमंत्री ग्रामसडक योजनेच्या धर्तीवरील राज्य योजना. न जोडलेल्या वाड्या-वस्त्या बारमाही रस्त्याने जोडणे आणि प्रधानमंत्री ग्रामसडक योजनेत न आलेल्या, खराब झालेल्या इतर जिल्हा मार्ग व ग्रामीण मार्गांची दर्जोन्नती करणे हा उद्देश आहे. टप्पा 1 सन 2015 मध्ये, टप्पा 2 दिनांक 6 जानेवारी 2022 च्या आणि टप्पा 3 दिनांक 16 मार्च 2024 च्या शासन निर्णयाने सुरू झाला.',
-      'प्रधानमंत्री ग्राम सड़क योजना की तर्ज पर राज्य की योजना। न जुड़ी बस्तियों को बारहमासी सड़क से जोड़ना और पीएमजीएसवाई में न आई, खराब हो चुकी अन्य जिला सड़कों और ग्रामीण सड़कों का उन्नयन करना इसका उद्देश्य है। चरण 1 वर्ष 2015 में, चरण 2 दिनांक 6 जनवरी 2022 के और चरण 3 दिनांक 16 मार्च 2024 के शासन निर्णय से शुरू हुआ।',
+      'State scheme on the lines of PMGSY. It connects unconnected habitations of at least 500 people and upgrades rural roads and other district roads that are in bad condition. Phase 1 began in 2015, phase 2 with the Government Resolution of 6 January 2022 and phase 3 with that of 16 March 2024.',
+      'प्रधानमंत्री ग्रामसडक योजनेच्या धर्तीवरील राज्य योजना. किमान 500 लोकसंख्येच्या न जोडलेल्या वाड्या-वस्त्या जोडणे आणि दुरवस्था झालेले ग्रामीण रस्ते व इतर जिल्हा मार्ग यांची दर्जोन्नती करणे हा उद्देश आहे. टप्पा 1 सन 2015 मध्ये, टप्पा 2 दिनांक 6 जानेवारी 2022 च्या आणि टप्पा 3 दिनांक 16 मार्च 2024 च्या शासन निर्णयाने सुरू झाला.',
+      'प्रधानमंत्री ग्राम सड़क योजना की तर्ज पर राज्य की योजना। कम से कम 500 आबादी वाली न जुड़ी बस्तियों को जोड़ना और खराब हो चुकी ग्रामीण सड़कों तथा अन्य जिला सड़कों का उन्नयन करना इसका उद्देश्य है। चरण 1 वर्ष 2015 में, चरण 2 दिनांक 6 जनवरी 2022 के और चरण 3 दिनांक 16 मार्च 2024 के शासन निर्णय से शुरू हुआ।',
     ),
     ownFundOf: [],
     whoRecommends: T(
@@ -169,9 +169,9 @@ export const RURAL_ROADS: FundScheme[] = [
       'जिला परिषद सदस्य, पंचायत समिति सदस्य, ग्राम पंचायत या विधायक सड़क को वार्षिक मरम्मत कार्यक्रम में लेने के लिए जिला परिषद निर्माण विभाग से माँग करें।',
     ),
     sanctionedBy: T(
-      'Zilla Parishad, under the rules of the Rural Development Department Government Resolution dated 10 September 2012',
-      'जिल्हा परिषद, ग्रामविकास विभागाच्या दिनांक 10 सप्टेंबर 2012 च्या शासन निर्णयातील मार्गदर्शक सूचनांनुसार',
-      'जिला परिषद, ग्राम विकास विभाग के दिनांक 10 सितंबर 2012 के शासन निर्णय के दिशानिर्देशों के अनुसार',
+      'Handled at the Zilla Parishad level, under the guidelines of the Rural Development Department Government Resolution dated 10 September 2012. Ask the Zilla Parishad works division which office approves works in your district.',
+      'ग्रामविकास विभागाच्या दिनांक 10 सप्टेंबर 2012 च्या शासन निर्णयातील मार्गदर्शक सूचनांनुसार जिल्हा परिषद स्तरावर. आपल्या जिल्ह्यात कामांना मान्यता कोण देते, हे जिल्हा परिषद बांधकाम विभागाकडून समजून घ्या.',
+      'ग्राम विकास विभाग के दिनांक 10 सितंबर 2012 के शासन निर्णय के दिशानिर्देशों के अनुसार जिला परिषद स्तर पर। आपके जिले में कामों को मंजूरी कौन देता है, यह जिला परिषद निर्माण विभाग से पूछ लें।',
     ),
     steps: [
       T(

@@ -3,3 +3,7 @@
 Done:
 - vb_g_ram_g: checked (Act, gazette 11 May 2026, PIB 30 Jun 2026). Hindi Act name fixed.
 - baliraja_shet_panand_raste: checked (GRs 7 Jan, 23 Feb, corrigendum 15 Apr 2026, two news). notFor removed (single news report).
+- pmgsy: checked (PIB 11 Sep 2024). Added PMGSY-III extension (PIB 18 Apr 2026).
+- mmgsy: checked (RDD page). Removed "that PMGSY did not cover" (not on page).
+- zp_road_bridge_repair_3054: checked. sanctionedBy softened (page names no authority).
+- zp_road_flood_damage_3054_2911: checked, kept.
