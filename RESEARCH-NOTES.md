@@ -15,5 +15,9 @@ Validator for doc keys / keywords: see scratchpad vcheck.ts (not committed); `np
 - mahadbt_farmer: portal opened; Farmer ID mandatory, FCFS, pre-sanction
 - crop_loss_relief: Revenue GR 30 Oct 2025 on cdnbbsr (DBT, banks must not adjust)
 
+- gopinath_munde_accident: newsonair.gov.in 4 Dec 2025 (2 lakh / 1 lakh, MahaDBT) + 4 Aug 2026 (3-yr extension)
+- magel_tyala_saur_pump: mahadiscom scheme_info page (10% / 5%, HP by acres)
+- baliraja_free_power: Zee Biz + The Week Jul 2026 (7.5 HP, Apr 2024 to Mar 2029), no url (no official page opened)
+
 ## Next
 Re-verify the rest of the 21, then add new schemes by category.

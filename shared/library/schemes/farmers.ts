@@ -59,4 +59,33 @@ export const FARMERS: Scheme[] = [
     docs: ['aadhaar', 'land', 'farmer_id', 'e_peek', 'bank'], where: T('Report the damage at once to the Talathi, Gram Sevak or agriculture assistant so it is surveyed; Tahsil office', 'नुकसान झाल्यावर लगेच तलाठी, ग्रामसेवक किंवा कृषी सहाय्यकांना कळवा म्हणजे पंचनामा होईल; तहसील कार्यालय', 'नुकसान होते ही पटवारी, ग्राम सेवक या कृषि सहायक को बताएं ताकि सर्वे हो; तहसील कार्यालय'),
     url: 'https://cdnbbsr.s3waas.gov.in/s324e27b869b66e9e62724bd7725d5d9c1/uploads/2025/11/202511131990675551.pdf',
     keywords: ['ativrushti', 'अतिवृष्टी', 'अतिवृष्टि', 'pur', 'पूर', 'flood', 'baadh', 'बाढ़', 'garpit', 'गारपीट', 'hailstorm', 'nuksan bharpai', 'नुकसान भरपाई', 'panchnama', 'पंचनामा', 'pik nuksan madat', 'पीक नुकसान मदत', 'dushkal', 'दुष्काळ', 'natural calamity', 'sdrf', 'आपत्ती मदत'] },
+
+  // Source: News On AIR (Marathi) 4 Dec 2025: death Rs 2 lakh, loss of one eye or limb Rs 1 lakh, online on MahaDBT, Tahsildar committee, DBT;
+  // News On AIR 4 Aug 2026: extended 3 more years, landless farm labourers and women farmers to be included. FPJ 4 Dec 2025 agrees. Checked 2026-12-04.
+  // https://newsonair.gov.in/mr/gopinath-munde-farmers-accident-safety-sanugraha-yojana/
+  { id: 'gopinath_munde_accident', cat: 'farmers', scope: 'maharashtra', name: T('Gopinath Munde farmer accident help', 'गोपीनाथ मुंडे शेतकरी अपघात सुरक्षा सानुग्रह अनुदान योजना', 'गोपीनाथ मुंडे किसान दुर्घटना सुरक्षा अनुग्रह अनुदान योजना'),
+    who: T('If a farmer dies in an accident (snakebite, electric shock, lightning, road accident and others), the heirs get ₹ 2 lakh. Loss of one eye or one limb gets ₹ 1 lakh. No premium. Extended in 2026 for 3 more years; landless farm labourers and women farmers are being included.',
+      'शेतकऱ्याचा अपघाती मृत्यू झाल्यास (सर्पदंश, विजेचा धक्का, वीज पडणे, रस्ता अपघात इ.) वारसांना ₹ 2 लाख. एक डोळा किंवा एक अवयव निकामी झाल्यास ₹ 1 लाख. हप्ता नाही. 2026 मध्ये आणखी 3 वर्षे मुदतवाढ; भूमिहीन शेतमजूर व महिला शेतकऱ्यांचाही समावेश होत आहे.',
+      'किसान की दुर्घटना में मृत्यु होने पर (सर्पदंश, बिजली का झटका, आकाशीय बिजली, सड़क दुर्घटना आदि) वारिसों को ₹ 2 लाख. एक आंख या एक अंग खोने पर ₹ 1 लाख. कोई प्रीमियम नहीं. 2026 में 3 वर्ष और बढ़ाई गई; भूमिहीन खेत मजदूर व महिला किसान भी शामिल किए जा रहे हैं.'),
+    docs: ['aadhaar', 'land', 'death_cert', 'accident_papers', 'disability', 'bank'], where: T('Online on MahaDBT; checked by the taluka agriculture officer, approved by a committee under the Tahsildar', 'महाडीबीटी पोर्टलवर ऑनलाईन; तालुका कृषी अधिकारी तपासतात, तहसीलदारांच्या अध्यक्षतेखालील समिती मंजुरी देते', 'महाडीबीटी पोर्टल पर ऑनलाइन; तालुका कृषि अधिकारी जांच करते हैं, तहसीलदार की अध्यक्षता वाली समिति मंजूरी देती है'),
+    url: 'https://newsonair.gov.in/mr/gopinath-munde-farmers-accident-safety-sanugraha-yojana/',
+    keywords: ['gopinath munde', 'गोपीनाथ मुंडे', 'shetkari apghat', 'शेतकरी अपघात', 'apghat vima', 'अपघात विमा', 'farmer accident', 'किसान दुर्घटना', 'sarpdansh', 'सर्पदंश', 'snake bite', 'vij dhakka', 'विजेचा धक्का', 'shetkari mrutyu', 'शेतकरी मृत्यू', '2 lakh madat', 'sanugrah anudan', 'सानुग्रह अनुदान'] },
+
+  // Source: MSEDCL scheme page https://www.mahadiscom.in/solar_MTSKPY/scheme_info.php (pump 3 HP up to 2.5 acres, 5 HP up to 5 acres, 7.5 HP above;
+  // farmer pays 10%, SC/ST 5%; 5-year repair guarantee with insurance; apply online). Checked 2026-12-04.
+  { id: 'magel_tyala_saur_pump', cat: 'farmers', scope: 'maharashtra', name: T('Magel Tyala Saur Krushi Pump (solar pump)', 'मागेल त्याला सौर कृषी पंप योजना', 'मागेल त्याला सौर कृषि पंप योजना'),
+    who: T('Farmers with a well, borewell, farm pond or perennial river nearby get an off-grid solar pump: 3 HP up to 2.5 acres, 5 HP up to 5 acres, 7.5 HP above. The farmer pays 10% of the cost (SC / ST farmers 5%). 5-year repair guarantee with insurance.',
+      'विहीर, कूपनलिका, शेततळे किंवा बारमाही नदी-नाल्याजवळ जमीन असलेल्या शेतकऱ्यांना सौर कृषी पंप: 2.5 एकरपर्यंत 3 HP, 5 एकरपर्यंत 5 HP, त्यावरील 7.5 HP. शेतकऱ्याचा हिस्सा किमतीच्या 10% (अनुसूचित जाती / जमाती 5%). 5 वर्षांची दुरुस्ती हमी व विमा.',
+      'कुआं, बोरवेल, खेत तालाब या बारहमासी नदी के पास भूमि वाले किसानों को सौर कृषि पंप: 2.5 एकड़ तक 3 HP, 5 एकड़ तक 5 HP, उससे अधिक 7.5 HP. किसान का हिस्सा लागत का 10% (अनुसूचित जाति / जनजाति 5%). 5 साल की मरम्मत गारंटी व बीमा.'),
+    docs: ['aadhaar', 'land', 'caste', 'bank', 'photo', 'mobile'], where: T('MSEDCL (Mahavitaran) solar pump portal; nearest Mahavitaran office for help', 'महावितरणचे सौर कृषी पंप पोर्टल; मदतीसाठी जवळचे महावितरण कार्यालय', 'महावितरण का सौर कृषि पंप पोर्टल; मदद के लिए निकटतम महावितरण कार्यालय'), url: 'https://www.mahadiscom.in/solar_MTSKPY/scheme_info.php',
+    keywords: ['saur pump', 'सौर पंप', 'solar pump', 'सोलर पंप', 'magel tyala', 'मागेल त्याला', 'saur krushi pump', 'सौर कृषी पंप', 'krishi pump', 'कृषी पंप', 'mahavitaran', 'महावितरण', 'kusum', 'pm kusum', 'कुसुम', 'motor', 'वीज जोडणी', 'pump connection'] },
+
+  // Source: Zee Business (Hindi): free power for farm pumps up to 7.5 HP from April 2024 to March 2029; The Week 16 Jul 2026: scheme running, provision since 2024.
+  // No official MSEDCL page found that opened, so no link. Checked 2026-12-04.
+  { id: 'baliraja_free_power', cat: 'farmers', scope: 'maharashtra', name: T('Mukhyamantri Baliraja free electricity for farm pumps', 'मुख्यमंत्री बळीराजा मोफत वीज योजना', 'मुख्यमंत्री बलिराजा मुफ्त बिजली योजना'),
+    who: T('Farmers with agricultural pump connections up to 7.5 HP do not pay the electricity bill for farm pumps; the State pays it. Announced for April 2024 to March 2029.',
+      '7.5 HP पर्यंतच्या कृषी पंप वीज जोडणी असलेल्या शेतकऱ्यांना कृषी पंपाचे वीज बिल भरावे लागत नाही; ते शासन भरते. एप्रिल 2024 ते मार्च 2029 या कालावधीसाठी जाहीर.',
+      '7.5 HP तक के कृषि पंप कनेक्शन वाले किसानों को कृषि पंप का बिजली बिल नहीं भरना पड़ता; सरकार भरती है. अप्रैल 2024 से मार्च 2029 तक के लिए घोषित.'),
+    docs: ['aadhaar', 'land'], where: T('Automatic for eligible pump connections; for bill problems, the Mahavitaran sub-division office', 'पात्र कृषी पंप जोडण्यांना आपोआप लाभ; बिलाबाबत अडचण असल्यास महावितरण उपविभाग कार्यालय', 'पात्र पंप कनेक्शनों को अपने आप लाभ; बिल की समस्या हो तो महावितरण उप-विभाग कार्यालय'),
+    keywords: ['baliraja', 'बळीराजा', 'बलिराजा', 'mofat vij', 'मोफत वीज', 'muft bijli', 'मुफ्त बिजली', 'free electricity', 'krushi pump bill', 'कृषी पंप बिल', 'vij bill maaf', 'वीज बिल माफ', 'light bill', 'लाईट बिल', '7.5 hp'] },
 ];
