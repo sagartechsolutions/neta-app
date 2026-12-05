@@ -18,17 +18,21 @@ export function Attachments({ resource, recordId, canWrite = true, title }: { re
   const nav = useNavigate();
   const loc = useLocation();
   const [items, setItems] = useState<Row[] | null>(null);
+  const [mayRemove, setMayRemove] = useState<boolean | null>(null);
   const [jobs, setJobs] = useState<Job[]>([]);
   const [total, setTotal] = useState(0);
   const cam = useRef<HTMLInputElement>(null);
   const pics = useRef<HTMLInputElement>(null);
   const any = useRef<HTMLInputElement>(null);
   const load = useCallback(() => {
-    api.get<{ items: Row[] }>(`${base}/attachments?resource=${resource}&record_id=${recordId}`).then((r) => setItems(r.items)).catch(() => setItems((x) => x ?? []));
+    api.get<{ items: Row[]; can_remove?: boolean }>(`${base}/attachments?resource=${resource}&record_id=${recordId}`).then((r) => {
+      setItems(r.items.filter((a) => !a.tag)); // photos waiting on this phone for a photo place belong to that place
+      if (typeof r.can_remove === 'boolean') setMayRemove(r.can_remove);
+    }).catch(() => setItems((x) => x ?? []));
   }, [base, resource, recordId]);
   useEffect(() => { load(); }, [load]);
   const busy = jobs.length > 0;
-  const canRemove = canWrite && can(['leader', 'pa', 'staff', 'accountant']);
+  const canRemove = canWrite && (mayRemove ?? can(['leader', 'pa', 'staff', 'accountant']));
 
   async function add(list: FileList | null) {
     const files = Array.from(list ?? []);

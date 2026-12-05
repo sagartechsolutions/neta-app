@@ -18,6 +18,9 @@ function guard(c: C, rule: Role[] | 'all') {
 
 // Named photo places and the most photos each may hold (the screen may ask for fewer, never more).
 const TAG_MAX: Record<string, number> = { status: 3, completion: 3, inauguration: 3, event: 3, problem: 2, solved: 2, camp: 3, relief: 3, hoarding: 3 };
+// Record tables that keep a file of their own (documents, GRs, module records with a file).
+let fileTablesList: string[] | null = null;
+const fileTables = () => (fileTablesList ??= [...new Set(Object.values(RESOURCES).filter((d) => d.fields.includes('file_key')).map((d) => d.table))]);
 function tagOf(v: unknown) {
   const t = String(v ?? '').trim().toLowerCase();
   if (!/^[a-z][a-z0-9_]{0,31}$/.test(t)) throw bad('Unknown photo place');
@@ -68,7 +71,8 @@ export function registerExtra(app: Hono<{ Bindings: Env; Variables: Vars }>) {
     if (tag && !c.req.query('all')) binds.push(tagOf(tag));
     const r = await c.env.DB.prepare(`SELECT * FROM attachments WHERE office_id = ? AND resource = ? AND record_id = ?${where} ORDER BY created_at, rowid`)
       .bind(...binds).all();
-    return c.json({ items: r.results });
+    // can_remove: so screens offer Remove / Replace only to people the server lets do it.
+    return c.json({ items: r.results, can_remove: allowed(attachRule(resource).remove, c.get('office').role) });
   });
 
   app.post('/o/:officeId/attachments', async (c) => {
@@ -84,6 +88,18 @@ export function registerExtra(app: Hono<{ Bindings: Env; Variables: Vars }>) {
       const exists = await c.env.DB.prepare(`SELECT 1 FROM ${d.table} WHERE id = ? AND office_id = ?`).bind(recordId, officeId).first();
       if (!exists) throw new HttpError(404, 'Record not found');
     }
+    // Only a newly uploaded file can be attached: a file already kept with a record or another attachment could otherwise
+    // be removed through this one (and the refusals below remove the uploaded file).
+    const prev = await c.env.DB.prepare('SELECT id, resource, record_id, created_by FROM attachments WHERE office_id = ? AND file_key = ? LIMIT 1')
+      .bind(officeId, key).first<{ id: string; resource: string; record_id: string; created_by: string }>();
+    if (prev) {
+      // The same request sent again (its answer was lost on the way): the first one stands.
+      if (prev.resource === resource && prev.record_id === recordId && prev.created_by === c.get('user').id) return c.json({ id: prev.id });
+      throw bad('Upload the file first');
+    }
+    const held = await c.env.DB.prepare(`SELECT ${fileTables().map((t) => `EXISTS (SELECT 1 FROM ${t} WHERE office_id = ?1 AND file_key = ?2) OR `).join('')}
+      EXISTS (SELECT 1 FROM offices WHERE id = ?1 AND instr(COALESCE(profile, ''), ?2) > 0) AS held`).bind(officeId, key).first<{ held: number }>();
+    if (held?.held) throw bad('Upload the file first');
     const id = newId();
     const tag = b.tag ? tagOf(b.tag) : null;
     const mime = str(b.mime, 100);
@@ -98,29 +114,26 @@ export function registerExtra(app: Hono<{ Bindings: Env; Variables: Vars }>) {
       kind = 'photo'; vals[8] = kind;
       const cap = TAG_MAX[tag] ?? 3;
       const limit = Math.min(cap, Number(b.max) > 0 ? Math.floor(Number(b.max)) : cap);
-      // Replacing a photo: the old one makes room for the new one, and is removed after.
+      // Replacing a photo: the new one takes the old one's row (so it keeps its place in the strip), and the old file is removed.
       const replace = str(b.replace, 64);
-      let old: { id: string; file_key: string; created_at: string } | null = null;
       if (replace) {
-        guard(c, rule.remove);
-        old = await c.env.DB.prepare('SELECT id, file_key, created_at FROM attachments WHERE id = ? AND office_id = ? AND resource = ? AND record_id = ? AND tag = ?')
-          .bind(replace, officeId, resource, recordId, tag).first<{ id: string; file_key: string; created_at: string }>();
+        // Refused: the file uploaded for it is not kept.
+        if (!allowed(rule.remove, c.get('office').role)) { if (c.env.DOCS) await c.env.DOCS.delete(key).catch(() => {}); guard(c, rule.remove); }
+        const old = await c.env.DB.prepare('SELECT id, file_key FROM attachments WHERE id = ? AND office_id = ? AND resource = ? AND record_id = ? AND tag = ?')
+          .bind(replace, officeId, resource, recordId, tag).first<{ id: string; file_key: string }>();
         if (!old) throw new HttpError(404, 'The photo to replace was not found. Please reload.');
+        await c.env.DB.prepare('UPDATE attachments SET file_key = ?, file_name = ?, mime = ?, size = ?, created_by = ?, updated_at = datetime(\'now\') WHERE id = ? AND office_id = ?')
+          .bind(key, vals[5], mime, vals[7], c.get('user').id, old.id, officeId).run();
+        if (c.env.DOCS && old.file_key !== key && old.file_key.startsWith(officeId + '/')) await c.env.DOCS.delete(old.file_key).catch(() => {});
+        await logActivity(c, 'attach', resource, recordId, str(b.file_name, 200));
+        return c.json({ id: old.id });
       }
       const r = await c.env.DB.prepare(`INSERT INTO attachments ${cols} SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
         WHERE (SELECT COUNT(*) FROM attachments WHERE office_id = ? AND resource = ? AND record_id = ? AND tag = ?) < ?`)
-        .bind(...vals, officeId, resource, recordId, tag, limit + (old ? 1 : 0)).run();
+        .bind(...vals, officeId, resource, recordId, tag, limit).run();
       if (!r.meta.changes) {
         if (c.env.DOCS) await c.env.DOCS.delete(key).catch(() => {});
         throw new HttpError(409, `Only ${limit} photos fit here. Remove one to add another.`, 'photo_limit');
-      }
-      if (old) {
-        // The new photo takes the old one's place in the row.
-        await c.env.DB.batch([
-          c.env.DB.prepare('DELETE FROM attachments WHERE id = ? AND office_id = ?').bind(old.id, officeId),
-          c.env.DB.prepare('UPDATE attachments SET created_at = ? WHERE id = ? AND office_id = ?').bind(old.created_at, id, officeId),
-        ]);
-        if (c.env.DOCS && old.file_key.startsWith(officeId + '/')) await c.env.DOCS.delete(old.file_key).catch(() => {});
       }
     }
     await logActivity(c, 'attach', resource, recordId, str(b.file_name, 200));

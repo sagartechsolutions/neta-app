@@ -27,14 +27,18 @@ export function PhotoStrip({ resource, recordId, tag, label, max = 3, canWrite =
   const { lang } = useSession();
   const L = uiL(lang);
   const [items, setItems] = useState<Row[] | null>(null);
+  const [mayRemove, setMayRemove] = useState<boolean | null>(null);
   const [busy, setBusy] = useState(false);
   const cam = useRef<HTMLInputElement>(null);
   const gal = useRef<HTMLInputElement>(null);
   const replacing = useRef<string | null>(null);
   const key = keyOf(resource, recordId, tag);
   const load = useCallback(() => {
-    api.get<{ items: Row[] }>(`${base}/attachments?resource=${resource}&record_id=${recordId}&tag=${encodeURIComponent(tag)}`)
-      .then((r) => setItems(r.items)).catch(() => setItems((x) => x ?? []));
+    api.get<{ items: Row[]; can_remove?: boolean }>(`${base}/attachments?resource=${resource}&record_id=${recordId}&tag=${encodeURIComponent(tag)}`)
+      .then((r) => {
+        setItems(r.items.filter((a) => a.tag === tag)); // photos waiting on this phone come back for every place: keep this place's
+        if (typeof r.can_remove === 'boolean') setMayRemove(r.can_remove);
+      }).catch(() => setItems((x) => x ?? []));
   }, [base, resource, recordId, tag]);
   useEffect(() => { load(); }, [load]);
   useEffect(() => {
@@ -45,7 +49,7 @@ export function PhotoStrip({ resource, recordId, tag, label, max = 3, canWrite =
   const changed = () => window.dispatchEvent(new CustomEvent(CHANGED, { detail: key }));
 
   const n = items?.length ?? 0;
-  const canRemove = canWrite && can(['leader', 'pa', 'staff', 'accountant']);
+  const canRemove = canWrite && (mayRemove ?? can(['leader', 'pa', 'staff', 'accountant']));
 
   function choose(src: 'camera' | 'gallery', replace: string | null = null) {
     replacing.current = replace;
