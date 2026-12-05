@@ -768,7 +768,7 @@ export function fundShareText(f: FundScheme, L: Lang, opts: { work?: string; rea
     steps: T('Steps', 'काय करायचे (पायऱ्या)', 'क्या करना है (चरण)'), papers: T('Papers needed', 'लागणारी कागदपत्रे', 'ज़रूरी कागज़ात'),
     src: T('Official source', 'अधिकृत माहिती', 'आधिकारिक जानकारी'), checked: T('Checked on', 'माहिती तपासली', 'जानकारी जाँची गई'),
   };
-  const short = f.short?.[L] && f.short[L] !== f.name[L] ? ` (${f.short[L]})` : '';
+  const short = f.short?.[L] && !f.name[L].includes(f.short[L]) ? ` (${f.short[L]})` : '';
   const lines: string[] = [`*${f.name[L]}*${short}`];
   if (opts.work?.trim()) lines.push(`${h.work[L]}: ${opts.work.trim()}`);
   lines.push(f.about[L], '');

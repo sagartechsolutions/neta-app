@@ -1,7 +1,7 @@
 // "Which scheme can this work come under?" (Owned by the scheme finder feature.)
 // The answer comes from rules over the bundled lists (shared/library/finder.ts): instant, and it works without internet.
 // AI is an extra the person may tap; its answer is shown apart and marked to be checked.
-import { useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   BookOpenCheck, Check, ChevronDown, ChevronRight, Copy, ExternalLink, FileText, Lightbulb, Loader2, MapPin, Search, Send, Sparkles, X,
@@ -11,7 +11,8 @@ import { MicButton } from '../components/Voice';
 import { api, ApiError } from '../lib/api';
 import { useOffice, useSession } from '../lib/session';
 import { useLibrary } from '../lib/library';
-import { formatDate, waLink } from '../lib/format';
+import { formatDate, todayIso, waLink } from '../lib/format';
+import { fyOf } from '../projects/stages';
 import { prefillLetter, uiLang } from '../projects/common';
 import { T, type AreaType, type Community, type FundScheme, type L3, type Lang, type Level, type WorkGroup, type WorkType } from '../../shared/library/types';
 import { WORK_GROUPS, WORK_TYPES, WORK_TYPE } from '../../shared/library/workTypes';
@@ -27,9 +28,9 @@ import {
 const W = {
   title: T('Which scheme can this work come under?', 'हे काम कोणत्या योजनेतून होईल?', 'यह काम किस योजना से हो सकता है?'),
   help: T(
-    'Type or say the work. You will see the funds and schemes for it, your own fund first, with who recommends, who approves, the steps and the papers.',
-    'काम लिहा किंवा बोला. त्यासाठीचे निधी व योजना दिसतील: आधी तुमचा स्वतःचा निधी, शिफारस कोण करते, मंजुरी कोण देते, पायऱ्या आणि कागदपत्रे.',
-    'काम लिखें या बोलें. उसके लिए निधि और योजनाएँ दिखेंगी: पहले आपकी अपनी निधि, सिफारिश कौन करता है, मंजूरी कौन देता है, चरण और कागज़ात.',
+    'Type or say the work. You will see which funds and schemes it can come under, your own fund first.',
+    'काम लिहा किंवा बोला. ते कोणत्या निधीतून व योजनेतून होऊ शकते ते दिसेल, आधी तुमचा स्वतःचा निधी.',
+    'काम लिखें या बोलें. यह किस निधि या योजना से हो सकता है, यह दिखेगा. सबसे पहले आपकी अपनी निधि.',
   ),
   box: T('What work is needed?', 'कोणते काम हवे आहे?', 'कौन सा काम चाहिए?'),
   placeholder: T('e.g. cement road in the village, open gym, crematorium shed', 'उदा. गावात सिमेंट रस्ता, ओपन जिम, स्मशानभूमी शेड', 'जैसे: गाँव में सीमेंट सड़क, ओपन जिम, श्मशान शेड'),
@@ -41,6 +42,7 @@ const W = {
   city: T('Town / city', 'शहर', 'शहर'),
   both: T('Both', 'दोन्ही', 'दोनों'),
   locality: T('Locality', 'वस्ती', 'बस्ती'),
+  notChosen: T('Not chosen (all)', 'निवडलेली नाही (सर्व)', 'नहीं चुनी (सभी)'),
   fromWords: T('read from your words', 'तुमच्या शब्दांवरून', 'आपके शब्दों से'),
   pick: T('Or pick the kind of work', 'किंवा कामाचा प्रकार निवडा', 'या काम का प्रकार चुनें'),
   pickHelp: T('Tap a group, then the work.', 'आधी गट निवडा, मग काम.', 'पहले समूह चुनें, फिर काम.'),
@@ -177,7 +179,6 @@ export function SchemeFinderPage() {
   // The place shown as chosen: the person's choice, else what the words or the office level say.
   const shownPlace = place === 'rural' || place === 'urban' || place === 'any' ? place : res.used?.area ?? (asked ? 'any' : areaOfLevel(level) ?? 'any');
   const placeFromWords = !place && !!res.detected?.area;
-  const shownComm = comm ?? res.detected?.community;
 
   // Requests the rules did not understand are kept (without your name) so the word lists can improve.
   const sentMiss = useRef(new Set<string>());
@@ -246,7 +247,7 @@ export function SchemeFinderPage() {
   const writable = can(['leader', 'pa', 'staff']);
   const writeLetter = (h: FundHit) => {
     const scheme = h.fund.short?.[L] || h.fund.name[L];
-    prefillLetter({ work_name: workName, scheme });
+    prefillLetter({ work_name: workName, scheme, ...(h.own ? { financial_year: fyOf(todayIso()) } : {}) });
     nav(`${base}/letters/new?tpl=${h.own ? 'fund_recommend' : 'fund_demand'}&lang=${L}`);
   };
 
@@ -279,33 +280,38 @@ export function SchemeFinderPage() {
         <div className="mt-2 flex gap-2">
           <button type="button" className="btn-primary min-h-11 flex-1 text-base sm:flex-none sm:px-8" onClick={find}><Search size={18} /> {W.find[L]}</button>
         </div>
-        <div className="mt-3">
-          <div className="mb-1.5 text-xs font-medium text-slate-500">{W.examples[L]}</div>
-          <div className="no-scrollbar -mx-3 flex gap-2 overflow-x-auto px-3 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
-            {EXAMPLES[L].map((x) => (
-              <button key={x} type="button" className={`${chip} ${text.trim() === x ? chipOn : chipOff}`} onClick={() => { setText(x); setParams({ q: x, x: null }); }}>{x}</button>
-            ))}
+        {!text.trim() && (
+          <div className="mt-3">
+            <div className="mb-1.5 text-xs font-medium text-slate-500">{W.examples[L]}</div>
+            <div className="no-scrollbar -mx-3 flex gap-2 overflow-x-auto px-3 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
+              {EXAMPLES[L].map((x) => (
+                <button key={x} type="button" className={`${chip} ${chipOff}`} onClick={() => { setText(x); setParams({ q: x, x: null }); }}>{x}</button>
+              ))}
+            </div>
           </div>
-        </div>
-        <div className="mt-3 grid gap-3 border-t border-slate-100 pt-3">
-          <Choice label={W.where[L]} note={placeFromWords ? W.fromWords[L] : undefined}>
-            {([['rural', W.village], ['urban', W.city], ['any', W.both]] as [string, L3][]).map(([k, t]) => (
-              <button key={k} type="button" aria-pressed={shownPlace === k}
-                className={`${chip} ${shownPlace === k ? (place ? chipOn : placeFromWords ? chipWords : chipOn) : chipOff}`}
-                onClick={() => setParams({ a: k })}>
-                {k !== 'any' && <MapPin size={14} />}{t[L]}
-              </button>
-            ))}
-          </Choice>
-          <Choice label={W.locality[L]} note={!comm && res.detected?.community ? W.fromWords[L] : undefined}>
-            {LOCALITIES.map((l) => (
-              <button key={l.k} type="button" aria-pressed={shownComm === l.k}
-                className={`${chip} ${comm === l.k ? chipOn : !comm && shownComm === l.k ? chipWords : chipOff}`}
-                onClick={() => setParams({ c: comm === l.k ? null : l.k })}>
-                {comm === l.k && <Check size={14} />}{l.t[L]}
-              </button>
-            ))}
-          </Choice>
+        )}
+        <div className="mt-3 space-y-2.5 border-t border-slate-100 pt-3">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+            <span className="w-14 shrink-0 text-xs font-medium text-slate-500">{W.where[L]}</span>
+            <div className="flex gap-1.5">
+              {([['rural', W.village], ['urban', W.city], ['any', W.both]] as [string, L3][]).map(([k, t]) => (
+                <button key={k} type="button" aria-pressed={shownPlace === k}
+                  className={`${chip} px-3 ${shownPlace === k ? (placeFromWords ? chipWords : chipOn) : chipOff}`}
+                  onClick={() => setParams({ a: k })}>
+                  {k !== 'any' && <MapPin size={14} />}{t[L]}
+                </button>
+              ))}
+            </div>
+            {placeFromWords && <span className="text-xs text-brand-700">({W.fromWords[L]})</span>}
+          </div>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+            <label htmlFor="finder-c" className="w-14 shrink-0 text-xs font-medium text-slate-500">{W.locality[L]}</label>
+            <select id="finder-c" value={comm ?? ''} onChange={(e) => setParams({ c: e.target.value || null })}
+              className={`input min-h-10 w-auto min-w-0 flex-1 py-1.5 text-sm ${comm ? 'border-brand-500 font-medium text-brand-800' : ''}`}>
+              <option value="">{res.detected?.community && !comm ? `${LOCALITIES.find((l) => l.k === res.detected?.community)?.t[L] ?? COMMUNITY_NAMES[res.detected.community][L]} (${W.fromWords[L]})` : W.notChosen[L]}</option>
+              {LOCALITIES.map((l) => <option key={l.k} value={l.k}>{l.t[L]}</option>)}
+            </select>
+          </div>
         </div>
       </div>
 
@@ -339,7 +345,14 @@ export function SchemeFinderPage() {
             </div>
           )}
 
-          {res.general && <Note tone="warn">{W.general[L]}</Note>}
+          {res.general && (
+            <Note tone="warn">
+              <p>{W.general[L]}</p>
+              <button type="button" className="btn-ai btn-sm mt-2 min-h-10" onClick={() => { askAi(); document.getElementById('finder-ai')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }} disabled={!!ai?.busy}>
+                <Sparkles size={14} /> {W.ask[L]}
+              </button>
+            </Note>
+          )}
 
           {res.citizen.length > 0 && <CitizenList L={L} hits={res.citizen.map((c) => c.scheme)} onGuide={() => nav(`${base}/scheme-guide`)} />}
 
@@ -353,7 +366,7 @@ export function SchemeFinderPage() {
           )}
 
           {/* AI: only when the person taps */}
-          <div className="card p-3">
+          <div id="finder-ai" className="card scroll-mt-20 p-3">
             <div className="flex flex-wrap items-center gap-3">
               <button type="button" className="btn-ai min-h-11" onClick={askAi} disabled={!!ai?.busy}>
                 {ai?.busy ? <Loader2 size={16} className="animate-spin" /> : <Sparkles size={16} />} {ai?.busy ? W.asking[L] : W.ask[L]}
@@ -378,15 +391,6 @@ export function SchemeFinderPage() {
       )}
 
       <div className="mt-4 mb-2"><Note tone="warn">{FINDER_CAUTION[L]}</Note></div>
-    </div>
-  );
-}
-
-function Choice({ label, note, children }: { label: string; note?: string; children: ReactNode }) {
-  return (
-    <div>
-      <div className="mb-1.5 flex items-baseline gap-2 text-xs font-medium text-slate-500">{label}{note && <span className="font-normal text-brand-700">({note})</span>}</div>
-      <div className="flex flex-wrap gap-2">{children}</div>
     </div>
   );
 }
@@ -448,7 +452,7 @@ function FundCard({ hit, L, work, ai, onLetter }: { hit: FundHit; L: Lang; work:
   async function copy() {
     try { await navigator.clipboard.writeText(share()); toast(W.copied[L]); } catch { toast(W.copyFail[L], 'error'); }
   }
-  const short = f.short?.[L] && f.short[L] !== f.name[L] ? f.short[L] : '';
+  const short = f.short?.[L] && !f.name[L].includes(f.short[L]) ? f.short[L] : '';
   return (
     <div className={`card overflow-hidden ${hit.own ? 'ring-1 ring-emerald-200' : ''}`}>
       <button type="button" className="block w-full p-3 text-left sm:p-4" onClick={() => setOpen(!open)} aria-expanded={open}>
