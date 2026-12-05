@@ -58,7 +58,9 @@ export function PhotoStrip({ resource, recordId, tag, label, max = 3, canWrite =
     if (!files.length) return;
     const room = replace ? 1 : Math.max(0, max - n);
     if (files.length > room) {
-      toast(T(`Only ${max} photos fit here. The first ${room} are being added.`, `इथे फक्त ${max} फोटो ठेवता येतात. पहिले ${room} जोडत आहोत.`, `यहाँ केवल ${max} फोटो रखे जा सकते हैं. पहले ${room} जोड़ रहे हैं.`)[L], room ? 'ok' : 'error');
+      toast(room
+        ? T(`Only ${max} photos fit here. Adding ${room} of the ${files.length} you chose.`, `इथे फक्त ${max} फोटो ठेवता येतात. निवडलेल्या ${files.length} पैकी ${room} जोडत आहोत.`, `यहाँ केवल ${max} फोटो रखे जा सकते हैं. चुने गए ${files.length} में से ${room} जोड़ रहे हैं.`)[L]
+        : T(`Only ${max} photos fit here. Remove one to add another.`, `इथे फक्त ${max} फोटो ठेवता येतात. नवीन जोडण्यासाठी एक काढा.`, `यहाँ केवल ${max} फोटो रखे जा सकते हैं. नया जोड़ने के लिए एक हटाएँ.`)[L], room ? 'ok' : 'error');
       files = files.slice(0, room);
       if (!files.length) return;
     }
