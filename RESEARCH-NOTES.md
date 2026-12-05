@@ -65,3 +65,12 @@ Started fresh (no earlier commits). Plan: 4 docs in shared/library/rights/ impor
   s3(1)(a) voluntarily giving up party, (b) voting/abstaining against party direction (not condoned in 15 days), s3(2) independent joining party;
   s5 merger 2/3; s7 corporation councillor -> Divisional Commissioner, others -> Collector, decide in 90 days; appeal State Govt 30 days.
 - Honorarium amounts: NOT verified (vary by class); write "as fixed by Government" (MMC s19A, Councils s61).
+
+## Status (update as you go)
+- Web search budget ran out after research; all writing uses sources listed above.
+- Decided: numbers only where official or two sources. Single-source (Indian Kanoon only) numbers left out:
+  standing committee size, ward committee Rs 5 lakh limit, absence months, Mayor contract approval range, 1/4 requisition, VP removal 2/3.
+- Corporation 5 yrs (Art 243U), Mayor 2.5 yrs (CAG + IK), council president 5 yrs (Ord IV 2022), caste validity 6 months (Act XLIX 2025),
+  12 months for 2025-26 winners (Ord IX 2026; enactment of Bill XXXVIII 2026 NOT confirmed), SEC 3-yr disqualification (IK + FPJ news Bhiwandi),
+  two-child rule (IK + thefederal/ETV news), illegal construction (SC 2019 judgment + Bombay HC FB 26 Mar 2021 via LiveLaw + IK).
+- Files: shared/library/rights/corporator.ts, mayor.ts, municipal_council_member.ts, municipal_council_president.ts -> rights.urban.ts
