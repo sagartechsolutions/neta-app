@@ -1,11 +1,6 @@
-// GRs on funds, development works, protocol and office procedure.
-// SAMPLE entry only (id starts with "sample_"): replaced by verified entries before release.
-import { T, type LibGr } from './types';
+// GRs on funds, development works, how works are executed, and protocol for works.
+// Entries live in shared/library/grs/ (one file per group). Every entry was opened on an official site on the date in checkedOn.
+import type { LibGr } from './types';
+import { GRS_MLA_MP } from './grs/mlaMp';
 
-export const GRS_WORKS: LibGr[] = [
-  {
-    id: 'sample_gr', doc_type: 'gr', topic: 'mla_mp_funds', department: T('Planning Department', 'नियोजन विभाग', 'नियोजन विभाग'),
-    title: T('Sample GR title', 'नमुना शासन निर्णय', 'नमूना शासन निर्णय'), gr_no: 'SAMPLE-0000', gr_date: '2016-07-12',
-    summary: T('Sample summary.', 'नमुना सारांश.', 'नमूना सारांश.'), url: 'https://gr.maharashtra.gov.in', verifiedFrom: 'sample', checkedOn: '2026-12-04',
-  },
-];
+export const GRS_WORKS: LibGr[] = [...GRS_MLA_MP];
