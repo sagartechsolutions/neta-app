@@ -3,5 +3,6 @@
 import type { LibGr } from './types';
 import { GRS_MLA_MP } from './grs/mlaMp';
 import { GRS_PLAN_RURAL } from './grs/planRural';
+import { GRS_EXECUTION } from './grs/execution';
 
-export const GRS_WORKS: LibGr[] = [...GRS_MLA_MP, ...GRS_PLAN_RURAL];
+export const GRS_WORKS: LibGr[] = [...GRS_MLA_MP, ...GRS_PLAN_RURAL, ...GRS_EXECUTION];

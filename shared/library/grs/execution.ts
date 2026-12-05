@@ -1,0 +1,88 @@
+// GRs on how works and purchases are carried out: e-tendering, quotation limits, purchase manual.
+// Every entry was opened on an official site on the date in checkedOn.
+import { T, type LibGr } from '../types';
+
+const IND = T('Industries, Energy and Labour Department', 'उद्योग, ऊर्जा व कामगार विभाग', 'उद्योग, ऊर्जा और श्रम विभाग');
+const PWD = T('Public Works Department', 'सार्वजनिक बांधकाम विभाग', 'लोक निर्माण विभाग');
+const GAD = T('General Administration Department', 'सामान्य प्रशासन विभाग', 'सामान्य प्रशासन विभाग');
+
+export const GRS_EXECUTION: LibGr[] = [
+  {
+    id: 'purchase_manual_2016', doc_type: 'gr', topic: 'office_procedure', department: IND,
+    title: T(
+      'Revised manual of procedure for office purchases by Government departments',
+      'शासकीय विभागांनी करावयाच्या कार्यालयीन खरेदीसाठीच्या कार्यपद्धतीची सुधारित नियमपुस्तिका',
+      'सरकारी विभागों द्वारा की जाने वाली कार्यालयीन खरीद की प्रक्रिया की संशोधित नियमपुस्तिका',
+    ),
+    gr_no: 'भांखस-2014/प्र.क्र.82/भाग-III/उद्योग-4', gr_date: '2016-12-01', unique_code: '201612021708269510',
+    summary: T(
+      'The main rule book for buying goods and services in Government and semi-Government offices: quotations, open tenders, e-tenders, rate contracts, items reserved for small industries, and purchase committees. Every purchase GR since then refers back to it.',
+      'शासकीय व निमशासकीय कार्यालयांतील वस्तू व सेवा खरेदीची मुख्य नियमपुस्तिका: दरपत्रक, खुली निविदा, ई-निविदा, दरकरार, लघुउद्योगांसाठी राखीव वस्तू आणि खरेदी समित्या. त्यानंतरचे सर्व खरेदीविषयक शासन निर्णय याच नियमपुस्तिकेचा संदर्भ देतात.',
+      'सरकारी और अर्ध-सरकारी कार्यालयों में सामान और सेवाओं की खरीद की मुख्य नियमपुस्तिका: दरपत्रक, खुली निविदा, ई-निविदा, दर अनुबंध, लघु उद्योगों के लिए आरक्षित वस्तुएं और खरीद समितियां. इसके बाद के सभी खरीद संबंधी शासन निर्णय इसी का संदर्भ देते हैं.',
+    ),
+    url: 'https://www.mbmc.gov.in/assets/uploads/file-2988.pdf',
+    verifiedFrom: 'GR PDF opened on the Mira-Bhayandar Municipal Corporation website; number, date and code read from it. Also cited as the base manual in the 7 May 2021 Industries GR and the 1 July 2025 Home Department purchase GR.',
+    checkedOn: '2026-12-04',
+    amendedNote: T(
+      'The limits in it (₹ 3 lakh for quotations, e-tender above ₹ 3 lakh) were raised to ₹ 10 lakh by the GR of 7 May 2021. A GR of 24 August 2017 deals with purchases through the Government e-Marketplace (GeM) portal. Later department GRs (for example Home Department, 1 July 2025) ask offices to buy through GeM first.',
+      'यातील मर्यादा (दरपत्रकाने ₹ 3 लाखांपर्यंत खरेदी, ₹ 3 लाखांवर ई-निविदा) 7 मे 2021 च्या शासन निर्णयाने ₹ 10 लाख केल्या. 24 ऑगस्ट 2017 चा शासन निर्णय गव्हर्नमेंट ई-मार्केटप्लेस (GeM) पोर्टलवरील खरेदीबाबत आहे. नंतरच्या विभागीय शासन निर्णयांत (उदा. गृह विभाग, 1 जुलै 2025) आधी GeM वरून खरेदी करण्यास सांगितले आहे.',
+      'इसकी सीमाएं (दरपत्रक से ₹ 3 लाख तक खरीद, ₹ 3 लाख से ऊपर ई-निविदा) 7 मई 2021 के शासन निर्णय से ₹ 10 लाख की गईं. 24 अगस्त 2017 का शासन निर्णय गवर्नमेंट ई-मार्केटप्लेस (GeM) पोर्टल से खरीद के बारे में है. बाद के विभागीय शासन निर्णयों (जैसे गृह विभाग, 1 जुलाई 2025) में पहले GeM से खरीदने को कहा गया है.',
+    ),
+  },
+  {
+    id: 'quotation_limit_10_lakh_2021', doc_type: 'gr', topic: 'office_procedure', department: IND,
+    title: T(
+      'Raising the limit for purchase on price quotations from ₹ 3 lakh to ₹ 10 lakh',
+      'दरपत्रकाच्या आधारे करावयाच्या खरेदीची मर्यादा ₹ 3 लाखांवरून ₹ 10 लाख करण्याबाबत',
+      'दरपत्रक के आधार पर खरीद की सीमा ₹ 3 लाख से बढ़ाकर ₹ 10 लाख करने के बारे में',
+    ),
+    gr_no: 'भांखस-2021/प्र.क्र.8/उद्योग-4', gr_date: '2021-05-07', unique_code: '202105101304240510',
+    summary: T(
+      'Purchases up to ₹ 10 lakh (all taxes included) may be made on price quotations from at least 3 suppliers. Purchases of ₹ 10 lakh and above must go through e-tender. The same item may not be bought on quotations for more than ₹ 10 lakh in one financial year, so splitting a purchase to avoid e-tender is not allowed.',
+      '₹ 10 लाखांपर्यंतची (सर्व करांसह) खरेदी किमान 3 पुरवठादारांच्या दरपत्रकांवर करता येते. ₹ 10 लाख व त्यापेक्षा जास्त खरेदीसाठी ई-निविदा बंधनकारक. एका आर्थिक वर्षात एकाच वस्तूची दरपत्रकाद्वारे खरेदी ₹ 10 लाखांपेक्षा जास्त होऊ नये, म्हणजे ई-निविदा टाळण्यासाठी खरेदीचे तुकडे पाडता येत नाहीत.',
+      '₹ 10 लाख तक की (सभी करों सहित) खरीद कम से कम 3 आपूर्तिकर्ताओं के दरपत्रक पर की जा सकती है. ₹ 10 लाख और उससे अधिक की खरीद के लिए ई-निविदा अनिवार्य. एक वित्तीय वर्ष में एक ही वस्तु की दरपत्रक से खरीद ₹ 10 लाख से अधिक न हो, यानी ई-निविदा से बचने के लिए खरीद के टुकड़े नहीं किए जा सकते.',
+    ),
+    url: 'https://www.mbmc.gov.in/assets/uploads/file-2989.pdf',
+    verifiedFrom: 'GR PDF opened on the Mira-Bhayandar Municipal Corporation website; number, date, code and limits read from it. Listed with the same date on the Nanded district IT GR page.',
+    checkedOn: '2026-12-04',
+  },
+  {
+    id: 'gad_etender_procedure_2021', doc_type: 'gr', topic: 'office_procedure', department: GAD,
+    title: T(
+      'E-tender procedure: earlier General Administration Department orders withdrawn, Industries Department GRs to apply',
+      'ई-निविदा कार्यप्रणालीबाबत',
+      'ई-निविदा कार्यप्रणाली के बारे में',
+    ),
+    gr_date: '2021-05-11', unique_code: '202105111646307611',
+    summary: T(
+      'Withdraws the earlier e-tender orders of the General Administration Department (including the ₹ 3 lakh rule of 26 November 2014). From now on, e-tender matters follow the purchase GRs of the Industries, Energy and Labour Department (1 December 2016 and 7 May 2021). Also raises the quotation purchase limit to ₹ 10 lakh.',
+      'सामान्य प्रशासन विभागाचे ई-निविदेबाबतचे पूर्वीचे आदेश (26 नोव्हेंबर 2014 चा ₹ 3 लाखांचा नियम धरून) अधिक्रमित केले. यापुढे ई-निविदेबाबत उद्योग, ऊर्जा व कामगार विभागाचे खरेदीविषयक शासन निर्णय (1 डिसेंबर 2016 व 7 मे 2021) लागू. दरपत्रकाद्वारे खरेदीची मर्यादाही ₹ 10 लाख केली.',
+      'सामान्य प्रशासन विभाग के ई-निविदा संबंधी पहले के आदेश (26 नवंबर 2014 के ₹ 3 लाख नियम सहित) अधिक्रमित किए. आगे से ई-निविदा के मामलों में उद्योग, ऊर्जा और श्रम विभाग के खरीद संबंधी शासन निर्णय (1 दिसंबर 2016 और 7 मई 2021) लागू. दरपत्रक से खरीद की सीमा भी ₹ 10 लाख की गई.',
+    ),
+    url: 'https://www.mbmc.gov.in/assets/uploads/file-2987.pdf',
+    verifiedFrom: 'GR PDF opened on the Mira-Bhayandar Municipal Corporation website; date and code read from it (GR number not clearly legible, left out). The 26 November 2014 GR it replaces was opened on eprocure.gov.in.',
+    checkedOn: '2026-12-04',
+  },
+  {
+    id: 'pwd_etender_10_lakh_2021', doc_type: 'gr', topic: 'roads_works', department: PWD,
+    title: T(
+      'E-tender for Public Works Department works above ₹ 10 lakh',
+      'सार्वजनिक बांधकाम विभागाच्या कामांकरिता ई-निविदा संदर्भात',
+      'लोक निर्माण विभाग के कामों के लिए ई-निविदा के बारे में',
+    ),
+    gr_no: 'सीएटी-2017/प्र.क्र.8/इमा-2', gr_date: '2021-05-20', unique_code: '202105201646360918',
+    summary: T(
+      'Public Works Department works costing more than ₹ 10 lakh (all taxes included) must be given through e-tender. This raised the earlier limit of ₹ 3 lakh set in 2018. Offices quote it when asking whether a small work can be given without e-tender.',
+      'सार्वजनिक बांधकाम विभागाची ₹ 10 लाखांपेक्षा (सर्व करांसह) जास्त रकमेची कामे ई-निविदा पद्धतीने द्यायची आहेत. 2018 मधील ₹ 3 लाखांची मर्यादा यामुळे वाढली. लहान काम ई-निविदेशिवाय देता येईल का, या प्रश्नावर हा शासन निर्णय दाखवला जातो.',
+      'लोक निर्माण विभाग के ₹ 10 लाख से अधिक (सभी करों सहित) के काम ई-निविदा से देने हैं. इससे 2018 की ₹ 3 लाख की सीमा बढ़ी. छोटा काम बिना ई-निविदा दिया जा सकता है या नहीं, इस सवाल पर यह शासन निर्णय दिखाया जाता है.',
+    ),
+    url: 'https://www.mbmc.gov.in/assets/uploads/file-3628.pdf',
+    verifiedFrom: 'GR PDF opened on the Mira-Bhayandar Municipal Corporation website; number, date, code and the ₹ 10 lakh limit read from it. The ₹ 10 lakh figure is also cited in the 28 August 2024 Skills Department GR (mahaswayam.gov.in).',
+    checkedOn: '2026-12-04',
+    amendedNote: T(
+      'Separate PWD GRs fix how works below the e-tender limit are shared among unemployed engineers, labour co-operative societies and others through the district work allocation committee. The Skills Department GR of 28 August 2024 records that a PWD GR of 29 July 2021 raised that committee\'s limit to ₹ 10 lakh.',
+      'ई-निविदा मर्यादेखालील कामे जिल्हा काम वाटप समितीमार्फत सुशिक्षित बेरोजगार अभियंते, मजूर सहकारी संस्था व इतरांना कशी वाटायची, याबाबत सार्वजनिक बांधकाम विभागाचे स्वतंत्र शासन निर्णय आहेत. 29 जुलै 2021 च्या सार्वजनिक बांधकाम विभागाच्या शासन निर्णयाने या समितीची मर्यादा ₹ 10 लाख झाल्याचे कौशल्य विकास विभागाच्या 28 ऑगस्ट 2024 च्या शासन निर्णयात नमूद आहे.',
+      'ई-निविदा सीमा से कम के काम जिला काम आवंटन समिति के जरिए शिक्षित बेरोजगार अभियंताओं, मजदूर सहकारी संस्थाओं और अन्य को कैसे बांटे जाएं, इस पर लोक निर्माण विभाग के अलग शासन निर्णय हैं. कौशल्य विकास विभाग के 28 अगस्त 2024 के शासन निर्णय में दर्ज है कि लोक निर्माण विभाग के 29 जुलाई 2021 के शासन निर्णय से इस समिति की सीमा ₹ 10 लाख हुई.',
+    ),
+  },
+];

@@ -16,9 +16,14 @@ Started 2026-12-05 by researcher 2. Found an untracked colleague draft `shared/l
 - fc16_rlb_operational_guidelines_2026: panchayat.gov.in/?p=18335 + PIB PRID=2280334 (PDF scanned)
 (in shared/library/grs/planRural.ts)
 
+- purchase_manual_2016, quotation_limit_10_lakh_2021, gad_etender_procedure_2021, pwd_etender_10_lakh_2021: PDFs on mbmc.gov.in file-2988/2989/2987/3628 (in grs/execution.ts)
+  (GAD 11-05-2021 refs 1-3 = GRs of 06-08-2010, 19-01-2013, 26-11-2014, all superseded)
+
 ## Dead ends
 - plan site DAP GR PDFs (procedure, AA procedure, guiding principles) are scans: no text.
 - gr.maharashtra.gov.in search is postback + captcha: unusable. Use WebSearch -> cdnbbsr PDFs.
+- Thakkar Bappa / SC-NB vasti / tanda: searches found no official GR text (tribal site pages empty). Left for later.
+- Labour societies / unemployed engineers allotment GR (PWD 24-04-2015, 29-07-2021): only cited in 2024 Skills GR (mahaswayam 120.pdf); base not opened.
 - Jansuvidha: only district summary pages found (25-01-2018 GR cited), base GR not opened yet.
 
 ## Next
