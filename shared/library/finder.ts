@@ -102,11 +102,11 @@ function words(raw: string): string[] {
 }
 
 // Word endings that are peeled off a Devanagari word (already in cleaned spelling: ी is ि, ू is ु).
-const DEV_LOC_ENDS = ['जवळिल', 'जवळ', 'समोरिल', 'समोर', 'शेजारि', 'लगत', 'पर्यंत', 'पासुन', 'कडिल', 'कडुन', 'कडे'];
-const DEV_ENDS = [...DEV_LOC_ENDS, 'करिता', 'साठि', 'मध्ये', 'मधिल', 'मधुन', 'मधे', 'बाबत', 'विशयि', 'खालि', 'वरिल', 'वरुन', 'वर', 'तिल', 'तुन', 'तले', 'तला', 'तलि',
+const DEV_LOC_ENDS = ['जवळिल', 'जवळ', 'समोरिल', 'समोर', 'शेजारि', 'लगत', 'पर्यंत', 'पासुन', 'कडिल', 'कडुन', 'कडे', 'खालि', 'वरिल', 'वरुन', 'वर'];
+const DEV_ENDS = [...DEV_LOC_ENDS, 'करिता', 'साठि', 'मध्ये', 'मधिल', 'मधुन', 'मधे', 'बाबत', 'विशयि', 'तिल', 'तुन', 'तले', 'तला', 'तलि',
   'च्या', 'चा', 'चि', 'चे', 'ला', 'ना', 'ने', 'नि', 'शि', 'हुन', 'हि', 'त', 'च'].sort((a, b) => b.length - a.length);
-const ROM_LOC_ENDS = ['javal', 'samor', 'paryant', 'pasun', 'kadun', 'kade'];
-const ROM_ENDS = [...ROM_LOC_ENDS, 'sathi', 'karita', 'madhye', 'madhe', 'madhil', 'madhun', 'babat', 'varil', 'var', 'til', 'tun', 'chya', 'cha', 'chi', 'che', 'la', 'na', 'ne', 'ni', 'shi', 'hun', 'es', 't', 's']
+const ROM_LOC_ENDS = ['javal', 'samor', 'paryant', 'pasun', 'kadun', 'kade', 'varil', 'var'];
+const ROM_ENDS = [...ROM_LOC_ENDS, 'sathi', 'karita', 'madhye', 'madhe', 'madhil', 'madhun', 'babat', 'til', 'tun', 'chya', 'cha', 'chi', 'che', 'la', 'na', 'ne', 'ni', 'shi', 'hun', 'es', 't', 's']
   .sort((a, b) => b.length - a.length);
 const LOC_ENDS = new Set([...DEV_LOC_ENDS, ...ROM_LOC_ENDS]);
 
@@ -114,8 +114,10 @@ type QTok = {
   s: string; dev: boolean; num: boolean;
   /** The word itself and the word with endings peeled off. */
   bases: string[];
-  /** True when the word only says where ("शाळेजवळ", "near the school"), so it counts for less. */
+  /** True when the word only says where and the mark comes after it ("शाळेजवळ", "पुलावर", "school ke paas"): it counts for less. */
   loc: boolean;
+  /** The same when the mark comes before it ("near the school", "on the road"). */
+  locB?: boolean;
 };
 
 function makeTok(s: string): QTok {
@@ -174,8 +176,10 @@ kaun kaunsi kaunsa konsi konsa kis kaise kya kahan karya nirman marammat kripya 
 /** Small joining words: a "near" word may sit one of these away from its noun ("शाळेच्या जवळ", "school ke paas"). */
 const PARTICLE = new Set(words('च्या चा ची चे के की का chya cha chi che ke ki ka the of'));
 /** "Near", "in front of", "up to": the word before (or after) only tells where the work is. */
-const LOC_AFTER = new Set(words('जवळ जवळील जवळच्या समोर समोरील शेजारी लगत पर्यंत पासून कडे कडून पास सामने तक नजदीक निकट javal javalil samor shejari lagat paryant pasun kade kadun pas paas samne saamne tak najdik nazdik'));
-const LOC_BEFORE = new Set(words('near opposite behind beside towards upto till to from'));
+const LOC_AFTER = new Set(words('जवळ जवळील जवळच्या समोर समोरील शेजारी लगत पर्यंत पासून कडे कडून वर वरील पास सामने तक पर नजदीक निकट javal javalil samor shejari lagat paryant pasun kade kadun var varil pas paas samne saamne tak par najdik nazdik'));
+const LOC_BEFORE = new Set(words('near opposite behind beside towards upto till to from on at in along inside outside'));
+/** "The road to the farm" is still a farm road: for these words a place mark does not break the phrase. */
+const ROAD_TO = new Set(words('शेत शेता शेती खेत शिवार शिवारा shet sheta kheta khet shivar farm field'));
 
 function analyse(text: string): QTok[] {
   const out: QTok[] = [];
@@ -185,7 +189,7 @@ function analyse(text: string): QTok[] {
     if (LOC_AFTER.has(s)) { if (out.length && sinceLast === 0) out[out.length - 1].loc = true; locNext = false; sinceLast = 9; continue; }
     if (STOP.has(s)) { if (!PARTICLE.has(s)) { sinceLast++; locNext = false; } continue; }
     const t = makeTok(s);
-    if (locNext) t.loc = true;
+    if (locNext) t.locB = true;
     locNext = false; sinceLast = 0;
     out.push(t);
     if (out.length >= 40) break;
@@ -258,7 +262,7 @@ const NO_FUZZY = new Set(words('paper papers later place plant there where their
 // 3. A list of phrases that can be searched: one for work types, one for hints, one for citizen schemes, one for fund names
 // ---------------------------------------------------------------------------------------------------------------------
 
-type Match = { target: number; w: number; idx: number[] };
+type Match = { target: number; w: number; idx: number[]; loc?: boolean };
 type Entry = { target: number; toks: number[]; mult: number; fixed?: number; from?: number; w: number };
 
 class Lexicon {
@@ -361,17 +365,21 @@ class Lexicon {
             idx.push(found); cur = found;
           }
           if (!ok) continue;
-          const loc = q[idx[0]].loc || q[idx[idx.length - 1]].loc;
-          out.push({ target: e.target, w: e.w * qual * (gaps ? 0.9 : 1) * (loc ? LOC : 1), idx });
+          // A place word in the middle of a phrase ("शाळेजवळ शौचालय" is not a school toilet) breaks it.
+          const last = idx[idx.length - 1];
+          if (idx.some((k) => k !== last && q[k].loc && !q[k].bases.some((b) => ROAD_TO.has(b)))) continue;
+          const loc = q[last].loc || !!q[i].locB;
+          out.push({ target: e.target, w: e.w * qual * (gaps ? 0.9 : 1) * (loc ? LOC : 1), idx, loc });
         }
       }
       // two words typed apart that are one keyword: "पथ दिवे", "vyayam shala"
       const a = q[i], b = q[i + 1];
-      if (b && a.dev === b.dev && !a.num && !b.num) {
+      if (b && a.dev === b.dev && !a.num && !b.num && !a.loc) {
         const j = makeTok(a.s + b.s);
+        const loc = b.loc || !!a.locB;
         for (const base of j.bases) for (const tid of this.forms.get(base) ?? []) for (const ei of this.starts[tid]) {
           const e = this.ents[ei];
-          if (e.toks.length === 1) out.push({ target: e.target, w: e.w * (b.loc ? LOC : 1), idx: [i, i + 1] });
+          if (e.toks.length === 1) out.push({ target: e.target, w: e.w * (loc ? LOC : 1), idx: [i, i + 1], loc });
         }
       }
     }
@@ -399,7 +407,7 @@ function tally(matches: Match[], n: number): number[] {
   }
   const score = new Array<number>(n).fill(0);
   for (const m of chosen) {
-    const inside = chosen.some((o) => o.target !== m.target && o.idx.length > m.idx.length && m.idx.every((i) => o.idx.includes(i)));
+    const inside = chosen.some((o) => o.target !== m.target && !o.loc && o.idx.length > m.idx.length && m.idx.every((i) => o.idx.includes(i)));
     score[m.target] += inside ? m.w * 0.25 : m.w;
   }
   return score;
