@@ -29,3 +29,19 @@ Started fresh (no earlier commits). Plan: 4 docs in shared/library/rights/ impor
 - SC judgment 22 Apr 2019 on Councils Act s44(1)(e) illegal construction: https://api.sci.gov.in/supremecourt/2018/17505/17505_2018_Judgement_22-Apr-2019.pdf
 - Local Authority Members' Disqualification Act 1986 (official print, text as on 25 Nov 2021):
   https://cdnbbsr.s3waas.gov.in/s36a4cbdaedcbda0fa8ddc7ea32073c475/uploads/2025/02/202502101208985890.pdf
+- MMC Act text read on Indian Kanoon (not official; use only with official TOC / second source): whole-Act page https://future.indiankanoon.org/doc/143854023/
+  s10 https://future.indiankanoon.org/doc/152811804/ (10(1)(f) contract interest, (h) dues within 3 months of special notice, (i) >2 children,
+  (1-1A) misconduct as Mayor, (1A) LAMD Act 1986, (1D) illegal construction by self/spouse/dependant, (1E) SEC 3 yrs for no expense account);
+  s11 absence 3 successive months w/o leave / 6 months any cause; s12 Judge (Small Causes Pune / Civil Judge Sr Div) decides; s13 removal by State Govt
+  for misconduct, 5 yrs disq; s19 Mayor term 2.5 yrs (also CAG Report 3 of 2022, ch IV), removal for failing to convene 2 consecutive meetings 19(6);
+  s19A honoraria with Govt sanction, Mayor sumptuary allowance by Govt order; s20 standing committee 16 members, half retire yearly; s21 chairman;
+  s22 absence 2 months; s29A ward committees (councillors + officer + up to 3 NGO members; works up to Rs 5 lakh: single source only);
+  s30 special committees, women & child welfare committee; s31A proportional representation; s44 questions subject to rules;
+  s67 Corporation = municipal govt, Commissioner = executive power + emergency action (https://future.indiankanoon.org/doc/57872074/);
+  s96 budget by Standing Committee, printed copy to every councillor (https://future.indiankanoon.org/doc/115164992/);
+  s100 final adoption by Corporation (https://future.indiankanoon.org/doc/181982255/).
+- Official TOC (2018 Govt print) also confirms: 63 obligatory duties, 66 discretionary, 67, 71 Corporation may require Commissioner to produce documents,
+  72 expenditure sanction, 72A citizens' charter, 73 Commissioner executes contracts, 95 Commissioner's estimates, 96, 99 tax rates, 100, 101,
+  448 Govt may enforce duties, 450A directions, 451 suspend/rescind resolutions, 452 dissolve, 452A.
+- CAG Report No. 3 of 2022 (74th CAA in Maharashtra), tabled 25 Aug 2022: https://cag.gov.in/en/audit-report/details/117101
+  ch IV: Mayor no executive powers, Commissioner (State appointed) chief executive, Mayor 2.5 yrs, rotation reservation, presides meetings.
