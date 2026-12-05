@@ -1,6 +1,6 @@
 // Upload helpers shared by the files list and the photo places (owned by the files feature).
 import { ApiError, fileUrl, uploadFile, type Row } from './api';
-import { MAX_UPLOAD, fmtSize, mimeOf, prepareUpload } from './compress';
+import { MAX_UPLOAD, fmtSize, getUploadQuality, mimeOf, prepareUpload } from './compress';
 import { T, type Lang } from '../../shared/library/types';
 import type { ViewItem } from '../components/Viewer';
 
@@ -51,7 +51,11 @@ export function uploadError(e: unknown, L: Lang, name?: string): string {
   if ((e as Error)?.name === 'TooBig') return (e as Error).message;
   return FX.offline[L];
 }
-const tooBig = (name: string, L: Lang, shrunk = true) => (shrunk ? T(
+const tooBig = (name: string, L: Lang, shrunk = true) => (getUploadQuality() === 'original' ? T(
+  `${name} is larger than 15 MB. Upload size is set to "Original" on this phone: choose "Good" in Settings, or choose a smaller file.`,
+  `${name} 15 MB पेक्षा मोठी आहे. या फोनवर अपलोड आकार "मूळ" ठेवला आहे: सेटिंग्जमध्ये "चांगले" निवडा, किंवा लहान फाईल निवडा.`,
+  `${name} 15 MB से बड़ी है. इस फोन पर अपलोड का आकार "मूल" रखा है: सेटिंग्स में "अच्छा" चुनें, या छोटी फ़ाइल चुनें.`,
+) : shrunk ? T(
   `${name} is larger than 15 MB even after making it smaller. Please choose a smaller file.`,
   `${name} लहान केल्यानंतरही 15 MB पेक्षा मोठी आहे. कृपया लहान फाईल निवडा.`,
   `${name} छोटा करने के बाद भी 15 MB से बड़ी है. कृपया छोटी फ़ाइल चुनें.`,
