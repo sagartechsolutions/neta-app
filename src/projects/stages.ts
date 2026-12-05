@@ -92,9 +92,9 @@ export function projectShareText(lang: Lang, p: { title: string; location?: stri
   const st = stageLabel(p.stage, lang);
   const where = p.location ? (lang === 'en' ? ` at ${p.location}` : ` (${p.location})`) : '';
   const amt = p.amount ? (lang === 'en' ? ` Sanctioned: ₹${p.amount}.` : lang === 'mr' ? ` मंजूर रक्कम: ₹${p.amount}.` : ` स्वीकृत राशि: ₹${p.amount}.`) : '';
-  if (lang === 'mr') return `नमस्कार,\n"${p.title}"${where} या कामाची सद्यस्थिती: ${st}.${amt}\nपुढील पाठपुरावा सुरू आहे.\n– ${p.leader} यांचे कार्यालय`;
-  if (lang === 'hi') return `नमस्कार,\n"${p.title}"${where} कार्य की वर्तमान स्थिति: ${st}.${amt}\nआगे का अनुवर्तन जारी है।\n– ${p.leader} का कार्यालय`;
-  return `Namaskar,\nUpdate on "${p.title}"${where}: ${st}.${amt}\nWe are following it up.\n– Office of ${p.leader}`;
+  if (lang === 'mr') return `नमस्कार,\n"${p.title}"${where} या कामाची सद्यस्थिती: ${st}.${amt}\nपुढील पाठपुरावा सुरू आहे.\n- ${p.leader} यांचे कार्यालय`;
+  if (lang === 'hi') return `नमस्कार,\n"${p.title}"${where} कार्य की वर्तमान स्थिति: ${st}.${amt}\nआगे का अनुवर्तन जारी है।\n- ${p.leader} का कार्यालय`;
+  return `Namaskar,\nUpdate on "${p.title}"${where}: ${st}.${amt}\nWe are following it up.\n- Office of ${p.leader}`;
 }
 
 export const UPDATE_KINDS = ['update', 'call', 'meeting', 'site_visit', 'letter_sent', 'reply_received', 'stage'];

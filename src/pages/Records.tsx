@@ -17,7 +17,14 @@ import { formatDate, phone10, rupeesInWords, waLink, type Lang } from '../lib/fo
 import { GREETINGS, fillGreeting } from '../lib/greetings';
 import { lhFor } from '../lib/profile';
 import { ReportHeader } from '../letters/Sheet';
+import { openViewer } from '../components/Viewer';
 import { CATEGORIES as ISSUE_CATS } from './Issues';
+import { T } from '../../shared/library/types';
+import { BOOK_W, DOC_W, ISSUE_STATUS_W, DONE_W, EVENT_W, GENDER_W, MODE_W, MONEY_DIR_W, PRIORITY_W, VISIT_CAT_W, VISIT_STATUS_W, word, wordsOf } from '../lib/words';
+import { chipCol } from '../lib/chips';
+
+const uiL = (lang: string): Lang => (lang === 'mr' || lang === 'hi' ? lang : 'en');
+const useTr = () => { const { lang } = useSession(); const L = uiL(lang); return { L, tr: (en: string, mr: string, hi: string) => T(en, mr, hi)[L] }; };
 
 const PHONE = (r: Row) => (r.phone ? <span className="inline-flex items-center gap-1"><a className="text-brand-700 hover:underline" href={`tel:${r.phone}`} onClick={(e) => e.stopPropagation()}>{String(r.phone)}</a><WaQuick phone={r.phone} /></span> : null);
 const VISIT_CATS = ['complaint', 'work_request', 'recommendation_letter', 'medical_help', 'invitation', 'meeting', 'greeting', 'party_work', 'other'];
@@ -27,37 +34,38 @@ export function DarbarPage() {
   const [sp, setSp] = useSearchParams();
   const view = sp.get('view') === 'register' ? 'register' : 'queue';
   const { t } = useSession();
+  const { L, tr } = useTr();
   const fields: Field[] = [
-    { key: 'visit_date', label: 'Date', type: 'date', default: today },
-    { key: 'name', label: 'Visitor name', required: true },
-    { key: 'phone', label: 'Mobile', type: 'tel' },
-    { key: 'village_ward', label: 'Village / ward' },
-    { key: 'category', label: 'Came for', type: 'select', options: VISIT_CATS },
-    { key: 'visit_status', label: 'Status', type: 'select', options: ['waiting', 'meeting', 'done', 'left'], default: () => 'waiting' },
-    { key: 'purpose', label: 'Purpose of visit', type: 'textarea' },
-    { key: 'outcome', label: 'Outcome / what was promised', type: 'textarea' },
+    { key: 'visit_date', label: tr('Date', 'दिनांक', 'दिनांक'), type: 'date', default: today },
+    { key: 'name', label: tr('Visitor name', 'भेटायला आलेल्याचे नाव', 'आगंतुक का नाम'), required: true },
+    { key: 'phone', label: tr('Mobile', 'मोबाईल', 'मोबाइल'), type: 'tel' },
+    { key: 'village_ward', label: tr('Village / ward', 'गाव / प्रभाग', 'गाँव / वार्ड') },
+    { key: 'category', label: tr('Came for', 'कशासाठी आले', 'किस लिए आए'), type: 'select', options: VISIT_CATS, optionLabels: wordsOf(VISIT_CAT_W, L) },
+    { key: 'visit_status', label: tr('Status', 'स्थिती', 'स्थिति'), type: 'select', options: ['waiting', 'meeting', 'done', 'left'], optionLabels: wordsOf(VISIT_STATUS_W, L), default: () => 'waiting' },
+    { key: 'purpose', label: tr('Purpose of visit', 'भेटीचा उद्देश', 'आने का उद्देश्य'), type: 'textarea' },
+    { key: 'outcome', label: tr('Outcome / what was promised', 'निष्कर्ष / काय आश्वासन दिले', 'नतीजा / क्या आश्वासन दिया'), type: 'textarea' },
   ];
   return (
     <div>
       <Tabs value={view} onChange={(k) => { if (k === 'register') sp.set('view', k); else sp.delete('view'); setSp(sp, { replace: true }); }}
-        items={[{ k: 'queue', l: <><UsersRound size={15} /> Today's queue</> }, { k: 'register', l: <><List size={15} /> Visitor register</> }]} />
+        items={[{ k: 'queue', l: <><UsersRound size={15} /> {tr("Today's queue", 'आजची रांग', 'आज की कतार')}</> }, { k: 'register', l: <><List size={15} /> {tr('Visitor register', 'भेट नोंदवही', 'आगंतुक रजिस्टर')}</> }]} />
       {view === 'queue' ? <DarbarQueue /> : (
         <RecordPage
-          resource="visitors" title={t('Janata Darbar')} singular="Visitor" icon={<UsersRound size={22} />}
-          subtitle="Everyone who came to meet you, by date. Search by name, mobile or village."
+          resource="visitors" title={t('Janata Darbar')} singular={tr('Visitor', 'भेट', 'आगंतुक')} icon={<UsersRound size={22} />}
+          subtitle={tr('Everyone who came to meet you, by date. Search by name, mobile or village.', 'तुम्हाला भेटायला आलेले सर्व, तारखेनुसार. नाव, मोबाईल किंवा गावाने शोधा.', 'आपसे मिलने आए सभी लोग, तारीख के अनुसार. नाम, मोबाइल या गाँव से खोजें.')}
           fields={fields} dateFilter="visit_date"
-          whatsapp={(r, sign) => r.phone ? { phone: String(r.phone), title: 'Message the visitor', messages: greetMsgs(String(r.name ?? ''), sign, {
+          whatsapp={(r, sign) => r.phone ? { phone: String(r.phone), title: tr('Message the visitor', 'भेट दिलेल्यांना संदेश', 'आगंतुक को संदेश'), messages: greetMsgs(String(r.name ?? ''), sign, {
             mr: `आपण ${r.visit_date ? formatDate(String(r.visit_date), 'mr', 'long') : ''} रोजी कार्यालयात भेट दिली, त्याबद्दल धन्यवाद.${r.purpose ? `\nविषय: ${r.purpose}` : ''}\nआपल्या कामाचा पाठपुरावा सुरू आहे. काही माहिती लागल्यास कळवू.`,
             hi: `आप ${r.visit_date ? formatDate(String(r.visit_date), 'hi', 'long') : ''} को कार्यालय आए, इसके लिए धन्यवाद.${r.purpose ? `\nविषय: ${r.purpose}` : ''}\nआपके काम पर कार्यवाही चल रही है. कोई जानकारी चाहिए तो हम संपर्क करेंगे.`,
             en: `Thank you for visiting the office on ${r.visit_date ? formatDate(String(r.visit_date), 'en', 'long') : ''}.${r.purpose ? `\nSubject: ${r.purpose}` : ''}\nWe are following up on your work and will contact you if anything is needed.`,
           }) } : null}
-          filters={[{ key: 'visit_status', label: 'Status', options: ['waiting', 'meeting', 'done', 'left'] }]}
+          filters={[{ key: 'visit_status', label: tr('Status', 'स्थिती', 'स्थिति'), options: ['waiting', 'meeting', 'done', 'left'], labels: wordsOf(VISIT_STATUS_W, L) }]}
           columns={[
-            { key: 'visit_date', label: 'Date', text: (r) => fmtDate(r.visit_date) },
-            { key: 'name', label: 'Visitor', render: (r) => <div><div className="font-medium">{r.token_no ? <span className="mr-1 text-xs text-slate-400">#{String(r.token_no)}</span> : null}{String(r.name)}</div><div className="text-xs text-slate-500">{String(r.village_ward ?? '')}</div></div>, text: (r) => String(r.name) },
-            { key: 'phone', label: 'Mobile', render: PHONE, text: (r) => String(r.phone ?? '') },
-            { key: 'purpose', label: 'Purpose', className: 'max-w-sm' },
-            { key: 'visit_status', label: 'Status', chip: true },
+            { key: 'visit_date', label: tr('Date', 'दिनांक', 'दिनांक'), text: (r) => fmtDate(r.visit_date) },
+            { key: 'name', label: tr('Visitor', 'भेट', 'आगंतुक'), render: (r) => <div><div className="font-medium">{r.token_no ? <span className="mr-1 text-xs text-slate-400">#{String(r.token_no)}</span> : null}{String(r.name)}</div><div className="text-xs text-slate-500">{String(r.village_ward ?? '')}</div></div>, text: (r) => String(r.name) },
+            { key: 'phone', label: tr('Mobile', 'मोबाईल', 'मोबाइल'), render: PHONE, text: (r) => String(r.phone ?? '') },
+            { key: 'purpose', label: tr('Purpose', 'उद्देश', 'उद्देश्य'), className: 'max-w-sm' },
+            chipCol('visit_status', tr('Status', 'स्थिती', 'स्थिति'), VISIT_STATUS_W, L),
           ]}
         />
       )}
@@ -67,6 +75,7 @@ export function DarbarPage() {
 
 function DarbarQueue() {
   const { base } = useOffice();
+  const { L, tr } = useTr();
   const nav = useNavigate();
   const [sp, setSp] = useSearchParams();
   const [date, setDate] = useState(today());
@@ -95,7 +104,7 @@ function DarbarQueue() {
     setBusy(true);
     try {
       const r = await api.post<{ id: string; token_no: number }>(`${base}/r/visitors`, { ...f, visit_date: date });
-      toast(`Token ${r.token_no} given to ${f.name}`);
+      toast(T(`Token ${r.token_no} given to ${f.name}`, `${f.name} यांना टोकन ${r.token_no} दिले`, `${f.name} को टोकन ${r.token_no} दिया`)[L]);
       setF({ name: '', phone: '', village_ward: '', purpose: '', category: 'complaint' });
       document.getElementById('darbar-name')?.focus();
       load();
@@ -103,14 +112,14 @@ function DarbarQueue() {
   }
   async function setStatus(r: Row, s: string) {
     let outcome: string | null = null;
-    if (s === 'done') { outcome = prompt('What was decided or promised? (optional)', String(r.outcome ?? '')); if (outcome === null) return; }
+    if (s === 'done') { outcome = prompt(tr('What was decided or promised? (optional)', 'काय ठरले किंवा काय आश्वासन दिले? (ऐच्छिक)', 'क्या तय हुआ या क्या आश्वासन दिया? (वैकल्पिक)'), String(r.outcome ?? '')); if (outcome === null) return; }
     await api.post(`${base}/darbar/${r.id}/status`, { status: s });
     if (outcome) await api.patch(`${base}/r/visitors/${r.id}`, { outcome });
     load();
   }
   async function toIssue(r: Row) {
     const res = await api.post<{ id: string }>(`${base}/r/issues`, {
-      title: String(r.purpose || 'Request from ' + r.name).slice(0, 140), description: r.purpose, source: 'janata_darbar',
+      title: String(r.purpose || T(`Request from ${r.name}`, `${r.name} यांची मागणी`, `${r.name} की माँग`)[L]).slice(0, 140), description: r.purpose, source: 'janata_darbar',
       citizen_name: r.name, citizen_phone: r.phone, area: r.village_ward, category: ISSUE_CATS.includes(String(r.category)) ? r.category : 'other',
     });
     await api.patch(`${base}/r/visitors/${r.id}`, { issue_id: res.id });
@@ -118,7 +127,7 @@ function DarbarQueue() {
   }
   async function saveCitizen(r: Row) {
     await api.post(`${base}/r/citizens`, { name: r.name, phone: r.phone, village_ward: r.village_ward });
-    toast('Added to citizens');
+    toast(tr('Added to citizens', 'नागरिकांमध्ये जोडले', 'नागरिकों में जोड़ा'));
   }
 
   const by = (s: string) => (rows ?? []).filter((r) => (r.visit_status || 'waiting') === s);
@@ -128,22 +137,22 @@ function DarbarQueue() {
   const Card = ({ r }: { r: Row }) => (
     <div className="rounded-xl border border-slate-200 bg-white p-3 shadow-xs">
       <div className="flex items-start gap-3">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-base font-bold text-brand-700">{String(r.token_no ?? '–')}</div>
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-base font-bold text-brand-700">{String(r.token_no ?? '-')}</div>
         <div className="min-w-0 flex-1">
           <div className="truncate font-medium text-slate-900">{String(r.name)}</div>
-          <div className="truncate text-xs text-slate-500">{[r.village_ward, r.phone, r.category ? label(r.category) : null].filter(Boolean).join(' · ')}</div>
+          <div className="truncate text-xs text-slate-500">{[r.village_ward, r.phone, r.category ? word(VISIT_CAT_W, r.category, L) : null].filter(Boolean).join(' · ')}</div>
           {r.purpose ? <p className="mt-1 line-clamp-2 text-sm text-slate-700">{String(r.purpose)}</p> : null}
           {r.outcome ? <p className="mt-1 text-xs text-emerald-700">✓ {String(r.outcome)}</p> : null}
         </div>
       </div>
       <div className="mt-2 flex flex-wrap gap-1.5">
-        {(r.visit_status || 'waiting') === 'waiting' && <button className="btn-primary btn-sm" onClick={() => setStatus(r, 'meeting')}><DoorOpen size={14} /> Call in</button>}
-        {r.visit_status === 'meeting' && <button className="btn-primary btn-sm" onClick={() => setStatus(r, 'done')}><Check size={14} /> Done</button>}
-        {['waiting', 'meeting', undefined, null, ''].includes(r.visit_status as string) && <button className="btn-ghost btn-sm" onClick={() => setStatus(r, 'left')}><X size={14} /> Left</button>}
+        {(r.visit_status || 'waiting') === 'waiting' && <button className="btn-primary btn-sm" onClick={() => setStatus(r, 'meeting')}><DoorOpen size={14} /> {tr('Call in', 'आत बोलवा', 'अंदर बुलाएँ')}</button>}
+        {r.visit_status === 'meeting' && <button className="btn-primary btn-sm" onClick={() => setStatus(r, 'done')}><Check size={14} /> {tr('Done', 'झाले', 'हो गया')}</button>}
+        {['waiting', 'meeting', undefined, null, ''].includes(r.visit_status as string) && <button className="btn-ghost btn-sm" onClick={() => setStatus(r, 'left')}><X size={14} /> {tr('Left', 'निघून गेले', 'चले गए')}</button>}
         {r.issue_id
-          ? <button className="btn-ghost btn-sm" onClick={() => nav(`${base}/issues/${r.issue_id}`)}><Flag size={14} /> View issue</button>
-          : <button className="btn-outline btn-sm" onClick={() => toIssue(r)}><Flag size={14} /> Make issue</button>}
-        {r.phone ? <button className="btn-ghost btn-sm" onClick={() => saveCitizen(r)} title="Save to citizens"><UserPlus size={14} /></button> : null}
+          ? <button className="btn-ghost btn-sm" onClick={() => nav(`${base}/issues/${r.issue_id}`)}><Flag size={14} /> {tr('View issue', 'तक्रार पाहा', 'शिकायत देखें')}</button>
+          : <button className="btn-outline btn-sm" onClick={() => toIssue(r)}><Flag size={14} /> {tr('Make issue', 'तक्रार नोंदवा', 'शिकायत दर्ज करें')}</button>}
+        {r.phone ? <button className="btn-ghost btn-sm" onClick={() => saveCitizen(r)} title={tr('Save to citizens', 'नागरिकांमध्ये जतन करा', 'नागरिकों में सहेजें')} aria-label={tr('Save to citizens', 'नागरिकांमध्ये जतन करा', 'नागरिकों में सहेजें')}><UserPlus size={14} /></button> : null}
       </div>
     </div>
   );
@@ -152,41 +161,42 @@ function DarbarQueue() {
     <div>
       <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">Janata Darbar</h1>
-          <p className="text-sm text-slate-500">Give a token, call people in order, and turn requests into tracked issues.</p>
+          <h1 className="text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">{tr('Janata Darbar', 'जनता दरबार', 'जनता दरबार')}</h1>
+          <p className="text-sm text-slate-500">{tr('Give a token, call people in order, and turn requests into tracked issues.', 'टोकन द्या, क्रमाने लोकांना बोलवा, आणि मागण्यांची तक्रार म्हणून नोंद करून पाठपुरावा करा.', 'टोकन दें, क्रम से लोगों को बुलाएँ, और माँगों को शिकायत बनाकर आगे बढ़ाएँ.')}</p>
         </div>
         <div className="flex items-center gap-1">
-          <button className="btn-ghost px-2" onClick={() => setDate(new Date(Date.parse(date) - 864e5).toISOString().slice(0, 10))}><ChevronLeft size={18} /></button>
+          <button className="btn-ghost px-2" onClick={() => setDate(new Date(Date.parse(date) - 864e5).toISOString().slice(0, 10))} aria-label={tr('Previous day', 'मागील दिवस', 'पिछला दिन')}><ChevronLeft size={18} /></button>
           <input type="date" className="input w-auto" value={date} onChange={(e) => e.target.value && setDate(e.target.value)} />
-          <button className="btn-ghost px-2" onClick={() => setDate(new Date(Date.parse(date) + 864e5).toISOString().slice(0, 10))}><ChevronRight size={18} /></button>
-          {!isToday && <button className="btn-ghost btn-sm" onClick={() => setDate(today())}>Today</button>}
+          <button className="btn-ghost px-2" onClick={() => setDate(new Date(Date.parse(date) + 864e5).toISOString().slice(0, 10))} aria-label={tr('Next day', 'पुढील दिवस', 'अगला दिन')}><ChevronRight size={18} /></button>
+          {!isToday && <button className="btn-ghost btn-sm" onClick={() => setDate(today())}>{tr('Today', 'आज', 'आज')}</button>}
         </div>
       </div>
       <form onSubmit={add} className="card mb-4 grid gap-2 p-3 sm:grid-cols-2 lg:grid-cols-[1.2fr_1fr_1fr_1fr_2fr_auto]">
-        <input id="darbar-name" className="input" placeholder="Visitor name *" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} required />
-        <input className="input" placeholder="Mobile" inputMode="tel" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} />
-        <input className="input" placeholder="Village / ward" value={f.village_ward} onChange={(e) => setF({ ...f, village_ward: e.target.value })} />
-        <select className="input" value={f.category} onChange={(e) => setF({ ...f, category: e.target.value })}>{VISIT_CATS.map((c) => <option key={c} value={c}>{label(c)}</option>)}</select>
-        <input className="input" placeholder="Purpose of visit" value={f.purpose} onChange={(e) => setF({ ...f, purpose: e.target.value })} />
-        <button className="btn-primary" disabled={busy}>{busy ? <Loader2 size={16} className="animate-spin" /> : <UserPlus size={16} />} Give token</button>
+        <input id="darbar-name" className="input" placeholder={`${tr('Visitor name', 'भेटायला आलेल्याचे नाव', 'आगंतुक का नाम')} *`} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} required />
+        <input className="input" placeholder={tr('Mobile', 'मोबाईल', 'मोबाइल')} inputMode="tel" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} />
+        <input className="input" placeholder={tr('Village / ward', 'गाव / प्रभाग', 'गाँव / वार्ड')} value={f.village_ward} onChange={(e) => setF({ ...f, village_ward: e.target.value })} />
+        <select className="input" value={f.category} onChange={(e) => setF({ ...f, category: e.target.value })}>{VISIT_CATS.map((c) => <option key={c} value={c}>{word(VISIT_CAT_W, c, L)}</option>)}</select>
+        <input className="input" placeholder={tr('Purpose of visit', 'भेटीचा उद्देश', 'आने का उद्देश्य')} value={f.purpose} onChange={(e) => setF({ ...f, purpose: e.target.value })} />
+        <button className="btn-primary" disabled={busy}>{busy ? <Loader2 size={16} className="animate-spin" /> : <UserPlus size={16} />} {tr('Give token', 'टोकन द्या', 'टोकन दें')}</button>
         {hist && (hist.visits.length > 0 || hist.issues.length > 0) && (
           <div className="rounded-lg bg-amber-50 px-3 py-1.5 text-xs text-amber-900 sm:col-span-2 lg:col-span-6">
-            Known visitor: {hist.visits.length} earlier visit{hist.visits.length === 1 ? '' : 's'}{hist.issues.length ? `, ${hist.issues.length} issue${hist.issues.length === 1 ? '' : 's'} (${hist.issues.filter((i) => !['resolved', 'closed', 'rejected'].includes(String(i.status))).length} open)` : ''}.
-            {hist.issues[0] ? <> Latest: <button type="button" className="font-medium underline" onClick={() => nav(`${base}/issues/${hist.issues[0].id}`)}>{String(hist.issues[0].ref_no)} {String(hist.issues[0].title)}</button></> : null}
+            {(() => { const openN = hist.issues.filter((i) => !['resolved', 'closed', 'rejected'].includes(String(i.status))).length; const v = hist.visits.length, n = hist.issues.length;
+              return T(`Known visitor: ${v} earlier visit${v === 1 ? '' : 's'}${n ? `, ${n} issue${n === 1 ? '' : 's'} (${openN} open)` : ''}.`, `ओळखीचे: आधी ${v} भेटी${n ? `, ${n} तक्रारी (${openN} प्रलंबित)` : ''}.`, `पहचाने हुए: पहले ${v} बार आए${n ? `, ${n} शिकायतें (${openN} खुली)` : ''}.`)[L]; })()}
+            {hist.issues[0] ? <> {tr('Latest:', 'शेवटची:', 'पिछली:')} <button type="button" className="font-medium underline" onClick={() => nav(`${base}/issues/${hist.issues[0].id}`)}>{String(hist.issues[0].ref_no)} {String(hist.issues[0].title)}</button></> : null}
           </div>
         )}
       </form>
       {!rows ? <Spinner /> : (
         <div className="grid gap-4 lg:grid-cols-3">
           {[
-            { k: 'Waiting', items: waiting, tone: 'bg-amber-400' },
-            { k: 'With leader', items: meeting, tone: 'bg-sky-500' },
-            { k: 'Done', items: done, tone: 'bg-emerald-500' },
+            { k: tr('Waiting', 'प्रतीक्षेत', 'प्रतीक्षा में'), items: waiting, tone: 'bg-amber-400' },
+            { k: tr('With leader', 'भेटीत', 'मुलाक़ात में'), items: meeting, tone: 'bg-sky-500' },
+            { k: tr('Done', 'झाले', 'हो गया'), items: done, tone: 'bg-emerald-500' },
           ].map((col) => (
             <div key={col.k} className="rounded-2xl bg-slate-200/50 p-3">
               <div className="mb-2 flex items-center gap-2 px-1 text-sm font-semibold text-slate-700"><span className={`h-2.5 w-2.5 rounded-full ${col.tone}`} />{col.k}<span className="text-slate-400">{col.items.length}</span></div>
               <div className="space-y-2">
-                {col.items.length === 0 ? <div className="rounded-xl border border-dashed border-slate-300 py-6 text-center text-xs text-slate-400">No one</div> : col.items.map((r) => <Card key={r.id} r={r} />)}
+                {col.items.length === 0 ? <div className="rounded-xl border border-dashed border-slate-300 py-6 text-center text-xs text-slate-400">{tr('No one', 'कोणी नाही', 'कोई नहीं')}</div> : col.items.map((r) => <Card key={r.id} r={r} />)}
               </div>
             </div>
           ))}
@@ -201,37 +211,38 @@ export function CitizensPage() {
   const { t, lang } = useSession();
   const { profile, office } = useBrand();
   const L: Lang = lang === 'mr' || lang === 'hi' ? lang : 'mr';
+  const { L: UL, tr } = useTr();
   const leader = lhFor(profile, office, L).name || office.leader_name;
   const nav = useNavigate();
   const { base } = useOffice();
   return (
     <RecordPage
-      resource="citizens" title={t('Citizens')} singular="Citizen" icon={<Contact size={22} />}
-      subtitle="Your own contact book of people in your area. Keep only what people have agreed to share."
+      resource="citizens" title={t('Citizens')} singular={tr('Citizen', 'नागरिक', 'नागरिक')} icon={<Contact size={22} />}
+      subtitle={tr('Your own contact book of people in your area. Keep only what people have agreed to share.', 'तुमच्या भागातील लोकांची तुमची स्वतःची संपर्क वही. लोकांनी देण्यास संमती दिलेलीच माहिती ठेवा.', 'आपके क्षेत्र के लोगों की आपकी अपनी संपर्क पुस्तिका. वही जानकारी रखें जो लोगों ने देने की सहमति दी है.')}
       importable
       fields={[
-        { key: 'name', label: 'Name', required: true },
-        { key: 'phone', label: 'Mobile', type: 'tel' },
-        { key: 'village_ward', label: 'Village / ward' },
-        { key: 'gender', label: 'Gender', type: 'select', options: ['female', 'male', 'other'] },
-        { key: 'dob', label: 'Date of birth', type: 'date', hint: 'Used for birthday reminders on the dashboard' },
-        { key: 'anniversary', label: 'Wedding anniversary', type: 'date' },
-        { key: 'occupation', label: 'Occupation', suggest: ['Farmer', 'Business', 'Service', 'Student', 'Homemaker', 'Labour', 'Retired', 'Professional'] },
-        { key: 'email', label: 'Email', type: 'email' },
-        { key: 'tags', label: 'Tags', placeholder: 'e.g. senior citizen, SHG, youth, influencer' },
-        { key: 'address', label: 'Address', full: true },
-        { key: 'notes', label: 'Notes', type: 'textarea' },
+        { key: 'name', label: tr('Name', 'नाव', 'नाम'), required: true },
+        { key: 'phone', label: tr('Mobile', 'मोबाईल', 'मोबाइल'), type: 'tel' },
+        { key: 'village_ward', label: tr('Village / ward', 'गाव / प्रभाग', 'गाँव / वार्ड') },
+        { key: 'gender', label: tr('Gender', 'लिंग', 'लिंग'), type: 'select', options: ['female', 'male', 'other'], optionLabels: wordsOf(GENDER_W, UL) },
+        { key: 'dob', label: tr('Date of birth', 'जन्मतारीख', 'जन्म तिथि'), type: 'date', hint: tr('Used for birthday reminders on the dashboard', 'डॅशबोर्डवर वाढदिवसाची आठवण देण्यासाठी', 'डैशबोर्ड पर जन्मदिन की याद के लिए') },
+        { key: 'anniversary', label: tr('Wedding anniversary', 'लग्नाचा वाढदिवस', 'शादी की सालगिरह'), type: 'date' },
+        { key: 'occupation', label: tr('Occupation', 'व्यवसाय', 'व्यवसाय'), suggest: UL === 'mr' ? ['शेतकरी', 'व्यवसाय', 'नोकरी', 'विद्यार्थी', 'गृहिणी', 'मजूर', 'निवृत्त', 'व्यावसायिक'] : UL === 'hi' ? ['किसान', 'व्यापार', 'नौकरी', 'विद्यार्थी', 'गृहिणी', 'मज़दूर', 'सेवानिवृत्त', 'पेशेवर'] : ['Farmer', 'Business', 'Service', 'Student', 'Homemaker', 'Labour', 'Retired', 'Professional'] },
+        { key: 'email', label: tr('Email', 'ईमेल', 'ईमेल'), type: 'email' },
+        { key: 'tags', label: tr('Tags', 'ओळख खुणा', 'टैग'), placeholder: tr('e.g. senior citizen, SHG, youth, influencer', 'उदा. ज्येष्ठ नागरिक, बचत गट, युवा, प्रभावी व्यक्ती', 'जैसे वरिष्ठ नागरिक, स्वयं सहायता समूह, युवा, प्रभावशाली') },
+        { key: 'address', label: tr('Address', 'पत्ता', 'पता'), full: true },
+        { key: 'notes', label: tr('Notes', 'नोंदी', 'नोट्स'), type: 'textarea' },
       ]}
-      filters={[{ key: 'gender', label: 'Gender', options: ['female', 'male', 'other'] }]}
+      filters={[{ key: 'gender', label: tr('Gender', 'लिंग', 'लिंग'), options: ['female', 'male', 'other'], labels: wordsOf(GENDER_W, UL) }]}
       columns={[
-        { key: 'name', label: 'Name', render: (r) => <div><div className="font-medium">{String(r.name)}</div><div className="text-xs text-slate-500">{[r.occupation, r.tags].filter(Boolean).join(' · ')}</div></div>, text: (r) => String(r.name) },
-        { key: 'phone', label: 'Mobile', render: PHONE, text: (r) => String(r.phone ?? '') },
-        { key: 'village_ward', label: 'Village / ward' },
-        { key: 'dob', label: 'Birthday', text: (r) => (r.dob ? formatDate(String(r.dob), 'en', 'long').replace(/ \d{4}$/, '') : '') },
+        { key: 'name', label: tr('Name', 'नाव', 'नाम'), render: (r) => <div><div className="font-medium">{String(r.name)}</div><div className="text-xs text-slate-500">{[r.occupation, r.tags].filter(Boolean).join(' · ')}</div></div>, text: (r) => String(r.name) },
+        { key: 'phone', label: tr('Mobile', 'मोबाईल', 'मोबाइल'), render: PHONE, text: (r) => String(r.phone ?? '') },
+        { key: 'village_ward', label: tr('Village / ward', 'गाव / प्रभाग', 'गाँव / वार्ड') },
+        { key: 'dob', label: tr('Birthday', 'वाढदिवस', 'जन्मदिन'), text: (r) => (r.dob ? formatDate(String(r.dob), UL, 'long').replace(/ \d{4}$/, '') : '') },
       ]}
       detailActions={(r) => (<>
-        {r.phone && r.dob ? <a className="btn-outline btn-sm" target="_blank" rel="noreferrer" href={waLink(r.phone, fillGreeting(GREETINGS[0].text[L], String(r.name), leader))}><Cake size={14} /> Birthday wish</a> : null}
-        <button className="btn-outline btn-sm" onClick={() => nav(`${base}/issues?new=1`)}><Flag size={14} /> New issue</button>
+        {r.phone && r.dob ? <a className="btn-outline btn-sm" target="_blank" rel="noreferrer" href={waLink(r.phone, fillGreeting(GREETINGS[0].text[L], String(r.name), leader))}><Cake size={14} /> {tr('Birthday wish', 'वाढदिवसाच्या शुभेच्छा', 'जन्मदिन की बधाई')}</a> : null}
+        <button className="btn-outline btn-sm" onClick={() => nav(`${base}/issues?new=1`)}><Flag size={14} /> {tr('New issue', 'नवी तक्रार', 'नई शिकायत')}</button>
       </>)}
       detail={(r) => <CitizenHistory phone={r.phone as string} />}
     />
@@ -240,16 +251,17 @@ export function CitizensPage() {
 
 function CitizenHistory({ phone }: { phone?: string }) {
   const { base } = useOffice();
+  const { L, tr } = useTr();
   const nav = useNavigate();
   const [h, setH] = useState<{ issues: Row[]; visits: Row[] } | null>(null);
   useEffect(() => { if (phone) api.get<{ issues: Row[]; visits: Row[] }>(`${base}/citizen-history?phone=${encodeURIComponent(phone)}`).then(setH).catch(() => {}); }, [base, phone]);
   if (!phone || !h || (!h.issues.length && !h.visits.length)) return null;
   return (
     <div className="rounded-xl border border-slate-200 p-3">
-      <h4 className="mb-2 text-sm font-semibold text-slate-700">History</h4>
+      <h4 className="mb-2 text-sm font-semibold text-slate-700">{tr('History', 'इतिहास', 'इतिहास')}</h4>
       <ul className="space-y-1.5 text-sm">
-        {h.issues.map((i) => <li key={i.id}><button className="text-left hover:text-brand-700" onClick={() => nav(`${base}/issues/${i.id}`)}><span className="font-mono text-xs text-slate-400">{String(i.ref_no)}</span> {String(i.title)} <Chip value={i.status} /></button></li>)}
-        {h.visits.slice(0, 5).map((v) => <li key={v.id} className="text-xs text-slate-500">Darbar visit {fmtDate(v.visit_date)}: {String(v.purpose ?? '')}</li>)}
+        {h.issues.map((i) => <li key={i.id}><button className="text-left hover:text-brand-700" onClick={() => nav(`${base}/issues/${i.id}`)}><span className="font-mono text-xs text-slate-400">{String(i.ref_no)}</span> {String(i.title)} <Chip value={i.status} text={word(ISSUE_STATUS_W, i.status, L)} /></button></li>)}
+        {h.visits.slice(0, 5).map((v) => <li key={v.id} className="text-xs text-slate-500">{tr('Darbar visit', 'दरबार भेट', 'दरबार भेंट')} {fmtDate(v.visit_date)}: {String(v.purpose ?? '')}</li>)}
       </ul>
     </div>
   );
@@ -306,59 +318,63 @@ export function WorksPage() {
 
 // ---------- Inward / outward register ----------
 export const DOC_STATUS = ['open', 'pending_reply', 'replied', 'closed'];
-export const docFields = (depts: string[], hideProject = true): Field[] => [
-  { key: 'direction', label: 'Type', type: 'select', options: ['inward', 'outward', 'internal'], required: true, default: () => 'inward' },
-  { key: 'doc_date', label: 'Date', type: 'date', default: today },
-  { key: 'subject', label: 'Subject', required: true, full: true },
-  { key: 'from_to', label: 'From / to' },
-  { key: 'ref_no', label: 'Their letter no. / reference' },
-  { key: 'department', label: 'Department', suggest: depts },
-  { key: 'category', label: 'Category', suggest: ['Government letter', 'GR / Circular', 'Application', 'Complaint', 'Invitation', 'Court / legal', 'Bill / receipt', 'Letter', 'Estimate', 'Sanction order', 'Work order', 'Reply'] },
-  { key: 'status', label: 'Status', type: 'select', options: DOC_STATUS, required: true, default: () => 'open' },
-  { key: 'due_date', label: 'Reply by', type: 'date' },
-  { key: 'notes', label: 'Notes', type: 'textarea' },
-  { key: 'ocr_text', label: 'Text of the paper (searchable)', type: 'textarea' },
-  { key: 'file', label: 'Scanned copy (PDF or photo, max 15 MB)', type: 'file', full: true },
-  { key: 'project_id', label: 'Project', hidden: hideProject },
-];
+export const docFields = (depts: string[], hideProject = true, L: Lang = 'en'): Field[] => {
+  const tr = (en: string, mr: string, hi: string) => T(en, mr, hi)[L];
+  return [
+    { key: 'direction', label: tr('Type', 'प्रकार', 'प्रकार'), type: 'select', options: ['inward', 'outward', 'internal'], optionLabels: wordsOf(DOC_W, L), required: true, default: () => 'inward' },
+    { key: 'doc_date', label: tr('Date', 'दिनांक', 'दिनांक'), type: 'date', default: today },
+    { key: 'subject', label: tr('Subject', 'विषय', 'विषय'), required: true, full: true },
+    { key: 'from_to', label: tr('From / to', 'कडून / कडे', 'से / को') },
+    { key: 'ref_no', label: tr('Their letter no. / reference', 'त्यांचा पत्र क्रमांक / संदर्भ', 'उनका पत्र क्रमांक / संदर्भ') },
+    { key: 'department', label: tr('Department', 'विभाग', 'विभाग'), suggest: depts },
+    { key: 'category', label: tr('Category', 'वर्गवारी', 'श्रेणी'), suggest: L === 'mr' ? ['शासकीय पत्र', 'शासन निर्णय / परिपत्रक', 'अर्ज', 'तक्रार', 'निमंत्रण', 'न्यायालयीन', 'बिल / पावती', 'पत्र', 'अंदाजपत्रक', 'मंजुरी आदेश', 'कार्यारंभ आदेश', 'उत्तर'] : L === 'hi' ? ['सरकारी पत्र', 'शासनादेश / परिपत्र', 'आवेदन', 'शिकायत', 'निमंत्रण', 'न्यायालय / कानूनी', 'बिल / रसीद', 'पत्र', 'प्राक्कलन', 'स्वीकृति आदेश', 'कार्यादेश', 'जवाब'] : ['Government letter', 'GR / Circular', 'Application', 'Complaint', 'Invitation', 'Court / legal', 'Bill / receipt', 'Letter', 'Estimate', 'Sanction order', 'Work order', 'Reply'] },
+    { key: 'status', label: tr('Status', 'स्थिती', 'स्थिति'), type: 'select', options: DOC_STATUS, optionLabels: wordsOf(DOC_W, L), required: true, default: () => 'open' },
+    { key: 'due_date', label: tr('Reply by', 'उत्तर देण्याची तारीख', 'जवाब देने की तिथि'), type: 'date' },
+    { key: 'notes', label: tr('Notes', 'नोंदी', 'नोट्स'), type: 'textarea' },
+    { key: 'ocr_text', label: tr('Text of the paper (searchable)', 'कागदावरील मजकूर (शोधता येतो)', 'कागज़ का टेक्स्ट (खोजा जा सकता है)'), type: 'textarea' },
+    { key: 'file', label: tr('Scanned copy (PDF or photo, made smaller before upload)', 'स्कॅन प्रत (PDF किंवा फोटो, अपलोडपूर्वी लहान केली जाते)', 'स्कैन प्रति (PDF या फोटो, अपलोड से पहले छोटी की जाती है)'), type: 'file', full: true },
+    { key: 'project_id', label: tr('Project', 'प्रकल्प', 'परियोजना'), hidden: hideProject },
+  ];
+};
 
 export function DocumentsPage() {
   const { base, can } = useOffice();
   const { t } = useSession();
+  const { L, tr } = useTr();
   const nav = useNavigate();
   const depts = useDepartments();
   const S = DOC_STATUS;
   return (
     <RecordPage
-      resource="documents" title={t('Inward / outward')} singular="Paper" icon={<ArrowLeftRight size={22} />}
-      subtitle="Register of letters and papers received and sent. Scan a paper with the phone camera and its text becomes searchable."
+      resource="documents" title={t('Inward / outward')} singular={tr('Paper', 'पत्र', 'पत्र')} icon={<ArrowLeftRight size={22} />}
+      subtitle={tr('Register of letters and papers received and sent. Scan a paper with the phone camera and its text becomes searchable.', 'आलेल्या व पाठवलेल्या पत्रांची नोंदवही. फोनच्या कॅमेऱ्याने कागद स्कॅन केल्यास त्यातील मजकूर शोधता येतो.', 'आए और भेजे गए पत्रों का रजिस्टर. फोन कैमरे से कागज़ स्कैन करें तो उसका टेक्स्ट खोजा जा सकता है.')}
       canWrite={['leader', 'pa', 'staff']}
       canDelete={[]}
       dateFilter="doc_date"
-      extraActions={<button className="btn-outline" onClick={() => nav(`${base}/scan`)}><ScanLine size={16} /> Scan paper</button>}
-      filters={[{ key: 'direction', label: 'Type', options: ['inward', 'outward', 'internal'] }, { key: 'status', label: 'Status', options: [...S, 'cancelled'] }, { key: 'department', label: 'Department', options: depts }]}
-      fields={docFields(depts)}
+      extraActions={<button className="btn-outline" onClick={() => nav(`${base}/scan`)}><ScanLine size={16} /> {tr('Scan paper', 'कागद स्कॅन करा', 'कागज़ स्कैन करें')}</button>}
+      filters={[{ key: 'direction', label: tr('Type', 'प्रकार', 'प्रकार'), options: ['inward', 'outward', 'internal'], labels: wordsOf(DOC_W, L) }, { key: 'status', label: tr('Status', 'स्थिती', 'स्थिति'), options: [...S, 'cancelled'], labels: wordsOf(DOC_W, L) }, { key: 'department', label: tr('Department', 'विभाग', 'विभाग'), options: depts }]}
+      fields={docFields(depts, true, L)}
       columns={[
-        { key: 'reg_no', label: 'Register no.', text: (r) => String(r.reg_no ?? ''), render: (r) => r.reg_no ? <span className={`font-mono text-xs font-medium ${r.status === 'cancelled' ? 'text-slate-400 line-through' : r.direction === 'inward' ? 'text-sky-700' : 'text-violet-700'}`}>{String(r.reg_no)}</span> : null },
-        { key: 'doc_date', label: 'Date', text: (r) => fmtDate(r.doc_date) },
-        { key: 'direction', label: 'Type', chip: true },
-        { key: 'subject', label: 'Subject', render: (r) => <div><div className="font-medium">{String(r.subject)}</div><div className="text-xs text-slate-500">{[r.from_to, r.ref_no, r.category].filter(Boolean).join(' · ')}</div></div>, text: (r) => String(r.subject) },
-        { key: 'status', label: 'Status', chip: true },
-        { key: 'file_name', label: 'File', text: (r) => (r.file_key ? 'Yes' : ''), render: (r) => r.file_key ? <a className="text-brand-700 hover:underline" href={fileUrl(base, r.file_key, true)} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}>Open</a> : null },
+        { key: 'reg_no', label: tr('Register no.', 'नोंद क्रमांक', 'रजिस्टर क्रमांक'), text: (r) => String(r.reg_no ?? ''), render: (r) => r.reg_no ? <span className={`font-mono text-xs font-medium ${r.status === 'cancelled' ? 'text-slate-400 line-through' : r.direction === 'inward' ? 'text-sky-700' : 'text-violet-700'}`}>{String(r.reg_no)}</span> : null },
+        { key: 'doc_date', label: tr('Date', 'दिनांक', 'दिनांक'), text: (r) => fmtDate(r.doc_date) },
+        chipCol('direction', tr('Type', 'प्रकार', 'प्रकार'), DOC_W, L),
+        { key: 'subject', label: tr('Subject', 'विषय', 'विषय'), render: (r) => <div><div className="font-medium">{String(r.subject)}</div><div className="text-xs text-slate-500">{[r.from_to, r.ref_no, r.category].filter(Boolean).join(' · ')}</div></div>, text: (r) => String(r.subject) },
+        chipCol('status', tr('Status', 'स्थिती', 'स्थिति'), DOC_W, L),
+        { key: 'file_name', label: tr('File', 'फाईल', 'फ़ाइल'), text: (r) => (r.file_key ? tr('Yes', 'आहे', 'है') : ''), render: (r) => r.file_key ? <a className="inline-flex min-h-10 items-center text-brand-700 hover:underline" href={fileUrl(base, r.file_key, true)} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}>{tr('Open', 'उघडा', 'खोलें')}</a> : null },
       ]}
       detailActions={(r, reload) => (<>
-        {r.project_id ? <button className="btn-outline btn-sm" onClick={() => nav(`${base}/projects/${r.project_id}`)}><HardHat size={14} /> Open project</button> : null}
+        {r.project_id ? <button className="btn-outline btn-sm" onClick={() => nav(`${base}/projects/${r.project_id}`)}><HardHat size={14} /> {tr('Open project', 'प्रकल्प उघडा', 'परियोजना खोलें')}</button> : null}
         {r.direction === 'inward' && r.status !== 'replied' && (
-          <button className="btn-outline btn-sm" onClick={() => nav(`${base}/letters/new?tpl=reply_ack&doc=${r.id}`)}>Write reply</button>
+          <button className="btn-outline btn-sm" onClick={() => nav(`${base}/letters/new?tpl=reply_ack&doc=${r.id}`)}>{tr('Write reply', 'उत्तर लिहा', 'जवाब लिखें')}</button>
         )}
-        {r.status !== 'replied' && r.status !== 'cancelled' && r.direction === 'inward' && <button className="btn-ghost btn-sm" onClick={async () => { await api.patch(`${base}/r/documents/${r.id}`, { status: 'replied' }); reload(); }}><Check size={14} /> Mark replied</button>}
+        {r.status !== 'replied' && r.status !== 'cancelled' && r.direction === 'inward' && <button className="btn-ghost btn-sm" onClick={async () => { await api.patch(`${base}/r/documents/${r.id}`, { status: 'replied' }); reload(); }}><Check size={14} /> {tr('Mark replied', 'उत्तर दिले', 'जवाब दिया')}</button>}
         {r.status !== 'cancelled' && can(['leader', 'pa']) && <button className="btn-ghost btn-sm text-red-600" onClick={async () => {
-          const reason = prompt('Register entries are never deleted. Why is this entry cancelled?');
+          const reason = prompt(tr('Register entries are never deleted. Why is this entry cancelled?', 'नोंदवहीतील नोंदी कधीही पुसल्या जात नाहीत. ही नोंद रद्द का करत आहात?', 'रजिस्टर की प्रविष्टियाँ कभी नहीं मिटाई जातीं. यह प्रविष्टि क्यों रद्द कर रहे हैं?'));
           if (!reason?.trim()) return;
-          try { await api.patch(`${base}/r/documents/${r.id}`, { status: 'cancelled', cancel_reason: reason.trim() }); toast('Entry marked cancelled'); reload(); } catch (e) { toast((e as Error).message, 'error'); }
-        }}><Ban size={14} /> Cancel entry</button>}
+          try { await api.patch(`${base}/r/documents/${r.id}`, { status: 'cancelled', cancel_reason: reason.trim() }); toast(tr('Entry marked cancelled', 'नोंद रद्द केली', 'प्रविष्टि रद्द की')); reload(); } catch (e) { toast((e as Error).message, 'error'); }
+        }}><Ban size={14} /> {tr('Cancel entry', 'नोंद रद्द करा', 'प्रविष्टि रद्द करें')}</button>}
       </>)}
-      detail={(r) => r.status === 'cancelled' ? <div className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800"><b>Cancelled.</b> {String(r.cancel_reason ?? '')}</div> : r.file_key && /\.(jpe?g|png|webp)$/i.test(String(r.file_name)) ? <img src={fileUrl(base, r.file_key, true)} alt="" className="max-h-96 w-full rounded-lg border border-slate-200 object-contain" /> : r.ocr_text ? <div className="flex items-center gap-1 text-xs text-slate-500"><ScanText size={13} /> Text of this paper is saved and searchable.</div> : null}
+      detail={(r) => r.status === 'cancelled' ? <div className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800"><b>{tr('Cancelled.', 'रद्द.', 'रद्द.')}</b> {String(r.cancel_reason ?? '')}</div> : r.file_key && /\.(jpe?g|png|webp)$/i.test(String(r.file_name)) ? <button type="button" className="block w-full" onClick={() => openViewer({ url: fileUrl(base, r.file_key, true), name: String(r.file_name ?? '') })}><img src={fileUrl(base, r.file_key, true)} alt="" className="max-h-96 w-full rounded-lg border border-slate-200 object-contain" /></button> : r.ocr_text ? <div className="flex items-center gap-1 text-xs text-slate-500"><ScanText size={13} /> {tr('Text of this paper is saved and searchable.', 'या कागदावरील मजकूर जतन केला आहे व शोधता येतो.', 'इस कागज़ का टेक्स्ट सहेजा गया है और खोजा जा सकता है.')}</div> : null}
     />
   );
 }
@@ -368,6 +384,7 @@ export function TasksPage() {
   const { base } = useOffice();
   const nav = useNavigate();
   const { t, me } = useSession();
+  const { L, tr } = useTr();
   const members = useMembers();
   const [who, setWho] = useState<'all' | 'mine'>('all');
   const names = useMemo(() => Object.fromEntries(members.map((m) => [String(m.user_id), String(m.full_name)])), [members]);
@@ -375,33 +392,33 @@ export function TasksPage() {
   return (
     <RecordPage
       key={who}
-      resource="tasks" title={t('Tasks & reminders')} singular="Task" icon={<ListChecks size={22} />}
-      subtitle="The office to-do list and every follow-up reminder set on projects, RTI and papers. Assign work and set a due date."
+      resource="tasks" title={t('Tasks & reminders')} singular={tr('Task', 'काम', 'कार्य')} icon={<ListChecks size={22} />}
+      subtitle={tr('The office to-do list and every follow-up reminder set on projects, RTI and papers. Assign work and set a due date.', 'कार्यालयाची कामांची यादी आणि प्रकल्प, माहिती अधिकार व पत्रांवरील प्रत्येक पाठपुराव्याची आठवण. काम सोपवा व तारीख ठरवा.', 'कार्यालय की कार्य सूची और परियोजना, RTI व पत्रों पर हर अनुवर्तन रिमाइंडर. काम सौंपें और तारीख तय करें.')}
       query={query}
-      extraActions={<><VoiceAddButton kind="task" /><Segmented value={who} onChange={setWho} items={[{ k: 'all', l: 'All' }, { k: 'mine', l: 'Mine' }]} /></>}
-      filters={[{ key: 'done', label: 'Status', options: ['0', '1'], labels: { '0': 'Pending', '1': 'Done' } }, { key: 'priority', label: 'Priority', options: ['low', 'normal', 'high', 'urgent'] }]}
+      extraActions={<><VoiceAddButton kind="task" /><Segmented value={who} onChange={setWho} items={[{ k: 'all', l: tr('All', 'सर्व', 'सभी') }, { k: 'mine', l: tr('Mine', 'माझी', 'मेरे') }]} /></>}
+      filters={[{ key: 'done', label: tr('Status', 'स्थिती', 'स्थिति'), options: ['0', '1'], labels: wordsOf(DONE_W, L) }, { key: 'priority', label: tr('Priority', 'प्राधान्य', 'प्राथमिकता'), options: ['low', 'normal', 'high', 'urgent'], labels: wordsOf(PRIORITY_W, L) }]}
       fields={[
-        { key: 'title', label: 'Task', required: true, full: true },
-        { key: 'assigned_to', label: 'Assign to', type: 'select', options: members.map((m) => String(m.user_id)), optionLabels: names },
-        { key: 'priority', label: 'Priority', type: 'select', options: ['low', 'normal', 'high', 'urgent'], default: () => 'normal' },
-        { key: 'due_date', label: 'Due date', type: 'date' },
-        { key: 'done', label: 'Done', type: 'checkbox' },
-        { key: 'notes', label: 'Notes', type: 'textarea' },
+        { key: 'title', label: tr('Task', 'काम', 'कार्य'), required: true, full: true },
+        { key: 'assigned_to', label: tr('Assign to', 'कोणाकडे सोपवायचे', 'किसे सौंपें'), type: 'select', options: members.map((m) => String(m.user_id)), optionLabels: names },
+        { key: 'priority', label: tr('Priority', 'प्राधान्य', 'प्राथमिकता'), type: 'select', options: ['low', 'normal', 'high', 'urgent'], optionLabels: wordsOf(PRIORITY_W, L), default: () => 'normal' },
+        { key: 'due_date', label: tr('Due date', 'अंतिम तारीख', 'नियत तिथि'), type: 'date' },
+        { key: 'done', label: tr('Done', 'झाले', 'पूरा'), type: 'checkbox' },
+        { key: 'notes', label: tr('Notes', 'नोंदी', 'नोट्स'), type: 'textarea' },
       ]}
       columns={[
-        { key: 'title', label: 'Task', render: (r) => (
+        { key: 'title', label: tr('Task', 'काम', 'कार्य'), render: (r) => (
           <div>
             <span className={Number(r.done) ? 'text-slate-400 line-through' : 'font-medium'}>{String(r.title)}</span>
-            {r.link_title ? <div className="text-xs"><button className="text-brand-700 hover:underline" onClick={(e) => { e.stopPropagation(); nav(`${base}/${r.link_resource === 'works' ? `projects/${r.link_id}` : r.link_resource === 'rti' ? `rti?open=${r.link_id}` : `documents?open=${r.link_id}`}`); }}>{r.link_resource === 'works' ? 'Project' : r.link_resource === 'rti' ? 'RTI' : 'Paper'}: {String(r.link_title)}</button></div> : null}
-            {r.assigned_to ? <div className="text-xs text-slate-500">→ {names[String(r.assigned_to)] ?? 'Team member'}</div> : null}
+            {r.link_title ? <div className="text-xs"><button className="text-brand-700 hover:underline" onClick={(e) => { e.stopPropagation(); nav(`${base}/${r.link_resource === 'works' ? `projects/${r.link_id}` : r.link_resource === 'rti' ? `rti?open=${r.link_id}` : `documents?open=${r.link_id}`}`); }}>{r.link_resource === 'works' ? tr('Project', 'प्रकल्प', 'परियोजना') : r.link_resource === 'rti' ? tr('RTI', 'माहिती अधिकार', 'RTI') : tr('Paper', 'पत्र', 'पत्र')}: {String(r.link_title)}</button></div> : null}
+            {r.assigned_to ? <div className="text-xs text-slate-500">→ {names[String(r.assigned_to)] ?? tr('Team member', 'टीम सदस्य', 'टीम सदस्य')}</div> : null}
           </div>
         ), text: (r) => `${r.title}${r.link_title ? ` (${r.link_title})` : ''}` },
-        { key: 'priority', label: 'Priority', chip: true },
-        { key: 'due_date', label: 'Due', text: (r) => fmtDate(r.due_date), render: (r) => <span className={!Number(r.done) && r.due_date && String(r.due_date) < today() ? 'font-medium text-red-600' : ''}>{fmtDate(r.due_date)}</span> },
+        chipCol('priority', tr('Priority', 'प्राधान्य', 'प्राथमिकता'), PRIORITY_W, L),
+        { key: 'due_date', label: tr('Due', 'अंतिम तारीख', 'नियत तिथि'), text: (r) => fmtDate(r.due_date), render: (r) => <span className={!Number(r.done) && r.due_date && String(r.due_date) < today() ? 'font-medium text-red-600' : ''}>{fmtDate(r.due_date)}</span> },
       ]}
       rowActions={(r, reload) => (
         <button className={Number(r.done) ? 'btn-ghost btn-sm' : 'btn-outline btn-sm'} onClick={async () => { await api.patch(`${base}/r/tasks/${r.id}`, { done: Number(r.done) ? 0 : 1 }); reload(); }}>
-          {Number(r.done) ? 'Reopen' : <><Check size={14} /> Done</>}
+          {Number(r.done) ? tr('Reopen', 'पुन्हा उघडा', 'फिर खोलें') : <><Check size={14} /> {tr('Done', 'झाले', 'पूरा')}</>}
         </button>
       )}
     />
@@ -413,47 +430,49 @@ const EVENT_KINDS = ['meeting', 'janata_darbar', 'program', 'inauguration', 'wed
 const KIND_TONE: Record<string, string> = { meeting: 'bg-sky-500', janata_darbar: 'bg-brand-600', program: 'bg-violet-500', inauguration: 'bg-emerald-500', wedding: 'bg-pink-500', funeral: 'bg-slate-500', festival: 'bg-amber-500', visit: 'bg-teal-500', party: 'bg-orange-500', other: 'bg-slate-400' };
 export function EventsPage() {
   const { t } = useSession();
+  const { L, tr } = useTr();
   const [sp, setSp] = useSearchParams();
   const [view, setView] = useState<'month' | 'list'>(() => (sp.get('new') || sp.get('open') ? 'list' : 'month'));
   const [range, setRange] = useState<'upcoming' | 'past'>('upcoming');
   const fields: Field[] = [
-    { key: 'title', label: 'Title', required: true, full: true },
-    { key: 'kind', label: 'Type', type: 'select', options: EVENT_KINDS, required: true, default: () => 'meeting' },
-    { key: 'starts_at', label: 'Date and time', type: 'datetime', required: true },
-    { key: 'place', label: 'Place' },
-    { key: 'host_name', label: 'Host / family name' },
-    { key: 'gift_note', label: 'Gift / shawl / aher given' },
-    { key: 'attended', label: 'Attended', type: 'checkbox' },
-    { key: 'notes', label: 'Notes', type: 'textarea' },
+    { key: 'title', label: tr('Title', 'शीर्षक', 'शीर्षक'), required: true, full: true },
+    { key: 'kind', label: tr('Type', 'प्रकार', 'प्रकार'), type: 'select', options: EVENT_KINDS, optionLabels: wordsOf(EVENT_W, L), required: true, default: () => 'meeting' },
+    { key: 'starts_at', label: tr('Date and time', 'दिनांक व वेळ', 'दिनांक व समय'), type: 'datetime', required: true },
+    { key: 'place', label: tr('Place', 'ठिकाण', 'स्थान') },
+    { key: 'host_name', label: tr('Host / family name', 'यजमान / कुटुंबाचे नाव', 'मेज़बान / परिवार का नाम') },
+    { key: 'gift_note', label: tr('Gift / shawl / aher given', 'भेट / शाल / आहेर दिला', 'भेंट / शॉल / उपहार दिया') },
+    { key: 'attended', label: tr('Attended', 'उपस्थित राहिलो', 'उपस्थित रहे'), type: 'checkbox' },
+    { key: 'notes', label: tr('Notes', 'नोंदी', 'नोट्स'), type: 'textarea' },
   ];
   return (
     <div>
-      <div className="mb-3 flex justify-end"><Segmented value={view} onChange={setView} items={[{ k: 'month', l: <span className="flex items-center gap-1"><CalendarDays size={14} /> Month</span> }, { k: 'list', l: <span className="flex items-center gap-1"><List size={14} /> List</span> }]} /></div>
+      <div className="mb-3 flex justify-end"><Segmented value={view} onChange={setView} items={[{ k: 'month', l: <span className="flex items-center gap-1"><CalendarDays size={14} /> {tr('Month', 'महिना', 'महीना')}</span> }, { k: 'list', l: <span className="flex items-center gap-1"><List size={14} /> {tr('List', 'यादी', 'सूची')}</span> }]} /></div>
       {view === 'month' ? <MonthCalendar onAdd={() => { sp.set('new', '1'); setSp(sp); setView('list'); }} /> : (
         <RecordPage
           key={range}
-          resource="events" title={t('Calendar & events')} singular="Event" icon={<CalendarDays size={22} />}
-          subtitle="Meetings, programmes and social obligations: weddings, funerals, festivals. Keep a note of gifts given."
+          resource="events" title={t('Calendar & events')} singular={tr('Event', 'कार्यक्रम', 'कार्यक्रम')} icon={<CalendarDays size={22} />}
+          subtitle={tr('Meetings, programmes and social obligations: weddings, funerals, festivals. Keep a note of gifts given.', 'बैठका, कार्यक्रम आणि सामाजिक जबाबदाऱ्या: लग्न, अंत्यविधी, सण. दिलेल्या भेटींची नोंद ठेवा.', 'बैठकें, कार्यक्रम और सामाजिक दायित्व: विवाह, अंतिम संस्कार, त्योहार. दी गई भेंटों का रिकॉर्ड रखें.')}
+          photoSlots={[{ tag: 'event', label: tr('Programme photos', 'कार्यक्रमाचे फोटो', 'कार्यक्रम के फोटो'), max: 3, hint: tr('Up to 3 photos, for the record and for press notes.', 'जास्तीत जास्त 3 फोटो, नोंदीसाठी व प्रसिद्धीसाठी.', 'अधिकतम 3 फोटो, रिकॉर्ड और प्रेस नोट के लिए.') }]}
           canWrite={['leader', 'pa', 'staff']}
           query={range === 'upcoming' ? { from: today() } : { to: today() }}
-          extraActions={<><VoiceAddButton kind="event" /><Segmented value={range} onChange={setRange} items={[{ k: 'upcoming', l: 'Upcoming' }, { k: 'past', l: 'Past' }]} /></>}
-          filters={[{ key: 'kind', label: 'Type', options: EVENT_KINDS }]}
+          extraActions={<><VoiceAddButton kind="event" /><Segmented value={range} onChange={setRange} items={[{ k: 'upcoming', l: tr('Upcoming', 'येणारे', 'आने वाले') }, { k: 'past', l: tr('Past', 'झालेले', 'बीते') }]} /></>}
+          filters={[{ key: 'kind', label: tr('Type', 'प्रकार', 'प्रकार'), options: EVENT_KINDS, labels: wordsOf(EVENT_W, L) }]}
           fields={fields}
           whatsapp={(r, sign) => {
             const when = (l: Lang) => `${formatDate(String(r.starts_at).slice(0, 10), l, 'long_day')}${String(r.starts_at).length > 10 ? `, ${String(r.starts_at).slice(11, 16)}` : ''}`;
             const place = r.place ? String(r.place) : '';
-            return { title: 'Invite on WhatsApp', messages: {
+            return { title: tr('Invite on WhatsApp', 'WhatsApp वर निमंत्रण', 'WhatsApp पर निमंत्रण'), messages: {
               mr: `🙏 सस्नेह निमंत्रण 🙏\n\n*${r.title}*\n📅 ${when('mr')}${place ? `\n📍 ${place}` : ''}\n\nआपण अवश्य उपस्थित राहावे ही विनंती.\n\n- ${sign}`,
               hi: `🙏 सादर आमंत्रण 🙏\n\n*${r.title}*\n📅 ${when('hi')}${place ? `\n📍 ${place}` : ''}\n\nआप अवश्य पधारें.\n\n- ${sign}`,
               en: `🙏 Invitation 🙏\n\n*${r.title}*\n📅 ${when('en')}${place ? `\n📍 ${place}` : ''}\n\nWe look forward to seeing you.\n\n- ${sign}`,
             } };
           }}
           columns={[
-            { key: 'starts_at', label: 'When', text: (r) => fmtDateTime(r.starts_at) },
-            { key: 'title', label: 'Event', render: (r) => <div><div className="font-medium">{String(r.title)}</div><div className="text-xs text-slate-500">{[r.place, r.host_name].filter(Boolean).join(' · ')}</div></div>, text: (r) => String(r.title) },
-            { key: 'kind', label: 'Type', chip: true },
-            { key: 'gift_note', label: 'Gift' },
-            { key: 'attended', label: 'Attended', text: (r) => (Number(r.attended) ? '✓' : '') },
+            { key: 'starts_at', label: tr('When', 'केव्हा', 'कब'), text: (r) => fmtDateTime(r.starts_at) },
+            { key: 'title', label: tr('Event', 'कार्यक्रम', 'कार्यक्रम'), render: (r) => <div><div className="font-medium">{String(r.title)}</div><div className="text-xs text-slate-500">{[r.place, r.host_name].filter(Boolean).join(' · ')}</div></div>, text: (r) => String(r.title) },
+            chipCol('kind', tr('Type', 'प्रकार', 'प्रकार'), EVENT_W, L),
+            { key: 'gift_note', label: tr('Gift', 'भेट', 'भेंट') },
+            { key: 'attended', label: tr('Attended', 'उपस्थित', 'उपस्थित'), text: (r) => (Number(r.attended) ? '✓' : '') },
           ]}
         />
       )}
@@ -463,6 +482,7 @@ export function EventsPage() {
 
 function MonthCalendar({ onAdd }: { onAdd: () => void }) {
   const { base, can } = useOffice();
+  const { L, tr } = useTr();
   const [month, setMonth] = useState(() => today().slice(0, 7));
   const [rows, setRows] = useState<Row[] | null>(null);
   const [pick, setPick] = useState<string | null>(null);
@@ -482,16 +502,16 @@ function MonthCalendar({ onAdd }: { onAdd: () => void }) {
     <div>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-1">
-          <button className="btn-ghost px-2" onClick={() => shift(-1)}><ChevronLeft size={18} /></button>
-          <h2 className="w-44 text-center text-lg font-semibold">{formatDate(`${month}-01`, 'en', 'long').replace(/^1 /, '')}</h2>
-          <button className="btn-ghost px-2" onClick={() => shift(1)}><ChevronRight size={18} /></button>
-          <button className="btn-ghost btn-sm" onClick={() => setMonth(t0.slice(0, 7))}>Today</button>
+          <button className="btn-ghost px-2" onClick={() => shift(-1)} aria-label={tr('Previous month', 'मागील महिना', 'पिछला महीना')}><ChevronLeft size={18} /></button>
+          <h2 className="w-44 text-center text-lg font-semibold">{formatDate(`${month}-01`, L, 'long').replace(/^[1१] /, '')}</h2>
+          <button className="btn-ghost px-2" onClick={() => shift(1)} aria-label={tr('Next month', 'पुढील महिना', 'अगला महीना')}><ChevronRight size={18} /></button>
+          <button className="btn-ghost btn-sm" onClick={() => setMonth(t0.slice(0, 7))}>{tr('Today', 'आज', 'आज')}</button>
         </div>
-        {can(['leader', 'pa', 'staff']) && <button className="btn-primary" onClick={onAdd}>Add event</button>}
+        {can(['leader', 'pa', 'staff']) && <button className="btn-primary" onClick={onAdd}>{tr('Add event', 'कार्यक्रम जोडा', 'कार्यक्रम जोड़ें')}</button>}
       </div>
       <div className="card overflow-hidden">
         <div className="grid grid-cols-7 border-b border-slate-200 bg-slate-50 text-center text-[11px] font-semibold uppercase tracking-wide text-slate-500">
-          {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d) => <div key={d} className="py-2">{d}</div>)}
+          {(L === 'mr' ? ['सोम', 'मंगळ', 'बुध', 'गुरु', 'शुक्र', 'शनि', 'रवि'] : L === 'hi' ? ['सोम', 'मंगल', 'बुध', 'गुरु', 'शुक्र', 'शनि', 'रवि'] : ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']).map((d) => <div key={d} className="py-2">{d}</div>)}
         </div>
         {!rows ? <Spinner /> : (
           <div className="grid grid-cols-7">
@@ -507,7 +527,7 @@ function MonthCalendar({ onAdd }: { onAdd: () => void }) {
                     {ev.slice(0, 3).map((e) => (
                       <div key={e.id} className="flex items-center gap-1 truncate text-[11px] text-slate-700"><span className={`h-1.5 w-1.5 shrink-0 rounded-full ${KIND_TONE[String(e.kind)] ?? 'bg-slate-400'}`} /><span className="hidden sm:inline">{new Date(String(e.starts_at)).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })}</span> <span className="truncate">{String(e.title)}</span></div>
                     ))}
-                    {ev.length > 3 && <div className="text-[10px] text-slate-400">+{ev.length - 3} more</div>}
+                    {ev.length > 3 && <div className="text-[10px] text-slate-400">+{ev.length - 3} {tr('more', 'आणखी', 'और')}</div>}
                   </div>
                 </button>
               );
@@ -517,18 +537,18 @@ function MonthCalendar({ onAdd }: { onAdd: () => void }) {
       </div>
       {pick && (
         <div className="card mt-4 p-4">
-          <h3 className="mb-2 font-semibold">{formatDate(pick, 'en', 'long_day')}</h3>
-          {byDay(Number(pick.slice(8))).length === 0 ? <p className="text-sm text-slate-500">Nothing on this day.</p> : (
+          <h3 className="mb-2 font-semibold">{formatDate(pick, L, 'long_day')}</h3>
+          {byDay(Number(pick.slice(8))).length === 0 ? <p className="text-sm text-slate-500">{tr('Nothing on this day.', 'या दिवशी काही नाही.', 'इस दिन कुछ नहीं.')}</p> : (
             <ul className="divide-y divide-slate-100">
               {byDay(Number(pick.slice(8))).map((e) => (
                 <li key={e.id} className="flex items-center justify-between gap-2 py-2 text-sm">
                   <span><b>{String(e.title)}</b> <span className="text-slate-500">{fmtDateTime(e.starts_at)}{e.place ? ` · ${e.place}` : ''}</span></span>
-                  <Chip value={e.kind} />
+                  <Chip value={e.kind} text={word(EVENT_W, e.kind, L)} />
                 </li>
               ))}
             </ul>
           )}
-          <p className="mt-2 text-xs text-slate-500">To add or change events, use the List view.</p>
+          <p className="mt-2 text-xs text-slate-500">{tr('To add or change events, use the List view.', 'कार्यक्रम जोडण्यासाठी किंवा बदलण्यासाठी "यादी" वापरा.', 'कार्यक्रम जोड़ने या बदलने के लिए "सूची" देखें.')}</p>
         </div>
       )}
     </div>
@@ -538,30 +558,31 @@ function MonthCalendar({ onAdd }: { onAdd: () => void }) {
 // ---------- Officers ----------
 export function OfficersPage() {
   const { t } = useSession();
+  const { tr } = useTr();
   return (
     <RecordPage
-      resource="officers" title={t('Officer contacts')} singular="Officer" icon={<Briefcase size={22} />}
-      subtitle="Government officers you follow up with, by department. Pick them as the recipient when writing a letter."
+      resource="officers" title={t('Officer contacts')} singular={tr('Officer', 'अधिकारी', 'अधिकारी')} icon={<Briefcase size={22} />}
+      subtitle={tr('Government officers you follow up with, by department. Pick them as the recipient when writing a letter.', 'ज्यांच्याकडे पाठपुरावा करता ते सरकारी अधिकारी, विभागानुसार. पत्र लिहिताना त्यांना प्राप्तकर्ता म्हणून निवडा.', 'जिनसे अनुवर्तन करते हैं वे सरकारी अधिकारी, विभाग के अनुसार. पत्र लिखते समय उन्हें प्राप्तकर्ता चुनें.')}
       canWrite={['leader', 'pa', 'staff']}
-      whatsapp={(r, sign) => r.phone ? { phone: String(r.phone), title: 'Message the officer', messages: {
+      whatsapp={(r, sign) => r.phone ? { phone: String(r.phone), title: tr('Message the officer', 'अधिकाऱ्यांना संदेश', 'अधिकारी को संदेश'), messages: {
         mr: `नमस्कार ${r.designation ? `${r.designation} ` : ''}साहेब,\n\n\n\n- ${sign}`,
         hi: `नमस्कार ${r.designation ? `${r.designation} ` : ''}महोदय,\n\n\n\n- ${sign}`,
         en: `Namaskar ${r.name ? `${r.name} ji` : 'Sir/Madam'},\n\n\n\n- ${sign}`,
       } } : null}
       importable
       fields={[
-        { key: 'name', label: 'Name', required: true },
-        { key: 'designation', label: 'Designation', suggest: ['Collector', 'CEO, Zilla Parishad', 'Tahsildar', 'BDO', 'Executive Engineer, PWD', 'Deputy Engineer', 'Police Inspector', 'SDO', 'Gram Sevak', 'Talathi', 'Municipal Commissioner', 'Medical Officer'] },
-        { key: 'department', label: 'Department / office' },
-        { key: 'phone', label: 'Phone', type: 'tel' },
-        { key: 'email', label: 'Email', type: 'email' },
-        { key: 'notes', label: 'Notes', type: 'textarea' },
+        { key: 'name', label: tr('Name', 'नाव', 'नाम'), required: true },
+        { key: 'designation', label: tr('Designation', 'पद', 'पद'), suggest: ['Collector', 'CEO, Zilla Parishad', 'Tahsildar', 'BDO', 'Executive Engineer, PWD', 'Deputy Engineer', 'Police Inspector', 'SDO', 'Gram Sevak', 'Talathi', 'Municipal Commissioner', 'Medical Officer'] },
+        { key: 'department', label: tr('Department / office', 'विभाग / कार्यालय', 'विभाग / कार्यालय') },
+        { key: 'phone', label: tr('Phone', 'फोन', 'फोन'), type: 'tel' },
+        { key: 'email', label: tr('Email', 'ईमेल', 'ईमेल'), type: 'email' },
+        { key: 'notes', label: tr('Notes', 'नोंदी', 'नोट्स'), type: 'textarea' },
       ]}
       columns={[
-        { key: 'name', label: 'Name', className: 'font-medium' },
-        { key: 'designation', label: 'Designation' },
-        { key: 'department', label: 'Department' },
-        { key: 'phone', label: 'Phone', render: PHONE, text: (r) => String(r.phone ?? '') },
+        { key: 'name', label: tr('Name', 'नाव', 'नाम'), className: 'font-medium' },
+        { key: 'designation', label: tr('Designation', 'पद', 'पद') },
+        { key: 'department', label: tr('Department', 'विभाग', 'विभाग') },
+        { key: 'phone', label: tr('Phone', 'फोन', 'फोन'), render: PHONE, text: (r) => String(r.phone ?? '') },
       ]}
     />
   );
@@ -572,6 +593,7 @@ const BOOKS = ['office', 'events', 'social', 'donations', 'karyakarta', 'vehicle
 const LEDGER_CATS = ['Office rent', 'Electricity / phone', 'Stationery & printing', 'Fuel & travel', 'Staff', 'Tea & refreshments', 'Programme expenses', 'Social help', 'Donation received', 'Advertisement', 'Repairs', 'Other'];
 export function LedgerPage() {
   const { t } = useSession();
+  const { L, tr } = useTr();
   const { office } = useBrand();
   function voucher(r: Row) {
     const isIn = r.direction === 'in';
@@ -583,7 +605,7 @@ export function LedgerPage() {
           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 10 }}><span>No. <b>{String(r.voucher_no ?? '')}</b></span><span>Date: <b>{formatDate(String(r.entry_date), 'en', 'dmy_slash')}</b></span></div>
           <table style={{ width: '100%', borderCollapse: 'collapse' }}>
             <tbody>
-              {[[isIn ? 'Received from' : 'Paid to', r.party], ['Towards', [r.category, r.note].filter(Boolean).join(' – ')], ['Book', label(r.book)], ['Mode', label(r.mode)], ['Amount', inr(r.amount)], ['In words', rupeesInWords(Number(r.amount))]].map(([k, v]) => (
+              {[[isIn ? 'Received from' : 'Paid to', r.party], ['Towards', [r.category, r.note].filter(Boolean).join(', ')], ['Book', label(r.book)], ['Mode', label(r.mode)], ['Amount', inr(r.amount)], ['In words', rupeesInWords(Number(r.amount))]].map(([k, v]) => (
                 <tr key={String(k)}><td style={{ padding: '6px 8px', border: '1px solid #ccc', width: '30%', color: '#444' }}>{String(k)}</td><td style={{ padding: '6px 8px', border: '1px solid #ccc', fontWeight: 600 }}>{String(v ?? '')}</td></tr>
               ))}
             </tbody>
@@ -596,16 +618,16 @@ export function LedgerPage() {
   }
   return (
     <RecordPage
-      resource="ledger" title={t('Cash book')} singular="Entry" icon={<IndianRupee size={22} />}
-      subtitle="Record-keeping only: no money is held or moved. Each entry gets a voucher number you can print. Visible only to the leader and accountant."
+      resource="ledger" title={t('Cash book')} singular={tr('Entry', 'नोंद', 'प्रविष्टि')} icon={<IndianRupee size={22} />}
+      subtitle={tr('Record-keeping only: no money is held or moved. Each entry gets a voucher number you can print. Visible only to the leader and accountant.', 'फक्त नोंदीसाठी: इथे पैसे ठेवले किंवा पाठवले जात नाहीत. प्रत्येक नोंदीला छापता येणारा व्हाउचर क्रमांक मिळतो. फक्त नेते व लेखापालांना दिसते.', 'केवल रिकॉर्ड के लिए: यहाँ पैसा रखा या भेजा नहीं जाता. हर प्रविष्टि को छापने योग्य वाउचर नंबर मिलता है. केवल नेता व लेखाकार को दिखता है.')}
       canWrite={['leader', 'accountant']}
       canDelete={['leader']}
       attachments
       dateFilter="entry_date"
       filters={[
-        { key: 'book', label: 'Book', options: BOOKS },
-        { key: 'mode', label: 'Mode', options: ['cash', 'bank'] },
-        { key: 'direction', label: 'In/out', options: ['in', 'out'], labels: { in: 'Money in', out: 'Money out' } },
+        { key: 'book', label: tr('Book', 'खाते', 'खाता'), options: BOOKS, labels: wordsOf(BOOK_W, L) },
+        { key: 'mode', label: tr('Mode', 'पद्धत', 'तरीका'), options: ['cash', 'bank'], labels: wordsOf(MODE_W, L) },
+        { key: 'direction', label: tr('In/out', 'जमा/खर्च', 'जमा/खर्च'), options: ['in', 'out'], labels: wordsOf(MONEY_DIR_W, L) },
       ]}
       header={(rows) => {
         const sum = (mode: string) => rows.filter((r) => r.mode === mode).reduce((a, r) => a + (r.direction === 'in' ? 1 : -1) * Number(r.amount || 0), 0);
@@ -613,35 +635,35 @@ export function LedgerPage() {
         const out = rows.filter((r) => r.direction === 'out').reduce((a, r) => a + Number(r.amount || 0), 0);
         return (
           <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <Stat label="Money in" value={inr(inn)} tone="green" hint="Entries shown" />
-            <Stat label="Money out" value={inr(out)} tone="red" hint="Entries shown" />
-            <Stat label="Cash balance" value={inr(sum('cash'))} tone="amber" />
-            <Stat label="Bank balance" value={inr(sum('bank'))} tone="sky" />
+            <Stat label={word(MONEY_DIR_W, 'in', L)} value={inr(inn)} tone="green" hint={tr('Entries shown', 'दाखवलेल्या नोंदी', 'दिखाई गई प्रविष्टियाँ')} />
+            <Stat label={word(MONEY_DIR_W, 'out', L)} value={inr(out)} tone="red" hint={tr('Entries shown', 'दाखवलेल्या नोंदी', 'दिखाई गई प्रविष्टियाँ')} />
+            <Stat label={tr('Cash balance', 'रोख शिल्लक', 'नकद शेष')} value={inr(sum('cash'))} tone="amber" />
+            <Stat label={tr('Bank balance', 'बँक शिल्लक', 'बैंक शेष')} value={inr(sum('bank'))} tone="sky" />
           </div>
         );
       }}
       fields={[
-        { key: 'entry_date', label: 'Date', type: 'date', default: today },
-        { key: 'direction', label: 'Money in or out', type: 'select', options: ['in', 'out'], optionLabels: { in: 'Money in (receipt)', out: 'Money out (payment)' }, required: true, default: () => 'out' },
-        { key: 'amount', label: 'Amount (₹)', type: 'number', required: true },
-        { key: 'mode', label: 'Cash or bank', type: 'select', options: ['cash', 'bank'], required: true, default: () => 'cash' },
-        { key: 'party', label: 'Paid to / received from' },
-        { key: 'category', label: 'Head / category', suggest: LEDGER_CATS },
-        { key: 'book', label: 'Book', type: 'select', options: BOOKS, required: true, default: () => 'office' },
-        { key: 'voucher_no', label: 'Voucher no.', placeholder: 'Given automatically' },
-        { key: 'note', label: 'Note', type: 'textarea' },
+        { key: 'entry_date', label: tr('Date', 'दिनांक', 'दिनांक'), type: 'date', default: today },
+        { key: 'direction', label: tr('Money in or out', 'जमा की खर्च', 'जमा या खर्च'), type: 'select', options: ['in', 'out'], optionLabels: { in: tr('Money in (receipt)', 'जमा (पावती)', 'जमा (रसीद)'), out: tr('Money out (payment)', 'खर्च (भरणा)', 'खर्च (भुगतान)') }, required: true, default: () => 'out' },
+        { key: 'amount', label: tr('Amount (₹)', 'रक्कम (₹)', 'राशि (₹)'), type: 'number', required: true },
+        { key: 'mode', label: tr('Cash or bank', 'रोख की बँक', 'नकद या बैंक'), type: 'select', options: ['cash', 'bank'], optionLabels: wordsOf(MODE_W, L), required: true, default: () => 'cash' },
+        { key: 'party', label: tr('Paid to / received from', 'कोणाला दिले / कोणाकडून आले', 'किसे दिया / किससे मिला') },
+        { key: 'category', label: tr('Head / category', 'खर्चाचा प्रकार', 'मद / श्रेणी'), suggest: LEDGER_CATS },
+        { key: 'book', label: tr('Book', 'खाते', 'खाता'), type: 'select', options: BOOKS, optionLabels: wordsOf(BOOK_W, L), required: true, default: () => 'office' },
+        { key: 'voucher_no', label: tr('Voucher no.', 'व्हाउचर क्र.', 'वाउचर नं.'), placeholder: tr('Given automatically', 'आपोआप दिला जातो', 'अपने आप मिलता है') },
+        { key: 'note', label: tr('Note', 'टीप', 'टिप्पणी'), type: 'textarea' },
       ]}
       columns={[
-        { key: 'entry_date', label: 'Date', text: (r) => fmtDate(r.entry_date) },
-        { key: 'party', label: 'Party / head', render: (r) => <div><div>{String(r.party ?? '')}</div><div className="text-xs text-slate-500">{[r.voucher_no, r.category, r.note].filter(Boolean).join(' · ')}</div></div>, text: (r) => `${r.party ?? ''} ${r.category ?? ''}` },
-        { key: 'book', label: 'Book', text: (r) => label(r.book) },
-        { key: 'mode', label: 'Mode', chip: true },
-        { key: 'amount', label: 'Amount', className: 'text-right whitespace-nowrap', text: (r) => `${r.direction === 'in' ? '+' : '-'}${inr(r.amount)}`, render: (r) => (
+        { key: 'entry_date', label: tr('Date', 'दिनांक', 'दिनांक'), text: (r) => fmtDate(r.entry_date) },
+        { key: 'party', label: tr('Party / head', 'व्यक्ती / प्रकार', 'पक्ष / मद'), render: (r) => <div><div>{String(r.party ?? '')}</div><div className="text-xs text-slate-500">{[r.voucher_no, r.category, r.note].filter(Boolean).join(' · ')}</div></div>, text: (r) => `${r.party ?? ''} ${r.category ?? ''}` },
+        { key: 'book', label: tr('Book', 'खाते', 'खाता'), text: (r) => word(BOOK_W, r.book, L) },
+        chipCol('mode', tr('Mode', 'पद्धत', 'तरीका'), MODE_W, L),
+        { key: 'amount', label: tr('Amount', 'रक्कम', 'राशि'), className: 'text-right whitespace-nowrap', text: (r) => `${r.direction === 'in' ? '+' : '-'}${inr(r.amount)}`, render: (r) => (
           <span className={r.direction === 'in' ? 'font-medium text-emerald-700' : 'font-medium text-red-700'}>{r.direction === 'in' ? '+' : '−'}{inr(r.amount)}</span>
         ) },
       ]}
-      detailActions={(r) => <button className="btn-outline btn-sm" onClick={() => voucher(r)}><Printer size={14} /> Print voucher</button>}
-      rowActions={(r) => <button className="btn-ghost btn-sm" onClick={() => voucher(r)} title="Print voucher"><Printer size={14} /></button>}
+      detailActions={(r) => <button className="btn-outline btn-sm" onClick={() => voucher(r)}><Printer size={14} /> {tr('Print voucher', 'व्हाउचर छापा', 'वाउचर छापें')}</button>}
+      rowActions={(r) => <button className="btn-ghost btn-sm" onClick={() => voucher(r)} title={tr('Print voucher', 'व्हाउचर छापा', 'वाउचर छापें')} aria-label={tr('Print voucher', 'व्हाउचर छापा', 'वाउचर छापें')}><Printer size={14} /></button>}
     />
   );
 }

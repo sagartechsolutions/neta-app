@@ -5,7 +5,10 @@ import {
   RotateCw, ScanLine, ScanText, Sparkles, Trash2, Upload, WandSparkles, Flag, Landmark,
 } from 'lucide-react';
 import { api, uploadFile } from '../lib/api';
-import { useOffice } from '../lib/session';
+import { MAX_UPLOAD } from '../lib/compress';
+import { useOffice, useSession } from '../lib/session';
+import { uiL } from '../lib/uploads';
+import { T, type Lang } from '../../shared/library/types';
 import { useDepartments } from '../lib/departments';
 import { todayIso } from '../lib/format';
 import { ErrorNote, Note, PageHeader, Segmented, toast } from '../components/ui';
@@ -16,12 +19,13 @@ type Page = { id: number; orig: HTMLCanvasElement; quad: Quad; rot: 0 | 90 | 180
 type EditState = { orig: HTMLCanvasElement; quad: Quad; rot: Page['rot']; filter: Filter; replace?: number };
 let pid = 0;
 
-const FILTERS: { k: Filter; l: string }[] = [
-  { k: 'clean', l: 'Clean scan' },
-  { k: 'bw', l: 'Black & white' },
-  { k: 'gray', l: 'Grey' },
-  { k: 'original', l: 'Original' },
+const FILTERS: { k: Filter; t: ReturnType<typeof T> }[] = [
+  { k: 'clean', t: T('Clean scan', 'स्वच्छ स्कॅन', 'साफ़ स्कैन') },
+  { k: 'bw', t: T('Black & white', 'काळा-पांढरा', 'श्वेत-श्याम') },
+  { k: 'gray', t: T('Grey', 'राखाडी', 'स्लेटी') },
+  { k: 'original', t: T('Original', 'मूळ', 'मूल') },
 ];
+const useTr = () => { const { lang } = useSession(); const L = uiL(lang); return { L, tr: (en: string, mr: string, hi: string) => T(en, mr, hi)[L] }; };
 
 function render(orig: HTMLCanvasElement, quad: Quad, rot: Page['rot'], filter: Filter) {
   let c = applyFilter(warp(orig, quad), filter);
@@ -40,6 +44,7 @@ function thumbOf(c: HTMLCanvasElement) {
 
 export function ScanPage() {
   const { base, can } = useOffice();
+  const { L, tr } = useTr();
   const nav = useNavigate();
   const [sp] = useSearchParams();
   const attach = sp.get('attach'); // "resource:id" to attach the scan to a record
@@ -59,10 +64,10 @@ export function ScanPage() {
   async function addFiles(files: FileList | File[] | null) {
     if (!files?.length) return;
     setError(null);
-    setBusy('Opening photo…');
+    setBusy(tr('Opening photo…', 'फोटो उघडत आहे…', 'फोटो खुल रहा है…'));
     try {
       const list = Array.from(files).filter((f) => f.type.startsWith('image/'));
-      if (!list.length) throw new Error('Please choose a photo (JPG or PNG). For PDF files, use Inward / outward › Add.');
+      if (!list.length) throw new Error(tr('Please choose a photo (JPG or PNG). For PDF files, use Inward / outward › Add.', 'कृपया फोटो निवडा (JPG किंवा PNG). PDF फाईलसाठी आवक / जावक › जोडा वापरा.', 'कृपया फोटो चुनें (JPG या PNG). PDF फ़ाइल के लिए आवक / जावक › जोड़ें देखें.'));
       // One photo: open the crop screen. Several photos: add them with automatic crop.
       if (list.length === 1) {
         const orig = await fileToCanvas(list[0]);
@@ -82,7 +87,7 @@ export function ScanPage() {
 
   async function finishEdit() {
     if (!edit) return;
-    setBusy('Straightening page…');
+    setBusy(tr('Straightening page…', 'पान सरळ करत आहे…', 'पन्ना सीधा कर रहे हैं…'));
     await new Promise((r) => setTimeout(r, 30));
     try {
       const out = render(edit.orig, edit.quad, edit.rot, edit.filter);
@@ -98,12 +103,13 @@ export function ScanPage() {
   async function fileBlob(): Promise<{ blob: Blob; name: string }> {
     const b = await blobs();
     const stem = (meta.subject || 'Scan').replace(/[\\/:*?"<>|]+/g, ' ').slice(0, 60) + ' ' + meta.doc_date;
-    if (b.length === 1) return { blob: b[0], name: stem + '.jpg' };
-    return { blob: await makePdf(b, meta.subject || 'Scan'), name: stem + '.pdf' };
+    const out = b.length === 1 ? { blob: b[0], name: stem + '.jpg' } : { blob: await makePdf(b, meta.subject || 'Scan'), name: stem + '.pdf' };
+    if (out.blob.size > MAX_UPLOAD) throw new Error(tr('This scan is larger than 15 MB. Save fewer pages at a time, or choose "Black & white".', 'हा स्कॅन 15 MB पेक्षा मोठा आहे. एका वेळी कमी पाने जतन करा, किंवा "काळा-पांढरा" निवडा.', 'यह स्कैन 15 MB से बड़ा है. एक बार में कम पन्ने सहेजें, या "श्वेत-श्याम" चुनें.'));
+    return out;
   }
 
   async function downloadPdf() {
-    setBusy('Making PDF…');
+    setBusy(tr('Making PDF…', 'PDF बनवत आहे…', 'PDF बना रहे हैं…'));
     try {
       const pdf = await makePdf(await blobs(), meta.subject || 'Scan');
       const a = document.createElement('a');
@@ -123,9 +129,9 @@ export function ScanPage() {
         const t = await readText(pages[i].out, ocrLang, (p, s) => setOcrProgress(s.includes('recogn') ? (i + p) / pages.length : 0));
         parts.push(t);
       }
-      const all = parts.join('\n\n— — —\n\n');
+      const all = parts.join('\n\n* * *\n\n');
       setText(all);
-      if (!all.trim()) toast('No text found. Try "Clean scan" or "Black & white", or a sharper photo.', 'error');
+      if (!all.trim()) toast(tr('No text found. Try "Clean scan" or "Black & white", or a sharper photo.', 'मजकूर सापडला नाही. "स्वच्छ स्कॅन" किंवा "काळा-पांढरा" वापरून पाहा, किंवा अधिक स्पष्ट फोटो घ्या.', 'कोई लिखावट नहीं मिली. "साफ़ स्कैन" या "श्वेत-श्याम" आज़माएँ, या साफ़ फोटो लें.'), 'error');
       if (all.trim()) {
         const g = guessMeta(all);
         setMeta((m) => ({
@@ -136,13 +142,13 @@ export function ScanPage() {
           doc_date: m.doc_date === todayIso() && g.doc_date ? g.doc_date : m.doc_date,
         }));
       }
-    } catch (e) { setError('Could not read text: ' + (e as Error).message); } finally { setOcrProgress(null); }
+    } catch (e) { setError(tr('Could not read text: ', 'मजकूर वाचता आला नाही: ', 'लिखावट पढ़ी नहीं जा सकी: ') + (e as Error).message); } finally { setOcrProgress(null); }
   }
 
   async function aiRead() {
     if (!pages.length) return;
-    if (!confirm('Read this page with AI? Use it when the free reading is poor (handwriting, faint print). Uses 1 AI request from today\'s limit.')) return;
-    setBusy('Reading with AI…');
+    if (!confirm(tr("Read this page with AI? Use it when the free reading is poor (handwriting, faint print). Uses 1 AI request from today's limit.", 'हे पान AI ने वाचायचे? मोफत वाचन नीट जमत नसेल (हस्ताक्षर, अस्पष्ट छपाई) तेव्हा वापरा. आजच्या मर्यादेतील 1 AI विनंती वापरली जाईल.', 'यह पन्ना AI से पढ़ें? जब मुफ़्त पढ़ाई ठीक न हो (हाथ की लिखावट, धुंधली छपाई) तब इस्तेमाल करें. आज की सीमा से 1 AI अनुरोध लगेगा.'))) return;
+    setBusy(tr('Reading with AI…', 'AI ने वाचत आहे…', 'AI से पढ़ रहे हैं…'));
     try {
       const c = pages[0].out;
       const s = Math.min(1, 2000 / Math.max(c.width, c.height));
@@ -154,23 +160,23 @@ export function ScanPage() {
       fd.append('lang', ocrLang.startsWith('hin') ? 'hi' : ocrLang === 'eng' ? 'en' : 'mr');
       const r = await api.post<{ text: string; left: number }>(`${base}/ai/ocr`, fd);
       setText(r.text);
-      toast(`Read with AI. ${r.left} AI requests left today.`);
+      toast(T(`Read with AI. ${r.left} AI requests left today.`, `AI ने वाचले. आज ${r.left} AI विनंत्या बाकी.`, `AI से पढ़ा. आज ${r.left} AI अनुरोध बाकी.`)[L]);
     } catch (e) { setError((e as Error).message); } finally { setBusy(null); }
   }
 
   async function aiFix() {
     if (!text.trim()) return;
-    setBusy('Correcting text…');
+    setBusy(tr('Correcting text…', 'मजकूर दुरुस्त करत आहे…', 'लिखावट सुधार रहे हैं…'));
     try {
       const r = await api.post<{ text: string; left: number }>(`${base}/ai`, { task: 'fix_ocr', lang: 'mr', input: text });
       setText(r.text);
-      toast(`Corrected. ${r.left} AI requests left today.`);
+      toast(T(`Corrected. ${r.left} AI requests left today.`, `दुरुस्त केले. आज ${r.left} AI विनंत्या बाकी.`, `सुधारा गया. आज ${r.left} AI अनुरोध बाकी.`)[L]);
     } catch (e) { setError((e as Error).message); } finally { setBusy(null); }
   }
 
   async function saveToRegister() {
-    if (!meta.subject.trim()) { setError('Please give a subject so you can find this paper later.'); return; }
-    setBusy('Saving…');
+    if (!meta.subject.trim()) { setError(tr('Please give a subject so you can find this paper later.', 'नंतर हे पत्र सापडावे म्हणून विषय लिहा.', 'बाद में यह पत्र मिल सके, इसलिए विषय लिखें.')); return; }
+    setBusy(tr('Saving…', 'जतन करत आहे…', 'सहेज रहे हैं…'));
     try {
       const { blob, name } = await fileBlob();
       const up = await uploadFile(base, blob, name, { keep: true });
@@ -178,14 +184,14 @@ export function ScanPage() {
         ...meta, status: meta.direction === 'inward' ? 'open' : 'closed', ocr_text: text || null, file_key: up.file_key, file_name: up.file_name,
         due_date: meta.due_date || null, department: meta.department || null, project_id: project || null,
       });
-      toast('Saved in the Inward / outward register');
+      toast(tr('Saved in the Inward / outward register', 'आवक / जावक नोंदवहीत जतन केले', 'आवक / जावक रजिस्टर में सहेजा'));
       nav(project ? `${base}/projects/${project}` : `${base}/documents?open=${r.id}`);
     } catch (e) { setError((e as Error).message); } finally { setBusy(null); }
   }
 
   async function saveToGr() {
-    if (!meta.subject.trim()) { setError('Please give the subject of the GR so you can find it later.'); return; }
-    setBusy('Saving to GR library…');
+    if (!meta.subject.trim()) { setError(tr('Please give the subject of the GR so you can find it later.', 'नंतर सापडावा म्हणून शासन निर्णयाचा विषय लिहा.', 'बाद में मिल सके, इसलिए शासन निर्णय का विषय लिखें.')); return; }
+    setBusy(tr('Saving to GR library…', 'शासन निर्णय संग्रहात जतन करत आहे…', 'शासन निर्णय संग्रह में सहेज रहे हैं…'));
     try {
       const { blob, name } = await fileBlob();
       const up = await uploadFile(base, blob, name, { keep: true });
@@ -193,7 +199,7 @@ export function ScanPage() {
         subject: meta.subject, gr_no: meta.ref_no || null, gr_date: meta.doc_date || null, department: meta.department || null,
         doc_type: /परिपत्रक|circular/i.test(text) ? 'circular' : 'gr', valid: 'in_force', ocr_text: text || null, file_key: up.file_key, file_name: up.file_name,
       });
-      toast('Saved in the GR library');
+      toast(tr('Saved in the GR library', 'शासन निर्णय संग्रहात जतन केले', 'शासन निर्णय संग्रह में सहेजा'));
       nav(`${base}/grs?open=${r.id}`);
     } catch (e) { setError((e as Error).message); } finally { setBusy(null); }
   }
@@ -201,12 +207,12 @@ export function ScanPage() {
   async function saveAttachment() {
     if (!attach) return;
     const [resource, recordId] = attach.split(':');
-    setBusy('Attaching…');
+    setBusy(tr('Attaching…', 'जोडत आहे…', 'जोड़ रहे हैं…'));
     try {
       const { blob, name } = await fileBlob();
       const up = await uploadFile(base, blob, name, { keep: true });
       await api.post(`${base}/attachments`, { resource, record_id: recordId, file_key: up.file_key, file_name: up.file_name, mime: blob.type, size: blob.size, kind: 'scan', ocr_text: text || null, caption: meta.subject || null });
-      toast('Scan attached');
+      toast(tr('Scan attached', 'स्कॅन जोडला', 'स्कैन जोड़ा'));
       const back = sp.get('return');
       if (back && back.startsWith('/o/')) nav(back); else nav(-1);
     } catch (e) { setError((e as Error).message); } finally { setBusy(null); }
@@ -222,9 +228,9 @@ export function ScanPage() {
     }
   }
   async function toIssue() {
-    setBusy('Creating issue…');
+    setBusy(tr('Creating issue…', 'तक्रार नोंदवत आहे…', 'समस्या दर्ज कर रहे हैं…'));
     try {
-      const r = await api.post<{ id: string }>(`${base}/r/issues`, { title: (meta.subject || guessSubject(text) || 'Request received by letter').slice(0, 140), description: text, source: 'letter', category: 'other', priority: 'normal', status: 'new', citizen_name: meta.from_to || null });
+      const r = await api.post<{ id: string }>(`${base}/r/issues`, { title: (meta.subject || guessSubject(text) || tr('Request received by letter', 'पत्राद्वारे आलेली मागणी', 'पत्र से आई माँग')).slice(0, 140), description: text, source: 'letter', category: 'other', priority: 'normal', status: 'new', citizen_name: meta.from_to || null });
       if (pages.length) {
         const { blob, name } = await fileBlob();
         const up = await uploadFile(base, blob, name, { keep: true });
@@ -238,8 +244,8 @@ export function ScanPage() {
     <div>
       <PageHeader
         icon={<ScanLine size={22} />}
-        title="Scan papers"
-        subtitle="Take a photo of any letter, application or GR. The page is found and straightened automatically, and the text can be read for free on this device."
+        title={tr('Scan papers', 'कागद स्कॅन करा', 'काग़ज़ स्कैन करें')}
+        subtitle={tr('Take a photo of any letter, application or GR. The page is found and straightened automatically, and the text can be read for free on this device.', 'कोणत्याही पत्राचा, अर्जाचा किंवा शासन निर्णयाचा फोटो घ्या. पान आपोआप शोधून सरळ केले जाते, आणि मजकूर या फोनवरच मोफत वाचता येतो.', 'किसी भी पत्र, आवेदन या शासन निर्णय का फोटो लें. पन्ना अपने आप ढूँढकर सीधा किया जाता है, और लिखावट इसी डिवाइस पर मुफ़्त पढ़ी जा सकती है.')}
       />
       <input ref={camRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => { addFiles(e.target.files); e.target.value = ''; }} />
       <input ref={galRef} type="file" accept="image/*" multiple className="hidden" onChange={(e) => { addFiles(e.target.files); e.target.value = ''; }} />
@@ -258,39 +264,39 @@ export function ScanPage() {
               >
                 <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-brand-50 text-brand-600"><ScanLine size={32} /></div>
                 <div>
-                  <div className="text-base font-semibold text-slate-900">Scan a paper</div>
-                  <p className="mt-1 max-w-sm text-sm text-slate-500">Place the paper on a dark surface in good light. You can add many pages; they are joined into one PDF.</p>
+                  <div className="text-base font-semibold text-slate-900">{tr('Scan a paper', 'कागद स्कॅन करा', 'काग़ज़ स्कैन करें')}</div>
+                  <p className="mt-1 max-w-sm text-sm text-slate-500">{tr('Place the paper on a dark surface in good light. You can add many pages; they are joined into one PDF.', 'कागद गडद पृष्ठभागावर चांगल्या उजेडात ठेवा. अनेक पाने जोडता येतात; ती एकाच PDF मध्ये जोडली जातात.', 'काग़ज़ को गहरे रंग की सतह पर अच्छी रोशनी में रखें. कई पन्ने जोड़ सकते हैं; वे एक ही PDF में जुड़ जाते हैं.')}</p>
                 </div>
                 <div className="flex flex-wrap justify-center gap-2">
-                  <button className="btn-primary px-5 py-2.5" onClick={() => camRef.current?.click()}><Camera size={18} /> Take photo</button>
-                  <button className="btn-outline px-5 py-2.5" onClick={() => galRef.current?.click()}><ImagePlus size={18} /> Choose photos</button>
+                  <button className="btn-primary px-5 py-2.5" onClick={() => camRef.current?.click()}><Camera size={18} /> {tr('Take photo', 'फोटो काढा', 'फोटो लें')}</button>
+                  <button className="btn-outline px-5 py-2.5" onClick={() => galRef.current?.click()}><ImagePlus size={18} /> {tr('Choose photos', 'फोटो निवडा', 'फोटो चुनें')}</button>
                 </div>
-                <p className="text-xs text-slate-400">On a computer you can also drag photos here.</p>
+                <p className="text-xs text-slate-400">{tr('On a computer you can also drag photos here.', 'संगणकावर फोटो इथे ओढूनही आणता येतात.', 'कंप्यूटर पर फोटो यहाँ खींचकर भी ला सकते हैं.')}</p>
               </div>
             ) : (
               <div className="card p-4">
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                  <h3 className="font-semibold">{pages.length} page{pages.length > 1 ? 's' : ''}</h3>
+                  <h3 className="font-semibold">{T(`${pages.length} page${pages.length > 1 ? 's' : ''}`, `${pages.length} ${pages.length > 1 ? 'पाने' : 'पान'}`, `${pages.length} ${pages.length > 1 ? 'पन्ने' : 'पन्ना'}`)[L]}</h3>
                   <div className="flex gap-2">
-                    <button className="btn-outline btn-sm" onClick={() => camRef.current?.click()}><Camera size={15} /> Add page</button>
-                    <button className="btn-outline btn-sm" onClick={() => galRef.current?.click()}><ImagePlus size={15} /> From gallery</button>
+                    <button className="btn-outline btn-sm" onClick={() => camRef.current?.click()}><Camera size={15} /> {tr('Add page', 'पान जोडा', 'पन्ना जोड़ें')}</button>
+                    <button className="btn-outline btn-sm" onClick={() => galRef.current?.click()}><ImagePlus size={15} /> {tr('From gallery', 'गॅलरीतून', 'गैलरी से')}</button>
                   </div>
                 </div>
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
                   {pages.map((p, i) => (
                     <div key={p.id} className="group relative overflow-hidden rounded-lg border border-slate-200 bg-slate-50">
-                      <img src={p.thumb} alt={`Page ${i + 1}`} className="mx-auto h-44 w-full object-contain" />
+                      <img src={p.thumb} alt={`${tr('Page', 'पान', 'पन्ना')} ${i + 1}`} className="mx-auto h-44 w-full object-contain" />
                       <div className="absolute left-1.5 top-1.5 rounded bg-slate-900/70 px-1.5 text-xs font-medium text-white">{i + 1}</div>
                       <div className="flex items-center justify-between border-t border-slate-200 bg-white px-1 py-1">
-                        <button className="btn-ghost px-1.5 py-1" onClick={() => move(i, -1)} disabled={i === 0} aria-label="Move left"><ChevronLeft size={15} /></button>
-                        <button className="btn-ghost px-1.5 py-1" onClick={() => setEdit({ orig: p.orig, quad: p.quad, rot: p.rot, filter: p.filter, replace: p.id })} aria-label="Edit"><Crop size={15} /></button>
-                        <button className="btn-ghost px-1.5 py-1 text-red-600" onClick={() => setPages((x) => x.filter((y) => y.id !== p.id))} aria-label="Remove"><Trash2 size={15} /></button>
-                        <button className="btn-ghost px-1.5 py-1" onClick={() => move(i, 1)} disabled={i === pages.length - 1} aria-label="Move right"><ChevronRight size={15} /></button>
+                        <button className="btn-ghost px-1.5 py-1" onClick={() => move(i, -1)} disabled={i === 0} aria-label={tr('Move left', 'डावीकडे', 'बाएँ')}><ChevronLeft size={15} /></button>
+                        <button className="btn-ghost px-1.5 py-1" onClick={() => setEdit({ orig: p.orig, quad: p.quad, rot: p.rot, filter: p.filter, replace: p.id })} aria-label={tr('Edit', 'बदला', 'बदलें')}><Crop size={15} /></button>
+                        <button className="btn-ghost px-1.5 py-1 text-red-600" onClick={() => setPages((x) => x.filter((y) => y.id !== p.id))} aria-label={tr('Remove', 'काढा', 'हटाएँ')}><Trash2 size={15} /></button>
+                        <button className="btn-ghost px-1.5 py-1" onClick={() => move(i, 1)} disabled={i === pages.length - 1} aria-label={tr('Move right', 'उजवीकडे', 'दाएँ')}><ChevronRight size={15} /></button>
                       </div>
                     </div>
                   ))}
                   <button onClick={() => camRef.current?.click()} className="flex h-[13.5rem] flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed border-slate-300 text-sm text-slate-500 hover:border-brand-400 hover:text-brand-700">
-                    <Plus size={22} /> Add page
+                    <Plus size={22} /> {tr('Add page', 'पान जोडा', 'पन्ना जोड़ें')}
                   </button>
                 </div>
               </div>
@@ -299,31 +305,31 @@ export function ScanPage() {
             {pages.length > 0 && (
               <div className="card p-4">
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                  <h3 className="flex items-center gap-2 font-semibold"><ScanText size={18} className="text-brand-600" /> Text from the paper</h3>
+                  <h3 className="flex items-center gap-2 font-semibold"><ScanText size={18} className="text-brand-600" /> {tr('Text from the paper', 'कागदावरील मजकूर', 'काग़ज़ की लिखावट')}</h3>
                   <div className="flex flex-wrap items-center gap-2">
-                    <select className="input w-auto py-1.5 text-xs" value={ocrLang} onChange={(e) => setOcrLang(e.target.value as OcrLang)}>
-                      {OCR_LANGS.map((l) => <option key={l.k} value={l.k}>{l.l}</option>)}
+                    <select className="input w-auto py-1.5 text-xs" value={ocrLang} onChange={(e) => setOcrLang(e.target.value as OcrLang)} aria-label={tr('Language of the paper', 'कागदाची भाषा', 'काग़ज़ की भाषा')}>
+                      {OCR_LANGS.map((l) => <option key={l.k} value={l.k}>{l.k === 'eng' ? tr('English only', 'फक्त English', 'केवल English') : l.l}</option>)}
                     </select>
                     <button className="btn-primary btn-sm" onClick={ocr} disabled={ocrProgress !== null}>
-                      {ocrProgress !== null ? <><Loader2 size={14} className="animate-spin" /> {Math.round(ocrProgress * 100)}%</> : <><ScanText size={14} /> Read text (free)</>}
+                      {ocrProgress !== null ? <><Loader2 size={14} className="animate-spin" /> {Math.round(ocrProgress * 100)}%</> : <><ScanText size={14} /> {tr('Read text (free)', 'मजकूर वाचा (मोफत)', 'लिखावट पढ़ें (मुफ़्त)')}</>}
                     </button>
                   </div>
                 </div>
                 {ocrProgress !== null && <div className="mb-3 h-1.5 overflow-hidden rounded bg-slate-100"><div className="h-full bg-brand-500 transition-all" style={{ width: `${Math.max(3, ocrProgress * 100)}%` }} /></div>}
                 <textarea className="input min-h-64 font-serif text-[15px] leading-relaxed" value={text} onChange={(e) => setText(e.target.value)}
-                  placeholder="Press “Read text” to copy the text from the photo. You can then correct it here, copy it, or turn it into a letter or an issue. The first time, the reader downloads once (2–5 MB) and then works offline." />
+                  placeholder={tr('Press "Read text" to copy the text from the photo. You can then correct it here, copy it, or turn it into a letter or an issue. The first time, the reader downloads once (2 to 5 MB) and then works offline.', '"मजकूर वाचा" दाबा, फोटोतील मजकूर इथे येईल. मग तो इथे दुरुस्त करा, कॉपी करा, किंवा त्याचे पत्र किंवा तक्रार बनवा. पहिल्यांदा वाचक एकदाच डाउनलोड होतो (2 ते 5 MB) आणि नंतर इंटरनेटशिवाय चालतो.', '"लिखावट पढ़ें" दबाएँ, फोटो की लिखावट यहाँ आएगी. फिर उसे यहाँ सुधारें, कॉपी करें, या उससे पत्र या समस्या बनाएँ. पहली बार रीडर एक बार डाउनलोड होता है (2 से 5 MB) और फिर बिना इंटरनेट चलता है.')} />
                 <div className="mt-3 flex flex-wrap gap-2">
-                  <button className="btn-outline btn-sm" disabled={!text} onClick={() => { navigator.clipboard.writeText(text); toast('Text copied'); }}><Copy size={14} /> Copy</button>
-                  <button className="btn-outline btn-sm" disabled={!text} onClick={() => setText(joinLines(text))}><WandSparkles size={14} /> Join broken lines</button>
-                  <button className="btn-outline btn-sm" disabled={!text} onClick={() => toLetter('new')}><FileText size={14} /> Use in a new letter</button>
-                  <button className="btn-outline btn-sm" onClick={() => toLetter('reply')}><Mail size={14} /> Write a reply</button>
-                  <button className="btn-outline btn-sm" onClick={toIssue}><Flag size={14} /> Make an issue</button>
+                  <button className="btn-outline btn-sm" disabled={!text} onClick={() => { navigator.clipboard.writeText(text); toast(tr('Text copied', 'मजकूर कॉपी केला', 'लिखावट कॉपी की')); }}><Copy size={14} /> {tr('Copy', 'कॉपी', 'कॉपी')}</button>
+                  <button className="btn-outline btn-sm" disabled={!text} onClick={() => setText(joinLines(text))}><WandSparkles size={14} /> {tr('Join broken lines', 'तुटलेल्या ओळी जोडा', 'टूटी पंक्तियाँ जोड़ें')}</button>
+                  <button className="btn-outline btn-sm" disabled={!text} onClick={() => toLetter('new')}><FileText size={14} /> {tr('Use in a new letter', 'नवीन पत्रात वापरा', 'नए पत्र में इस्तेमाल करें')}</button>
+                  <button className="btn-outline btn-sm" onClick={() => toLetter('reply')}><Mail size={14} /> {tr('Write a reply', 'उत्तर लिहा', 'जवाब लिखें')}</button>
+                  <button className="btn-outline btn-sm" onClick={toIssue}><Flag size={14} /> {tr('Make an issue', 'तक्रार बनवा', 'समस्या बनाएँ')}</button>
                 </div>
                 <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3 text-xs text-slate-500">
-                  <span>Not good enough?</span>
-                  <button className="btn-ghost btn-sm" disabled={!text} onClick={aiFix}><Sparkles size={14} /> Fix spelling with AI</button>
-                  <button className="btn-ghost btn-sm" onClick={aiRead}><Sparkles size={14} /> Read page 1 with AI</button>
-                  <span>Each uses 1 AI request.</span>
+                  <span>{tr('Not good enough?', 'नीट नाही आले?', 'ठीक नहीं आया?')}</span>
+                  <button className="btn-ghost btn-sm" disabled={!text} onClick={aiFix}><Sparkles size={14} /> {tr('Fix spelling with AI', 'AI ने शुद्धलेखन दुरुस्त करा', 'AI से वर्तनी सुधारें')}</button>
+                  <button className="btn-ghost btn-sm" onClick={aiRead}><Sparkles size={14} /> {tr('Read page 1 with AI', 'पान 1 AI ने वाचा', 'पन्ना 1 AI से पढ़ें')}</button>
+                  <span>{tr('Each uses 1 AI request.', 'प्रत्येकासाठी 1 AI विनंती लागते.', 'हर एक में 1 AI अनुरोध लगता है.')}</span>
                 </div>
               </div>
             )}
@@ -332,42 +338,42 @@ export function ScanPage() {
           {pages.length > 0 && (
             <div className="space-y-4">
               <div className="card space-y-3 p-4">
-                <h3 className="font-semibold">{attach ? 'Attach this scan' : 'Save the paper'}</h3>
-                <div><label className="label">Subject *</label><input className="input" value={meta.subject} onChange={(e) => setMeta({ ...meta, subject: e.target.value })} placeholder="e.g. Letter from Tahsildar about crop panchnama" /></div>
+                <h3 className="font-semibold">{attach ? tr('Attach this scan', 'हा स्कॅन जोडा', 'यह स्कैन जोड़ें') : tr('Save the paper', 'कागद जतन करा', 'काग़ज़ सहेजें')}</h3>
+                <div><label className="label">{tr('Subject', 'विषय', 'विषय')} *</label><input className="input" value={meta.subject} onChange={(e) => setMeta({ ...meta, subject: e.target.value })} placeholder={tr('e.g. Letter from Tahsildar about crop panchnama', 'उदा. पीक पंचनाम्याबाबत तहसीलदारांचे पत्र', 'जैसे फ़सल पंचनामे के बारे में तहसीलदार का पत्र')} /></div>
                 {!attach && (
                   <>
                     <div className="grid grid-cols-2 gap-3">
-                      <div><label className="label">Type</label>
+                      <div><label className="label">{tr('Type', 'प्रकार', 'प्रकार')}</label>
                         <select className="input" value={meta.direction} onChange={(e) => setMeta({ ...meta, direction: e.target.value })}>
-                          <option value="inward">Inward (received)</option><option value="outward">Outward (sent)</option><option value="internal">Internal</option>
+                          <option value="inward">{tr('Inward (received)', 'आवक (आलेले)', 'आवक (आया)')}</option><option value="outward">{tr('Outward (sent)', 'जावक (पाठवलेले)', 'जावक (भेजा)')}</option><option value="internal">{tr('Internal', 'अंतर्गत', 'आंतरिक')}</option>
                         </select>
                       </div>
-                      <div><label className="label">Date on paper</label><input type="date" className="input" value={meta.doc_date} onChange={(e) => setMeta({ ...meta, doc_date: e.target.value })} /></div>
+                      <div><label className="label">{tr('Date on paper', 'कागदावरील दिनांक', 'काग़ज़ पर दिनांक')}</label><input type="date" className="input" value={meta.doc_date} onChange={(e) => setMeta({ ...meta, doc_date: e.target.value })} /></div>
                     </div>
-                    <div><label className="label">{meta.direction === 'outward' ? 'Sent to' : 'Received from'}</label><input className="input" value={meta.from_to} onChange={(e) => setMeta({ ...meta, from_to: e.target.value })} /></div>
+                    <div><label className="label">{meta.direction === 'outward' ? tr('Sent to', 'कोणाला पाठवले', 'किसे भेजा') : tr('Received from', 'कोणाकडून आले', 'किससे आया')}</label><input className="input" value={meta.from_to} onChange={(e) => setMeta({ ...meta, from_to: e.target.value })} /></div>
                     <div className="grid grid-cols-2 gap-3">
-                      <div><label className="label">Their letter no.</label><input className="input" value={meta.ref_no} onChange={(e) => setMeta({ ...meta, ref_no: e.target.value })} /></div>
-                      <div><label className="label">Reply by</label><input type="date" className="input" value={meta.due_date} onChange={(e) => setMeta({ ...meta, due_date: e.target.value })} /></div>
+                      <div><label className="label">{tr('Their letter no.', 'त्यांचा पत्र क्र.', 'उनका पत्र नं.')}</label><input className="input" value={meta.ref_no} onChange={(e) => setMeta({ ...meta, ref_no: e.target.value })} /></div>
+                      <div><label className="label">{tr('Reply by', 'उत्तर देण्याची तारीख', 'जवाब की तारीख')}</label><input type="date" className="input" value={meta.due_date} onChange={(e) => setMeta({ ...meta, due_date: e.target.value })} /></div>
                     </div>
-                    <div><label className="label">Department</label><input className="input" list="scan-depts" value={meta.department} onChange={(e) => setMeta({ ...meta, department: e.target.value })} />
+                    <div><label className="label">{tr('Department', 'विभाग', 'विभाग')}</label><input className="input" list="scan-depts" value={meta.department} onChange={(e) => setMeta({ ...meta, department: e.target.value })} />
                       <datalist id="scan-depts">{depts.map((x) => <option key={x} value={x} />)}</datalist>
                     </div>
-                    <div><label className="label">Category</label><input className="input" list="doc-cats" value={meta.category} onChange={(e) => setMeta({ ...meta, category: e.target.value })} placeholder="e.g. Government letter, GR, Application" />
+                    <div><label className="label">{tr('Category', 'प्रकार', 'श्रेणी')}</label><input className="input" list="doc-cats" value={meta.category} onChange={(e) => setMeta({ ...meta, category: e.target.value })} placeholder={tr('e.g. Government letter, GR, Application', 'उदा. शासकीय पत्र, शासन निर्णय, अर्ज', 'जैसे सरकारी पत्र, शासन निर्णय, आवेदन')} />
                       <datalist id="doc-cats">{['Government letter', 'GR / Circular', 'Application', 'Complaint', 'Invitation', 'Court / legal', 'Bill / receipt', 'Other'].map((x) => <option key={x} value={x} />)}</datalist>
                     </div>
                   </>
                 )}
                 {attach ? (
-                  <button className="btn-primary w-full" onClick={saveAttachment} disabled={!!busy}><Upload size={16} /> Attach scan</button>
+                  <button className="btn-primary w-full" onClick={saveAttachment} disabled={!!busy}><Upload size={16} /> {tr('Attach scan', 'स्कॅन जोडा', 'स्कैन जोड़ें')}</button>
                 ) : (
                   can(['leader', 'pa', 'staff']) && <>
-                    <button className="btn-primary w-full" onClick={saveToRegister} disabled={!!busy}><Check size={16} /> {project ? 'Save to the project' : 'Save to Inward / outward'}</button>
-                    {!project && <button className="btn-outline w-full" onClick={saveToGr} disabled={!!busy}><Landmark size={16} /> Save to GR library</button>}
+                    <button className="btn-primary w-full" onClick={saveToRegister} disabled={!!busy}><Check size={16} /> {project ? tr('Save to the project', 'प्रकल्पात जतन करा', 'परियोजना में सहेजें') : tr('Save to Inward / outward', 'आवक / जावक मध्ये जतन करा', 'आवक / जावक में सहेजें')}</button>
+                    {!project && <button className="btn-outline w-full" onClick={saveToGr} disabled={!!busy}><Landmark size={16} /> {tr('Save to GR library', 'शासन निर्णय संग्रहात जतन करा', 'शासन निर्णय संग्रह में सहेजें')}</button>}
                   </>
                 )}
-                <button className="btn-outline w-full" onClick={downloadPdf} disabled={!!busy}><Download size={16} /> Download PDF</button>
+                <button className="btn-outline w-full" onClick={downloadPdf} disabled={!!busy}><Download size={16} /> {tr('Download PDF', 'PDF डाउनलोड करा', 'PDF डाउनलोड करें')}</button>
               </div>
-              <Note>The photos stay on this phone or computer until you save. Reading text is free and runs on this device.</Note>
+              <Note>{tr('The photos stay on this phone or computer until you save. Reading text is free and runs on this device.', 'जतन करेपर्यंत फोटो याच फोनवर किंवा संगणकावर राहतात. मजकूर वाचणे मोफत आहे आणि याच उपकरणावर होते.', 'सहेजने तक फोटो इसी फोन या कंप्यूटर पर रहते हैं. लिखावट पढ़ना मुफ़्त है और इसी डिवाइस पर होता है.')}</Note>
             </div>
           )}
         </div>
@@ -418,6 +424,7 @@ function CropEditor({ edit, setEdit, onDone, onCancel, busy }: {
   const [drag, setDrag] = useState<number | null>(null);
   const set = (patch: Partial<EditState>) => setEdit({ ...edit, ...patch });
   const { orig, quad } = edit;
+  const { L, tr } = useTr();
 
   useLayoutEffect(() => {
     const c = cv.current, w = wrap.current;
@@ -456,12 +463,12 @@ function CropEditor({ edit, setEdit, onDone, onCancel, busy }: {
   return (
     <div className="card p-3 sm:p-4">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <div className="text-sm text-slate-600">Drag the 4 circles to the corners of the paper.{edit.rot ? <span className="ml-2 chip bg-brand-50 text-brand-700">Turned {edit.rot}°</span> : null}</div>
+        <div className="text-sm text-slate-600">{tr('Drag the 4 circles to the corners of the paper.', '4 वर्तुळे कागदाच्या कोपऱ्यांवर ओढा.', '4 गोलों को काग़ज़ के कोनों पर खींचें.')}{edit.rot ? <span className="ml-2 chip bg-brand-50 text-brand-700">{tr('Turned', 'फिरवले', 'घुमाया')} {edit.rot}°</span> : null}</div>
         <div className="flex flex-wrap gap-1.5">
-          <button className="btn-outline btn-sm" onClick={() => set({ quad: detectQuad(orig) })}><ScanLine size={14} /> Auto find</button>
-          <button className="btn-outline btn-sm" onClick={() => set({ quad: defaultQuad(orig.width, orig.height, 0) })}><Maximize size={14} /> Whole photo</button>
-          <button className="btn-outline btn-sm px-2" onClick={() => set({ rot: ((edit.rot + 270) % 360) as Page['rot'] })} aria-label="Rotate left"><RotateCcw size={14} /></button>
-          <button className="btn-outline btn-sm px-2" onClick={() => set({ rot: ((edit.rot + 90) % 360) as Page['rot'] })} aria-label="Rotate right"><RotateCw size={14} /></button>
+          <button className="btn-outline btn-sm" onClick={() => set({ quad: detectQuad(orig) })}><ScanLine size={14} /> {tr('Auto find', 'आपोआप शोधा', 'अपने आप खोजें')}</button>
+          <button className="btn-outline btn-sm" onClick={() => set({ quad: defaultQuad(orig.width, orig.height, 0) })}><Maximize size={14} /> {tr('Whole photo', 'पूर्ण फोटो', 'पूरा फोटो')}</button>
+          <button className="btn-outline btn-sm px-2" onClick={() => set({ rot: ((edit.rot + 270) % 360) as Page['rot'] })} aria-label={tr('Rotate left', 'डावीकडे फिरवा', 'बाएँ घुमाएँ')}><RotateCcw size={14} /></button>
+          <button className="btn-outline btn-sm px-2" onClick={() => set({ rot: ((edit.rot + 90) % 360) as Page['rot'] })} aria-label={tr('Rotate right', 'उजवीकडे फिरवा', 'दाएँ घुमाएँ')}><RotateCw size={14} /></button>
         </div>
       </div>
       <div ref={wrap} className="flex justify-center rounded-lg bg-slate-900/90 p-2">
@@ -479,10 +486,10 @@ function CropEditor({ edit, setEdit, onDone, onCancel, busy }: {
         </div>
       </div>
       <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-        <Segmented value={edit.filter} onChange={(f) => set({ filter: f })} items={FILTERS} size="sm" />
+        <Segmented value={edit.filter} onChange={(f) => set({ filter: f })} items={FILTERS.map((f) => ({ k: f.k, l: f.t[L as Lang] }))} size="sm" />
         <div className="flex gap-2">
-          <button className="btn-ghost" onClick={onCancel}>Cancel</button>
-          <button className="btn-primary" onClick={onDone} disabled={busy}><Check size={16} /> Use this page</button>
+          <button className="btn-ghost" onClick={onCancel}>{tr('Cancel', 'रद्द करा', 'रद्द करें')}</button>
+          <button className="btn-primary" onClick={onDone} disabled={busy}><Check size={16} /> {tr('Use this page', 'हे पान वापरा', 'यह पन्ना लें')}</button>
         </div>
       </div>
     </div>

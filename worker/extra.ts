@@ -16,6 +16,14 @@ function guard(c: C, rule: Role[] | 'all') {
   if (!allowed(rule, c.get('office').role)) throw new HttpError(403, 'Your role cannot do this');
 }
 
+// Named photo places and the most photos each may hold (the screen may ask for fewer, never more).
+const TAG_MAX: Record<string, number> = { status: 3, completion: 3, inauguration: 3, event: 3, problem: 2, solved: 2, camp: 3, relief: 3, hoarding: 3 };
+function tagOf(v: unknown) {
+  const t = String(v ?? '').trim().toLowerCase();
+  if (!/^[a-z][a-z0-9_]{0,31}$/.test(t)) throw bad('Unknown photo place');
+  return t;
+}
+
 const fyOf = (date: string) => {
   const y = Number(date.slice(0, 4)), m = Number(date.slice(5, 7));
   const s = m >= 4 ? y : y - 1;
@@ -49,18 +57,25 @@ export async function issueNumber(c: C, kind: NumKind, date: string): Promise<st
 
 export function registerExtra(app: Hono<{ Bindings: Env; Variables: Vars }>) {
   // ---------- Attachments ----------
+  // A record has a general "Photos & files" list (no tag) and small named photo places (tag: 'completion', 'event'...),
+  // each holding only a few photos. A list asks for one place (?tag=...) or the general list (no tag); ?all=1 gives both.
   app.get('/o/:officeId/attachments', async (c) => {
     const resource = String(c.req.query('resource') ?? ''), recordId = String(c.req.query('record_id') ?? '');
     guard(c, attachRule(resource).read);
-    const r = await c.env.DB.prepare('SELECT * FROM attachments WHERE office_id = ? AND resource = ? AND record_id = ? ORDER BY created_at')
-      .bind(c.get('office').id, resource, recordId).all();
+    const tag = c.req.query('tag');
+    const where = c.req.query('all') ? '' : tag ? ' AND tag = ?' : " AND (tag IS NULL OR tag = '')";
+    const binds: unknown[] = [c.get('office').id, resource, recordId];
+    if (tag && !c.req.query('all')) binds.push(tagOf(tag));
+    const r = await c.env.DB.prepare(`SELECT * FROM attachments WHERE office_id = ? AND resource = ? AND record_id = ?${where} ORDER BY created_at, rowid`)
+      .bind(...binds).all();
     return c.json({ items: r.results });
   });
 
   app.post('/o/:officeId/attachments', async (c) => {
     const b = await body(c);
     const resource = String(b.resource ?? ''), recordId = str(b.record_id, 64);
-    guard(c, attachRule(resource).write);
+    const rule = attachRule(resource);
+    guard(c, rule.write);
     const officeId = c.get('office').id;
     const key = str(b.file_key, 400);
     if (!recordId || !key || !key.startsWith(officeId + '/')) throw bad('Upload the file first');
@@ -70,10 +85,44 @@ export function registerExtra(app: Hono<{ Bindings: Env; Variables: Vars }>) {
       if (!exists) throw new HttpError(404, 'Record not found');
     }
     const id = newId();
-    const kind = ['file', 'scan', 'photo', 'logo', 'signature', 'stamp'].includes(String(b.kind)) ? String(b.kind) : 'file';
-    await c.env.DB.prepare(`INSERT INTO attachments (id, office_id, resource, record_id, file_key, file_name, mime, size, kind, caption, ocr_text, created_by)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
-      .bind(id, officeId, resource, recordId, key, str(b.file_name, 200), str(b.mime, 100), Number(b.size) || null, kind, str(b.caption, 300), str(b.ocr_text, 50000), c.get('user').id).run();
+    const tag = b.tag ? tagOf(b.tag) : null;
+    const mime = str(b.mime, 100);
+    let kind = ['file', 'scan', 'photo', 'logo', 'signature', 'stamp'].includes(String(b.kind)) ? String(b.kind) : 'file';
+    const cols = `(id, office_id, resource, record_id, file_key, file_name, mime, size, kind, caption, ocr_text, created_by, tag)`;
+    const vals = [id, officeId, resource, recordId, key, str(b.file_name, 200), mime, Number(b.size) || null, kind, str(b.caption, 300), str(b.ocr_text, 50000), c.get('user').id, tag];
+    if (!tag) {
+      await c.env.DB.prepare(`INSERT INTO attachments ${cols} VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).bind(...vals).run();
+    } else {
+      // A photo place holds a few photos only. The count is checked in the same statement as the insert, so two phones adding at once cannot pass it.
+      if (!/^image\/(jpeg|png|webp|gif|heic|heif|avif)$/.test(mime ?? '')) throw bad('Only photos can be added here.');
+      kind = 'photo'; vals[8] = kind;
+      const cap = TAG_MAX[tag] ?? 3;
+      const limit = Math.min(cap, Number(b.max) > 0 ? Math.floor(Number(b.max)) : cap);
+      // Replacing a photo: the old one makes room for the new one, and is removed after.
+      const replace = str(b.replace, 64);
+      let old: { id: string; file_key: string; created_at: string } | null = null;
+      if (replace) {
+        guard(c, rule.remove);
+        old = await c.env.DB.prepare('SELECT id, file_key, created_at FROM attachments WHERE id = ? AND office_id = ? AND resource = ? AND record_id = ? AND tag = ?')
+          .bind(replace, officeId, resource, recordId, tag).first<{ id: string; file_key: string; created_at: string }>();
+        if (!old) throw new HttpError(404, 'The photo to replace was not found. Please reload.');
+      }
+      const r = await c.env.DB.prepare(`INSERT INTO attachments ${cols} SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+        WHERE (SELECT COUNT(*) FROM attachments WHERE office_id = ? AND resource = ? AND record_id = ? AND tag = ?) < ?`)
+        .bind(...vals, officeId, resource, recordId, tag, limit + (old ? 1 : 0)).run();
+      if (!r.meta.changes) {
+        if (c.env.DOCS) await c.env.DOCS.delete(key).catch(() => {});
+        throw new HttpError(409, `Only ${limit} photos fit here. Remove one to add another.`, 'photo_limit');
+      }
+      if (old) {
+        // The new photo takes the old one's place in the row.
+        await c.env.DB.batch([
+          c.env.DB.prepare('DELETE FROM attachments WHERE id = ? AND office_id = ?').bind(old.id, officeId),
+          c.env.DB.prepare('UPDATE attachments SET created_at = ? WHERE id = ? AND office_id = ?').bind(old.created_at, id, officeId),
+        ]);
+        if (c.env.DOCS && old.file_key.startsWith(officeId + '/')) await c.env.DOCS.delete(old.file_key).catch(() => {});
+      }
+    }
     await logActivity(c, 'attach', resource, recordId, str(b.file_name, 200));
     return c.json({ id });
   });
