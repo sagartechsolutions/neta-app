@@ -56,6 +56,8 @@ html[data-kb] .hide-on-kb { display: none; }
   html:has(.hide-on-kb.fixed[role="status"]) main.pb-bar { padding-bottom: 5.5rem; }
   html:has(.hide-on-kb.fixed[role="status"]) .bottom-bar.z-toast { bottom: 6.5rem; }
 }
+/* A narrow phone showing "no network" or "waiting to upload" in the top bar: Scan keeps its icon and leaves its word's room to the office name. */
+@media (max-width: 379px) { header:has(.sync-slot > *) .scan-word { display: none; } }
 /* Just after a dialog, side panel or sheet opens or closes, a second quick tap is ignored (set in layers.ts). */
 html[data-shield] body { pointer-events: none; }
 /* On phones a grid box never grows wider than its column because of something long inside it (a wide preview, a long name):

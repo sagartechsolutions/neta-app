@@ -188,7 +188,7 @@ export function Dashboard() {
                 { n: s.darbarWaiting, l: TX.waitingDarbar[L], s: TX.waitingShort[L], to: 'darbar' },
                 { n: s.pendingReplies, l: TX.lettersToReplyLc[L], s: TX.toReplyShort[L], to: 'documents' },
               ].filter((x) => may(x.to)).map((x) => (
-                <Link key={x.to} to={`${base}/${x.to}`} className="flex min-h-9 items-center gap-1 rounded-xl bg-white/12 px-2.5 py-1 ring-1 ring-white/20 backdrop-blur-sm transition hover:bg-white/20 sm:px-3 sm:py-1.5">
+                <Link key={x.to} to={`${base}/${x.to}`} className="flex min-h-9 items-center pointer-coarse:min-h-10 gap-1 rounded-xl bg-white/12 px-2.5 py-1 ring-1 ring-white/20 backdrop-blur-sm transition hover:bg-white/20 sm:px-3 sm:py-1.5">
                   <b className="text-sm font-semibold sm:text-base">{x.n}</b> <span className="text-white/80 sm:hidden">{x.s}</span><span className="hidden text-white/80 sm:inline">{x.l}</span>
                 </Link>
               ))}
@@ -198,7 +198,7 @@ export function Dashboard() {
         {/* The person's own shortcuts: pinned first, then what they use most. Four in a row on a phone, eight on a wide screen. */}
         <div className="relative z-10 mt-4 flex items-center justify-between gap-2 px-1 sm:px-0">
           <h2 className="text-[13px] font-medium text-white/85">{TX.shortcuts[L]}</h2>
-          <button type="button" onClick={() => setEditing(true)} className="-mr-1 flex min-h-9 items-center gap-1.5 rounded-full px-3 text-xs font-medium text-white/90 ring-1 ring-white/25 transition hover:bg-white/15"><Pencil size={13} /> {TX.edit[L]}</button>
+          <button type="button" onClick={() => setEditing(true)} className="-mr-1 flex min-h-9 items-center pointer-coarse:min-h-10 gap-1.5 rounded-full px-3 text-xs font-medium text-white/90 ring-1 ring-white/25 transition hover:bg-white/15"><Pencil size={13} /> {TX.edit[L]}</button>
         </div>
         <div className="relative z-10 mt-2 grid grid-cols-4 gap-2 sm:gap-2.5 lg:grid-cols-8" data-shortcuts>
           {shortcuts.items.map((q) => (
@@ -243,7 +243,7 @@ export function Dashboard() {
             <div className="card min-w-0 p-4 lg:col-span-2">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
                 <h3 className="flex items-center gap-2 font-semibold"><AlertTriangle size={17} className="shrink-0 text-amber-500" /> {TX.attention[L]}</h3>
-                <Link to={`${base}/issues`} className="flex min-h-9 items-center gap-1 text-sm text-brand-700 hover:underline">{TX.allIssues[L]} <ArrowRight size={14} /></Link>
+                <Link to={`${base}/issues`} className="flex min-h-9 items-center pointer-coarse:min-h-10 gap-1 text-sm text-brand-700 hover:underline">{TX.allIssues[L]} <ArrowRight size={14} /></Link>
               </div>
               {s.openIssues.length === 0 ? <p className="py-6 text-center text-sm text-slate-500">{TX.nothingOpen[L]}</p> : (
                 <ul className="divide-y divide-slate-100">
@@ -294,7 +294,7 @@ export function Dashboard() {
             <div className="card min-w-0 p-4">
               <div className="mb-3 flex items-center justify-between gap-2">
                 <h3 className="flex items-center gap-2 font-semibold"><CalendarDays size={17} className="shrink-0 text-brand-600" /> {TX.comingUp[L]}</h3>
-                <Link to={`${base}/events`} className="flex min-h-9 items-center text-sm text-brand-700 hover:underline">{TX.calendar[L]}</Link>
+                <Link to={`${base}/events`} className="flex min-h-9 items-center pointer-coarse:min-h-10 text-sm text-brand-700 hover:underline">{TX.calendar[L]}</Link>
               </div>
               {s.upcoming.length === 0 ? <p className="text-sm text-slate-500">{TX.noEvents[L]} {canAddEvent && <Link className="font-medium text-brand-700 hover:underline" to={`${base}/events?new=1`}>{TX.addOne[L]}</Link>}</p> : (
                 <ul className="divide-y divide-slate-100">
@@ -442,7 +442,7 @@ function FollowUps() {
     <div className="card mt-5 min-w-0 border-amber-200 p-4">
       <div className="mb-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
         <h3 className="flex items-center gap-2 font-semibold"><AlarmClock size={17} className="shrink-0 text-amber-600" /> {TX.followUp[L]} <span className="chip bg-amber-100 text-amber-800">{items.length}</span></h3>
-        {may('pending') && <Link to={`${base}/pending`} className="flex min-h-9 items-center gap-1 text-sm text-brand-700 hover:underline">{TX.allPending[L]} <ArrowRight size={14} /></Link>}
+        {may('pending') && <Link to={`${base}/pending`} className="flex min-h-9 items-center pointer-coarse:min-h-10 gap-1 text-sm text-brand-700 hover:underline">{TX.allPending[L]} <ArrowRight size={14} /></Link>}
       </div>
       <ul className="divide-y divide-slate-100">
         {items.slice(0, 12).map((i) => (
