@@ -7,3 +7,5 @@ Done:
 - mmgsy: checked (RDD page). Removed "that PMGSY did not cover" (not on page).
 - zp_road_bridge_repair_3054: checked. sanctionedBy softened (page names no authority).
 - zp_road_flood_damage_3054_2911: checked, kept.
+- jal_jeevan_mission: checked (PIB 13 Mar 2026, pmindia 10 Mar 2026), kept.
+- sbm_gramin_phase2: checked (PIB 24 Jul 2025, DDWS year-end review 2025, ejalshakti note), kept.
