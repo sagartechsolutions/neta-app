@@ -127,6 +127,7 @@ export function IssueDetail() {
   const tr = (en: string, mr: string, hi: string) => T(en, mr, hi)[UL];
   const issueForm = useMemo(() => issueFields(UL), [UL]);
 
+  const canLetters = can(['leader', 'pa', 'staff']); // letters are not shown to associates and the accountant
   const load = useCallback(async () => {
     try {
       const [i, u] = await Promise.all([
@@ -135,10 +136,10 @@ export function IssueDetail() {
       ]);
       setIssue(i.item);
       setUpdates(u.items);
-      api.get<{ items: Row[] }>(`${base}/r/letters?issue_id=${issueId}`).then((r) => setLetters(r.items)).catch(() => {});
+      if (canLetters) api.get<{ items: Row[] }>(`${base}/r/letters?issue_id=${issueId}`).then((r) => setLetters(r.items)).catch(() => {});
       if (i.item.citizen_phone) api.get<{ issues: Row[]; visits: Row[] }>(`${base}/citizen-history?phone=${encodeURIComponent(String(i.item.citizen_phone))}`).then(setHistory).catch(() => {});
     } catch (e) { setError((e as Error).message); }
-  }, [base, issueId]);
+  }, [base, issueId, canLetters]);
   useEffect(() => { load(); }, [load]);
 
   async function addUpdate(e?: React.FormEvent, quick?: { note: string; status: string }) {
