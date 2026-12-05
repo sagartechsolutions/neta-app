@@ -1,15 +1,78 @@
 // Citizen schemes: Housing. Each entry has a comment with the official source opened and the date it was checked.
+// Rural state housing schemes (Ramai, Shabari, Modi Awas, Yashwantrao Chavan, Ahilyadevi Holkar) share the same rules on the ZP Satara pages
+// (last updated Sep 2025): ₹ 1.20 lakh grant by DBT, plus 90 days of MGNREGA wages and ₹ 12,000 for a toilet if not given before. Wage rates change, so totals are left out.
 import { T } from '../types';
 import type { Scheme } from '../citizenSchemes';
 
+const RURAL_WHERE = T('Gram Panchayat (Gram Sabha resolution), then Panchayat Samiti (BDO)', 'ग्रामपंचायत (ग्रामसभेचा ठराव), नंतर पंचायत समिती (गटविकास अधिकारी)', 'ग्राम पंचायत (ग्राम सभा का प्रस्ताव), फिर पंचायत समिति (BDO)');
+const GHARKUL_WORDS = ['gharkul', 'घरकुल', 'ghar', 'घर', 'awas', 'आवास', 'makan', 'मकान', 'house', 'kutcha ghar', 'कच्चे घर'];
+
 export const HOUSING: Scheme[] = [
-  { id: 'pmay_g', cat: 'housing', scope: 'central', name: T('PM Awas Yojana – Gramin', 'प्रधानमंत्री आवास योजना – ग्रामीण', 'प्रधानमंत्री आवास योजना – ग्रामीण'),
-    who: T('Rural families without a house or living in a kutcha house, as per the survey list.', 'घर नसलेली किंवा कच्च्या घरात राहणारी ग्रामीण कुटुंबे (सर्वेक्षण यादीनुसार).', 'बिना मकान या कच्चे मकान में रहने वाले ग्रामीण परिवार (सर्वेक्षण सूची अनुसार).'),
-    docs: ['aadhaar', 'job_card', 'bank', 'ration'], where: T('Gram Panchayat and Panchayat Samiti (BDO)', 'ग्रामपंचायत व पंचायत समिती (गटविकास अधिकारी)', 'ग्राम पंचायत व पंचायत समिति (BDO)'), url: 'https://pmayg.nic.in' },
-  { id: 'pmay_u', cat: 'housing', scope: 'central', name: T('PM Awas Yojana – Urban', 'प्रधानमंत्री आवास योजना – शहरी', 'प्रधानमंत्री आवास योजना – शहरी'),
-    who: T('Urban families of the eligible income groups who do not own a pucca house anywhere in India.', 'देशात कोठेही पक्के घर नसलेली पात्र उत्पन्न गटातील शहरी कुटुंबे.', 'देश में कहीं पक्का मकान न रखने वाले पात्र आय वर्ग के शहरी परिवार.'),
-    docs: ['aadhaar', 'income', 'bank', 'photo', 'no_house'], where: T('Municipal corporation / council or the PMAY-Urban portal', 'महानगरपालिका / नगरपरिषद किंवा पीएमएवाय-शहरी पोर्टल', 'नगर निगम / परिषद या PMAY-शहरी पोर्टल'), url: 'https://pmay-urban.gov.in' },
+  // Source: PIB 9 Aug 2024 (PMAY-G FY 2024-25 to 2028-29, 2 crore more houses, ₹ 1.20 lakh in plain areas, Awaas+ list) https://www.pib.gov.in/PressReleasePage.aspx?PRID=2043921 ;
+  // ZP Satara PMAY-G page https://www.zpsatara.gov.in/?p=9006 (MGNREGA 90 days, toilet ₹ 12,000, apply via Gram Panchayat). Checked 2026-12-04.
+  { id: 'pmay_g', cat: 'housing', scope: 'central', name: T('PM Awas Yojana, Gramin', 'प्रधानमंत्री आवास योजना, ग्रामीण', 'प्रधानमंत्री आवास योजना, ग्रामीण'),
+    who: T('Rural families who are houseless or live in a kutcha house and are on the Awaas+ / survey list. ₹ 1.20 lakh per house in instalments, plus 90 days of MGNREGA wages and toilet help. Running till March 2029.',
+      'बेघर किंवा कच्च्या घरात राहणारी व आवास प्लस / सर्वेक्षण यादीत नाव असलेली ग्रामीण कुटुंबे. प्रति घर ₹ 1.20 लाख हप्त्यांमध्ये, शिवाय मनरेगाची 90 दिवसांची मजुरी व शौचालयासाठी मदत. मार्च 2029 पर्यंत सुरू.',
+      'बेघर या कच्चे मकान में रहने वाले और आवास प्लस / सर्वे सूची में नाम वाले ग्रामीण परिवार. प्रति मकान ₹ 1.20 लाख किश्तों में, साथ में मनरेगा की 90 दिन की मजदूरी व शौचालय सहायता. मार्च 2029 तक चालू.'),
+    docs: ['aadhaar', 'job_card', 'bank', 'ration', 'property'], where: RURAL_WHERE, url: 'https://www.pib.gov.in/PressReleasePage.aspx?PRID=2043921',
+    keywords: [...GHARKUL_WORDS, 'pmay', 'pmay g', 'pmayg', 'pradhan mantri awas', 'प्रधानमंत्री आवास', 'pm awas gramin', 'awas plus', 'आवास प्लस', 'awaas', 'gramin gharkul', 'ग्रामीण घरकुल', 'indira awas'] },
+
+  // Source: PMAY-U 2.0 FAQ https://pmaymis.gov.in/PMAYMIS2_2024/faq.html (EWS up to ₹ 3 lakh, LIG 3 to 6 lakh, MIG 6 to 9 lakh; no pucca house anywhere in India;
+  // no housing benefit in last 20 years; BLC ₹ 1.50 lakh Centre + at least ₹ 1 lakh State; interest subsidy up to ₹ 1.80 lakh; apply on the Unified Web Portal, CSC or ULB). Checked 2026-12-04.
+  { id: 'pmay_u', cat: 'housing', scope: 'central', name: T('PM Awas Yojana, Urban 2.0', 'प्रधानमंत्री आवास योजना, शहरी 2.0', 'प्रधानमंत्री आवास योजना, शहरी 2.0'),
+    who: T('Urban families with yearly income up to ₹ 9 lakh (EWS up to ₹ 3 lakh, LIG ₹ 3 to 6 lakh, MIG ₹ 6 to 9 lakh) who have no pucca house anywhere in India and took no housing benefit in the last 20 years. Help to build on own plot, buy a house, or interest subsidy on a home loan.',
+      'वार्षिक उत्पन्न ₹ 9 लाखांपर्यंत (आर्थिक दुर्बल ₹ 3 लाखांपर्यंत, अल्प उत्पन्न ₹ 3 ते 6 लाख, मध्यम उत्पन्न ₹ 6 ते 9 लाख) असलेली शहरी कुटुंबे, ज्यांचे देशात कोठेही पक्के घर नाही व मागील 20 वर्षांत घरकुल लाभ घेतलेला नाही. स्वतःच्या जागेवर बांधकाम, घर खरेदी किंवा गृहकर्जावर व्याज अनुदान.',
+      'वार्षिक आय ₹ 9 लाख तक (EWS ₹ 3 लाख तक, LIG ₹ 3 से 6 लाख, MIG ₹ 6 से 9 लाख) वाले शहरी परिवार, जिनका देश में कहीं पक्का मकान नहीं और पिछले 20 वर्षों में आवास लाभ नहीं लिया. अपने भूखंड पर निर्माण, मकान खरीद या गृह ऋण पर ब्याज सब्सिडी.'),
+    docs: ['aadhaar', 'income', 'bank', 'photo', 'no_house', 'property'], where: T('PMAY-U 2.0 Unified Web Portal, CSC centre, or the municipal corporation / council', 'पीएमएवाय-शहरी 2.0 युनिफाइड वेब पोर्टल, सीएससी केंद्र किंवा महानगरपालिका / नगरपरिषद', 'PMAY-U 2.0 यूनिफाइड वेब पोर्टल, CSC केंद्र या नगर निगम / परिषद'), url: 'https://pmaymis.gov.in/PMAYMIS2_2024/faq.html',
+    keywords: [...GHARKUL_WORDS, 'pmay urban', 'pmay u', 'pmay 2.0', 'pradhan mantri awas shahri', 'शहरी आवास', 'प्रधानमंत्री आवास शहरी', 'home loan subsidy', 'गृहकर्ज अनुदान', 'clss', 'flat', 'फ्लॅट', 'shahari gharkul', 'शहरी घरकुल'] },
+
+  // Source: ZP Satara Ramai page https://www.zpsatara.gov.in/?p=9134 (SC and Neo-Buddhist, rural income limit ₹ 1.20 lakh, own plot, 15 years in Maharashtra,
+  // Gram Sabha resolution, ₹ 1.20 lakh + MGNREGA 90 days + toilet ₹ 12,000; last updated 25 Sep 2025). Also listed in Rural Development GR 1 Jan 2025 (Maha Awas Abhiyan). Checked 2026-12-04.
   { id: 'ramai', cat: 'housing', scope: 'maharashtra', name: T('Ramai Awas Yojana', 'रमाई आवास योजना', 'रमाई आवास योजना'),
-    who: T('Houseless Scheduled Caste and Neo-Buddhist families in Maharashtra within the income limit.', 'उत्पन्न मर्यादेतील बेघर अनुसूचित जाती व नवबौद्ध कुटुंबे (महाराष्ट्र).', 'आय सीमा के भीतर बेघर अनुसूचित जाति व नवबौद्ध परिवार (महाराष्ट्र).'),
-    docs: ['aadhaar', 'caste', 'income', 'property', 'bank', 'ration'], where: T('Panchayat Samiti (rural) or municipal body (urban)', 'पंचायत समिती (ग्रामीण) किंवा नगरपालिका (शहरी)', 'पंचायत समिति (ग्रामीण) या नगर निकाय (शहरी)') },
+    who: T('Houseless or kutcha-house Scheduled Caste and Neo-Buddhist families with their own plot and 15 years in Maharashtra. Rural income limit ₹ 1.20 lakh a year; ₹ 1.20 lakh grant plus MGNREGA wages and toilet help. Urban families apply to the municipal body.',
+      'बेघर किंवा कच्च्या घरात राहणारी, स्वतःची जागा असलेली व 15 वर्षे महाराष्ट्रात रहिवासी अनुसूचित जाती व नवबौद्ध कुटुंबे. ग्रामीण भागात उत्पन्न मर्यादा वार्षिक ₹ 1.20 लाख; ₹ 1.20 लाख अनुदान, शिवाय मनरेगा मजुरी व शौचालय मदत. शहरी कुटुंबांनी नगरपालिकेकडे अर्ज करावा.',
+      'बेघर या कच्चे मकान वाले, अपना भूखंड रखने वाले और 15 वर्ष से महाराष्ट्र निवासी अनुसूचित जाति व नवबौद्ध परिवार. ग्रामीण आय सीमा ₹ 1.20 लाख वार्षिक; ₹ 1.20 लाख अनुदान, साथ में मनरेगा मजदूरी व शौचालय सहायता. शहरी परिवार नगर निकाय में आवेदन करें.'),
+    docs: ['aadhaar', 'caste', 'income', 'domicile', 'property', 'gram_sabha', 'bank', 'ration'], where: T('Gram Panchayat and Panchayat Samiti (rural); municipal body (urban)', 'ग्रामपंचायत व पंचायत समिती (ग्रामीण); नगरपालिका / महानगरपालिका (शहरी)', 'ग्राम पंचायत व पंचायत समिति (ग्रामीण); नगर निकाय (शहरी)'), url: 'https://www.zpsatara.gov.in/?p=9134',
+    keywords: [...GHARKUL_WORDS, 'ramai', 'रमाई', 'ramai awas', 'रमाई आवास', 'ramai gharkul', 'रमाई घरकुल', 'sc gharkul', 'dalit gharkul', 'अनुसूचित जाती घरकुल', 'navbauddha', 'नवबौद्ध', 'ambedkar gharkul'] },
+
+  // Source: ZP Satara Shabari page https://www.zpsatara.gov.in/?p=9130 (ST, income ₹ 1.20 lakh, own plot, 15 years, Gram Sabha, ₹ 1.20 lakh + MGNREGA + toilet; updated 30 Sep 2025). Checked 2026-12-04.
+  { id: 'shabari', cat: 'housing', scope: 'maharashtra', name: T('Shabari Adivasi Gharkul Yojana', 'शबरी आदिवासी घरकुल योजना', 'शबरी आदिवासी घरकुल योजना'),
+    who: T('Houseless or kutcha-house Scheduled Tribe families with their own plot, income up to ₹ 1.20 lakh a year and 15 years in Maharashtra. ₹ 1.20 lakh grant plus MGNREGA wages and toilet help.',
+      'बेघर किंवा कच्च्या घरात राहणारी, स्वतःची जागा असलेली, वार्षिक उत्पन्न ₹ 1.20 लाखांपर्यंत व 15 वर्षे महाराष्ट्रात रहिवासी अनुसूचित जमातीची कुटुंबे. ₹ 1.20 लाख अनुदान, शिवाय मनरेगा मजुरी व शौचालय मदत.',
+      'बेघर या कच्चे मकान वाले, अपना भूखंड रखने वाले, वार्षिक आय ₹ 1.20 लाख तक और 15 वर्ष से महाराष्ट्र निवासी अनुसूचित जनजाति परिवार. ₹ 1.20 लाख अनुदान, साथ में मनरेगा मजदूरी व शौचालय सहायता.'),
+    docs: ['aadhaar', 'caste', 'income', 'domicile', 'property', 'gram_sabha', 'bank', 'ration'], where: T('Gram Panchayat; Integrated Tribal Development Project (ITDP) office / Panchayat Samiti', 'ग्रामपंचायत; एकात्मिक आदिवासी विकास प्रकल्प कार्यालय / पंचायत समिती', 'ग्राम पंचायत; एकीकृत आदिवासी विकास परियोजना कार्यालय / पंचायत समिति'), url: 'https://www.zpsatara.gov.in/?p=9130',
+    keywords: [...GHARKUL_WORDS, 'shabari', 'शबरी', 'shabri', 'shabari awas', 'शबरी आवास', 'adivasi gharkul', 'आदिवासी घरकुल', 'st gharkul', 'अनुसूचित जमाती', 'tribal house'] },
+
+  // Source: ZP Satara Modi Awas page https://www.zpsatara.gov.in/en/scheme/modi-awas-gharkul-yojana/ (OBC, SBC, NT, DNT; income ₹ 1.20 lakh; own plot; 15 years; ₹ 1.20 lakh + MGNREGA + toilet; updated 30 Sep 2025). Checked 2026-12-04.
+  { id: 'modi_awas', cat: 'housing', scope: 'maharashtra', name: T('Modi Awas Gharkul Yojana (OBC)', 'मोदी आवास घरकुल योजना', 'मोदी आवास घरकुल योजना'),
+    who: T('Houseless or kutcha-house families of OBC, SBC, NT and DNT categories with their own plot, income up to ₹ 1.20 lakh a year and 15 years in Maharashtra. ₹ 1.20 lakh grant plus MGNREGA wages and toilet help.',
+      'बेघर किंवा कच्च्या घरात राहणारी, स्वतःची जागा असलेली, वार्षिक उत्पन्न ₹ 1.20 लाखांपर्यंत व 15 वर्षे महाराष्ट्रात रहिवासी इतर मागास वर्ग, विशेष मागास प्रवर्ग, भटक्या व विमुक्त जमातीची कुटुंबे. ₹ 1.20 लाख अनुदान, शिवाय मनरेगा मजुरी व शौचालय मदत.',
+      'बेघर या कच्चे मकान वाले, अपना भूखंड रखने वाले, वार्षिक आय ₹ 1.20 लाख तक और 15 वर्ष से महाराष्ट्र निवासी OBC, SBC, घुमंतू व विमुक्त जाति के परिवार. ₹ 1.20 लाख अनुदान, साथ में मनरेगा मजदूरी व शौचालय सहायता.'),
+    docs: ['aadhaar', 'caste', 'income', 'domicile', 'property', 'gram_sabha', 'bank', 'ration'], where: RURAL_WHERE, url: 'https://www.zpsatara.gov.in/en/scheme/modi-awas-gharkul-yojana/',
+    keywords: [...GHARKUL_WORDS, 'modi awas', 'मोदी आवास', 'modi gharkul', 'मोदी घरकुल', 'obc gharkul', 'ओबीसी घरकुल', 'इतर मागास घरकुल'] },
+
+  // Source: ZP Satara https://www.zpsatara.gov.in/?p=9117 (Yashwantrao Chavan Mukta Vasahat: DNT and NT except Dhangar, same conditions and amounts; updated 30 Sep 2025). Checked 2026-12-04.
+  { id: 'yashwantrao_mukta_vasahat', cat: 'housing', scope: 'maharashtra', name: T('Yashwantrao Chavan Mukta Vasahat Yojana (VJNT)', 'यशवंतराव चव्हाण मुक्त वसाहत योजना', 'यशवंतराव चव्हाण मुक्त वसाहत योजना'),
+    who: T('Houseless or kutcha-house families of Vimukta Jati and Nomadic Tribes (except Dhangar) with their own plot, income up to ₹ 1.20 lakh and 15 years in Maharashtra. ₹ 1.20 lakh grant plus MGNREGA wages and toilet help.',
+      'बेघर किंवा कच्च्या घरात राहणारी, स्वतःची जागा असलेली, उत्पन्न ₹ 1.20 लाखांपर्यंत व 15 वर्षे महाराष्ट्रात रहिवासी विमुक्त जाती व भटक्या जमातीची (धनगर वगळून) कुटुंबे. ₹ 1.20 लाख अनुदान, शिवाय मनरेगा मजुरी व शौचालय मदत.',
+      'बेघर या कच्चे मकान वाले, अपना भूखंड रखने वाले, आय ₹ 1.20 लाख तक और 15 वर्ष से महाराष्ट्र निवासी विमुक्त जाति व घुमंतू जनजाति (धनगर छोड़कर) परिवार. ₹ 1.20 लाख अनुदान, साथ में मनरेगा मजदूरी व शौचालय सहायता.'),
+    docs: ['aadhaar', 'caste', 'income', 'domicile', 'property', 'gram_sabha', 'bank', 'ration'], where: RURAL_WHERE, url: 'https://www.zpsatara.gov.in/?p=9117',
+    keywords: [...GHARKUL_WORDS, 'yashwantrao chavan', 'यशवंतराव चव्हाण', 'mukta vasahat', 'मुक्त वसाहत', 'vjnt gharkul', 'विजाभज घरकुल', 'bhatkya', 'भटक्या', 'vimukta', 'विमुक्त', 'banjara', 'बंजारा'] },
+
+  // Source: ZP Satara https://www.zpsatara.gov.in/?p=9019 (Punyashlok Ahilyadevi Holkar Gharkul: NT-C Dhangar only, same conditions and amounts; updated 30 Sep 2025). Checked 2026-12-04.
+  { id: 'ahilyadevi_holkar_gharkul', cat: 'housing', scope: 'maharashtra', name: T('Punyashlok Ahilyadevi Holkar Gharkul Yojana (Dhangar)', 'पुण्यश्लोक अहिल्यादेवी होळकर घरकुल योजना', 'पुण्यश्लोक अहिल्यादेवी होलकर घरकुल योजना'),
+    who: T('Houseless or kutcha-house Dhangar (NT-C) families with their own plot, income up to ₹ 1.20 lakh and 15 years in Maharashtra. ₹ 1.20 lakh grant plus MGNREGA wages and toilet help.',
+      'बेघर किंवा कच्च्या घरात राहणारी, स्वतःची जागा असलेली, उत्पन्न ₹ 1.20 लाखांपर्यंत व 15 वर्षे महाराष्ट्रात रहिवासी धनगर (भज-क) समाजाची कुटुंबे. ₹ 1.20 लाख अनुदान, शिवाय मनरेगा मजुरी व शौचालय मदत.',
+      'बेघर या कच्चे मकान वाले, अपना भूखंड रखने वाले, आय ₹ 1.20 लाख तक और 15 वर्ष से महाराष्ट्र निवासी धनगर (NT-C) परिवार. ₹ 1.20 लाख अनुदान, साथ में मनरेगा मजदूरी व शौचालय सहायता.'),
+    docs: ['aadhaar', 'caste', 'income', 'domicile', 'property', 'gram_sabha', 'bank', 'ration'], where: RURAL_WHERE, url: 'https://www.zpsatara.gov.in/?p=9019',
+    keywords: [...GHARKUL_WORDS, 'ahilyadevi', 'अहिल्यादेवी', 'ahilyabai holkar', 'अहिल्याबाई होळकर', 'dhangar gharkul', 'धनगर घरकुल', 'dhangar', 'धनगर'] },
+
+  // Source: ZP Satara https://www.zpsatara.gov.in/en/scheme/pandit-deendayal-upadhyay-assisted-in-the-purchase-of-shelter-space/ (help to buy a plot for approved rural
+  // housing beneficiaries; amount garbled on the page, so left out; apply to Gram Panchayat; updated 10 Apr 2025). Also in Rural Development GR 1 Jan 2025. Checked 2026-12-04.
+  { id: 'pdu_jaga_kharedi', cat: 'housing', scope: 'maharashtra', name: T('Pandit Deendayal Upadhyay help to buy a house plot', 'पंडित दीनदयाळ उपाध्याय घरकुल जागा खरेदी अर्थसहाय्य योजना', 'पंडित दीनदयाल उपाध्याय घरकुल भूखंड खरीद सहायता योजना'),
+    who: T('Rural families approved for a central or state housing scheme who have no land of their own get help to buy a small plot for the house, up to a limit fixed by the Government.',
+      'केंद्र किंवा राज्य घरकुल योजनेत मंजूर पण स्वतःची जागा नसलेल्या ग्रामीण लाभार्थ्यांना घरासाठी लहान जागा खरेदीसाठी शासनाने ठरवलेल्या मर्यादेत अर्थसहाय्य.',
+      'केंद्र या राज्य आवास योजना में स्वीकृत पर अपनी जमीन न रखने वाले ग्रामीण लाभार्थियों को मकान के लिए छोटा भूखंड खरीदने हेतु सरकार द्वारा तय सीमा तक सहायता.'),
+    docs: ['aadhaar', 'income', 'property', 'gram_sabha', 'bank'], where: RURAL_WHERE, url: 'https://www.zpsatara.gov.in/en/scheme/pandit-deendayal-upadhyay-assisted-in-the-purchase-of-shelter-space/',
+    keywords: [...GHARKUL_WORDS, 'jaga kharedi', 'जागा खरेदी', 'plot kharedi', 'प्लॉट खरेदी', 'deendayal', 'दीनदयाळ', 'दीनदयाल', 'gharkul jaga', 'घरकुल जागा', 'jamin nahi', 'जमीन नाही', 'bhumihin', 'भूमिहीन'] },
 ];

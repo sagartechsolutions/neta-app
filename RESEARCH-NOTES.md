@@ -22,5 +22,8 @@ Validator for doc keys / keywords: see scratchpad vcheck.ts (not committed); `np
 - ambedkar_krishi_swavalamban: chanda.nic.in scheme page (amounts conflict with news -> left out)
 - birsa_munda_krishi_kranti: zpsatara.gov.in/?p=7367 (Rs 4 lakh well) + Navbharat Oct 2025
 
+- housing.ts all verified: pmay_g (PIB PRID=2043921 + zpsatara ?p=9006), pmay_u (pmaymis FAQ), ramai (?p=9134), shabari (?p=9130),
+  modi_awas (zpsatara en/scheme/modi-awas...), yashwantrao_mukta_vasahat (?p=9117), ahilyadevi_holkar_gharkul (?p=9019), pdu_jaga_kharedi (amount left out)
+
 ## Next
 Re-verify the rest of the 21, then add new schemes by category.
