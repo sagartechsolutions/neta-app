@@ -539,11 +539,11 @@ const TRAIL = /(?:\s+(?:please|pls|kindly|कृपया|आहे|आहेत
 function makeTitle(w: Work): string {
   const cuts = [...w.cuts].sort((a, b) => a[0] - b[0]);
   let out = '', at = 0;
-  for (const [a, b] of cuts) { if (a > at) out += w.s.slice(at, a); out += ' \u0001 '; at = Math.max(at, b); }
+  for (const [a, b] of cuts) { if (a > at) out += w.s.slice(at, a); out += ' \uE000 '; at = Math.max(at, b); }
   out += w.s.slice(at);
-  let t = out.replace(/\u0001\s*(?:तक|पर्यंत|पासून|पूर्वी|के\s+पहले|से\s+पहले|रोजी)(?![\p{L}\p{M}])/gu, '\u0001')
-    .replace(/\u0001\s*(?:है|आहे|hai|ahe)\s*[,:.!]/gu, '\u0001')
-    .replace(/\u0001/g, ' ').replace(/\s+/g, ' ').trim();
+  let t = out.replace(/\uE000\s*(?:तक|पर्यंत|पासून|पूर्वी|के\s+पहले|से\s+पहले|रोजी)(?![\p{L}\p{M}])/gu, '\uE000')
+    .replace(/\uE000\s*(?:है|आहे|hai|ahe)\s*[,:.!]/gu, '\uE000')
+    .replace(/\uE000/g, ' ').replace(/\s+/g, ' ').trim();
   // Command words around the thing itself
   t = t.replace(/^(?:मला\s+)?आठवण\s+करून\s+(?:द्या|दे)[\s,:]+(?:की\s+)?/u, '').replace(/^(?:मुझे\s+)?याद\s+दिला(?:ना|ओ|एं|\s+देना)\s+(?:कि\s+)?/u, '');
   t = t.replace(/\s*(?:अशी|असे)?\s*(?:आठवण\s+करून\s+(?:द्या|दे|देणे)|आठवण\s+ठेवा|नोंद\s+करा|याद\s+दिला(?:ना|ओ|एं|\s+देना)(?:\s+है)?)\s*$/u, '');
