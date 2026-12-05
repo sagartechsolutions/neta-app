@@ -45,3 +45,15 @@ Started fresh (no earlier commits). Plan: 4 docs in shared/library/rights/ impor
   448 Govt may enforce duties, 450A directions, 451 suspend/rescind resolutions, 452 dissolve, 452A.
 - CAG Report No. 3 of 2022 (74th CAA in Maharashtra), tabled 25 Aug 2022: https://cag.gov.in/en/audit-report/details/117101
   ch IV: Mayor no executive powers, Commissioner (State appointed) chief executive, Mayor 2.5 yrs, rotation reservation, presides meetings.
+- Councils Act: President directly elected by voters (s51A-1A, restored by Mah. Ord. IV of 2022, 14 Jul 2022, which also made s52 term 5 yrs co-terminus):
+  https://prsindia.org/files/bills_acts/bills_states/maharashtra/2022/Ordinance%20No.%204%20of%202022%20MH.pdf ; Dec 2025 polls elected 288 presidents by EVM
+  (ThePrint/PTI https://theprint.in/india/polling-in-maharashtra-municipal-councils-nagar-panchayats-on-dec-2/2776913 : 246 councils + 42 NPs, poll 2 Dec 2025).
+  Mah. Ord. XIII of 2025 (26 Dec 2025) -> L.A. Bill I of 2026 (introduced 24 Feb 2026): s51A-1A(3A)/341B-1A(3A): person elected as President and Councillor holds both,
+  one vote only, casting vote on tie. Official bill copy: https://mls.org.in/assembly-bill/2026/पुरस्थापनार्थ/वि.स.वि.क्र. १ - इंग्रजी.pdf (enactment status unknown)
+  Indian Kanoon s51/51A-1A: https://future.indiankanoon.org/doc/88329675/ ; s51A VP: https://future.indiankanoon.org/doc/80428085/
+  s55 / 55-1 / 55-1A: https://future.indiankanoon.org/doc/187628341/ (55: 3/4 for indirect president; 55-1 direct president: requisition w/ misconduct charges
+  to Collector, not within 2.5 yrs, Collector inquiry 1 month (max 3), then Govt under 55A); official Mah. Ord. IV of 2018 confirms 55-1 and
+  s58(1-A), s77 changes: https://cdnbbsr.s3waas.gov.in/s36a4cbdaedcbda0fa8ddc7ea32073c475/uploads/2025/02/2025021129727850.pdf
+  s58 https://future.indiankanoon.org/doc/191764932/ (preside, executive functions, 1-A financial sanction for State-prescribed works, (2) emergency powers + limits)
+  s77 https://future.indiankanoon.org/doc/97482874/ (CO runs admin, Govt representative, illegal resolution to Collector in 3 days under s308, prepares budget for SC)
+  Mah. Act XXXI of 2025 (s341B-5, NP president elected by councillors, 2/3 removal): https://cdnbbsr.s3waas.gov.in/s36a4cbdaedcbda0fa8ddc7ea32073c475/uploads/2025/07/20250722296416833.pdf
