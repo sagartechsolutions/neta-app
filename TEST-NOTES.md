@@ -13,6 +13,13 @@ Running notes from the test-and-fix pass. Deleted in the last commit.
 1. Double tap: a second tap after a sheet or dialog closes lands on what is under it
    (Save in the shortcut editor opened the side menu). Fix: short tap shield after a layer closes.
 2. Dashboard "Follow up today": project status "sanctioned", RTI next step note and the "RTI" tag in English.
+3. (fixed, 2nd tester) Menu icons shrank next to long Marathi text (MenuItem [&>svg]:shrink-0).
+4. (fixed) Offline notice strip above the bottom bar hid the last lines of every page and overlapped the
+   "saved on this phone" message. index.css: extra end room and messages above it while the strip shows.
+5. (fixed) Associate: Dashboard "to reply" chip, "Letters to reply" card and "All pending" opened screens
+   they may not use (403). Reminder links to RTI / register fall back to the reminder. "Add one" event link
+   hidden for roles that cannot add events. New canOpen() in shortcuts.ts.
+6. (fixed) Dashboard event times showed AM / PM in Marathi and Hindi.
 
 ## Not ours (for the lead)
 - see final report
