@@ -1,4 +1,6 @@
-// Rights, powers and duties in city bodies: municipal corporation (corporator, mayor) and municipal council / nagar panchayat (member, president). Empty in the scaffold.
+// Rights, powers and duties in city bodies: municipal corporation (corporator, mayor) and municipal council / nagar panchayat (member, president).
+// One file per document in ./rights/.
 import type { RightsDoc } from './types';
+import { CORPORATOR } from './rights/corporator';
 
-export const RIGHTS_URBAN: RightsDoc[] = [];
+export const RIGHTS_URBAN: RightsDoc[] = [CORPORATOR];
