@@ -276,7 +276,7 @@ export function ScanPage() {
             ) : (
               <div className="card p-4">
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                  <h3 className="font-semibold">{T(`${pages.length} page${pages.length > 1 ? 's' : ''}`, `${pages.length} पाने`, `${pages.length} पन्ने`)[L]}</h3>
+                  <h3 className="font-semibold">{T(`${pages.length} page${pages.length > 1 ? 's' : ''}`, `${pages.length} ${pages.length > 1 ? 'पाने' : 'पान'}`, `${pages.length} ${pages.length > 1 ? 'पन्ने' : 'पन्ना'}`)[L]}</h3>
                   <div className="flex gap-2">
                     <button className="btn-outline btn-sm" onClick={() => camRef.current?.click()}><Camera size={15} /> {tr('Add page', 'पान जोडा', 'पन्ना जोड़ें')}</button>
                     <button className="btn-outline btn-sm" onClick={() => galRef.current?.click()}><ImagePlus size={15} /> {tr('From gallery', 'गॅलरीतून', 'गैलरी से')}</button>
