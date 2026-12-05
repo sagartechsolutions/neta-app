@@ -19,7 +19,7 @@ export const URBAN_STATE: FundScheme[] = [
     notFor: T(
       'While AMRUT 2.0 runs, new water supply and sewerage projects should as far as possible not be sanctioned under Nagarotthan; they go to AMRUT 2.0 (state AMRUT 2.0 GR, 14 July 2022).',
       'अमृत 2.0 अभियान राबविले जात असताना नगरोत्थानमधून शक्यतो नवीन पाणीपुरवठा व मलनिस्सारण प्रकल्प मंजूर करू नयेत. असे प्रकल्प अमृत 2.0 मध्ये घ्यावेत (अमृत 2.0 बाबत शासन निर्णय, 14 जुलै 2022).',
-      'अमृत 2.0 चलने तक नगरोत्थान से यथासंभव नए जलापूर्ति और सीवरेज प्रकल्प मंजूर नहीं किए जाते. ऐसे प्रकल्प अमृत 2.0 में लिए जाते हैं (अमृत 2.0 शासन निर्णय, 14 जुलाई 2022).',
+      'अमृत 2.0 चलने तक नगरोत्थान से यथासंभव नई जलापूर्ति और सीवरेज परियोजनाएं मंजूर नहीं की जातीं. ऐसी परियोजनाएं अमृत 2.0 में ली जाती हैं (अमृत 2.0 शासन निर्णय, 14 जुलाई 2022).',
     ),
     ownFundOf: [],
     whoRecommends: T(
@@ -31,20 +31,20 @@ export const URBAN_STATE: FundScheme[] = [
     steps: [
       T('The local body chooses the project (water supply, sewer line, storm water drain and so on) and passes a resolution in its general body.',
         'स्थानिक संस्था प्रकल्प निश्चित करते (पाणीपुरवठा, मलनिस्सारण वाहिनी, पर्जन्य जल निचरा वाहिनी इ.) व सर्वसाधारण सभेत ठराव करते.',
-        'स्थानीय निकाय प्रकल्प तय करता है (जलापूर्ति, सीवर लाइन, वर्षा जल नाली आदि) और आम सभा में प्रस्ताव पारित करता है.'),
+        'स्थानीय निकाय परियोजना तय करता है (जलापूर्ति, सीवर लाइन, वर्षा जल नाली आदि) और आम सभा में प्रस्ताव पारित करता है.'),
       T('A detailed project report and estimate are prepared and technically checked by the competent technical authority.',
         'सविस्तर प्रकल्प अहवाल (DPR) व अंदाजपत्रक तयार करून सक्षम तांत्रिक प्राधिकाऱ्याकडून तांत्रिक मान्यता घेतली जाते.',
-        'विस्तृत प्रकल्प रिपोर्ट (DPR) और अनुमान बनाकर सक्षम तकनीकी प्राधिकारी से तकनीकी मंजूरी ली जाती है.'),
+        'विस्तृत परियोजना रिपोर्ट (DPR) और अनुमान बनाकर सक्षम तकनीकी प्राधिकारी से तकनीकी मंजूरी ली जाती है.'),
       T('The proposal is sent to the Urban Development Department as laid down in the GR of 22 February 2024.',
         '22 फेब्रुवारी 2024 च्या शासन निर्णयातील कार्यपद्धतीनुसार प्रस्ताव नगर विकास विभागाकडे पाठविला जातो.',
         '22 फरवरी 2024 के शासन निर्णय की प्रक्रिया के अनुसार प्रस्ताव नगर विकास विभाग को भेजा जाता है.'),
       T('After the State gives administrative approval and releases funds, the body e-tenders the work and issues the work order.',
         'शासनाची प्रशासकीय मान्यता व निधी मिळाल्यानंतर स्थानिक संस्था ई-निविदा काढून कार्यारंभ आदेश देते.',
-        'शासन की प्रशासनिक मंजूरी और निधि मिलने के बाद निकाय ई-निविदा कर कार्यारंभ आदेश देता है.'),
+        'शासन की प्रशासनिक मंजूरी और निधि मिलने के बाद निकाय ई-निविदा कर कार्य आदेश देता है.'),
     ],
     papers: [
       T('Resolution of the general body of the local body', 'स्थानिक संस्थेच्या सर्वसाधारण सभेचा ठराव', 'स्थानीय निकाय की आम सभा का प्रस्ताव'),
-      T('Detailed project report, estimate and plans with technical sanction', 'तांत्रिक मान्यतेसह सविस्तर प्रकल्प अहवाल, अंदाजपत्रक व नकाशे', 'तकनीकी मंजूरी सहित विस्तृत प्रकल्प रिपोर्ट, अनुमान और नक्शे'),
+      T('Detailed project report, estimate and plans with technical sanction', 'तांत्रिक मान्यतेसह सविस्तर प्रकल्प अहवाल, अंदाजपत्रक व नकाशे', 'तकनीकी मंजूरी सहित विस्तृत परियोजना रिपोर्ट, अनुमान और नक्शे'),
       T('Proof that the land is with the body or available for the project', 'जागा स्थानिक संस्थेच्या ताब्यात / उपलब्ध असल्याचा पुरावा', 'जमीन निकाय के कब्जे में / उपलब्ध होने का प्रमाण'),
       T('Undertaking to bear the body\'s own share and later upkeep', 'स्वहिस्सा व पुढील देखभाल खर्च उचलण्याचे हमीपत्र', 'अपना हिस्सा और आगे का रखरखाव खर्च उठाने का वचनपत्र'),
     ],
@@ -96,7 +96,7 @@ export const URBAN_STATE: FundScheme[] = [
         'नगर विकास विभाग शासन निर्णय से अनुदान मंजूर कर जिलाधिकारी के माध्यम से जारी करता है.'),
       T('The Collector gives administrative approval: a separate one for each work of ₹ 10 lakh or more. Then e-tender and work order.',
         'जिल्हाधिकारी प्रशासकीय मान्यता देतात: ₹ 10 लाख व त्याहून अधिक किमतीच्या प्रत्येक कामाला स्वतंत्र मान्यता. नंतर ई-निविदा व कार्यारंभ आदेश.',
-        'जिलाधिकारी प्रशासनिक मंजूरी देते हैं: ₹ 10 लाख या अधिक के हर काम को अलग मंजूरी. फिर ई-निविदा और कार्यारंभ आदेश.'),
+        'जिलाधिकारी प्रशासनिक मंजूरी देते हैं: ₹ 10 लाख या अधिक के हर काम को अलग मंजूरी. फिर ई-निविदा और कार्य आदेश.'),
       T('Photos before and after the work, third party audit, and utilisation certificate to the government.',
         'कामापूर्वी व नंतरचे छायाचित्र, त्रयस्थ पक्ष तपासणी व उपयोगिता प्रमाणपत्र शासनाला सादर.',
         'काम से पहले और बाद की तस्वीरें, तृतीय पक्ष जांच और उपयोगिता प्रमाणपत्र शासन को.'),
@@ -126,7 +126,7 @@ export const URBAN_STATE: FundScheme[] = [
     notFor: T(
       'A replacement fire engine is given only after the old one is written off as per the central Standing Fire Advisory Council norms (checked by the Director of Fire Services).',
       'जुने वाहन केंद्रीय स्थायी अग्निशमन सल्लागार परिषदेच्या निकषांनुसार निर्लेखित झाल्यानंतरच नवीन (बदली) अग्निशमन वाहन मिळते; याची तपासणी संचालक, अग्निशमन सेवा करतात.',
-      'पुराना वाहन केंद्रीय स्थायी अग्निशमन सलाहकार परिषद के मानदंडों के अनुसार निर्लेखित होने के बाद ही नया (बदले में) अग्निशमन वाहन मिलता है; इसकी जांच निदेशक, अग्निशमन सेवा करते हैं.',
+      'पुराना वाहन केंद्रीय स्थायी अग्निशमन सलाहकार परिषद के मानदंडों के अनुसार अनुपयोगी घोषित (निर्लेखित) होने के बाद ही नया (बदले में) अग्निशमन वाहन मिलता है; इसकी जांच निदेशक, अग्निशमन सेवा करते हैं.',
     ),
     ownFundOf: [],
     whoRecommends: T(
@@ -157,7 +157,7 @@ export const URBAN_STATE: FundScheme[] = [
     papers: [
       T('Resolution of the body with the promise of its own share', 'स्वहिस्सा देण्याच्या हमीसह संस्थेचा ठराव', 'अपने हिस्से की गारंटी सहित निकाय का प्रस्ताव'),
       T('For a station: proof that the land is with the body, plan and estimate', 'केंद्रासाठी: जागा संस्थेच्या ताब्यात असल्याचा पुरावा, नकाशा व अंदाजपत्रक', 'केंद्र के लिए: जमीन निकाय के कब्जे में होने का प्रमाण, नक्शा और अनुमान'),
-      T('For a replacement engine: write-off papers of the old vehicle', 'बदली वाहनासाठी: जुने वाहन निर्लेखित केल्याची कागदपत्रे', 'बदले के वाहन के लिए: पुराने वाहन के निर्लेखन के कागज'),
+      T('For a replacement engine: write-off papers of the old vehicle', 'बदली वाहनासाठी: जुने वाहन निर्लेखित केल्याची कागदपत्रे', 'बदले के वाहन के लिए: पुराने वाहन को अनुपयोगी घोषित (निर्लेखित) करने के कागज'),
     ],
     sourceUrl: 'https://mahafireservice.gov.in/gr/Abhiyaan%20-%20Revised%20Funds%20for%20Fire%20Engine%20and%20Fire%20Station%2012.03.2021.pdf',
     sourceNote: 'UDD GR dated 12 March 2021 revising fire station and fire engine limits under Maharashtra Agni Suraksha Abhiyan (GR list of Maharashtra Fire Services); scheme GR 31 August 2009 and GR 12 August 2016 on the same site',
@@ -195,7 +195,7 @@ export const URBAN_STATE: FundScheme[] = [
       T('Estimate and technical sanction are prepared for each work.', 'प्रत्येक कामाचे अंदाजपत्रक व तांत्रिक मान्यता घेतली जाते.', 'हर काम का अनुमान और तकनीकी मंजूरी ली जाती है.'),
       T('The Commissioner or Chief Officer approves (up to ₹ 25 lakh per scheme), then tender and work order.',
         'आयुक्त / मुख्याधिकारी मान्यता देतात (प्रति योजना ₹ 25 लाखांपर्यंत), नंतर निविदा व कार्यारंभ आदेश.',
-        'आयुक्त / मुख्य अधिकारी मंजूरी देते हैं (प्रति योजना ₹ 25 लाख तक), फिर निविदा और कार्यारंभ आदेश.'),
+        'आयुक्त / मुख्य अधिकारी मंजूरी देते हैं (प्रति योजना ₹ 25 लाख तक), फिर निविदा और कार्य आदेश.'),
     ],
     papers: [
       T('Recommendation of the Women and Child Welfare Committee', 'महिला व बालकल्याण समितीची शिफारस', 'महिला व बाल कल्याण समिति की सिफारिश'),

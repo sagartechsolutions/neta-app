@@ -18,15 +18,15 @@ export const URBAN_CENTRAL: FundScheme[] = [
     about: T(
       'Central mission started on 1 October 2021 in all urban local bodies. In Maharashtra it runs under the UDD GR of 14 July 2022. It funds tap water to every urban home, sewerage and sewage treatment, revival of lakes and water bodies, and green spaces and parks. The Union Budget 2026-27 still has ₹ 8,000 crore for AMRUT. The State GR gave the mission period as 2021-22 to 2025-26, so ask the Urban Development Department whether new projects are still being taken up.',
       'केंद्र शासनाचे अभियान, 1 ऑक्टोबर 2021 पासून सर्व नागरी स्थानिक स्वराज्य संस्थांमध्ये. राज्यात 14 जुलै 2022 च्या शासन निर्णयानुसार राबविले जाते. प्रत्येक शहरी घराला नळजोडणी, मलनिस्सारण व सांडपाणी प्रक्रिया, तलाव / जलस्रोतांचे पुनरुज्जीवन, हरित क्षेत्र व उद्याने ही कामे. केंद्रीय अर्थसंकल्प 2026-27 मध्येही अमृतसाठी ₹ 8,000 कोटींची तरतूद आहे. शासन निर्णयानुसार अभियानाचा कालावधी 2021-22 ते 2025-26 होता. त्यामुळे नवीन प्रकल्प अजून स्वीकारले जातात का, याची नगर विकास विभागाकडे खात्री करावी.',
-      'केंद्र का मिशन, 1 अक्टूबर 2021 से सभी शहरी स्थानीय निकायों में. महाराष्ट्र में 14 जुलाई 2022 के शासन निर्णय के अनुसार. हर शहरी घर को नल कनेक्शन, सीवरेज और मलजल शोधन, तालाब / जल स्रोतों का पुनरुद्धार, हरित क्षेत्र और उद्यान. केंद्रीय बजट 2026-27 में भी अमृत के लिए ₹ 8,000 करोड़ का प्रावधान है. राज्य शासन निर्णय के अनुसार मिशन की अवधि 2021-22 से 2025-26 थी. इसलिए नए प्रकल्प अब भी लिए जा रहे हैं या नहीं, यह नगर विकास विभाग से पूछें.',
+      'केंद्र का मिशन, 1 अक्टूबर 2021 से सभी शहरी स्थानीय निकायों में. महाराष्ट्र में 14 जुलाई 2022 के शासन निर्णय के अनुसार. हर शहरी घर को नल कनेक्शन, सीवरेज और मलजल शोधन, तालाब / जल स्रोतों का पुनरुद्धार, हरित क्षेत्र और उद्यान. केंद्रीय बजट 2026-27 में भी अमृत के लिए ₹ 8,000 करोड़ का प्रावधान है. राज्य शासन निर्णय के अनुसार मिशन की अवधि 2021-22 से 2025-26 थी. इसलिए नई परियोजनाएं अब भी ली जा रही हैं या नहीं, यह नगर विकास विभाग से पूछें.',
     ),
     notFor: T(
       'Land cost or land acquisition cannot be put in the project cost. The body must keep the asset and plan 5 years of operation and maintenance (through user charges).',
       'जमिनीची किंमत / भूसंपादन खर्च प्रकल्प किमतीत धरता येत नाही. मालमत्तेची देखभाल स्थानिक संस्थेची जबाबदारी; 5 वर्षांचा देखभाल-दुरुस्ती खर्च प्रकल्पात धरून तो उपभोक्ता शुल्कातून वसूल करावा.',
-      'जमीन की कीमत / भूमि अधिग्रहण खर्च प्रकल्प लागत में नहीं जुड़ सकता. संपत्ति का रखरखाव निकाय की जिम्मेदारी; 5 वर्ष का संचालन-रखरखाव खर्च प्रकल्प में रखकर उपभोक्ता शुल्क से वसूलना होता है.',
+      'जमीन की कीमत / भूमि अधिग्रहण खर्च परियोजना लागत में नहीं जुड़ सकता. संपत्ति का रखरखाव निकाय की जिम्मेदारी; 5 वर्ष का संचालन-रखरखाव खर्च परियोजना में रखकर उपभोक्ता शुल्क से वसूलना होता है.',
     ),
     ownFundOf: [],
-    whoRecommends: T('The urban local body prepares the project report and proposes it', 'संबंधित नागरी स्थानिक स्वराज्य संस्था (सविस्तर प्रकल्प अहवाल तयार करून)', 'संबंधित शहरी स्थानीय निकाय (विस्तृत प्रकल्प रिपोर्ट बनाकर)'),
+    whoRecommends: T('The urban local body prepares the project report and proposes it', 'संबंधित नागरी स्थानिक स्वराज्य संस्था (सविस्तर प्रकल्प अहवाल तयार करून)', 'संबंधित शहरी स्थानीय निकाय (विस्तृत परियोजना रिपोर्ट बनाकर)'),
     sanctionedBy: T(
       'State High Power Steering Committee chaired by the Chief Secretary, after appraisal by the State Level Technical Committee',
       'मुख्य सचिवांच्या अध्यक्षतेखालील राज्य उच्चाधिकार सुकाणू समिती (राज्यस्तरीय तांत्रिक समितीच्या छाननीनंतर)',
@@ -35,7 +35,7 @@ export const URBAN_CENTRAL: FundScheme[] = [
     limit: T(
       'Share of project cost, Centre / State / local body (state GR 2022): A+, A and B class corporations 25 / 25 / 50. C class corporations 25 / 45 / 30. D class corporations 33.33 / 36.67 / 30. A class councils 33.33 / 51.67 / 15. B class councils 50 / 40 / 10. C class councils and nagar panchayats 50 / 45 / 5.',
       'प्रकल्प खर्चाचा हिस्सा, केंद्र / राज्य / स्थानिक संस्था (शासन निर्णय 2022): अ+, अ व ब वर्ग महानगरपालिका 25 / 25 / 50. क वर्ग महानगरपालिका 25 / 45 / 30. ड वर्ग महानगरपालिका 33.33 / 36.67 / 30. अ वर्ग नगरपरिषद 33.33 / 51.67 / 15. ब वर्ग नगरपरिषद 50 / 40 / 10. क वर्ग नगरपरिषद व नगरपंचायती 50 / 45 / 5.',
-      'प्रकल्प लागत का हिस्सा, केंद्र / राज्य / निकाय (शासन निर्णय 2022): अ+, अ और ब वर्ग महानगरपालिका 25 / 25 / 50. क वर्ग महानगरपालिका 25 / 45 / 30. ड वर्ग महानगरपालिका 33.33 / 36.67 / 30. अ वर्ग नगर परिषद 33.33 / 51.67 / 15. ब वर्ग नगर परिषद 50 / 40 / 10. क वर्ग नगर परिषद और नगर पंचायत 50 / 45 / 5.',
+      'परियोजना लागत का हिस्सा, केंद्र / राज्य / निकाय (शासन निर्णय 2022): अ+, अ और ब वर्ग महानगरपालिका 25 / 25 / 50. क वर्ग महानगरपालिका 25 / 45 / 30. ड वर्ग महानगरपालिका 33.33 / 36.67 / 30. अ वर्ग नगर परिषद 33.33 / 51.67 / 15. ब वर्ग नगर परिषद 50 / 40 / 10. क वर्ग नगर परिषद और नगर पंचायत 50 / 45 / 5.',
     ),
     steps: [
       T('The local body checks that the work is in the State Water Action Plan under AMRUT 2.0.',
@@ -43,7 +43,7 @@ export const URBAN_CENTRAL: FundScheme[] = [
         'निकाय जांचता है कि काम अमृत 2.0 की राज्य जल कार्य योजना में है या नहीं.'),
       T('The body prepares the detailed project report (with 5 years of upkeep cost) and gets technical sanction.',
         'स्थानिक संस्था सविस्तर प्रकल्प अहवाल (5 वर्षांच्या देखभाल खर्चासह) तयार करून तांत्रिक मान्यता घेते.',
-        'निकाय विस्तृत प्रकल्प रिपोर्ट (5 वर्ष के रखरखाव खर्च सहित) बनाकर तकनीकी मंजूरी लेता है.'),
+        'निकाय विस्तृत परियोजना रिपोर्ट (5 वर्ष के रखरखाव खर्च सहित) बनाकर तकनीकी मंजूरी लेता है.'),
       T('The State Level Technical Committee appraises the report and tender papers.',
         'राज्यस्तरीय तांत्रिक समिती प्रकल्प अहवाल व निविदा कागदपत्रांची छाननी करते.',
         'राज्य स्तरीय तकनीकी समिति रिपोर्ट और निविदा कागजों की जांच करती है.'),
@@ -53,7 +53,7 @@ export const URBAN_CENTRAL: FundScheme[] = [
     ],
     papers: [
       T('General body resolution of the local body', 'स्थानिक संस्थेच्या सर्वसाधारण सभेचा ठराव', 'निकाय की आम सभा का प्रस्ताव'),
-      T('Detailed project report with estimate and technical sanction', 'तांत्रिक मान्यतेसह सविस्तर प्रकल्प अहवाल व अंदाजपत्रक', 'तकनीकी मंजूरी सहित विस्तृत प्रकल्प रिपोर्ट और अनुमान'),
+      T('Detailed project report with estimate and technical sanction', 'तांत्रिक मान्यतेसह सविस्तर प्रकल्प अहवाल व अंदाजपत्रक', 'तकनीकी मंजूरी सहित विस्तृत परियोजना रिपोर्ट और अनुमान'),
       T('Proof that the land is available (land cost is not paid by the mission)', 'जागा उपलब्ध असल्याचा पुरावा (जमिनीचा खर्च अभियानातून मिळत नाही)', 'जमीन उपलब्ध होने का प्रमाण (जमीन का खर्च मिशन से नहीं मिलता)'),
       T('Undertaking for own share and 5 years of operation and maintenance', 'स्वहिस्सा व 5 वर्षांच्या देखभाल-दुरुस्तीचे हमीपत्र', 'अपना हिस्सा और 5 वर्ष के संचालन-रखरखाव का वचनपत्र'),
     ],
@@ -70,7 +70,7 @@ export const URBAN_CENTRAL: FundScheme[] = [
     about: T(
       'Mission for garbage-free cities in all corporations, councils and nagar panchayats. Period 2021 to 2026 as per the State page; the Union Budget 2026-27 still has ₹ 2,500 crore for it. Covers waste processing plants, old dumpsite clean-up, community and public toilets, sewage treatment and nala tapping. Ask the Urban Development Department whether new projects are still being taken up.',
       'सर्व महानगरपालिका, नगरपरिषदा व नगरपंचायतींसाठी "कचरामुक्त शहर" अभियान. राज्याच्या पृष्ठानुसार कालावधी 2021 ते 2026; केंद्रीय अर्थसंकल्प 2026-27 मध्येही ₹ 2,500 कोटींची तरतूद. घनकचरा प्रक्रिया प्रकल्प, जुन्या कचऱ्याचे बायोमायनिंग, सामुदायिक व सार्वजनिक शौचालये, सांडपाणी प्रक्रिया व नाले अडवणे / वळवणे ही कामे. नवीन प्रकल्प अजून स्वीकारले जातात का, याची नगर विकास विभागाकडे खात्री करावी.',
-      'सभी महानगरपालिकाओं, नगर परिषदों और नगर पंचायतों के लिए "कचरा मुक्त शहर" मिशन. राज्य पृष्ठ के अनुसार अवधि 2021 से 2026; केंद्रीय बजट 2026-27 में भी ₹ 2,500 करोड़ का प्रावधान. कचरा प्रसंस्करण संयंत्र, पुराने कचरे का बायोमाइनिंग, सामुदायिक व सार्वजनिक शौचालय, मलजल शोधन और नालों को रोकना / मोड़ना. नए प्रकल्प अब भी लिए जा रहे हैं या नहीं, यह नगर विकास विभाग से पूछें.',
+      'सभी महानगरपालिकाओं, नगर परिषदों और नगर पंचायतों के लिए "कचरा मुक्त शहर" मिशन. राज्य पृष्ठ के अनुसार अवधि 2021 से 2026; केंद्रीय बजट 2026-27 में भी ₹ 2,500 करोड़ का प्रावधान. कचरा प्रसंस्करण संयंत्र, पुराने कचरे का बायोमाइनिंग, सामुदायिक व सार्वजनिक शौचालय, मलजल शोधन और नालों को रोकना / मोड़ना. नई परियोजनाएं अब भी ली जा रही हैं या नहीं, यह नगर विकास विभाग से पूछें.',
     ),
     notFor: T(
       'Household toilet help is not for families who already got it under the earlier Swachh Bharat Mission.',
@@ -82,7 +82,7 @@ export const URBAN_CENTRAL: FundScheme[] = [
     sanctionedBy: T(
       'State Government, Urban Development Department (State-level approval of project reports)',
       'राज्य शासन, नगर विकास विभाग (प्रकल्प अहवालांना राज्यस्तरीय मान्यता)',
-      'राज्य सरकार, नगर विकास विभाग (प्रकल्प रिपोर्ट को राज्य स्तर पर मंजूरी)',
+      'राज्य सरकार, नगर विकास विभाग (परियोजना रिपोर्ट को राज्य स्तर पर मंजूरी)',
     ),
     limit: T(
       'Household toilet: cost taken as ₹ 30,000; grant Centre ₹ 4,000 plus State ₹ 8,000 (in Brihanmumbai, State ₹ 1,000). Families without their own toilet should have a community toilet. Public toilets and urinals should be within 500 metres of public places.',
@@ -95,7 +95,7 @@ export const URBAN_CENTRAL: FundScheme[] = [
         'निकाय जरूरत (कचरा संयंत्र, शौचालय, मलजल शोधन) तय कर शहर स्वच्छता योजना में शामिल करता है.'),
       T('A detailed project report is prepared (for used water, by agencies the State has appointed).',
         'सविस्तर प्रकल्प अहवाल तयार केला जातो (सांडपाण्यासाठी राज्याने नेमलेल्या संस्थांमार्फत).',
-        'विस्तृत प्रकल्प रिपोर्ट बनती है (मलजल के लिए राज्य द्वारा नियुक्त एजेंसियों से).'),
+        'विस्तृत परियोजना रिपोर्ट बनती है (मलजल के लिए राज्य द्वारा नियुक्त एजेंसियों से).'),
       T('The report gets technical and then administrative approval from the State.',
         'अहवालाला राज्य स्तरावर तांत्रिक व नंतर प्रशासकीय मान्यता मिळते.',
         'रिपोर्ट को राज्य स्तर पर तकनीकी और फिर प्रशासनिक मंजूरी मिलती है.'),
@@ -105,7 +105,7 @@ export const URBAN_CENTRAL: FundScheme[] = [
     ],
     papers: [
       T('Resolution of the local body', 'स्थानिक संस्थेचा ठराव', 'निकाय का प्रस्ताव'),
-      T('Detailed project report and estimate', 'सविस्तर प्रकल्प अहवाल व अंदाजपत्रक', 'विस्तृत प्रकल्प रिपोर्ट और अनुमान'),
+      T('Detailed project report and estimate', 'सविस्तर प्रकल्प अहवाल व अंदाजपत्रक', 'विस्तृत परियोजना रिपोर्ट और अनुमान'),
       T('Proof that the site is available', 'जागा उपलब्ध असल्याचा पुरावा', 'स्थल उपलब्ध होने का प्रमाण'),
       T('For a household toilet: application of the family to the municipal body', 'वैयक्तिक शौचालयासाठी: कुटुंबाचा नगरपालिकेकडे अर्ज', 'व्यक्तिगत शौचालय के लिए: परिवार का नगर निकाय को आवेदन'),
     ],
@@ -133,12 +133,12 @@ export const URBAN_CENTRAL: FundScheme[] = [
     whoRecommends: T(
       'The family applies; the municipal body checks eligibility and puts the names in its project',
       'लाभार्थी कुटुंब अर्ज करते; नगरपालिका / महानगरपालिका पात्रता तपासून प्रकल्पात नावे समाविष्ट करते',
-      'लाभार्थी परिवार आवेदन करता है; नगर निकाय पात्रता जांच कर प्रकल्प में नाम शामिल करता है',
+      'लाभार्थी परिवार आवेदन करता है; नगर निकाय पात्रता जांच कर परियोजना में नाम शामिल करता है',
     ),
     sanctionedBy: T(
       'State Level Sanctioning and Monitoring Committee approves projects; the Central Sanctioning and Monitoring Committee (MoHUA) sanctions central help',
       'राज्यस्तरीय मंजुरी व संनियंत्रण समिती प्रकल्प मंजूर करते; केंद्रीय मंजुरी व संनियंत्रण समिती (केंद्रीय मंत्रालय) केंद्र हिस्सा मंजूर करते',
-      'राज्य स्तरीय स्वीकृति एवं निगरानी समिति प्रकल्प मंजूर करती है; केंद्रीय स्वीकृति एवं निगरानी समिति (मंत्रालय) केंद्रीय सहायता मंजूर करती है',
+      'राज्य स्तरीय स्वीकृति एवं निगरानी समिति परियोजनाएं मंजूर करती है; केंद्रीय स्वीकृति एवं निगरानी समिति (मंत्रालय) केंद्रीय सहायता मंजूर करती है',
     ),
     limit: T(
       'BLC and AHP: at least ₹ 2.5 lakh per house in Maharashtra (Centre ₹ 1.5 lakh, State at least ₹ 1 lakh); the family also puts in part of the cost. House 30 to 45 sq m. Yearly family income: EWS up to ₹ 3 lakh, LIG ₹ 3 to 6 lakh, MIG ₹ 6 to 9 lakh. ISS: for loans up to ₹ 25 lakh on a house worth up to ₹ 35 lakh, 4% subsidy on the first ₹ 8 lakh of loan, at most ₹ 1.80 lakh.',
@@ -179,42 +179,42 @@ export const URBAN_CENTRAL: FundScheme[] = [
     about: T(
       'Central fund of ₹ 1 lakh crore (approved February 2026) for big city projects chosen by competition, from 2025-26 to 2030-31. Three areas: cities as growth hubs, redevelopment of old city areas and markets, and water and sanitation. Roads, flyovers, riverfronts, flood control and waste projects qualify. Maharashtra issued a GR in July 2026 to take it up in its urban bodies.',
       '₹ 1 लाख कोटींचा केंद्रीय निधी (फेब्रुवारी 2026 मध्ये मान्यता), 2025-26 ते 2030-31. मोठे शहरी प्रकल्प स्पर्धेतून निवडले जातात. तीन क्षेत्रे: शहरे विकासाची केंद्रे, जुन्या शहर भागाचा व बाजारपेठांचा पुनर्विकास, पाणी व स्वच्छता. रस्ते, उड्डाणपूल, नदीकाठ विकास, पूर नियंत्रण व कचरा प्रकल्प पात्र. राज्याने जुलै 2026 मध्ये नागरी स्थानिक संस्थांसाठी शासन निर्णय काढला.',
-      '₹ 1 लाख करोड़ का केंद्रीय कोष (फरवरी 2026 में मंजूर), 2025-26 से 2030-31. बड़े शहरी प्रकल्प प्रतियोगिता से चुने जाते हैं. तीन क्षेत्र: शहर विकास केंद्र, पुराने शहर व बाजारों का पुनर्विकास, पानी और स्वच्छता. सड़क, फ्लाईओवर, रिवरफ्रंट, बाढ़ नियंत्रण और कचरा प्रकल्प पात्र. महाराष्ट्र ने जुलाई 2026 में शहरी निकायों के लिए शासन निर्णय जारी किया.',
+      '₹ 1 लाख करोड़ का केंद्रीय कोष (फरवरी 2026 में मंजूर), 2025-26 से 2030-31. बड़ी शहरी परियोजनाएं प्रतियोगिता से चुनी जाती हैं. तीन क्षेत्र: शहर विकास केंद्र, पुराने शहर व बाजारों का पुनर्विकास, पानी और स्वच्छता. सड़क, फ्लाईओवर, रिवरफ्रंट, बाढ़ नियंत्रण और कचरा परियोजनाएं पात्र. महाराष्ट्र ने जुलाई 2026 में शहरी निकायों के लिए शासन निर्णय जारी किया.',
     ),
     notFor: T(
       'Not for small single works. Projects must be large and bankable, with at least half the cost raised from loans, bonds or private partners.',
       'छोट्या, एकेकट्या कामांसाठी नाही. प्रकल्प मोठे व बँकेच्या कर्जास पात्र असावेत; किमान निम्मा खर्च कर्ज, रोखे किंवा खासगी भागीदारीतून उभारावा लागतो.',
-      'छोटे, अकेले कामों के लिए नहीं. प्रकल्प बड़े और बैंक-योग्य हों; कम से कम आधा खर्च ऋण, बॉन्ड या निजी साझेदारी से जुटाना होता है.',
+      'छोटे, अकेले कामों के लिए नहीं. परियोजनाएं बड़ी और बैंक-योग्य हों; कम से कम आधा खर्च ऋण, बॉन्ड या निजी साझेदारी से जुटाना होता है.',
     ),
     ownFundOf: [],
     whoRecommends: T('The municipal body or implementing agency, through the State', 'महानगरपालिका / नगरपरिषद किंवा अंमलबजावणी यंत्रणा, राज्य शासनामार्फत', 'नगर निकाय या कार्यान्वयन एजेंसी, राज्य सरकार के माध्यम से'),
     sanctionedBy: T(
       'Ministry of Housing and Urban Affairs selects projects through a competitive challenge; proposals go through the State Government',
       'केंद्रीय गृहनिर्माण व नागरी कार्य मंत्रालय स्पर्धात्मक (चॅलेंज) पद्धतीने प्रकल्प निवडते; प्रस्ताव राज्य शासनामार्फत जातात',
-      'केंद्रीय आवासन और शहरी कार्य मंत्रालय प्रतियोगिता (चैलेंज) पद्धति से प्रकल्प चुनता है; प्रस्ताव राज्य सरकार के माध्यम से जाते हैं',
+      'केंद्रीय आवासन और शहरी कार्य मंत्रालय प्रतियोगिता (चैलेंज) पद्धति से परियोजनाएं चुनता है; प्रस्ताव राज्य सरकार के माध्यम से जाते हैं',
     ),
     limit: T(
       'Central help up to 25% of project cost, only if at least 50% is raised from the market. The rest from State, local body or others. Bodies under 1 lakh population can get a central guarantee on their first loan: up to ₹ 7 crore or 70% of the loan, whichever is lower.',
       'केंद्राची मदत प्रकल्प खर्चाच्या 25% पर्यंत, किमान 50% बाजारातून उभारल्यासच. उर्वरित राज्य / स्थानिक संस्था / इतर स्रोत. 1 लाखांपेक्षा कमी लोकसंख्येच्या संस्थांना पहिल्या कर्जावर केंद्राची हमी: ₹ 7 कोटी किंवा कर्जाच्या 70%, यापैकी कमी.',
-      'केंद्र की मदद प्रकल्प लागत के 25% तक, तभी जब कम से कम 50% बाजार से जुटाया जाए. शेष राज्य / निकाय / अन्य स्रोत. 1 लाख से कम आबादी वाले निकायों को पहले ऋण पर केंद्र की गारंटी: ₹ 7 करोड़ या ऋण का 70%, जो कम हो.',
+      'केंद्र की मदद परियोजना लागत के 25% तक, तभी जब कम से कम 50% बाजार से जुटाया जाए. शेष राज्य / निकाय / अन्य स्रोत. 1 लाख से कम आबादी वाले निकायों को पहले ऋण पर केंद्र की गारंटी: ₹ 7 करोड़ या ऋण का 70%, जो कम हो.',
     ),
     steps: [
       T('The municipal body picks a large project and prepares the detailed project report and a funding plan (loan, bonds or private partner for at least half the cost).',
         'स्थानिक संस्था मोठा प्रकल्प निश्चित करून सविस्तर प्रकल्प अहवाल व वित्तपुरवठा आराखडा (किमान निम्मा खर्च कर्ज, रोखे किंवा खासगी भागीदारीतून) तयार करते.',
-        'निकाय बड़ा प्रकल्प तय कर विस्तृत प्रकल्प रिपोर्ट और वित्त योजना (कम से कम आधा खर्च ऋण, बॉन्ड या निजी साझेदारी से) बनाता है.'),
+        'निकाय बड़ी परियोजना तय कर विस्तृत परियोजना रिपोर्ट और वित्त योजना (कम से कम आधा खर्च ऋण, बॉन्ड या निजी साझेदारी से) बनाता है.'),
       T('The body passes a resolution and sends the project to the State Urban Development Department.',
         'संस्था ठराव करून प्रकल्प राज्याच्या नगर विकास विभागाकडे पाठवते.',
-        'निकाय प्रस्ताव पारित कर प्रकल्प राज्य के नगर विकास विभाग को भेजता है.'),
+        'निकाय प्रस्ताव पारित कर परियोजना राज्य के नगर विकास विभाग को भेजता है.'),
       T('The State checks the projects and forwards the chosen ones to the Ministry of Housing and Urban Affairs.',
         'राज्य शासन प्रकल्पांची छाननी करून निवडक प्रकल्प केंद्रीय गृहनिर्माण व नागरी कार्य मंत्रालयाकडे पाठवते.',
-        'राज्य सरकार प्रकल्पों की जांच कर चुने हुए प्रकल्प केंद्रीय आवासन और शहरी कार्य मंत्रालय को भेजती है.'),
+        'राज्य सरकार परियोजनाओं की जांच कर चुनी हुई परियोजनाएं केंद्रीय आवासन और शहरी कार्य मंत्रालय को भेजती है.'),
       T('The Ministry selects projects through the challenge. Central money comes in instalments, linked to milestones and reforms.',
         'मंत्रालय स्पर्धेतून प्रकल्प निवडते. केंद्राचा निधी टप्पे व सुधारणा पूर्ण झाल्यानुसार हप्त्यांत मिळतो.',
-        'मंत्रालय प्रतियोगिता से प्रकल्प चुनता है. केंद्रीय निधि लक्ष्य और सुधार पूरे होने पर किस्तों में मिलती है.'),
+        'मंत्रालय प्रतियोगिता से परियोजनाएं चुनता है. केंद्रीय निधि लक्ष्य और सुधार पूरे होने पर किस्तों में मिलती है.'),
     ],
     papers: [
       T('Resolution of the municipal body', 'स्थानिक संस्थेचा ठराव', 'निकाय का प्रस्ताव'),
-      T('Detailed project report and estimate', 'सविस्तर प्रकल्प अहवाल व अंदाजपत्रक', 'विस्तृत प्रकल्प रिपोर्ट और अनुमान'),
+      T('Detailed project report and estimate', 'सविस्तर प्रकल्प अहवाल व अंदाजपत्रक', 'विस्तृत परियोजना रिपोर्ट और अनुमान'),
       T('Funding plan showing the loan, bond or private partner share', 'कर्ज, रोखे किंवा खासगी भागीदारीचा हिस्सा दाखवणारा वित्तपुरवठा आराखडा', 'ऋण, बॉन्ड या निजी साझेदारी का हिस्सा दिखाने वाली वित्त योजना'),
       T('Proof that the land is available, and a plan for upkeep after completion', 'जागा उपलब्ध असल्याचा पुरावा व काम पूर्ण झाल्यानंतरच्या देखभालीचा आराखडा', 'जमीन उपलब्ध होने का प्रमाण और काम पूरा होने के बाद रखरखाव की योजना'),
     ],
@@ -264,7 +264,7 @@ export const URBAN_CENTRAL: FundScheme[] = [
       T('Estimate and technical sanction, then administrative approval by the competent authority of the body.',
         'अंदाजपत्रक व तांत्रिक मान्यता, नंतर संस्थेच्या सक्षम प्राधिकाऱ्याची प्रशासकीय मान्यता.',
         'अनुमान और तकनीकी मंजूरी, फिर निकाय के सक्षम प्राधिकारी की प्रशासनिक मंजूरी.'),
-      T('E-tender, work order, and accounts and utilisation put online.', 'ई-निविदा, कार्यारंभ आदेश, व लेखे / उपयोगिता ऑनलाइन प्रसिद्ध करणे.', 'ई-निविदा, कार्यारंभ आदेश, और लेखे / उपयोगिता ऑनलाइन करना.'),
+      T('E-tender, work order, and accounts and utilisation put online.', 'ई-निविदा, कार्यारंभ आदेश, तसेच लेखे व उपयोगिता ऑनलाइन प्रसिद्ध करणे.', 'ई-निविदा, कार्य आदेश, और लेखे व उपयोगिता ऑनलाइन प्रकाशित करना.'),
     ],
     papers: [
       T('Resolution of the body', 'सभागृहाचा ठराव', 'सदन का प्रस्ताव'),
