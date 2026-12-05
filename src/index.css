@@ -23,6 +23,40 @@
 html, body, #root { height: 100%; }
 body { @apply text-slate-800 antialiased; background: #f4f6fa; font-feature-settings: "cv11", "ss01"; }
 
+/* What sits on top of what. One scale for the whole app, lowest first:
+   page content (0 to 20) < top and bottom bars (30) < menus (35) < side panels (40) < dialogs and bottom sheets (50) < short messages (60).
+   Use these classes (z-bar, z-menu, z-drawer, z-modal, z-toast) or the same numbers; never a bigger number inside a page. */
+:root {
+  --z-bar: 30; --z-menu: 35; --z-drawer: 40; --z-modal: 50; --z-toast: 60;
+  /* Height of the phone bottom bar (without the phone's own bottom gap), and of the on-screen keyboard when it covers the page (set in ui.tsx). */
+  --bar-b: 3.75rem; --kb: 0px;
+  --safe-t: env(safe-area-inset-top, 0px); --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px); --safe-r: env(safe-area-inset-right, 0px);
+}
+@media (min-width: 64rem) { :root { --bar-b: 0px; } }
+@utility z-bar { z-index: var(--z-bar); }
+@utility z-menu { z-index: var(--z-menu); }
+@utility z-drawer { z-index: var(--z-drawer); }
+@utility z-modal { z-index: var(--z-modal); }
+@utility z-toast { z-index: var(--z-toast); }
+/* Room for the phone bottom bar (and the notch gap) under page content, and for the keyboard under dialogs. */
+@utility pb-bar { padding-bottom: calc(var(--bar-b) + var(--safe-b) + 1.5rem); }
+@utility bottom-bar { bottom: calc(var(--bar-b) + var(--safe-b) + 1rem); }
+@utility pb-kb { padding-bottom: var(--kb); }
+@utility max-h-screen-kb { max-height: calc(100dvh - var(--kb) - var(--safe-t) - 0.75rem); }
+/* While the keyboard is open the bottom bar gets out of the way. */
+html[data-kb] .hide-on-kb { display: none; }
+/* On phones a grid box never grows wider than its column because of something long inside it (a wide preview, a long name):
+   the content wraps, is cut short or scrolls inside its own box, and the page does not slide sideways. Any min-w-* class still wins. */
+@layer base {
+  @media (max-width: 63.99rem) { .grid > * { min-width: 0; } }
+  /* On a touch screen: small pills that are buttons (filters, quick picks) get a finger-sized height, and tick boxes are easier to see. */
+  @media (pointer: coarse) {
+    button.chip { min-height: 2.5rem; }
+    input[type="checkbox"], input[type="radio"] { width: 1.125rem; height: 1.125rem; flex-shrink: 0; }
+  }
+}
+
 /* Soft colour wash behind pages, tinted by the office colour. */
 .bg-mesh {
   background-color: #f5f7fb;
@@ -49,7 +83,7 @@ body { @apply text-slate-800 antialiased; background: #f4f6fa; font-feature-sett
 }
 .tri-line { height: 3px; background: linear-gradient(90deg, #ff9933 0 33.3%, #ffffff 33.3% 66.6%, #138808 66.6% 100%); }
 
-@utility btn { @apply inline-flex items-center justify-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-medium transition select-none disabled:pointer-events-none disabled:opacity-50; }
+@utility btn { @apply inline-flex items-center justify-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-medium transition select-none disabled:pointer-events-none disabled:opacity-50; @media (pointer: coarse) { min-height: 2.5rem; min-width: 2.5rem; } }
 @utility btn-primary { @apply btn text-white shadow-sm active:translate-y-px; background-image: linear-gradient(180deg, var(--color-brand-500), var(--color-brand-600)); box-shadow: 0 1px 2px rgb(15 23 42 / 0.08), 0 4px 12px -4px color-mix(in srgb, var(--color-brand-600) 55%, transparent); &:hover { background-image: linear-gradient(180deg, var(--color-brand-600), var(--color-brand-700)); } }
 @utility btn-ai { @apply btn text-white shadow-sm; background-image: linear-gradient(120deg, #7c3aed, #db2777 60%, #f97316); &:hover { filter: brightness(1.07); } }
 @utility btn-wa { @apply btn bg-[#25d366] text-white shadow-sm hover:bg-[#1ebe5b]; }
@@ -59,7 +93,7 @@ body { @apply text-slate-800 antialiased; background: #f4f6fa; font-feature-sett
 @utility btn-soft { @apply btn bg-brand-50 text-brand-700 hover:bg-brand-100; }
 @utility btn-danger { @apply btn text-red-600 hover:bg-red-50; }
 @utility btn-sm { @apply px-2.5 py-1.5 text-xs; }
-@utility input { @apply w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-xs outline-none transition placeholder:text-slate-400 focus:border-brand-500 focus:ring-3 focus:ring-brand-100 disabled:bg-slate-50 disabled:text-slate-500; }
+@utility input { @apply w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-xs outline-none transition placeholder:text-slate-400 focus:border-brand-500 focus:ring-3 focus:ring-brand-100 disabled:bg-slate-50 disabled:text-slate-500; @media (pointer: coarse) { font-size: 1rem; padding-block: 0.5625rem; min-height: 2.5rem; } }
 @utility label { @apply mb-1 block text-xs font-medium text-slate-600; }
 @utility card { @apply rounded-2xl border border-slate-200/70 bg-white; box-shadow: 0 1px 2px rgb(15 23 42 / 0.04), 0 2px 8px -2px rgb(15 23 42 / 0.05); }
 @utility chip { @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap; }
@@ -95,5 +129,14 @@ body { @apply text-slate-800 antialiased; background: #f4f6fa; font-feature-sett
   .no-print { display: none !important; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+/* Bottom sheets and menus come in gently; no movement for people who asked the phone for less motion. */
+@keyframes sheet-up { from { transform: translateY(1.5rem); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pop-in { from { transform: scale(0.97); opacity: 0; } to { transform: none; opacity: 1; } }
+.anim-sheet { animation: sheet-up 0.18s ease-out; }
+.anim-fade { animation: fade-in 0.15s ease-out; }
+.anim-pop { animation: pop-in 0.12s ease-out; }
+@media (prefers-reduced-motion: reduce) { .anim-sheet, .anim-fade, .anim-pop { animation: none; } }
 
 @keyframes wave { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(-12deg); } 60% { transform: rotate(8deg); } }

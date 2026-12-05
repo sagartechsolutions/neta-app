@@ -1,56 +1,52 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { AlertTriangle, CheckCircle2, Inbox, Loader2, X } from 'lucide-react';
+import { useBackClose, useEscape } from '../lib/layers';
 
 export function Modal({ title, onClose, children, wide, size, footer }: {
   title: ReactNode; onClose: () => void; children: ReactNode; wide?: boolean; size?: 'md' | 'lg' | 'xl' | 'full'; footer?: ReactNode;
 }) {
-  useEffect(() => {
-    const h = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
-    window.addEventListener('keydown', h);
-    return () => window.removeEventListener('keydown', h);
-  }, [onClose]);
+  useEscape(onClose);
+  useBackClose(onClose);
   const w = size === 'full' ? 'sm:max-w-[min(96vw,1400px)]' : size === 'xl' ? 'sm:max-w-5xl' : size === 'lg' || wide ? 'sm:max-w-3xl' : 'sm:max-w-lg';
+  // On phones: a sheet from the bottom, never taller than the visible screen, with the buttons kept above the keyboard.
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/50 p-0 backdrop-blur-[2px] sm:items-center sm:p-4" onMouseDown={onClose}>
+    <div className="pb-kb anim-fade fixed inset-0 z-modal flex items-end justify-center bg-slate-900/50 backdrop-blur-[2px] sm:items-center sm:px-4 sm:pt-4" onMouseDown={onClose}>
       <div
-        className={`flex max-h-[94vh] w-full flex-col overflow-hidden rounded-t-2xl bg-white shadow-2xl sm:rounded-2xl ${w}`}
+        className={`max-h-screen-kb anim-sheet flex w-full flex-col overflow-hidden rounded-t-2xl bg-white shadow-2xl sm:mb-4 sm:max-h-[calc(100dvh-var(--kb)-2rem)] sm:rounded-2xl ${w}`}
         onMouseDown={(e) => e.stopPropagation()}
         role="dialog" aria-modal="true"
       >
-        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-slate-100 px-5 py-3">
-          <h2 className="min-w-0 truncate text-base font-semibold text-slate-900">{title}</h2>
-          <button className="btn-ghost -mr-2 px-2" onClick={onClose} aria-label="Close"><X size={18} /></button>
+        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-slate-100 py-2 pl-4 pr-2 sm:pl-5 sm:pr-3">
+          <h2 className="line-clamp-2 min-w-0 break-words text-base font-semibold leading-snug text-slate-900">{title}</h2>
+          <button className="btn-ghost h-10 w-10 shrink-0 p-0" onClick={onClose} aria-label="Close"><X size={18} /></button>
         </div>
-        <div className="min-h-0 flex-1 overflow-y-auto p-5">{children}</div>
-        {footer && <div className="shrink-0 border-t border-slate-100 bg-slate-50/70 px-5 py-3">{footer}</div>}
+        <div className={`min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 sm:p-5 ${footer ? '' : 'pb-[max(1rem,var(--safe-b))]'}`}>{children}</div>
+        {footer && <div className="shrink-0 border-t border-slate-100 bg-slate-50/70 px-4 pb-[max(0.75rem,var(--safe-b))] pt-3 sm:px-5">{footer}</div>}
       </div>
     </div>,
     document.body,
   );
 }
 
-/** Side panel for record details. */
+/** Side panel for record details. On phones it fills the screen. */
 export function Drawer({ title, subtitle, onClose, children, actions, width = 'max-w-2xl' }: {
   title: ReactNode; subtitle?: ReactNode; onClose: () => void; children: ReactNode; actions?: ReactNode; width?: string;
 }) {
-  useEffect(() => {
-    const h = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
-    window.addEventListener('keydown', h);
-    return () => window.removeEventListener('keydown', h);
-  }, [onClose]);
+  useEscape(onClose);
+  useBackClose(onClose);
   return createPortal(
-    <div className="fixed inset-0 z-40 flex justify-end bg-slate-900/40" onMouseDown={onClose}>
+    <div className="pb-kb anim-fade fixed inset-0 z-drawer flex justify-end bg-slate-900/40" onMouseDown={onClose}>
       <aside className={`flex h-full w-full ${width} flex-col bg-white shadow-2xl`} onMouseDown={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
-        <div className="flex shrink-0 items-start justify-between gap-3 border-b border-slate-100 px-5 py-4">
-          <div className="min-w-0">
-            <h2 className="text-lg font-semibold leading-snug text-slate-900">{title}</h2>
-            {subtitle && <div className="mt-0.5 text-sm text-slate-500">{subtitle}</div>}
+        <div className="flex shrink-0 items-start justify-between gap-3 border-b border-slate-100 pb-3 pl-4 pr-2 pt-[max(0.75rem,var(--safe-t))] sm:pl-5 sm:pr-3">
+          <div className="min-w-0 pt-1">
+            <h2 className="break-words text-lg font-semibold leading-snug text-slate-900">{title}</h2>
+            {subtitle && <div className="mt-0.5 break-words text-sm text-slate-500">{subtitle}</div>}
           </div>
-          <button className="btn-ghost -mr-2 px-2" onClick={onClose} aria-label="Close"><X size={18} /></button>
+          <button className="btn-ghost h-10 w-10 shrink-0 p-0" onClick={onClose} aria-label="Close"><X size={18} /></button>
         </div>
-        {actions && <div className="flex shrink-0 flex-wrap gap-2 border-b border-slate-100 bg-slate-50/70 px-5 py-2.5">{actions}</div>}
-        <div className="min-h-0 flex-1 overflow-y-auto p-5">{children}</div>
+        {actions && <div className="flex shrink-0 flex-wrap gap-2 border-b border-slate-100 bg-slate-50/70 px-4 py-2.5 sm:px-5">{actions}</div>}
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-[max(1.25rem,var(--safe-b))] pt-4 sm:px-5 sm:pt-5">{children}</div>
       </aside>
     </div>,
     document.body,
@@ -174,16 +170,30 @@ export function Stat({ label, value, hint, icon, tone, onClick }: {
   );
 }
 
-export function Spinner({ label = 'Loading…' }: { label?: string }) {
-  return <div className="flex items-center justify-center gap-2 py-10 text-sm text-slate-400"><Loader2 size={16} className="animate-spin" />{label}</div>;
+// The app language as last chosen on this phone, for the few texts this file shows by itself.
+const uiLang = (): 'en' | 'mr' | 'hi' => { try { const l = localStorage.getItem('lang'); return l === 'mr' || l === 'hi' ? l : 'en'; } catch { return 'en'; } };
+const LOADING = { en: 'Loading…', mr: 'उघडत आहे…', hi: 'खुल रहा है…' };
+
+export function Spinner({ label }: { label?: string }) {
+  return <div className="flex items-center justify-center gap-2 py-10 text-sm text-slate-400"><Loader2 size={16} className="animate-spin" />{label ?? LOADING[uiLang()]}</div>;
 }
 
 export function Tabs<T extends string>({ value, onChange, items }: { value: T; onChange: (v: T) => void; items: { k: T; l: ReactNode; n?: number }[] }) {
+  // On a narrow phone the row scrolls sideways: keep the chosen tab in sight (the page itself is not moved).
+  const row = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = row.current;
+    const on = el?.querySelector<HTMLElement>('[data-on]');
+    if (!el || !on) return;
+    const box = el.getBoundingClientRect(), b = on.getBoundingClientRect();
+    if (b.left < box.left + 4) el.scrollLeft += b.left - box.left - 12;
+    else if (b.right > box.right - 4) el.scrollLeft += b.right - box.right + 12;
+  }, [value]);
   return (
-    <div className="no-scrollbar -mx-1 mb-3 flex gap-1 overflow-x-auto px-1">
+    <div ref={row} className="no-scrollbar -mx-1 mb-3 flex gap-1 overflow-x-auto px-1">
       {items.map((i) => (
-        <button key={i.k} onClick={() => onChange(i.k)}
-          className={`flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition ${value === i.k ? 'bg-white text-brand-700 shadow-sm ring-1 ring-slate-200' : 'text-slate-600 hover:bg-white/70'}`}>
+        <button key={i.k} onClick={() => onChange(i.k)} data-on={value === i.k ? '' : undefined}
+          className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium transition pointer-coarse:min-h-10 ${value === i.k ? 'bg-white text-brand-700 shadow-sm ring-1 ring-slate-200' : 'text-slate-600 hover:bg-white/70'}`}>
           {i.l}
           {i.n !== undefined && <span className={`rounded-full px-1.5 text-[11px] ${value === i.k ? 'bg-brand-100 text-brand-800' : 'bg-slate-200 text-slate-600'}`}>{i.n}</span>}
         </button>
@@ -194,10 +204,10 @@ export function Tabs<T extends string>({ value, onChange, items }: { value: T; o
 
 export function Segmented<T extends string>({ value, onChange, items, size }: { value: T; onChange: (v: T) => void; items: { k: T; l: ReactNode }[]; size?: 'sm' }) {
   return (
-    <div className="inline-flex rounded-lg bg-slate-100 p-0.5">
+    <div className="inline-flex max-w-full rounded-lg bg-slate-100 p-0.5">
       {items.map((i) => (
         <button type="button" key={i.k} onClick={() => onChange(i.k)}
-          className={`rounded-md ${size === 'sm' ? 'px-2 py-0.5 text-xs' : 'px-3 py-1 text-sm'} font-medium transition ${value === i.k ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-800'}`}>
+          className={`inline-flex items-center justify-center rounded-md ${size === 'sm' ? 'px-2 py-0.5 text-xs pointer-coarse:min-h-10 pointer-coarse:px-2.5' : 'px-3 py-1 text-sm pointer-coarse:min-h-10'} font-medium transition ${value === i.k ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-800'}`}>
           {i.l}
         </button>
       ))}
@@ -205,32 +215,58 @@ export function Segmented<T extends string>({ value, onChange, items, size }: { 
   );
 }
 
-/** Small dropdown menu. */
+/** Small dropdown menu. It is drawn on top of whatever it was opened from and always stays inside the screen. */
 export function Menu({ button, children, align = 'right' }: { button: (open: () => void) => ReactNode; children: (close: () => void) => ReactNode; align?: 'left' | 'right' }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const pop = useRef<HTMLDivElement>(null);
+  const [at, setAt] = useState<CSSProperties | null>(null);
   useEffect(() => {
     if (!open) return;
-    const h = (e: MouseEvent) => { if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false); };
+    const h = (e: MouseEvent | TouchEvent) => { const t = e.target as Node; if (!ref.current?.contains(t) && !pop.current?.contains(t)) setOpen(false); };
     const k = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
     document.addEventListener('mousedown', h);
+    document.addEventListener('touchstart', h, { passive: true });
     document.addEventListener('keydown', k);
-    return () => { document.removeEventListener('mousedown', h); document.removeEventListener('keydown', k); };
+    return () => { document.removeEventListener('mousedown', h); document.removeEventListener('touchstart', h); document.removeEventListener('keydown', k); };
   }, [open]);
+  useLayoutEffect(() => {
+    if (!open) return;
+    const place = () => {
+      const b = ref.current?.getBoundingClientRect(), m = pop.current;
+      if (!b || !m) return;
+      const vw = document.documentElement.clientWidth, vh = window.visualViewport?.height ?? window.innerHeight, gap = 8;
+      const w = Math.min(m.offsetWidth, vw - 2 * gap), h = m.scrollHeight + 2;
+      const left = Math.max(gap, Math.min(align === 'right' ? b.right - w : b.left, vw - w - gap));
+      const below = vh - b.bottom - gap - 4, above = b.top - gap - 4;
+      const up = h > below && above > below;
+      // One step above the layer it was opened from (a menu inside a dialog must not hide behind the dialog).
+      let z = 0;
+      for (let el: HTMLElement | null = ref.current; el; el = el.parentElement) { const v = Number(getComputedStyle(el).zIndex); if (v > z) z = v; }
+      setAt({ left, maxWidth: vw - 2 * gap, maxHeight: Math.max(120, up ? above : below), zIndex: z >= 35 ? z + 1 : undefined, ...(up ? { bottom: window.innerHeight - b.top + 4 } : { top: b.bottom + 4 }) });
+    };
+    place();
+    window.addEventListener('resize', place);
+    window.addEventListener('scroll', place, true);
+    return () => { window.removeEventListener('resize', place); window.removeEventListener('scroll', place, true); };
+  }, [open, align]);
   return (
     <div className="relative" ref={ref}>
       {button(() => setOpen((o) => !o))}
-      {open && (
-        <div className={`absolute z-30 mt-1 min-w-52 overflow-hidden rounded-xl border border-slate-200 bg-white py-1 shadow-xl ${align === 'right' ? 'right-0' : 'left-0'}`}>
+      {open && createPortal(
+        <div ref={pop} role="menu" style={at ?? { left: 0, top: 0, visibility: 'hidden' }}
+          className="anim-pop fixed z-menu min-w-52 overflow-y-auto overscroll-contain rounded-xl border border-slate-200 bg-white py-1 shadow-xl"
+          onMouseDown={(e) => e.stopPropagation()}>
           {children(() => setOpen(false))}
-        </div>
+        </div>,
+        document.body,
       )}
     </div>
   );
 }
 
 export function MenuItem({ icon, children, onClick, href, danger }: { icon?: ReactNode; children: ReactNode; onClick?: () => void; href?: string; danger?: boolean }) {
-  const cls = `flex w-full items-center gap-2.5 px-3 py-2 text-left text-sm ${danger ? 'text-red-600 hover:bg-red-50' : 'text-slate-700 hover:bg-slate-50'}`;
+  const cls = `flex w-full items-center gap-2.5 px-3 py-2 text-left text-sm pointer-coarse:min-h-11 pointer-coarse:px-3.5 ${danger ? 'text-red-600 hover:bg-red-50' : 'text-slate-700 hover:bg-slate-50'}`;
   if (href) return <a className={cls} href={href} target="_blank" rel="noreferrer" onClick={onClick}>{icon}{children}</a>;
   return <button type="button" className={cls} onClick={onClick}>{icon}{children}</button>;
 }
@@ -251,11 +287,11 @@ export function Toaster() {
     return () => { push = null; };
   }, []);
   return createPortal(
-    <div className="no-print pointer-events-none fixed inset-x-0 bottom-20 z-[60] flex flex-col items-center gap-2 px-4 lg:bottom-6">
+    <div className="bottom-bar no-print pointer-events-none fixed inset-x-0 z-toast flex flex-col items-center gap-2 px-4 lg:bottom-6">
       {items.map((t) => (
-        <div key={t.id} className={`pointer-events-auto flex max-w-md items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium text-white shadow-lg ${t.tone === 'error' ? 'bg-red-600' : 'bg-slate-900'}`}>
-          {t.tone === 'error' ? <AlertTriangle size={16} /> : <CheckCircle2 size={16} className="text-emerald-400" />}
-          {t.text}
+        <div key={t.id} role="status" className={`pointer-events-auto flex max-w-md items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium text-white shadow-lg ${t.tone === 'error' ? 'bg-red-600' : 'bg-slate-900'}`}>
+          {t.tone === 'error' ? <AlertTriangle size={16} className="shrink-0" /> : <CheckCircle2 size={16} className="shrink-0 text-emerald-400" />}
+          <span className="min-w-0 break-words">{t.text}</span>
         </div>
       ))}
     </div>,

@@ -1,18 +1,20 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
-  AlarmClock, ArrowLeftRight, ArrowRight, Cake, CalendarDays, Flag, Heart, HardHat, IndianRupee, ListChecks, Mail, Megaphone, MessageCircle, Plus,
-  ScanLine, Sparkles, UsersRound, AlertTriangle, Check,
+  AlarmClock, ArrowDown, ArrowLeftRight, ArrowRight, ArrowUp, Cake, CalendarDays, Flag, Heart, HardHat, IndianRupee, ListChecks, Megaphone, MessageCircle,
+  Pencil, Plus, UsersRound, AlertTriangle, Check, X,
 } from 'lucide-react';
-import { openAssistant } from '../components/Assistant';
 import { stageLabel } from '../projects/stages';
-import { Chip, ErrorNote, Spinner, Stat } from '../components/ui';
-import { api, fmtDate, fmtDateTime, inr, label } from '../lib/api';
+import { Chip, ErrorNote, Modal, Spinner, Stat } from '../components/ui';
+import { ShortcutTile } from '../components/CreateSheet';
+import { api, inr, label } from '../lib/api';
 import { useOffice, useSession } from '../lib/session';
 import { useBrand } from '../lib/brand';
-import { formatDate, waLink, type Lang } from '../lib/format';
+import { formatDate, waLink } from '../lib/format';
 import { lhFor } from '../lib/profile';
 import { GREETINGS, fillGreeting } from '../lib/greetings';
+import { MAX_SHORTCUTS, useRunShortcut, useShortcuts, type Shortcut } from '../lib/shortcuts';
+import { T, type L3, type Lang } from '../../shared/library/types';
 
 type Summary = {
   deadlines: { kind: string; title: string; due: string; path: string }[];
@@ -32,91 +34,188 @@ type Summary = {
   openByCategory: { category: string; n: number }[];
 };
 
+const TX = {
+  openIssues: T('Open issues', 'खुल्या तक्रारी', 'खुली शिकायतें'),
+  issuesShort: T('issues', 'तक्रारी', 'शिकायतें'),
+  openIssuesLc: T('open issues', 'खुल्या तक्रारी', 'खुली शिकायतें'),
+  waitingShort: T('waiting', 'प्रतीक्षेत', 'प्रतीक्षा में'),
+  waitingDarbar: T('waiting in darbar', 'दरबारात प्रतीक्षेत', 'दरबार में प्रतीक्षा में'),
+  toReplyShort: T('to reply', 'उत्तर बाकी', 'जवाब बाकी'),
+  lettersToReplyLc: T('letters to reply', 'उत्तर द्यायची पत्रे', 'जवाब देने वाले पत्र'),
+  shortcuts: T('Your shortcuts', 'तुमचे शॉर्टकट', 'आपके शॉर्टकट'),
+  edit: T('Change', 'बदला', 'बदलें'),
+  notVerified: T(
+    'Your office is not yet verified. You can use every feature now; verification adds a badge and is needed before party or public features later.',
+    'तुमच्या कार्यालयाची पडताळणी अजून झालेली नाही. सर्व सुविधा आत्ताही वापरता येतील; पडताळणीनंतर बिल्ला मिळतो आणि पुढे पक्ष किंवा सार्वजनिक सुविधांसाठी ती लागेल.',
+    'आपके कार्यालय का सत्यापन अभी नहीं हुआ है. सभी सुविधाएँ अभी भी इस्तेमाल कर सकते हैं; सत्यापन के बाद बैज मिलता है और आगे पार्टी या सार्वजनिक सुविधाओं के लिए यह ज़रूरी होगा.'),
+  darbarToday: T('Janata Darbar today', 'आजचा जनता दरबार', 'आज का जनता दरबार'),
+  noneWaiting: T('No one waiting', 'कोणीही प्रतीक्षेत नाही', 'कोई प्रतीक्षा में नहीं'),
+  lettersToReply: T('Letters to reply', 'उत्तर द्यायची पत्रे', 'जवाब देने वाले पत्र'),
+  lettersHint: T('Inward papers waiting for a reply', 'उत्तर बाकी असलेली आवक पत्रे', 'जवाब बाकी वाले आवक पत्र'),
+  pendingTasks: T('Pending tasks', 'बाकी कामे', 'बाकी कार्य'),
+  projects: T('Projects & works', 'प्रकल्प व कामे', 'परियोजनाएँ व काम'),
+  cash: T('Cash balance (as recorded)', 'रोख शिल्लक (नोंदीनुसार)', 'नकद शेष (दर्ज के अनुसार)'),
+  bank: T('Bank balance (as recorded)', 'बँक शिल्लक (नोंदीनुसार)', 'बैंक शेष (दर्ज के अनुसार)'),
+  attention: T('Needs attention', 'याकडे लक्ष द्या', 'इन पर ध्यान दें'),
+  allIssues: T('All issues', 'सर्व तक्रारी', 'सभी शिकायतें'),
+  nothingOpen: T('Nothing open. Add issues as people bring them to you.', 'एकही तक्रार खुली नाही. लोक समस्या घेऊन आले की इथे नोंदवा.', 'कोई शिकायत खुली नहीं है. लोग समस्या लेकर आएँ तो यहाँ दर्ज करें.'),
+  byType: T('Open issues by type', 'प्रकारानुसार खुल्या तक्रारी', 'प्रकार के अनुसार खुली शिकायतें'),
+  noOpen: T('No open issues.', 'खुल्या तक्रारी नाहीत.', 'कोई खुली शिकायत नहीं.'),
+  dueSoon: T('Due soon', 'लवकरच मुदत', 'जल्द देय'),
+  nothingDue: T('Nothing due in the next 14 days.', 'पुढील 14 दिवसांत कोणतीही मुदत नाही.', 'अगले 14 दिनों में कुछ देय नहीं.'),
+  today: T('Today', 'आज', 'आज'),
+  comingUp: T('Coming up', 'आगामी कार्यक्रम', 'आने वाले कार्यक्रम'),
+  calendar: T('Calendar', 'दिनदर्शिका', 'कैलेंडर'),
+  noEvents: T('No upcoming events.', 'आगामी कार्यक्रम नाहीत.', 'कोई आने वाला कार्यक्रम नहीं.'),
+  addOne: T('Add one', 'नवीन जोडा', 'नया जोड़ें'),
+  celebrations: T('Birthdays & anniversaries', 'वाढदिवस व लग्नाचे वाढदिवस', 'जन्मदिन व सालगिरह'),
+  noCelebrations: T(
+    'None in the next 7 days. Add dates of birth to citizens and karyakartas to get reminders here.',
+    'पुढील 7 दिवसांत कोणाचाही नाही. नागरिक व कार्यकर्त्यांची जन्मतारीख नोंदवा, म्हणजे इथे आठवण मिळेल.',
+    'अगले 7 दिनों में कोई नहीं. नागरिकों और कार्यकर्ताओं की जन्मतिथि दर्ज करें, तो यहाँ याद दिलाया जाएगा.'),
+  wish: T('Wish', 'शुभेच्छा', 'बधाई'),
+  atTheDoor: T('Someone at the door? Add their issue in 20 seconds', 'कोणी भेटायला आले आहे? त्यांची तक्रार 20 सेकंदांत नोंदवा', 'कोई मिलने आया है? उनकी शिकायत 20 सेकंड में दर्ज करें'),
+  followUp: T('Follow up today', 'आजचा पाठपुरावा', 'आज का फॉलो-अप'),
+  allPending: T('All pending', 'सर्व प्रलंबित', 'सभी लंबित'),
+  reminder: T('Reminder', 'स्मरण', 'रिमाइंडर'),
+  project: T('Project', 'प्रकल्प', 'परियोजना'),
+  letter: T('Letter', 'पत्र', 'पत्र'),
+  checkReply: T('check for their reply', 'उत्तर आले का पाहा', 'जवाब आया या नहीं देखें'),
+  markDone: T('Mark as done', 'झाले म्हणून नोंदवा', 'हो गया दर्ज करें'),
+  no: T('No.', 'क्र.', 'क्र.'),
+  // Shortcut editor
+  edTitle: T('Your shortcuts', 'तुमचे शॉर्टकट', 'आपके शॉर्टकट'),
+  edIntro: T(
+    'Choose up to 8. They stay in this order on the home screen and in the + sheet.',
+    'जास्तीत जास्त 8 निवडा. मुख्यपानावर आणि + मध्ये ते याच क्रमाने दिसतील.',
+    'अधिकतम 8 चुनें. होम स्क्रीन और + में ये इसी क्रम में दिखेंगे.'),
+  edChosen: T('Chosen', 'निवडलेले', 'चुने हुए'),
+  edNone: T('Nothing chosen. The app will show what you use most.', 'काहीही निवडलेले नाही. तुम्ही जास्त वापरता ते ॲप दाखवेल.', 'कुछ चुना नहीं है. आप जो ज़्यादा इस्तेमाल करते हैं वह ऐप दिखाएगा.'),
+  edFill: T('Empty places show what you use most.', 'रिकाम्या जागी तुम्ही जास्त वापरता ते दिसेल.', 'खाली जगहों पर वह दिखेगा जो आप ज़्यादा इस्तेमाल करते हैं.'),
+  edAdd: T('Add more', 'आणखी जोडा', 'और जोड़ें'),
+  edFull: T('8 chosen. Remove one to add another.', '8 निवडले आहेत. नवीन जोडण्यासाठी एक काढा.', '8 चुन लिए हैं. नया जोड़ने के लिए एक हटाएँ.'),
+  edAddNew: T('Add new', 'नवीन जोडा', 'नया जोड़ें'),
+  edUp: T('Move up', 'वर न्या', 'ऊपर करें'),
+  edDown: T('Move down', 'खाली न्या', 'नीचे करें'),
+  edRemove: T('Remove', 'काढा', 'हटाएँ'),
+  edPick: T('Add', 'जोडा', 'जोड़ें'),
+  edAuto: T('Show what I use most', 'जास्त वापरातले आपोआप दाखवा', 'ज़्यादा इस्तेमाल वाले अपने आप दिखाएँ'),
+  edSave: T('Save', 'जतन करा', 'सहेजें'),
+  edCancel: T('Cancel', 'रद्द करा', 'रद्द करें'),
+};
+// Words that come from the office's records (kinds, types, states), shown in the person's language. Anything new falls back to English.
+const WORDS: Record<string, L3> = {
+  // what is due
+  'Hearing': T('Hearing', 'सुनावणी', 'सुनवाई'), 'Hoarding permission ends': T('Hoarding permission ends', 'होर्डिंग परवानगी संपते', 'होर्डिंग अनुमति खत्म'),
+  'Renewal': T('Renewal', 'नूतनीकरण', 'नवीनीकरण'), 'Work deadline': T('Work deadline', 'कामाची मुदत', 'काम की आख़िरी तारीख'),
+  'Follow-up': T('Follow-up', 'पाठपुरावा', 'फॉलो-अप'), 'Reply due': T('Reply due', 'उत्तर बाकी', 'जवाब बाकी'), 'Task': T('Task', 'काम', 'कार्य'),
+  // issue types
+  water: T('Water', 'पाणी', 'पानी'), roads: T('Roads', 'रस्ते', 'सड़कें'), electricity: T('Electricity', 'वीज', 'बिजली'),
+  drainage_sanitation: T('Drainage and cleanliness', 'गटार व स्वच्छता', 'नाली व सफ़ाई'), health_medical_aid: T('Health and medical help', 'आरोग्य व वैद्यकीय मदत', 'स्वास्थ्य व इलाज में मदद'),
+  education_admission: T('Education and admission', 'शिक्षण व प्रवेश', 'शिक्षा व दाख़िला'), land_revenue: T('Land and revenue', 'जमीन व महसूल', 'ज़मीन व राजस्व'),
+  police: T('Police', 'पोलीस', 'पुलिस'), certificates_documents: T('Certificates and papers', 'दाखले व कागदपत्रे', 'प्रमाणपत्र व कागज़ात'),
+  pension_schemes: T('Pension and schemes', 'पेन्शन व योजना', 'पेंशन व योजनाएँ'), housing: T('Housing', 'घरकुल', 'आवास'), agriculture: T('Farming', 'शेती', 'खेती'),
+  employment: T('Jobs', 'रोजगार', 'रोज़गार'), personal_help: T('Personal help', 'वैयक्तिक मदत', 'व्यक्तिगत मदद'), other: T('Other', 'इतर', 'अन्य'),
+  // events
+  meeting: T('Meeting', 'बैठक', 'बैठक'), janata_darbar: T('Janata Darbar', 'जनता दरबार', 'जनता दरबार'), program: T('Programme', 'कार्यक्रम', 'कार्यक्रम'),
+  inauguration: T('Inauguration', 'उद्घाटन', 'उद्घाटन'), wedding: T('Wedding', 'लग्न', 'शादी'), funeral: T('Funeral', 'अंत्यविधी', 'अंतिम संस्कार'),
+  festival: T('Festival', 'सण-उत्सव', 'त्योहार'), visit: T('Visit', 'भेट', 'दौरा'), party: T('Party', 'पक्षाचा कार्यक्रम', 'पार्टी कार्यक्रम'),
+  // people, issue states and urgency
+  citizen: T('Citizen', 'नागरिक', 'नागरिक'), karyakarta: T('Karyakarta', 'कार्यकर्ता', 'कार्यकर्ता'),
+  new: T('New', 'नवीन', 'नई'), in_progress: T('In progress', 'काम सुरू', 'काम जारी'), with_department: T('With department', 'विभागाकडे', 'विभाग के पास'),
+  urgent: T('Urgent', 'तातडीचे', 'बहुत ज़रूरी'), high: T('High', 'महत्त्वाचे', 'ज़रूरी'), normal: T('Normal', 'साधारण', 'सामान्य'), low: T('Low', 'कमी', 'कम'),
+};
+const word = (v: unknown, L: Lang) => WORDS[String(v ?? '')]?.[L] ?? label(v);
+const LOCALE: Record<Lang, string> = { en: 'en-IN', mr: 'mr-IN-u-nu-latn', hi: 'hi-IN-u-nu-latn' };
+const dayMonth = (iso: unknown, L: Lang) => formatDate(String(iso ?? '').slice(0, 10), L, 'long').replace(/ \d{4}$/, '');
+const dateTime = (s: unknown, L: Lang) => {
+  const d = new Date(String(s));
+  return isNaN(d.getTime()) ? String(s ?? '') : d.toLocaleString(LOCALE[L], { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+};
+
 export function Dashboard() {
-  const { base, office, can } = useOffice();
-  const { me, lang } = useSession();
+  const { base, office } = useOffice();
+  const { me, lang, t } = useSession();
   const { profile } = useBrand();
   const nav = useNavigate();
   const [s, setS] = useState<Summary | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [editing, setEditing] = useState(false);
   useEffect(() => { api.get<Summary>(`${base}/summary`).then(setS).catch((e) => setError(e.message)); }, [base]);
 
   const L: Lang = lang === 'mr' || lang === 'hi' ? lang : 'en';
+  const shortcuts = useShortcuts(office.id, office.role, office.level);
+  const run = useRunShortcut();
   const n = (st: string[]) => s?.issues.filter((i) => st.includes(i.status)).reduce((a, i) => a + i.n, 0) ?? 0;
   const works = s?.works.reduce((a, w) => ({ n: a.n + w.n, sanc: a.sanc + (w.sanctioned || 0), done: a.done + (['completed', 'handed_over', 'done'].includes(w.status) ? w.n : 0) }), { n: 0, sanc: 0, done: 0 });
   const hour = new Date().getHours();
   const greet = L === 'mr' ? 'नमस्कार' : L === 'hi' ? 'नमस्कार' : hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
   const leaderSign = lhFor(profile, office, L).name || office.leader_name;
   const maxCat = Math.max(1, ...(s?.openByCategory.map((c) => c.n) ?? [1]));
-
-  const quick: { to?: string; ai?: string; l: string; i: typeof Flag; c: string }[] = [
-    { to: 'issues?new=1', l: 'New issue', i: Flag, c: 'from-rose-400 to-red-500' },
-    { to: 'darbar?new=1', l: 'Darbar visitor', i: UsersRound, c: 'from-sky-400 to-blue-600' },
-    ...(can(['leader', 'pa', 'staff']) ? [{ to: 'letters/new', l: 'Write letter', i: Mail, c: 'from-violet-400 to-purple-600' }, { to: 'projects?new=1', l: 'Add project', i: HardHat, c: 'from-amber-400 to-orange-500' }] : []),
-    { to: 'scan', l: 'Scan paper', i: ScanLine, c: 'from-emerald-400 to-teal-600' },
-    { to: 'tasks?new=1', l: 'Add task', i: ListChecks, c: 'from-indigo-400 to-indigo-600' },
-    { ai: 'whatsapp', l: 'WhatsApp message', i: MessageCircle, c: 'from-green-400 to-emerald-600' },
-    { ai: '', l: 'Ask AI', i: Sparkles, c: 'from-fuchsia-500 via-pink-500 to-orange-400' },
-  ];
-  const tile = 'group flex shrink-0 flex-col items-center gap-1.5 rounded-2xl bg-white/95 px-2 py-2.5 text-center text-[12.5px] font-medium leading-tight text-slate-700 shadow-sm ring-1 ring-slate-900/5 transition hover:-translate-y-0.5 hover:shadow-md sm:w-auto';
+  const open = n(['new', 'in_progress', 'with_department']);
 
   return (
     <div>
-      <section className="hero-panel relative mb-5 overflow-hidden rounded-3xl px-5 pb-4 pt-5 text-white shadow-lg shadow-brand-900/10 sm:px-7 sm:pt-6">
-        <div className="relative z-10 flex flex-wrap items-start justify-between gap-3">
+      <section className="hero-panel relative mb-5 overflow-hidden rounded-3xl px-4 pb-4 pt-5 text-white shadow-lg shadow-brand-900/10 sm:px-7 sm:pt-6">
+        <div className="relative z-10 flex flex-wrap items-start justify-between gap-3 px-1 sm:px-0">
           <div className="min-w-0">
             <div className="text-[13px] text-white/75">{formatDate(s?.today ?? new Date().toISOString().slice(0, 10), L, 'long_day')}</div>
-            <h1 className="mt-0.5 text-2xl font-semibold tracking-tight sm:text-[1.75rem]">{greet}, {me?.user?.full_name?.split(' ')[0] ?? ''} <span className="inline-block origin-bottom-right animate-[wave_1.6s_ease-in-out_1]">🙏</span></h1>
+            <h1 className="mt-0.5 break-words text-2xl font-semibold tracking-tight sm:text-[1.75rem]">{greet}, {me?.user?.full_name?.split(' ')[0] ?? ''} <span className="inline-block origin-bottom-right animate-[wave_1.6s_ease-in-out_1]">🙏</span></h1>
             <div className="mt-0.5 truncate text-sm text-white/80">{office.name}</div>
           </div>
           {s && (
             <div className="flex flex-wrap gap-2 text-xs">
               {[
-                { n: n(['new', 'in_progress', 'with_department']), l: 'open issues', s: 'issues', to: 'issues' },
-                { n: s.darbarWaiting, l: 'waiting in darbar', s: 'waiting', to: 'darbar' },
-                { n: s.pendingReplies, l: 'letters to reply', s: 'to reply', to: 'documents' },
+                { n: open, l: TX.openIssuesLc[L], s: TX.issuesShort[L], to: 'issues' },
+                { n: s.darbarWaiting, l: TX.waitingDarbar[L], s: TX.waitingShort[L], to: 'darbar' },
+                { n: s.pendingReplies, l: TX.lettersToReplyLc[L], s: TX.toReplyShort[L], to: 'documents' },
               ].map((x) => (
-                <Link key={x.l} to={`${base}/${x.to}`} className="rounded-xl bg-white/12 px-2.5 py-1 ring-1 ring-white/20 backdrop-blur-sm transition hover:bg-white/20 sm:px-3 sm:py-1.5">
+                <Link key={x.to} to={`${base}/${x.to}`} className="flex min-h-9 items-center gap-1 rounded-xl bg-white/12 px-2.5 py-1 ring-1 ring-white/20 backdrop-blur-sm transition hover:bg-white/20 sm:px-3 sm:py-1.5">
                   <b className="text-sm font-semibold sm:text-base">{x.n}</b> <span className="text-white/80 sm:hidden">{x.s}</span><span className="hidden text-white/80 sm:inline">{x.l}</span>
                 </Link>
               ))}
             </div>
           )}
         </div>
-        <div className="no-scrollbar relative z-10 -mx-5 mt-5 flex gap-2.5 overflow-x-auto px-5 pb-1 sm:mx-0 sm:grid sm:grid-cols-4 sm:px-0 lg:grid-cols-8">
-          {quick.map((q) => {
-            const inner = <><span className={`flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br text-white shadow-sm transition group-hover:scale-105 ${q.c}`}><q.i size={19} /></span><span className="w-[4.6rem] sm:w-auto">{q.l}</span></>;
-            return q.ai !== undefined
-              ? <button key={q.l} onClick={() => openAssistant(q.ai || undefined)} className={tile}>{inner}</button>
-              : <Link key={q.l} to={`${base}/${q.to}`} className={tile}>{inner}</Link>;
-          })}
+        {/* The person's own shortcuts: pinned first, then what they use most. Four in a row on a phone, eight on a wide screen. */}
+        <div className="relative z-10 mt-4 flex items-center justify-between gap-2 px-1 sm:px-0">
+          <h2 className="text-[13px] font-medium text-white/85">{TX.shortcuts[L]}</h2>
+          <button type="button" onClick={() => setEditing(true)} className="-mr-1 flex min-h-9 items-center gap-1.5 rounded-full px-3 text-xs font-medium text-white/90 ring-1 ring-white/25 transition hover:bg-white/15"><Pencil size={13} /> {TX.edit[L]}</button>
+        </div>
+        <div className="relative z-10 mt-2 grid grid-cols-4 gap-2 sm:gap-2.5 lg:grid-cols-8" data-shortcuts>
+          {shortcuts.items.map((q) => (
+            <ShortcutTile key={q.id} s={q} lang={L} onClick={() => run(q)} className="bg-white/95 text-slate-700 shadow-sm ring-1 ring-slate-900/5 hover:-translate-y-0.5 hover:shadow-md" />
+          ))}
         </div>
       </section>
+      {editing && <ShortcutEditor all={shortcuts.all} shown={shortcuts.items} lang={L} groupName={(g) => (g === 'Add new' ? TX.edAddNew[L] : t(g))} onClose={() => setEditing(false)} onSave={(pins) => { shortcuts.setPins(pins); setEditing(false); }} />}
 
       {office.verification_status === 'pending' && office.role === 'leader' && (
-        <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-          Your office is not yet verified. You can use every feature now; verification adds a badge and is needed before party or public features later.
-        </div>
+        <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">{TX.notVerified[L]}</div>
       )}
       {s?.announcements.map((a) => (
         <div key={a.id} className={`mb-3 flex gap-3 rounded-xl border px-4 py-3 text-sm ${a.tone === 'warning' ? 'border-amber-200 bg-amber-50 text-amber-900' : a.tone === 'success' ? 'border-emerald-200 bg-emerald-50 text-emerald-900' : 'border-brand-100 bg-brand-50 text-brand-900'}`}>
           <Megaphone size={18} className="mt-0.5 shrink-0" />
-          <div><b>{a.title}</b>{a.body ? <div className="mt-0.5 whitespace-pre-wrap opacity-90">{a.body}</div> : null}</div>
+          <div className="min-w-0 break-words"><b>{a.title}</b>{a.body ? <div className="mt-0.5 whitespace-pre-wrap opacity-90">{a.body}</div> : null}</div>
         </div>
       ))}
       <ErrorNote error={error} />
-      {!s ? <Spinner /> : (
+      {!s ? (error ? null : <Spinner />) : (
         <>
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <Stat icon={<Flag size={18} />} label="Open issues" value={n(['new', 'in_progress', 'with_department'])}
-              hint={s.overdueIssues ? <span className="font-medium text-red-600">{s.overdueIssues} past follow-up date</span> : `${n(['new'])} new · ${n(['resolved', 'closed'])} solved`}
+            <Stat icon={<Flag size={18} />} label={TX.openIssues[L]} value={open}
+              hint={s.overdueIssues
+                ? <span className="font-medium text-red-600">{T(`${s.overdueIssues} past follow-up date`, `मुदत उलटलेल्या: ${s.overdueIssues}`, `तारीख निकल चुकी: ${s.overdueIssues}`)[L]}</span>
+                : T(`${n(['new'])} new · ${n(['resolved', 'closed'])} solved`, `${n(['new'])} नवीन · ${n(['resolved', 'closed'])} सोडवल्या`, `${n(['new'])} नई · ${n(['resolved', 'closed'])} हल`)[L]}
               tone={s.overdueIssues ? 'red' : 'brand'} onClick={() => nav(`${base}/issues${s.overdueIssues ? '?tab=overdue' : ''}`)} />
-            <Stat icon={<UsersRound size={18} />} tone="sky" label="Janata Darbar today" value={s.visitorsToday} hint={s.darbarWaiting ? `${s.darbarWaiting} waiting now` : 'No one waiting'} onClick={() => nav(`${base}/darbar`)} />
-            <Stat icon={<ArrowLeftRight size={18} />} tone="amber" label="Letters to reply" value={s.pendingReplies} hint="Inward papers marked pending reply" onClick={() => nav(`${base}/documents`)} />
-            <Stat icon={<ListChecks size={18} />} tone="violet" label="Pending tasks" value={s.openTasks} onClick={() => nav(`${base}/tasks`)} />
-            <Stat icon={<HardHat size={18} />} tone="green" label="Projects & works" value={(works?.n ?? 0) - (works?.done ?? 0)} hint={`active · ${works?.done ?? 0} completed · ${inr(works?.sanc)} sanctioned`} onClick={() => nav(`${base}/projects`)} />
-            {s.ledger && ['cash', 'bank'].map((m) => (
-              <Stat key={m} icon={<IndianRupee size={18} />} tone="amber" label={`${m === 'cash' ? 'Cash' : 'Bank'} balance (tracker)`} value={inr(s.ledger!.find((l) => l.mode === m)?.bal ?? 0)} onClick={() => nav(`${base}/ledger`)} />
+            <Stat icon={<UsersRound size={18} />} tone="sky" label={TX.darbarToday[L]} value={s.visitorsToday}
+              hint={s.darbarWaiting ? T(`${s.darbarWaiting} waiting now`, `${s.darbarWaiting} जण प्रतीक्षेत`, `${s.darbarWaiting} लोग प्रतीक्षा में`)[L] : TX.noneWaiting[L]} onClick={() => nav(`${base}/darbar`)} />
+            <Stat icon={<ArrowLeftRight size={18} />} tone="amber" label={TX.lettersToReply[L]} value={s.pendingReplies} hint={TX.lettersHint[L]} onClick={() => nav(`${base}/documents`)} />
+            <Stat icon={<ListChecks size={18} />} tone="violet" label={TX.pendingTasks[L]} value={s.openTasks} onClick={() => nav(`${base}/tasks`)} />
+            <Stat icon={<HardHat size={18} />} tone="green" label={TX.projects[L]} value={(works?.n ?? 0) - (works?.done ?? 0)}
+              hint={T(`active · ${works?.done ?? 0} completed · ${inr(works?.sanc)} sanctioned`, `सुरू · ${works?.done ?? 0} पूर्ण · ${inr(works?.sanc)} मंजूर`, `चालू · ${works?.done ?? 0} पूरे · ${inr(works?.sanc)} मंजूर`)[L]} onClick={() => nav(`${base}/projects`)} />
+            {s.ledger && (['cash', 'bank'] as const).map((m) => (
+              <Stat key={m} icon={<IndianRupee size={18} />} tone="amber" label={TX[m][L]} value={inr(s.ledger!.find((l) => l.mode === m)?.bal ?? 0)} onClick={() => nav(`${base}/ledger`)} />
             ))}
           </div>
 
@@ -124,17 +223,17 @@ export function Dashboard() {
 
           <div className="mt-5 grid gap-4 lg:grid-cols-3">
             <div className="card min-w-0 p-4 lg:col-span-2">
-              <div className="mb-3 flex items-center justify-between">
-                <h3 className="flex items-center gap-2 font-semibold"><AlertTriangle size={17} className="text-amber-500" /> Needs attention</h3>
-                <Link to={`${base}/issues`} className="flex items-center gap-1 text-sm text-brand-700 hover:underline">All issues <ArrowRight size={14} /></Link>
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+                <h3 className="flex items-center gap-2 font-semibold"><AlertTriangle size={17} className="shrink-0 text-amber-500" /> {TX.attention[L]}</h3>
+                <Link to={`${base}/issues`} className="flex min-h-9 items-center gap-1 text-sm text-brand-700 hover:underline">{TX.allIssues[L]} <ArrowRight size={14} /></Link>
               </div>
-              {s.openIssues.length === 0 ? <p className="py-6 text-center text-sm text-slate-500">Nothing open. Add issues as people bring them to you.</p> : (
+              {s.openIssues.length === 0 ? <p className="py-6 text-center text-sm text-slate-500">{TX.nothingOpen[L]}</p> : (
                 <ul className="divide-y divide-slate-100">
                   {s.openIssues.map((i) => (
                     <li key={i.id}>
-                      <Link to={`${base}/issues/${i.id}`} className="flex items-center justify-between gap-3 py-2.5 text-sm hover:text-brand-700">
-                        <span className="min-w-0 truncate"><span className="mr-1.5 font-mono text-xs text-slate-400">{i.ref_no}</span>{i.title}</span>
-                        <span className="flex shrink-0 items-center gap-1.5"><Chip value={i.priority} /><Chip value={i.status} /></span>
+                      <Link to={`${base}/issues/${i.id}`} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-2.5 text-sm hover:text-brand-700">
+                        <span className="min-w-0 flex-1 basis-40 truncate"><span className="mr-1.5 font-mono text-xs text-slate-400">{i.ref_no}</span>{i.title}</span>
+                        <span className="flex shrink-0 items-center gap-1.5"><Chip value={i.priority} text={word(i.priority, L)} /><Chip value={i.status} text={word(i.status, L)} /></span>
                       </Link>
                     </li>
                   ))}
@@ -142,12 +241,12 @@ export function Dashboard() {
               )}
             </div>
             <div className="card min-w-0 p-4">
-              <h3 className="mb-3 font-semibold">Open issues by type</h3>
-              {s.openByCategory.length === 0 ? <p className="text-sm text-slate-500">No open issues.</p> : (
+              <h3 className="mb-3 font-semibold">{TX.byType[L]}</h3>
+              {s.openByCategory.length === 0 ? <p className="text-sm text-slate-500">{TX.noOpen[L]}</p> : (
                 <div className="space-y-2.5">
                   {s.openByCategory.map((c) => (
-                    <Link key={c.category} to={`${base}/issues?category=${c.category}`} className="block text-sm hover:text-brand-700">
-                      <div className="flex justify-between"><span>{label(c.category)}</span><span className="text-slate-500">{c.n}</span></div>
+                    <Link key={c.category} to={`${base}/issues?category=${c.category}`} className="block py-0.5 text-sm hover:text-brand-700">
+                      <div className="flex justify-between gap-2"><span className="min-w-0 break-words">{word(c.category, L)}</span><span className="text-slate-500">{c.n}</span></div>
                       <div className="mt-1 h-1.5 rounded bg-slate-100"><div className="h-1.5 rounded bg-brand-500" style={{ width: `${(c.n / maxCat) * 100}%` }} /></div>
                     </Link>
                   ))}
@@ -159,15 +258,15 @@ export function Dashboard() {
           <div className="mt-4 grid gap-4 lg:grid-cols-3">
             <div className="card min-w-0 p-4">
               <div className="mb-3 flex items-center justify-between">
-                <h3 className="flex items-center gap-2 font-semibold"><AlarmClock size={17} className="text-brand-600" /> Due soon</h3>
+                <h3 className="flex items-center gap-2 font-semibold"><AlarmClock size={17} className="shrink-0 text-brand-600" /> {TX.dueSoon[L]}</h3>
               </div>
-              {s.deadlines.length === 0 ? <p className="text-sm text-slate-500">Nothing due in the next 14 days.</p> : (
+              {s.deadlines.length === 0 ? <p className="text-sm text-slate-500">{TX.nothingDue[L]}</p> : (
                 <ul className="divide-y divide-slate-100">
                   {s.deadlines.map((d, i) => (
                     <li key={i}>
-                      <Link to={`${base}/${['legal', 'hoardings', 'family'].includes(d.path) ? 'm/' + d.path : d.path}`} className="flex items-center justify-between gap-2 py-2 text-sm hover:text-brand-700">
-                        <span className="min-w-0 truncate"><span className="text-xs text-slate-400">{d.kind}</span> {d.title}</span>
-                        <span className={`shrink-0 text-xs font-medium ${d.due <= s.today ? 'text-red-600' : 'text-amber-700'}`}>{d.due === s.today ? 'Today' : fmtDate(d.due)}</span>
+                      <Link to={`${base}/${['legal', 'hoardings', 'family'].includes(d.path) ? 'm/' + d.path : d.path}`} className="flex items-center justify-between gap-2 py-2.5 text-sm hover:text-brand-700">
+                        <span className="min-w-0 truncate"><span className="text-xs text-slate-400">{word(d.kind, L)}</span> {d.title}</span>
+                        <span className={`shrink-0 text-xs font-medium ${d.due <= s.today ? 'text-red-600' : 'text-amber-700'}`}>{d.due === s.today ? TX.today[L] : dayMonth(d.due, L)}</span>
                       </Link>
                     </li>
                   ))}
@@ -175,25 +274,25 @@ export function Dashboard() {
               )}
             </div>
             <div className="card min-w-0 p-4">
-              <div className="mb-3 flex items-center justify-between">
-                <h3 className="flex items-center gap-2 font-semibold"><CalendarDays size={17} className="text-brand-600" /> Coming up</h3>
-                <Link to={`${base}/events`} className="text-sm text-brand-700 hover:underline">Calendar</Link>
+              <div className="mb-3 flex items-center justify-between gap-2">
+                <h3 className="flex items-center gap-2 font-semibold"><CalendarDays size={17} className="shrink-0 text-brand-600" /> {TX.comingUp[L]}</h3>
+                <Link to={`${base}/events`} className="flex min-h-9 items-center text-sm text-brand-700 hover:underline">{TX.calendar[L]}</Link>
               </div>
-              {s.upcoming.length === 0 ? <p className="text-sm text-slate-500">No upcoming events. <Link className="text-brand-700 hover:underline" to={`${base}/events?new=1`}>Add one</Link></p> : (
+              {s.upcoming.length === 0 ? <p className="text-sm text-slate-500">{TX.noEvents[L]} <Link className="font-medium text-brand-700 hover:underline" to={`${base}/events?new=1`}>{TX.addOne[L]}</Link></p> : (
                 <ul className="divide-y divide-slate-100">
                   {s.upcoming.map((e) => (
                     <li key={e.id} className="py-2 text-sm">
                       <div className="truncate font-medium text-slate-800">{e.title}</div>
-                      <div className="text-xs text-slate-500">{fmtDateTime(e.starts_at)} · {label(e.kind)}{e.place ? ` · ${e.place}` : ''}</div>
+                      <div className="break-words text-xs text-slate-500">{dateTime(e.starts_at, L)} · {word(e.kind, L)}{e.place ? ` · ${e.place}` : ''}</div>
                     </li>
                   ))}
                 </ul>
               )}
             </div>
             <div className="card min-w-0 p-4">
-              <h3 className="mb-3 flex items-center gap-2 font-semibold"><Cake size={17} className="text-pink-500" /> Birthdays & anniversaries</h3>
+              <h3 className="mb-3 flex items-center gap-2 font-semibold"><Cake size={17} className="shrink-0 text-pink-500" /> {TX.celebrations[L]}</h3>
               {s.celebrations.length === 0 ? (
-                <p className="text-sm text-slate-500">None in the next 7 days. Add dates of birth to citizens and karyakartas to get reminders here.</p>
+                <p className="text-sm text-slate-500">{TX.noCelebrations[L]}</p>
               ) : (
                 <ul className="divide-y divide-slate-100">
                   {s.celebrations.map((c) => {
@@ -202,11 +301,11 @@ export function Dashboard() {
                     return (
                       <li key={c.kind + c.id} className="flex items-center justify-between gap-2 py-2 text-sm">
                         <span className="min-w-0">
-                          <span className="flex items-center gap-1.5 font-medium">{c.kind === 'birthday' ? <Cake size={14} className="text-pink-500" /> : <Heart size={14} className="text-rose-500" />}{c.name}</span>
-                          <span className="text-xs text-slate-500">{isToday ? 'Today' : formatDate(s.today.slice(0, 4) + c.d.slice(4, 10), 'en', 'long').replace(/ \d{4}$/, '')} · {label(c.who)}{c.village_ward ? ` · ${c.village_ward}` : ''}</span>
+                          <span className="flex items-center gap-1.5 font-medium">{c.kind === 'birthday' ? <Cake size={14} className="shrink-0 text-pink-500" /> : <Heart size={14} className="shrink-0 text-rose-500" />}<span className="min-w-0 break-words">{c.name}</span></span>
+                          <span className="text-xs text-slate-500">{isToday ? TX.today[L] : dayMonth(s.today.slice(0, 4) + c.d.slice(4, 10), L)} · {word(c.who, L)}{c.village_ward ? ` · ${c.village_ward}` : ''}</span>
                         </span>
                         {c.phone ? (
-                          <a className="btn-soft btn-sm shrink-0" target="_blank" rel="noreferrer" href={waLink(c.phone, fillGreeting(g.text[L], c.name, leaderSign))}><MessageCircle size={14} /> Wish</a>
+                          <a className="btn-soft btn-sm shrink-0" target="_blank" rel="noreferrer" href={waLink(c.phone, fillGreeting(g.text[L], c.name, leaderSign))}><MessageCircle size={14} /> {TX.wish[L]}</a>
                         ) : null}
                       </li>
                     );
@@ -216,11 +315,78 @@ export function Dashboard() {
             </div>
           </div>
           <div className="mt-6 flex justify-center">
-            <Link to={`${base}/issues?new=1`} className="btn-ghost text-sm"><Plus size={15} /> Someone at the door? Add their issue in 20 seconds</Link>
+            <Link to={`${base}/issues?new=1`} className="btn-ghost h-auto text-center text-sm"><Plus size={15} className="shrink-0" /> {TX.atTheDoor[L]}</Link>
           </div>
         </>
       )}
     </div>
+  );
+}
+
+/** Choose, order and remove shortcuts. Everything the person is allowed to use can be picked. */
+function ShortcutEditor({ all, shown, lang: L, groupName, onSave, onClose }: {
+  all: Shortcut[]; shown: Shortcut[]; lang: Lang; groupName: (g: string) => string; onSave: (pins: string[] | null) => void; onClose: () => void;
+}) {
+  // Start from what is on the screen now, so saving keeps exactly what the person sees.
+  const [pins, setPins] = useState<string[]>(() => shown.map((s) => s.id));
+  const byId = new Map(all.map((s) => [s.id, s]));
+  const chosen = pins.map((id) => byId.get(id)).filter((s): s is Shortcut => !!s);
+  const rest = all.filter((s) => !pins.includes(s.id));
+  const groups = [...new Set(rest.map((s) => s.group))];
+  const full = chosen.length >= MAX_SHORTCUTS;
+  const move = (i: number, by: number) => setPins((p) => { const q = [...p]; const j = i + by; if (j < 0 || j >= q.length) return p; [q[i], q[j]] = [q[j], q[i]]; return q; });
+  const icon = (s: Shortcut) => (
+    <span className={`relative flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br text-white ${s.tone}`}>
+      <s.icon size={17} />
+      {s.kind === 'create' && <span className="absolute -right-1 -top-1 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-white text-slate-700 ring-1 ring-slate-900/10"><Plus size={10} /></span>}
+    </span>
+  );
+  const tool = 'flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 disabled:opacity-30';
+  return (
+    <Modal title={TX.edTitle[L]} onClose={onClose}
+      footer={
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <button type="button" className="btn-ghost h-auto px-2 text-left text-xs leading-tight" onClick={() => onSave(null)}>{TX.edAuto[L]}</button>
+          <div className="ml-auto flex gap-2">
+            <button type="button" className="btn-ghost" onClick={onClose}>{TX.edCancel[L]}</button>
+            <button type="button" className="btn-primary" onClick={() => onSave(pins.length ? pins : null)}>{TX.edSave[L]}</button>
+          </div>
+        </div>
+      }>
+      <p className="text-sm text-slate-600">{TX.edIntro[L]}</p>
+      <div className="mb-1.5 mt-4 flex items-center justify-between text-xs font-semibold uppercase tracking-wide text-slate-500"><span>{TX.edChosen[L]}</span><span>{chosen.length} / {MAX_SHORTCUTS}</span></div>
+      {chosen.length === 0 ? <p className="rounded-xl bg-slate-50 px-3 py-3 text-sm text-slate-500">{TX.edNone[L]}</p> : (
+        <ul className="divide-y divide-slate-100 rounded-xl border border-slate-200" data-chosen>
+          {chosen.map((s, i) => (
+            <li key={s.id} className="flex items-center gap-2 py-1 pl-2.5 pr-1">
+              {icon(s)}
+              <span className="min-w-0 flex-1 break-words text-sm font-medium leading-tight text-slate-800">{s.label[L]}</span>
+              <button type="button" className={tool} disabled={i === 0} onClick={() => move(i, -1)} aria-label={TX.edUp[L]} title={TX.edUp[L]}><ArrowUp size={17} /></button>
+              <button type="button" className={tool} disabled={i === chosen.length - 1} onClick={() => move(i, 1)} aria-label={TX.edDown[L]} title={TX.edDown[L]}><ArrowDown size={17} /></button>
+              <button type="button" className={`${tool} text-red-600 hover:bg-red-50`} onClick={() => setPins((p) => p.filter((x) => x !== s.id))} aria-label={TX.edRemove[L]} title={TX.edRemove[L]}><X size={17} /></button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {chosen.length > 0 && chosen.length < MAX_SHORTCUTS && <p className="mt-1.5 text-xs text-slate-500">{TX.edFill[L]}</p>}
+      <div className="mb-1 mt-5 text-xs font-semibold uppercase tracking-wide text-slate-500">{TX.edAdd[L]}</div>
+      {full && <p className="mb-2 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900">{TX.edFull[L]}</p>}
+      {groups.map((g) => (
+        <div key={g} className="mt-2">
+          <div className="mb-1 text-[11px] font-medium text-slate-400">{groupName(g)}</div>
+          <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+            {rest.filter((s) => s.group === g).map((s) => (
+              <button type="button" key={s.id} disabled={full} onClick={() => setPins((p) => (p.length >= MAX_SHORTCUTS ? p : [...p, s.id]))}
+                className="flex min-h-12 items-center gap-2.5 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-left transition hover:border-brand-200 hover:bg-brand-50/50 disabled:opacity-45">
+                {icon(s)}
+                <span className="min-w-0 flex-1 break-words text-sm leading-tight text-slate-800">{s.label[L]}</span>
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-700" title={TX.edPick[L]}><Plus size={16} /></span>
+              </button>
+            ))}
+          </div>
+        </div>
+      ))}
+    </Modal>
   );
 }
 
@@ -243,28 +409,28 @@ function FollowUps() {
   if (!f) return null;
   const route = (r: Follow['reminders'][number]) => (r.link_resource === 'works' ? `projects/${r.link_id}` : r.link_resource === 'rti' ? `rti?open=${r.link_id}` : r.link_resource === 'documents' ? `documents?open=${r.link_id}` : `tasks?open=${r.id}`);
   const items = [
-    ...f.reminders.map((r) => ({ key: 't' + r.id, to: route(r), title: r.title, sub: r.link_title ?? 'Reminder', due: r.due_date, tone: 'bg-amber-100 text-amber-800', tag: 'Reminder', done: r.id })),
-    ...f.projects.map((p) => ({ key: 'p' + p.id, to: `projects/${p.id}`, title: p.title, sub: [p.ref_no, stageLabel(p.status, L), p.department].filter(Boolean).join(' · '), due: p.next_followup, tone: 'bg-brand-100 text-brand-800', tag: 'Project', done: null })),
-    ...f.letters.map((l) => ({ key: 'l' + l.id, to: `letters/${l.id}`, title: l.subject, sub: [l.ref_no ? `No. ${l.ref_no}` : null, l.department, 'check for their reply'].filter(Boolean).join(' · '), due: l.followup_date, tone: 'bg-violet-100 text-violet-800', tag: 'Letter', done: null })),
+    ...f.reminders.map((r) => ({ key: 't' + r.id, to: route(r), title: r.title, sub: r.link_title ?? TX.reminder[L], due: r.due_date, tone: 'bg-amber-100 text-amber-800', tag: TX.reminder[L], done: r.id })),
+    ...f.projects.map((p) => ({ key: 'p' + p.id, to: `projects/${p.id}`, title: p.title, sub: [p.ref_no, stageLabel(p.status, L), p.department].filter(Boolean).join(' · '), due: p.next_followup, tone: 'bg-brand-100 text-brand-800', tag: TX.project[L], done: null })),
+    ...f.letters.map((l) => ({ key: 'l' + l.id, to: `letters/${l.id}`, title: l.subject, sub: [l.ref_no ? `${TX.no[L]} ${l.ref_no}` : null, l.department, TX.checkReply[L]].filter(Boolean).join(' · '), due: l.followup_date, tone: 'bg-violet-100 text-violet-800', tag: TX.letter[L], done: null })),
     ...f.rti.map((r) => ({ key: 'r' + r.id, to: `rti?open=${r.id}`, title: r.subject, sub: `${r.ref_no} · ${r.next.note}`, due: r.next.due, tone: 'bg-orange-100 text-orange-800', tag: 'RTI', done: null })),
   ].sort((a, b) => (a.due < b.due ? -1 : 1));
   if (!items.length) return null;
   return (
     <div className="card mt-5 min-w-0 border-amber-200 p-4">
-      <div className="mb-2 flex items-center justify-between">
-        <h3 className="flex items-center gap-2 font-semibold"><AlarmClock size={17} className="text-amber-600" /> Follow up today <span className="chip bg-amber-100 text-amber-800">{items.length}</span></h3>
-        <Link to={`${base}/pending`} className="flex items-center gap-1 text-sm text-brand-700 hover:underline">All pending <ArrowRight size={14} /></Link>
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+        <h3 className="flex items-center gap-2 font-semibold"><AlarmClock size={17} className="shrink-0 text-amber-600" /> {TX.followUp[L]} <span className="chip bg-amber-100 text-amber-800">{items.length}</span></h3>
+        <Link to={`${base}/pending`} className="flex min-h-9 items-center gap-1 text-sm text-brand-700 hover:underline">{TX.allPending[L]} <ArrowRight size={14} /></Link>
       </div>
       <ul className="divide-y divide-slate-100">
         {items.slice(0, 12).map((i) => (
-          <li key={i.key} className="flex items-center gap-3 py-2 text-sm">
-            <span className={`chip w-16 shrink-0 justify-center ${i.tone}`}>{i.tag}</span>
+          <li key={i.key} className="flex items-center gap-2.5 py-2 text-sm sm:gap-3">
+            <span className={`chip w-[4.5rem] shrink-0 justify-center ${i.tone}`}>{i.tag}</span>
             <Link to={`${base}/${i.to}`} className="min-w-0 flex-1 hover:text-brand-700">
               <div className="truncate font-medium text-slate-900">{i.title}</div>
               <div className="truncate text-xs text-slate-500">{i.sub}</div>
             </Link>
-            <span className={`shrink-0 text-xs ${i.due < f.today ? 'font-medium text-red-600' : 'text-slate-500'}`}>{i.due < f.today ? fmtDate(i.due) : i.due === f.today ? 'Today' : fmtDate(i.due)}</span>
-            {i.done && <button className="btn-ghost btn-sm shrink-0 px-2" title="Mark done" onClick={async () => { await api.patch(`${base}/r/tasks/${i.done}`, { done: 1 }); load(); }}><Check size={14} /></button>}
+            <span className={`shrink-0 text-xs ${i.due < f.today ? 'font-medium text-red-600' : 'text-slate-500'}`}>{i.due === f.today ? TX.today[L] : dayMonth(i.due, L)}</span>
+            {i.done && <button className="btn-ghost btn-sm shrink-0 px-2" title={TX.markDone[L]} aria-label={TX.markDone[L]} onClick={async () => { await api.patch(`${base}/r/tasks/${i.done}`, { done: 1 }); load(); }}><Check size={15} /></button>}
           </li>
         ))}
       </ul>
