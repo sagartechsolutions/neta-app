@@ -47,6 +47,7 @@ export const WORK_TYPES: WorkType[] = [
     'farm road', 'field road', 'panand', 'pandan', 'panand road', 'panand rasta', 'pandan rasta', 'shet rasta', 'shetrasta', 'shivar rasta', 'khet sadak', 'khet rasta', 'chakroad', 'chak road', 'shiv rasta', 'vahivat rasta', 'gadivat',
     'शेत रस्ता', 'शेतरस्ता', 'पाणंद', 'पाणंद रस्ता', 'पांदण', 'पांदण रस्ता', 'पानंद', 'शिवार रस्ता', 'शेती रस्ता', 'वहिवाट रस्ता', 'वहिवाटीचा रस्ता', 'गाडीवाट', 'गाडी रस्ता', 'बैलगाडी रस्ता', 'शिव रस्ता', 'शिवरस्ता',
     'खेत सड़क', 'खेत रास्ता', 'खेत मार्ग', 'चकरोड',
+    'road to the farm', 'road to farms', 'road to the fields', 'शेतात जाणारा रस्ता', 'शेताकडे जाणारा रस्ता', 'खेत तक सड़क', 'खेतों तक रास्ता', 'shetat janara rasta', 'shetakade janara rasta',
   ] },
   { id: 'bridge_culvert', group: 'roads', name: T('Bridge, culvert or causeway', 'पूल, मोरी किंवा साकव', 'पुल, पुलिया या रपटा'), keywords: [
     'bridge', 'culvert', 'causeway', 'slab drain', 'slab culvert', 'pipe culvert', 'cd work', 'c.d. work', 'cross drainage', 'foot bridge', 'small bridge', 'minor bridge',
@@ -141,6 +142,7 @@ export const WORK_TYPES: WorkType[] = [
     'स्मशानभूमी', 'स्मशान', 'स्मशान भूमी', 'दफनभूमी', 'दफन भूमी', 'कब्रस्तान', 'स्मशान शेड', 'स्मशानभूमी शेड', 'दहनशेड', 'दहन शेड', 'दहनभूमी', 'स्मशानघाट', 'अंत्यविधी', 'अंत्यसंस्कार', 'मसणवट', 'वैकुंठधाम', 'विद्युतदाहिनी', 'विद्युत दाहिनी', 'गॅस दाहिनी',
     'श्मशान', 'श्मशान घाट', 'श्मशानघाट', 'कब्रिस्तान', 'मुक्तिधाम', 'शवदाह गृह', 'अंतिम संस्कार',
     'shamshan', 'shamshan ghat', 'smshan', 'qabristan', 'muktidham', 'antyavidhi', 'masanvat',
+    'मोक्षधाम', 'वैकुंठ धाम', 'mokshadham', 'moksha dham', 'mukti dham', 'vaikunthdham', 'vaikunth dham', 'अंत्यसंस्कार शेड', 'antyasanskar shed',
   ] },
   { id: 'compound_wall', group: 'buildings', name: T('Compound wall or fencing for a public place', 'सार्वजनिक जागेला संरक्षक भिंत / कुंपण', 'सार्वजनिक स्थल की चारदीवारी / बाड़'), keywords: [
     'compound wall', 'compound', 'fencing', 'fence', 'boundary wall', 'boundary', 'retaining wall', 'protection wall', 'wall', 'wire fencing', 'chain link fencing', 'gate', 'entrance gate', 'main gate', 'entrance arch', 'welcome arch',
@@ -254,6 +256,7 @@ export const WORK_TYPES: WorkType[] = [
     'कालवा', 'उपसा सिंचन', 'उपसा जलसिंचन', 'लघु पाटबंधारे', 'लघुपाटबंधारे', 'पाटबंधारे', 'सिंचन', 'सिंचन प्रकल्प', 'सिंचन योजना', 'चारी', 'पाटचारी', 'पोटचारी', 'कालवा अस्तरीकरण', 'वितरिका', 'लघु सिंचन', 'सिंचन तलाव', 'धरण', 'लघु प्रकल्प', 'सिंचन विहीर',
     'नहर', 'लिफ्ट सिंचाई', 'लघु सिंचाई', 'सिंचाई', 'सिंचाई परियोजना', 'उद्वहन सिंचाई',
     'kalva', 'kalava', 'upsa sinchan', 'sinchan', 'sinchai', 'laghu patbandhare', 'patbandhare', 'chari', 'nahar', 'dharan', 'sinchan vihir',
+    'पाट', 'पाटपाणी', 'पाटाचे पाणी', 'पाट दुरुस्ती',
   ] },
   { id: 'godown_agri', group: 'agriculture', name: T('Godown, threshing floor or agriculture produce facility', 'गोदाम, खळे किंवा शेतमाल सुविधा', 'गोदाम, खलिहान या कृषि उपज सुविधा'), keywords: [
     'godown', 'warehouse', 'threshing', 'threshing floor', 'threshing yard', 'cold storage', 'storage', 'grain storage', 'grain godown', 'onion storage', 'onion chawl', 'kanda chal', 'apmc', 'market committee', 'agri produce', 'drying yard', 'pack house', 'processing unit', 'farmer producer', 'fpo', 'soil testing lab',
@@ -285,6 +288,7 @@ export const WORK_TYPES: WorkType[] = [
     'अल्पसंख्याक', 'अल्पसंख्याक बहुल', 'अल्पसंख्यांक', 'अल्पसंख्याक वस्ती', 'अल्पसंख्याक भाग', 'शादीखाना', 'शादी खाना', 'उर्दू शाळा', 'उर्दू घर', 'ईदगाह', 'इदगाह', 'मुस्लिम', 'मुस्लिम वस्ती', 'मुस्लिम मोहल्ला', 'मदरसा', 'ख्रिश्चन दफनभूमी',
     'अल्पसंख्यक', 'अल्पसंख्यक बहुल', 'अल्पसंख्यक क्षेत्र', 'उर्दू स्कूल', 'मुस्लिम बस्ती',
     'alpsankhyak', 'alpasankhyak', 'alpsankhyank', 'urdu shala',
+    'ईदगाह मैदान', 'इदगाह मैदान', 'idgah maidan', 'eidgah maidan', 'ईदगाह मैदान विकास',
   ] },
   { id: 'divyang_senior', group: 'social', name: T('Facilities for the disabled, senior citizens or women (centre, ramp, aids)', 'दिव्यांग, ज्येष्ठ नागरिक किंवा महिलांसाठी सुविधा (केंद्र, रॅम्प, साहित्य)', 'दिव्यांग, वरिष्ठ नागरिक या महिलाओं के लिए सुविधाएँ (केंद्र, रैंप, उपकरण)'), keywords: [
     'divyang', 'disabled', 'disability', 'handicapped', 'handicap', 'senior citizen', 'senior citizens', 'senior citizen centre', 'viranguda', 'virangula', 'virangula kendra', 'women centre', 'women hall', 'mahila bhavan', 'tricycle', 'wheelchair', 'wheel chair', 'ramp', 'hearing aid', 'artificial limb', 'crutches', 'old age home', 'vruddhashram', 'day care centre', 'self help group', 'shg', 'bachat gat', 'bachat gat bhavan', 'mahila bachat gat', 'working women hostel', 'divyang bhavan', 'blind school', 'special school',
@@ -322,12 +326,14 @@ export const WORK_TYPES: WorkType[] = [
     'वृक्षारोपण', 'वृक्ष लागवड', 'वृक्षलागवड', 'झाडे', 'झाड', 'हरित', 'हरित पट्टा', 'हरित क्षेत्र', 'रोपे', 'रोपवाटिका', 'ट्री गार्ड', 'वृक्ष संवर्धन', 'वनीकरण', 'सामाजिक वनीकरण', 'मियावाकी', 'वनराई', 'देवराई',
     'पौधारोपण', 'पेड़', 'पौधे', 'हरियाली', 'हरित पट्टी',
     'vruksharopan', 'vriksharopan', 'vruksh lagvad', 'vruksha lagvad', 'zade', 'jhade', 'zad', 'jhad', 'ped', 'paudharopan', 'podharopan', 'hariyali', 'harit patta', 'vanikaran', 'tri gard',
+    'झाडे लावणे', 'zade lavne', 'jhade lavne', 'पेड़ लगाना', 'ped lagana', 'रोपे लावणे',
   ] },
   { id: 'municipal_road_infra', group: 'urban_amenities', name: T('City infrastructure: main roads, flyover, town hall, municipal building', 'शहरी पायाभूत सुविधा: मुख्य रस्ते, उड्डाणपूल, नाट्यगृह, नगरपालिका इमारत', 'शहरी बुनियादी ढाँचा: मुख्य सड़कें, फ्लाईओवर, टाउन हॉल, नगर पालिका भवन'), keywords: [
     'flyover', 'fly over', 'town hall', 'municipal building', 'dp road', 'd.p. road', 'development plan road', 'city road', 'ring road', 'auditorium', 'natyagruha', 'natyagruh', 'overbridge', 'over bridge', 'railway over bridge', 'underpass', 'subway', 'foot over bridge', 'municipal office', 'ward office', 'municipal council building', 'smart city', 'parking', 'multilevel parking', 'parking lot', 'traffic signal', 'signal', 'theatre', 'bypass',
     'उड्डाणपूल', 'उड्डाण पूल', 'नाट्यगृह', 'नगरपालिका इमारत', 'नगरपरिषद इमारत', 'महानगरपालिका इमारत', 'डीपी रस्ता', 'डी.पी. रस्ता', 'विकास आराखडा रस्ता', 'रिंग रोड', 'वळण रस्ता', 'बाह्यवळण रस्ता', 'बायपास', 'टाऊन हॉल', 'टाउन हॉल', 'रेल्वे उड्डाणपूल', 'भुयारी मार्ग', 'प्रभाग कार्यालय', 'क्षेत्रीय कार्यालय', 'नगरपालिका कार्यालय', 'वाहनतळ', 'पार्किंग', 'सिग्नल', 'वाहतूक सिग्नल', 'ट्रॅफिक सिग्नल', 'स्मार्ट सिटी', 'रंगमंदिर',
     'फ्लाईओवर', 'फ्लाईओव्हर', 'नगर पालिका भवन', 'नगर निगम भवन', 'ओवरब्रिज', 'अंडरपास', 'बाईपास', 'ट्रैफिक सिग्नल', 'सभागार', 'ऑडिटोरियम',
     'uddanpul', 'uddan pul', 'flayover', 'nagarpalika imarat', 'dp rasta', 'baypas', 'taun hol', 'vahantal', 'bhuyari marg',
+    'रस्ता रुंदीकरण', 'रस्ते रुंदीकरण', 'मुख्य रस्ता रुंदीकरण', 'road widening', 'rasta rundikaran', 'raste rundikaran', 'सड़क चौड़ीकरण', 'sadak chaudikaran', 'nagar palika building', 'nagarpalika building', 'palika building', 'municipal corporation building', 'nagar parishad building', 'नगर पालिका इमारत', 'नगरपालिका भवन',
   ] },
   { id: 'slum_improvement', group: 'urban_amenities', name: T('Slum area basic amenities', 'झोपडपट्टी भागात मूलभूत सुविधा', 'झुग्गी क्षेत्र में मूलभूत सुविधाएँ'), keywords: [
     'slum', 'slum area', 'slum improvement', 'slum development', 'slum rehabilitation', 'sra', 'zopadpatti', 'jhopadpatti', 'zopadpatti sudhar', 'jhuggi', 'jhuggi jhopdi', 'hutment', 'hutments', 'chawl', 'basti sudhar',

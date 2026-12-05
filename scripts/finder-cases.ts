@@ -344,7 +344,7 @@ const CASES: Case[] = [
   ['samaj mandir', 'community_hall'],
   ['sabhamandap bandhkam', 'community_hall'],
   ['multipurpose hall', 'community_hall'],
-  ['mandir javal sabhamandap bandhaycha ahe', 'community_hall'],
+  ['mandir javal sabhamandap bandhaycha ahe', 'community_hall|pilgrimage', 'community_hall pilgrimage'],
   ['ग्रामपंचायत कार्यालय इमारत', 'gp_office'],
   ['नवीन ग्रामपंचायत भवन', 'gp_office'],
   ['ग्रामसचिवालय', 'gp_office'],

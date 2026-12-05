@@ -109,6 +109,7 @@ const ROM_LOC_ENDS = ['javal', 'samor', 'paryant', 'pasun', 'kadun', 'kade', 'va
 const ROM_ENDS = [...ROM_LOC_ENDS, 'sathi', 'karita', 'madhye', 'madhe', 'madhil', 'madhun', 'babat', 'til', 'tun', 'chya', 'cha', 'chi', 'che', 'la', 'na', 'ne', 'ni', 'shi', 'hun', 'es', 't', 's']
   .sort((a, b) => b.length - a.length);
 const LOC_ENDS = new Set([...DEV_LOC_ENDS, ...ROM_LOC_ENDS]);
+const PUR_ENDS = new Set(['साठि', 'करिता', 'sathi', 'karita']);
 
 type QTok = {
   s: string; dev: boolean; num: boolean;
@@ -118,13 +119,19 @@ type QTok = {
   loc: boolean;
   /** The same when the mark comes before it ("near the school", "on the road"). */
   locB?: boolean;
+  /** True when the word says for whom or what the work is ("शाळेसाठी", "PHC के लिए"): the work itself is the other word. */
+  pur?: boolean;
+  /** The same when the mark comes before it ("for the school"). */
+  purB?: boolean;
+  /** True when the word is a place hint ("nagar", "gav"): it is never read as a typing mistake of a work word. */
+  nf?: boolean;
 };
 
 function makeTok(s: string): QTok {
   const dev = DEV.test(s);
   const num = /^\d+$/.test(s);
   const bases = new Set<string>([s]);
-  let loc = false;
+  let loc = false, pur = false;
   if (!num) {
     const ends = dev ? DEV_ENDS : ROM_ENDS;
     const min = dev ? 2 : 3;
@@ -135,6 +142,7 @@ function makeTok(s: string): QTok {
         if (w.length - e.length >= min && w.endsWith(e)) {
           const b = w.slice(0, -e.length);
           if (LOC_ENDS.has(e)) loc = true;
+          if (depth === 0 && PUR_ENDS.has(e)) pur = true;
           if (!bases.has(b)) { bases.add(b); next.push(b); }
         }
       }
@@ -142,7 +150,7 @@ function makeTok(s: string): QTok {
     }
     if (!dev) for (const b of [...bases]) { const c = single(b); if (c !== b) bases.add(c); }
   }
-  return { s, dev, num, bases: [...bases], loc };
+  return { s, dev, num, bases: [...bases], loc, pur };
 }
 
 // Words that carry no meaning for the search: "करायचा आहे", "पाहिजे", "chahiye", "want", "need", "for our village"...
@@ -168,7 +176,7 @@ banvaycha banvaychi banvayche banavaycha basvaycha basvayche basvaychi takaycha 
 manjur manjuri kam kaam kame kamache kay kase kashi kasa kuthe kuthlya kontya konti konta konte yojnetun yojanetun nidhitun hoil hou shakte shakto yeil
 amchya aamchya amche amchi amcha aplya aaplya mazya maze majha mazi ya hi he ha ti te tya ek don navin nava navi nave ani kinva tasech sathi saathi madhe madhye
 var khali chya cha chi che la na krupaya vinanti babat ithe tithe motha mothi mothe chota choti lahan juna juni june kharab zala zali zale lavayche lavaycha lavaychi
-ghyayche karnar honar khup far durusti durust va vya janara janari
+ghyayche karnar honar khup far durusti durust va vya janara janari lavne lavane lavnyasathi lavnar lavla lavli lavle basavne basavnyasathi
 hai hain tha thi nahin karna karni karvana karana banana banani banane banvana banvani lagana lagani lagvana chahiye chahie chaiye chahiya hona honi ho hoga hogi
 sakta sakti sakte ka ki ke ko mein se par liye lie hetu yah vah ye vo hamare hamari hamara hame apne mere meri mera naya nayi nai naye aur tatha
 kaun kaunsi kaunsa konsi konsa kis kaise kya kahan karya nirman marammat kripya ji bada badi purana purani dena dijiye dilana milna milega milegi mile bahut vala vali vale
@@ -178,19 +186,28 @@ const PARTICLE = new Set(words('च्या चा ची चे के की 
 /** "Near", "in front of", "up to": the word before (or after) only tells where the work is. */
 const LOC_AFTER = new Set(words('जवळ जवळील जवळच्या समोर समोरील शेजारी लगत पर्यंत पासून कडे कडून वर वरील पास सामने तक पर नजदीक निकट javal javalil samor shejari lagat paryant pasun kade kadun var varil pas paas samne saamne tak par najdik nazdik'));
 const LOC_BEFORE = new Set(words('near opposite behind beside towards upto till to from on at in along inside outside'));
+/** "For": the word after (English) or before (Hindi "के लिए") says for whom the work is. */
+const PUR_BEFORE = new Set(words('for'));
+const PUR_AFTER = new Set(words('लिए लिये हेतु साठी करिता liye lie hetu sathi saathi karita'));
 /** "The road to the farm" is still a farm road: for these words a place mark does not break the phrase. */
 const ROAD_TO = new Set(words('शेत शेता शेती खेत शिवार शिवारा shet sheta kheta khet shivar farm field'));
 
 function analyse(text: string): QTok[] {
   const out: QTok[] = [];
-  let locNext = false, sinceLast = 9;
+  let locNext = false, purNext = false, sinceLast = 9;
+  const H = hints();
   for (const s of words(String(text ?? '').slice(0, 600))) {
     if (LOC_BEFORE.has(s)) { locNext = true; continue; }
-    if (LOC_AFTER.has(s)) { if (out.length && sinceLast === 0) out[out.length - 1].loc = true; locNext = false; sinceLast = 9; continue; }
-    if (STOP.has(s)) { if (!PARTICLE.has(s)) { sinceLast++; locNext = false; } continue; }
+    if (PUR_BEFORE.has(s)) { purNext = true; continue; }
+    if (LOC_AFTER.has(s)) { if (out.length && sinceLast === 0) out[out.length - 1].loc = true; locNext = purNext = false; sinceLast = 9; continue; }
+    if (PUR_AFTER.has(s)) { if (out.length && sinceLast === 0) out[out.length - 1].pur = true; locNext = purNext = false; sinceLast = 9; continue; }
+    if (STOP.has(s)) { if (!PARTICLE.has(s)) { sinceLast++; locNext = purNext = false; } continue; }
     const t = makeTok(s);
-    if (locNext) t.locB = true;
-    locNext = false; sinceLast = 0;
+    // "road to the farm" is still a farm road
+    if (locNext && !t.bases.some((b) => ROAD_TO.has(b))) t.locB = true;
+    if (purNext) t.purB = true;
+    if (!t.num && H.has(s)) t.nf = true;
+    locNext = purNext = false; sinceLast = 0;
     out.push(t);
     if (out.length >= 40) break;
   }
@@ -286,7 +303,8 @@ class Lexicon {
 
   /** Adds a keyword or phrase for a target. `mult` makes it count more or less; `fixed` sets its weight outright. */
   add(target: number, phrase: string, mult = 1, fixed?: number): void {
-    const ws = words(phrase).filter((w) => !STOP.has(w));
+    // the same words are left out as when reading a request ("road to the farm" is kept as "road farm")
+    const ws = words(phrase).filter((w) => !STOP.has(w) && !LOC_BEFORE.has(w) && !LOC_AFTER.has(w) && !PUR_BEFORE.has(w) && !PUR_AFTER.has(w));
     if (!ws.length || ws.length > 6) return;
     const key = target + '|' + ws.join(' ');
     if (this.seen.has(key)) return;
@@ -333,7 +351,7 @@ class Lexicon {
     const hit = new Map<number, number>();
     for (const b of t.bases) { const ids = this.forms.get(b); if (ids) for (const id of ids) hit.set(id, 1); }
     // A typing mistake in a word of five or more English letters
-    if (fuzzy && !hit.size && !t.dev && !t.num && t.s.length >= 5 && !NO_FUZZY.has(t.s) && !STOP.has(t.s)) {
+    if (fuzzy && !hit.size && !t.dev && !t.num && !t.nf && t.s.length >= 5 && !NO_FUZZY.has(t.s) && !STOP.has(t.s)) {
       for (const b of t.bases) {
         if (b.length < 5) continue;
         const tryKey = (k: string) => { for (const id of this.near.get(k) ?? []) { const s = this.strs[id]; if (s[0] === b[0] && oneOff(b, s)) hit.set(id, 0.6); } };
@@ -348,7 +366,7 @@ class Lexicon {
   match(q: QTok[]): Match[] {
     const hits = q.map((t) => this.lookup(t, true));
     const out: Match[] = [];
-    const LOC = 0.4;
+    const LOC = 0.4, PUR = 0.85;
     for (let i = 0; i < q.length; i++) {
       for (const [tid, q0] of hits[i]) {
         for (const ei of this.starts[tid]) {
@@ -369,7 +387,8 @@ class Lexicon {
           const last = idx[idx.length - 1];
           if (idx.some((k) => k !== last && q[k].loc && !q[k].bases.some((b) => ROAD_TO.has(b)))) continue;
           const loc = q[last].loc || !!q[i].locB;
-          out.push({ target: e.target, w: e.w * qual * (gaps ? 0.9 : 1) * (loc ? LOC : 1), idx, loc });
+          const pur = !!(q[last].pur || q[i].purB);
+          out.push({ target: e.target, w: e.w * qual * (gaps ? 0.9 : 1) * (loc ? LOC : 1) * (pur ? PUR : 1), idx, loc });
         }
       }
       // two words typed apart that are one keyword: "पथ दिवे", "vyayam shala"
@@ -377,9 +396,10 @@ class Lexicon {
       if (b && a.dev === b.dev && !a.num && !b.num && !a.loc) {
         const j = makeTok(a.s + b.s);
         const loc = b.loc || !!a.locB;
+        const pur = !!(b.pur || a.purB);
         for (const base of j.bases) for (const tid of this.forms.get(base) ?? []) for (const ei of this.starts[tid]) {
           const e = this.ents[ei];
-          if (e.toks.length === 1) out.push({ target: e.target, w: e.w * (loc ? LOC : 1), idx: [i, i + 1], loc });
+          if (e.toks.length === 1) out.push({ target: e.target, w: e.w * (loc ? LOC : 1) * (pur ? PUR : 1), idx: [i, i + 1], loc });
         }
       }
     }
@@ -439,7 +459,8 @@ const HINTS: [number, number, string][] = [
   [0, 2, 'गाव|गावात|खेडे|खेडेगाव|ग्रामपंचायत|ग्राम पंचायत|ग्रामीण|वाडी|पाडा|तांडा|शिवार|सरपंच|ग्रामसभा|गाँव|गांव|देहात|ग्राम|village|gaon|gav|gaav|ganv|gram panchayat|grampanchayat|gp|rural|vadi|pada|tanda|sarpanch|khede|shivar'],
   [0, 1, 'वस्ती|जिल्हा परिषद|पंचायत समिती|शेत|vasti|zp|zilla parishad|panchayat samiti|shet|तालुका'],
   [1, 2, 'शहर|शहरी|नगरपालिका|नगरपरिषद|नगर परिषद|नगरपंचायत|नगर पंचायत|महानगरपालिका|मनपा|महापालिका|वॉर्ड|प्रभाग|नगरसेवक|नगरसेविका|नगर निगम|नगर पालिका|city|town|urban|municipal|municipality|corporation|ward|prabhag|nagar palika|nagarpalika|nagar parishad|nagarparishad|mahanagarpalika|manpa|shahar|shahr|sheher|shehar|nagarsevak|corporator'],
-  [1, 1, 'नगर|कॉलनी|सोसायटी|झोपडपट्टी|मोहल्ला|colony|society|slum|nagar|council|mohalla|zopadpatti|jhopadpatti'],
+  [1, 2, 'झोपडपट्टी|गलिच्छ वस्ती|मलिन बस्ती|झुग्गी|slum|slums|zopadpatti|jhopadpatti|jhuggi|galichh vasti|malin basti'],
+  [1, 1, 'नगर|कॉलनी|सोसायटी|मोहल्ला|चाळ|colony|society|nagar|council|mohalla|chawl'],
   [2, 2, 'दलित|दलित वस्ती|बौद्ध|बौद्ध वस्ती|नवबौद्ध|बौद्ध विहार|बुद्ध विहार|अनुसूचित जाती|अनुसूचित जाति|मागासवर्गीय|मागासवर्गीय वस्ती|आंबेडकर|भीमनगर|मातंग|चर्मकार|हरिजन|sc|dalit|bauddha|baudh|boudh|bauddh|buddha vihar|navbauddha|scheduled caste|ambedkar|bhimnagar|harijan'],
   [3, 2, 'आदिवासी|आदिवासी पाडा|पाडा|अनुसूचित जमाती|अनुसूचित जनजाति|जनजाति|ठक्कर बाप्पा|पेसा|कातकरी|tribal|adivasi|pada|scheduled tribe|thakkar bappa|pesa|janjati|katkari'],
   [3, 1, 'st'],
@@ -545,24 +566,35 @@ function fundNames(list: FundScheme[]): Lexicon {
 
 export type Understood = { work: WorkType; score: number };
 
+/** Kinds of work that only say what kind of locality it is ("दलित वस्ती", "तांडा"): the actual work, when named, goes first. */
+const UMBRELLA = new Set(['sc_vasti_amenities', 'tribal_amenities', 'tanda_amenities', 'minority_amenities']);
+
 function understandTokens(q: QTok[]): Understood[] {
   if (!q.length) return [];
   const score = tally(works().match(q), WORK_TYPES.length);
   const all = score.map((s, i) => ({ work: WORK_TYPES[i], score: s })).filter((x) => x.score > 0).sort((a, b) => b.score - a.score);
   if (!all.length) return [];
-  const floor = Math.max(1, all[0].score * 0.5);
-  return all.filter((x) => x.score >= floor).slice(0, 4);
+  // Keep what is close to the best, and anything that matched a clear, rare word of its own ("CCTV and high mast").
+  const ref = Math.max(all.find((x) => !UMBRELLA.has(x.work.id))?.score ?? 0, all[0].score * 0.5);
+  const floor = Math.max(1, Math.min(ref * 0.5, 4.5));
+  const keep = all.filter((x) => x.score >= floor);
+  // "दलित वस्तीत रस्ता": the road is the work, the locality says where
+  const i = UMBRELLA.has(keep[0].work.id) ? keep.findIndex((x) => !UMBRELLA.has(x.work.id)) : -1;
+  if (i > 0) keep.unshift(...keep.splice(i, 1));
+  return keep.slice(0, 4);
 }
 
 /** The kinds of work the words point to, best first, with a score. Mostly for tests and for showing what was understood. */
 export function understand(text: string): Understood[] { return understandTokens(analyse(text)); }
 
-function readHints(q: QTok[]): { area?: AreaType; community?: Community } {
+/** Place and locality read from the words. `weak` is true when the place rests only on words that can mean either ("वस्ती", "नगर"). */
+function readHints(q: QTok[]): { area?: AreaType; community?: Community; weak?: boolean } {
   if (!q.length) return {};
-  const s = tally(hints().match(q).map((m) => ({ ...m, w: m.w })), 7);
-  const out: { area?: AreaType; community?: Community } = {};
+  const s = tally(hints().match(q), 7);
+  const out: { area?: AreaType; community?: Community; weak?: boolean } = {};
   if (s[0] > 0 && s[0] >= s[1] * 1.5) out.area = 'rural';
   else if (s[1] > 0 && s[1] >= s[0] * 1.5) out.area = 'urban';
+  if (out.area && Math.max(s[0], s[1]) < 2) out.weak = true;
   let best = -1;
   for (let i = 0; i < HINT_COMM.length; i++) if (s[2 + i] > 0 && (best < 0 || s[2 + i] > s[2 + best])) best = i;
   if (best >= 0) out.community = HINT_COMM[best];
@@ -615,8 +647,13 @@ export function findSchemes(input: FinderInput, data: FinderData = {}): FinderRe
   const level = input?.level;
 
   // What the words say about the place and the locality; what the person chose always wins.
-  const detected = readHints(q);
-  const area: AreaType | undefined = input.area ?? (input.anyArea ? undefined : detected.area ?? areaOfLevel(level));
+  const read = readHints(q);
+  // A clear word ("गावात", "ward") wins over the office level; a word that can mean either ("वस्ती") only helps when the level says nothing.
+  const levelArea = areaOfLevel(level);
+  const detected: { area?: AreaType; community?: Community } = {};
+  if (read.area && (!read.weak || !levelArea)) detected.area = read.area;
+  if (read.community) detected.community = read.community;
+  const area: AreaType | undefined = input.area ?? (input.anyArea ? undefined : detected.area ?? levelArea);
   const community: Community | undefined = input.community ?? detected.community;
   const comm = community && community !== 'general' ? community : undefined;
 
@@ -672,7 +709,7 @@ export function findSchemes(input: FinderInput, data: FinderData = {}): FinderRe
       const cover = matched.reduce((a, w) => Math.max(a, rel.get(w.id) ?? 0), 0);
       score = 100 * cover + 6 * Math.min(Math.max(matched.length - 1, 0), 2) + KIND_RANK[f.kind] + (f.scope === 'maharashtra' ? 1 : 0)
         + 8 * Math.min(1, matched.length / Math.max(1, f.works.length));
-      if (isNamed) { score += 300; reasons.push(T('You named this fund', 'तुम्ही या निधीचे नाव लिहिले आहे', 'आपने इस निधि का नाम लिखा है')); }
+      if (isNamed) { score += 2000; reasons.push(T('You named this fund', 'तुम्ही या निधीचे नाव लिहिले आहे', 'आपने इस निधि का नाम लिखा है')); }
       if (matched.length) {
         const names = joinL3(matched.slice(0, 2).map((w) => ({ en: shortWorkName(w, 'en'), mr: shortWorkName(w, 'mr'), hi: shortWorkName(w, 'hi') })));
         reasons.push(T(`Can be done from this fund: ${names.en}`, `या निधीतून करता येते: ${names.mr}`, `इस निधि से हो सकता है: ${names.hi}`));
