@@ -10,3 +10,5 @@ Entries checked so far:
 - minority_nagari_kshetra_vikas: done (kept)
 - pmjvk: done (kept, sourceNote updated with 2026 status)
 - divyang_5_percent_nidhi: done (unspent-money rule made exact)
+- vyayamshala_vikas_anudan: done (kept; corrigendum and Sports Department notification confirmed)
+- kridangan_vikas_anudan: done (kept)

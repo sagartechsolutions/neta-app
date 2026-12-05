@@ -82,7 +82,7 @@ export const SECTOR_SPORTS: FundScheme[] = [
       T('For equipment: list of items and estimate from an authorised supplier', 'साहित्यासाठी: साहित्याची यादी व अधिकृत पुरवठादाराचे अंदाजपत्रक', 'उपकरण के लिए: सामग्री की सूची और अधिकृत आपूर्तिकर्ता का प्राक्कलन'),
     ],
     sourceUrl: 'https://cdnbbsr.s3waas.gov.in/s30d6c487c4df2633198e0ae5ccb063a52/uploads/2025/06/202506251172416528.pdf',
-    sourceNote: 'School Education and Sports Department GR No. क्रीडाधो-सांकीर्ण/प्र.क्र.49/क्रीयुसे-1 dated 8 January 2019 (revised rules of the Gymnasium Development Grant scheme) and its corrigendum dated 26 February 2019, both listed on the State Sports Department website.',
+    sourceNote: 'School Education and Sports Department GR No. क्रीडाधो-सांकीर्ण/प्र.क्र.49/क्रीयुसे-1 dated 8 January 2019 (revised rules of the Gymnasium Development Grant scheme) and its corrigendum No. Sankirna-2015/Pra.Kra.49/Kriyuse-1 dated 26 February 2019 (equipment supplied through the District Sports Officer), both listed on the State Sports Department website. The same site notes a notification of 14 August 2026 making Sports an independent department.',
     checkedOn: '2026-12-04',
   },
   {
