@@ -9,3 +9,5 @@ Done:
 - zp_road_flood_damage_3054_2911: checked, kept.
 - jal_jeevan_mission: checked (PIB 13 Mar 2026, pmindia 10 Mar 2026), kept.
 - sbm_gramin_phase2: checked (PIB 24 Jul 2025, DDWS year-end review 2025, ejalshakti note), kept.
+- pmay_gramin: checked (PIB 9 Aug 2024, State RDD page, PIB Mar 2026 explainer). Land-purchase scheme spelling fixed.
+- state_gharkul_schemes: checked (ZP Satara pages, ZP Latur DRDA page, RDD GR 1 Jan 2025). Modi Awas groups corrected to OBC, SBC and VJNT; added Punyashlok Ahilyadevi Holkar Gharkul (Dhangar).

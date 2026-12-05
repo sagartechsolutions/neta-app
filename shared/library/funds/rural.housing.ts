@@ -65,8 +65,8 @@ export const RURAL_HOUSING: FundScheme[] = [
       ),
       T(
         'A landless family can ask for help to buy a house site under the Pandit Deendayal Upadhyay Gharkul Jaga Kharedi Arthasahayya Yojana, or for a site from government or Gram Panchayat land.',
-        'जागा नसलेल्या कुटुंबाला "पंडित दीनदयाळ उपाध्याय घरकुल जागा खरेदी अर्थसाहाय्य योजने"तून जागा खरेदीसाठी मदत किंवा शासकीय / ग्रामपंचायतीच्या जमिनीतून जागा मागता येते.',
-        'बिना जमीन वाला परिवार "पंडित दीनदयाल उपाध्याय घरकुल जागा खरीदी अर्थसहायता योजना" से जगह खरीदने के लिए मदद या सरकारी / ग्राम पंचायत की जमीन से जगह माँग सकता है।',
+        'जागा नसलेल्या कुटुंबाला "पंडित दीनदयाळ उपाध्याय घरकुल जागा खरेदी अर्थसहाय्य योजने"तून जागा खरेदीसाठी मदत किंवा शासकीय / ग्रामपंचायतीच्या जमिनीतून जागा मागता येते.',
+        'बिना जमीन वाला परिवार "पंडित दीनदयाळ उपाध्याय घरकुल जागा खरेदी अर्थसहाय्य योजना" से जगह खरीदने के लिए मदद या सरकारी / ग्राम पंचायत की जमीन से जगह माँग सकता है।',
       ),
     ],
     papers: [
@@ -82,9 +82,9 @@ export const RURAL_HOUSING: FundScheme[] = [
   {
     id: 'state_gharkul_schemes',
     name: T(
-      'State rural gharkul schemes: Ramai Awas, Shabari Awas, Pardhi Awas, Modi Awas Gharkul, Yashwantrao Chavan Mukta Vasahat',
-      'राज्य पुरस्कृत ग्रामीण घरकुल योजना: रमाई आवास, शबरी आवास, पारधी आवास, मोदी आवास घरकुल, यशवंतराव चव्हाण मुक्त वसाहत',
-      'राज्य की ग्रामीण घरकुल योजनाएँ: रमाई आवास, शबरी आवास, पारधी आवास, मोदी आवास घरकुल, यशवंतराव चव्हाण मुक्त वसाहत',
+      'State rural gharkul schemes: Ramai Awas, Shabari Awas, Pardhi Awas, Modi Awas Gharkul, Yashwantrao Chavan Mukta Vasahat, Punyashlok Ahilyadevi Holkar Gharkul',
+      'राज्य पुरस्कृत ग्रामीण घरकुल योजना: रमाई आवास, शबरी आवास, पारधी आवास, मोदी आवास घरकुल, यशवंतराव चव्हाण मुक्त वसाहत, पुण्यश्लोक अहिल्यादेवी होळकर घरकुल',
+      'राज्य की ग्रामीण घरकुल योजनाएँ: रमाई आवास, शबरी आवास, पारधी आवास, मोदी आवास घरकुल, यशवंतराव चव्हाण मुक्त वसाहत, पुण्यश्लोक अहिल्यादेवी होळकर घरकुल',
     ),
     short: T('State gharkul schemes', 'रमाई / शबरी / मोदी आवास घरकुल', 'रमाई / शबरी / मोदी आवास घरकुल'),
     kind: 'state_scheme',
@@ -98,9 +98,9 @@ export const RURAL_HOUSING: FundScheme[] = [
     community: ['sc', 'st', 'vjnt', 'obc'],
     works: ['housing'],
     about: T(
-      'State paid house schemes for families who do not get a house from PMAY-Gramin. Ramai Awas is for Scheduled Caste and Nav-Bauddha families. Shabari Awas is for Scheduled Tribe families and Pardhi Awas for the Pardhi community. Modi Awas Gharkul is for Other Backward Class and Special Backward Class families. Yashwantrao Chavan Mukta Vasahat is for Vimukta Jati and Nomadic Tribe families. The family must be homeless or live in a kutcha house and must not have taken a house under another scheme.',
-      'प्रधानमंत्री आवास योजना - ग्रामीणमधून घर न मिळणाऱ्या कुटुंबांसाठी राज्याच्या निधीतील घरकुल योजना. रमाई आवास अनुसूचित जाती व नवबौद्ध कुटुंबांसाठी आहे. शबरी आवास अनुसूचित जमातीच्या कुटुंबांसाठी आणि पारधी आवास पारधी समाजासाठी आहे. मोदी आवास घरकुल इतर मागास वर्ग व विशेष मागास प्रवर्गातील कुटुंबांसाठी आहे. यशवंतराव चव्हाण मुक्त वसाहत विमुक्त जाती व भटक्या जमातीच्या कुटुंबांसाठी आहे. कुटुंब बेघर किंवा कच्च्या घरात राहणारे असावे आणि त्याने इतर कोणत्याही योजनेतून घर घेतलेले नसावे.',
-      'उन परिवारों के लिए राज्य के पैसे की घरकुल योजनाएँ जिन्हें प्रधानमंत्री आवास योजना - ग्रामीण से घर नहीं मिलता। रमाई आवास अनुसूचित जाति और नवबौद्ध परिवारों के लिए है। शबरी आवास अनुसूचित जनजाति के परिवारों के लिए और पारधी आवास पारधी समाज के लिए है। मोदी आवास घरकुल अन्य पिछड़ा वर्ग और विशेष पिछड़ा वर्ग के परिवारों के लिए है। यशवंतराव चव्हाण मुक्त वसाहत विमुक्त जाति और घुमंतू जनजाति के परिवारों के लिए है। परिवार बेघर या कच्चे घर में रहने वाला हो और उसने किसी और योजना से घर न लिया हो।',
+      'State paid house schemes for families who do not get a house from PMAY-Gramin. Ramai Awas is for Scheduled Caste and Nav-Bauddha families. Shabari Awas is for Scheduled Tribe families and Pardhi Awas for the Pardhi community. Modi Awas Gharkul is for Other Backward Class, Special Backward Class and Vimukta Jati / Nomadic Tribe families. Yashwantrao Chavan Mukta Vasahat is for Vimukta Jati and Nomadic Tribe families other than Dhangar, and Punyashlok Ahilyadevi Holkar Gharkul is for Dhangar families. The family must be homeless or live in a kutcha house and must not have taken a house under another scheme.',
+      'प्रधानमंत्री आवास योजना - ग्रामीणमधून घर न मिळणाऱ्या कुटुंबांसाठी राज्याच्या निधीतील घरकुल योजना. रमाई आवास अनुसूचित जाती व नवबौद्ध कुटुंबांसाठी आहे. शबरी आवास अनुसूचित जमातीच्या कुटुंबांसाठी आणि पारधी आवास पारधी समाजासाठी आहे. मोदी आवास घरकुल इतर मागास वर्ग, विशेष मागास प्रवर्ग व विमुक्त जाती / भटक्या जमातीच्या कुटुंबांसाठी आहे. यशवंतराव चव्हाण मुक्त वसाहत धनगर वगळून विमुक्त जाती व भटक्या जमातीच्या कुटुंबांसाठी आणि पुण्यश्लोक अहिल्यादेवी होळकर घरकुल धनगर समाजाच्या कुटुंबांसाठी आहे. कुटुंब बेघर किंवा कच्च्या घरात राहणारे असावे आणि त्याने इतर कोणत्याही योजनेतून घर घेतलेले नसावे.',
+      'उन परिवारों के लिए राज्य के पैसे की घरकुल योजनाएँ जिन्हें प्रधानमंत्री आवास योजना - ग्रामीण से घर नहीं मिलता। रमाई आवास अनुसूचित जाति और नवबौद्ध परिवारों के लिए है। शबरी आवास अनुसूचित जनजाति के परिवारों के लिए और पारधी आवास पारधी समाज के लिए है। मोदी आवास घरकुल अन्य पिछड़ा वर्ग, विशेष पिछड़ा वर्ग और विमुक्त जाति / घुमंतू जनजाति के परिवारों के लिए है। यशवंतराव चव्हाण मुक्त वसाहत धनगर को छोड़कर विमुक्त जाति और घुमंतू जनजाति के परिवारों के लिए और पुण्यश्लोक अहिल्यादेवी होळकर घरकुल धनगर समाज के परिवारों के लिए है। परिवार बेघर या कच्चे घर में रहने वाला हो और उसने किसी और योजना से घर न लिया हो।',
     ),
     notFor: T(
       'Not for a family that already has a pucca house or has taken a house under any other scheme. The applicant needs a house site of his or her own, or one allotted by the Government.',
@@ -119,9 +119,9 @@ export const RURAL_HOUSING: FundScheme[] = [
       'संबंधित योजना की जिला स्तरीय लाभार्थी चयन समिति। स्वीकृति आदेश पंचायत समिति के माध्यम से मिलते हैं।',
     ),
     limit: T(
-      '₹ 1,20,000 for a house, paid into the bank account of the beneficiary. In addition, wages for unskilled work days under the rural employment guarantee and ₹ 12,000 for a toilet where the family has none. For Modi Awas Gharkul and Yashwantrao Chavan Mukta Vasahat the yearly family income should be within ₹ 1.20 lakh. Any extra amount added by the State is as per its current orders.',
-      'घरासाठी ₹ 1,20,000, थेट लाभार्थ्याच्या बँक खात्यात. याशिवाय ग्रामीण रोजगार हमीतून अकुशल मजुरीचे दिवस आणि शौचालय नसल्यास त्यासाठी ₹ 12,000. मोदी आवास घरकुल व यशवंतराव चव्हाण मुक्त वसाहत योजनेसाठी कुटुंबाचे वार्षिक उत्पन्न ₹ 1.20 लाखांच्या आत असावे. राज्य शासनाचे अतिरिक्त अनुदान त्याच्या प्रचलित आदेशांनुसार.',
-      'घर के लिए ₹ 1,20,000, सीधे लाभार्थी के बैंक खाते में। इसके अलावा ग्रामीण रोजगार गारंटी से अकुशल मजदूरी के दिन और शौचालय न हो तो उसके लिए ₹ 12,000। मोदी आवास घरकुल और यशवंतराव चव्हाण मुक्त वसाहत के लिए परिवार की वार्षिक आय ₹ 1.20 लाख के भीतर होनी चाहिए। राज्य की अतिरिक्त राशि उसके मौजूदा आदेशों के अनुसार।',
+      '₹ 1,20,000 for a house, paid into the bank account of the beneficiary. In addition, wages for unskilled work days under the rural employment guarantee and ₹ 12,000 for a toilet where the family has none. For Modi Awas Gharkul, Yashwantrao Chavan Mukta Vasahat and Punyashlok Ahilyadevi Holkar Gharkul the yearly family income should be within ₹ 1.20 lakh. Any extra amount added by the State is as per its current orders.',
+      'घरासाठी ₹ 1,20,000, थेट लाभार्थ्याच्या बँक खात्यात. याशिवाय ग्रामीण रोजगार हमीतून अकुशल मजुरीचे दिवस आणि शौचालय नसल्यास त्यासाठी ₹ 12,000. मोदी आवास घरकुल, यशवंतराव चव्हाण मुक्त वसाहत व पुण्यश्लोक अहिल्यादेवी होळकर घरकुल योजनेसाठी कुटुंबाचे वार्षिक उत्पन्न ₹ 1.20 लाखांच्या आत असावे. राज्य शासनाचे अतिरिक्त अनुदान त्याच्या प्रचलित आदेशांनुसार.',
+      'घर के लिए ₹ 1,20,000, सीधे लाभार्थी के बैंक खाते में। इसके अलावा ग्रामीण रोजगार गारंटी से अकुशल मजदूरी के दिन और शौचालय न हो तो उसके लिए ₹ 12,000। मोदी आवास घरकुल, यशवंतराव चव्हाण मुक्त वसाहत और पुण्यश्लोक अहिल्यादेवी होळकर घरकुल के लिए परिवार की वार्षिक आय ₹ 1.20 लाख के भीतर होनी चाहिए। राज्य की अतिरिक्त राशि उसके मौजूदा आदेशों के अनुसार।',
     ),
     steps: [
       T(
@@ -158,7 +158,7 @@ export const RURAL_HOUSING: FundScheme[] = [
       T('Proof of the house site, Aadhaar card and bank passbook', 'घराच्या जागेचा पुरावा, आधार कार्ड व बँक पासबुक', 'घर की जगह का प्रमाण, आधार कार्ड और बैंक पासबुक'),
     ],
     sourceUrl: 'https://www.zpsatara.gov.in/en/scheme/modi-awas-gharkul-yojana/',
-    sourceNote: 'Zilla Parishad Satara scheme pages for Modi Awas Gharkul Yojana and Yashwantrao Chavan Mukta Vasahat Yojana (updated 2025); Latur district note "Housing and Livelihood Schemes" (Ramai, Shabari, Pardhi); Rural Development Department GR of 1 January 2025 on Maha Awas Abhiyan (list of State gharkul schemes)',
+    sourceNote: 'Zilla Parishad Satara scheme pages for Modi Awas Gharkul Yojana, Yashwantrao Chavan Mukta Vasahat Yojana and Punyashlok Ahilyadevi Holkar Gharkul Yojana; Zilla Parishad Latur DRDA page (Ramai, Shabari, Pardhi); Rural Development Department GR of 1 January 2025 on Maha Awas Abhiyan (list of State gharkul schemes)',
     checkedOn: '2026-12-04',
   },
 ];
