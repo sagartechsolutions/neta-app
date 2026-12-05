@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type PointerEvent as RPointerEvent } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Activity, Building2, Camera, Check, FileSignature, Hash, ImagePlus, KeyRound, Loader2, Palette, PanelLeft, Settings as SettingsIcon, ShieldCheck, Smartphone, Trash2, UserRound, ZoomIn, ZoomOut } from 'lucide-react';
-import { api, fmtDateTime, label, uploadFile, type Row } from '../lib/api';
+import { api, ApiError, fmtDateTime, label, uploadFile, type Row } from '../lib/api';
 import { useOffice, useSession } from '../lib/session';
 import { useBrand } from '../lib/brand';
 import { LEVELS, STATES } from '../config';
@@ -439,7 +439,8 @@ function PhotoCard({ name, photo, partyId, onSaved }: { name?: string | null; ph
   const [busy, setBusy] = useState(false);
   async function save(avatar: string | null) {
     setBusy(true);
-    try { await api.patch('/me', { avatar }); await onSaved(); toast(avatar ? PH.saved[L] : PH.removed[L]); setFile(null); } catch (e) { toast((e as Error).message, 'error'); } finally { setBusy(false); }
+    try { await api.patch('/me', { avatar }); await onSaved(); toast(avatar ? PH.saved[L] : PH.removed[L]); setFile(null); }
+    catch (e) { toast(e instanceof ApiError && e.status === 400 ? PH.bad[L] : (e as Error).message, 'error'); } finally { setBusy(false); }
   }
   const pick = (e: React.ChangeEvent<HTMLInputElement>) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) setFile(f); };
   return (

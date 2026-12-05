@@ -10,6 +10,8 @@
 // - Other states' recognised parties that contest in Maharashtra, with their reserved symbols (same ECI notification): Samajwadi Party (Bicycle),
 //   AIMIM (Kite), Communist Party of India (Ears of Corn and Sickle).
 // - Registered parties holding seats in the Maharashtra Assembly after the 2024 election, or in local bodies after the 2025-26 local polls.
+// - Re-checked 2026-12-05: NCP and NCP (SP) are still two parties (news of 26 October 2026: the ruling NCP ruled out a merger);
+//   Shiv Sena (UBT) and MNS fought the 2026 civic polls as allies, not as one party.
 //   Registered but unrecognised parties have no reserved symbol: a symbol is given to them at each election, so none is shown.
 // Order: national parties A to Z, then Maharashtra state parties A to Z, then others A to Z (by English name). No ranking of any kind.
 import { T, type Lang, type Party } from './types';
@@ -22,15 +24,15 @@ export const PARTIES: Party[] = [
   // ---------- National parties (ECI) ----------
   { id: 'aap', abbr: T('AAP', 'आप', 'आप'), name: T('Aam Aadmi Party', 'आम आदमी पार्टी', 'आम आदमी पार्टी'), symbol: T('Broom', 'झाडू', 'झाड़ू'), color: '#0a62a8', color2: '#ffffff', glyph: 'broom', scope: 'national' },
   { id: 'bsp', abbr: T('BSP', 'बसपा', 'बसपा'), name: T('Bahujan Samaj Party', 'बहुजन समाज पार्टी', 'बहुजन समाज पार्टी'), symbol: T('Elephant', 'हत्ती', 'हाथी'), color: '#22409a', color2: '#ffffff', glyph: 'elephant', scope: 'national' },
-  { id: 'bjp', abbr: T('BJP', 'भाजप', 'भाजपा'), name: T('Bharatiya Janata Party', 'भारतीय जनता पक्ष', 'भारतीय जनता पार्टी'), symbol: T('Lotus', 'कमळ', 'कमल'), color: '#f47216', color2: '#138808', glyph: 'lotus', scope: 'national' },
+  { id: 'bjp', abbr: T('BJP', 'भाजप', 'भाजपा'), name: T('Bharatiya Janata Party', 'भारतीय जनता पार्टी', 'भारतीय जनता पार्टी'), symbol: T('Lotus', 'कमळ', 'कमल'), color: '#f47216', color2: '#138808', glyph: 'lotus', scope: 'national' },
   { id: 'cpim', abbr: T('CPI(M)', 'माकप', 'माकपा'), name: T('Communist Party of India (Marxist)', 'भारतीय कम्युनिस्ट पक्ष (मार्क्सवादी)', 'भारतीय कम्युनिस्ट पार्टी (मार्क्सवादी)'), symbol: T('Hammer, Sickle and Star', 'हातोडा, विळा आणि तारा', 'हथौड़ा, हँसिया और तारा'), color: '#cc1f1f', color2: '#ffffff', glyph: 'hammer_sickle_star', scope: 'national' },
   { id: 'inc', abbr: T('INC', 'काँग्रेस', 'कांग्रेस'), name: T('Indian National Congress', 'भारतीय राष्ट्रीय काँग्रेस', 'भारतीय राष्ट्रीय कांग्रेस'), symbol: T('Hand', 'हात', 'हाथ'), color: '#138808', color2: '#ff9933', glyph: 'hand', scope: 'national' },
   { id: 'npp', abbr: T('NPP', 'एनपीपी', 'एनपीपी'), name: T("National People's Party", 'नॅशनल पीपल्स पार्टी', 'नेशनल पीपुल्स पार्टी'), symbol: T('Book', 'पुस्तक', 'किताब'), ...PLAIN, glyph: 'book', scope: 'national' },
 
   // ---------- State parties of Maharashtra (ECI) ----------
   { id: 'mns', abbr: T('MNS', 'मनसे', 'मनसे'), name: T('Maharashtra Navnirman Sena', 'महाराष्ट्र नवनिर्माण सेना', 'महाराष्ट्र नवनिर्माण सेना'), symbol: T('Railway Engine', 'रेल्वे इंजिन', 'रेल इंजन'), color: '#e8641b', color2: '#1f3c88', glyph: 'engine', scope: 'state' },
-  { id: 'ncp', abbr: T('NCP', 'राष्ट्रवादी', 'एनसीपी'), name: T('Nationalist Congress Party', 'राष्ट्रवादी काँग्रेस पक्ष', 'राष्ट्रवादी कांग्रेस पार्टी'), symbol: T('Clock', 'घड्याळ', 'घड़ी'), color: '#0f8a8a', color2: '#ffffff', glyph: 'clock', scope: 'state' },
-  { id: 'ncp_sp', abbr: T('NCP (SP)', 'राष्ट्रवादी (शप)', 'एनसीपी (एसपी)'), name: T('Nationalist Congress Party - Sharadchandra Pawar', 'राष्ट्रवादी काँग्रेस पक्ष - शरदचंद्र पवार', 'राष्ट्रवादी कांग्रेस पार्टी - शरदचंद्र पवार'), symbol: T('Man Blowing Turha', 'तुतारी वाजवणारा माणूस', 'तुतारी बजाता हुआ आदमी'), color: '#1c4f9c', color2: '#ffffff', glyph: 'turha', scope: 'state' },
+  { id: 'ncp', abbr: T('NCP', 'राष्ट्रवादी', 'एनसीपी'), name: T('Nationalist Congress Party', 'राष्ट्रवादी काँग्रेस पार्टी', 'राष्ट्रवादी कांग्रेस पार्टी'), symbol: T('Clock', 'घड्याळ', 'घड़ी'), color: '#0f8a8a', color2: '#ffffff', glyph: 'clock', scope: 'state' },
+  { id: 'ncp_sp', abbr: T('NCP (SP)', 'राष्ट्रवादी (शप)', 'एनसीपी (एसपी)'), name: T('Nationalist Congress Party - Sharadchandra Pawar', 'राष्ट्रवादी काँग्रेस पार्टी - शरदचंद्र पवार', 'राष्ट्रवादी कांग्रेस पार्टी - शरदचंद्र पवार'), symbol: T('Man Blowing Turha', 'तुतारी वाजवणारा माणूस', 'तुतारी बजाता हुआ आदमी'), color: '#1c4f9c', color2: '#ffffff', glyph: 'turha', scope: 'state' },
   { id: 'shs', abbr: T('Shiv Sena', 'शिवसेना', 'शिवसेना'), name: T('Shiv Sena', 'शिवसेना', 'शिवसेना'), symbol: T('Bow and Arrow', 'धनुष्यबाण', 'धनुष-बाण'), color: '#f26522', color2: '#ffffff', glyph: 'bow_arrow', scope: 'state' },
   { id: 'shs_ubt', abbr: T('Shiv Sena (UBT)', 'शिवसेना (UBT)', 'शिवसेना (UBT)'), name: T('Shiv Sena (Uddhav Balasaheb Thackeray)', 'शिवसेना (उद्धव बाळासाहेब ठाकरे)', 'शिवसेना (उद्धव बालासाहेब ठाकरे)'), symbol: T('Flaming Torch', 'मशाल', 'मशाल'), color: '#f26522', color2: '#7a1f0b', glyph: 'torch', scope: 'state' },
 

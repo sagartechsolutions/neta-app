@@ -20,7 +20,7 @@ const GLYPHS: Record<string, ReactNode> = {
   clock: <><circle cx="12" cy="11.5" r="7.8" /><path d="M12 7v4.5l3 2" /><path d="M7.6 18.2 6.4 20.6M16.4 18.2l1.2 2.4" /></>,
   turha: <><circle cx="6.5" cy="6.8" r="2.1" /><path d="M6.5 9.2v7M6.5 16.2 4.6 21M6.5 16.2 8.4 21M6.5 11.4l4.6-2.8" /><path d="M8.8 7.2c3.6.4 6.8-.6 9.2-3.6" /><path d="M16.5 2.4c1 .6 2 1.6 2.6 2.8" /></>,
   bow_arrow: <><path d="M8 3c6 3.5 6 14.5 0 18" /><path d="M8 3v18" /><path d="M3 12h18" /><path d="M18 9l3 3-3 3" /><path d="M3 12 1.8 10.4M3 12l-1.2 1.6" /></>,
-  torch: <><path d="M12 21.5v-8" strokeWidth="2.2" /><path d="M8.8 13.5h6.4l-1-2.8H9.8z" /><path d="M12 10.5C9.4 9 9.4 6.5 11 3.8c.5 1.5 1.4 2 2 .7 2 2 2.1 4.6-1 6z" /></>,
+  torch: <><path d="M12 22v-8.6" strokeWidth="2.6" /><path d="M8.4 13.4h7.2l-1.3-2.7H9.7z" fill="currentColor" /><path d="M12 9.6C8.6 8.2 8.3 5.2 10.5 1.8c.5 1.9 1.6 2.6 2.3 1.3 2.6 2.2 2.8 5.3-.8 6.5z" fill="currentColor" /></>,
   kite: <><path d="M12 2.5 18 9l-6 8-6-8z" /><path d="M12 2.5V17M6 9h12" /><path d="M12 17c-1.2 1.6 1 2.4 0 4.5" /></>,
   corn_sickle: <><path d="M15.2 6.4a6.4 6.4 0 1 1-8.6 9.4" /><path d="M7.6 15 4.6 18.4" /><path d="M9.5 21c-.2-5.2 1-9.6 3.6-13.6" /><path d="M10.4 14.2 8.3 13M10.9 11.6 9 10.2M11.8 9.2l-1.6-1.6M10.4 14.2l2-.9M10.9 11.6l2-.8M11.8 9.2l1.9-.5" /></>,
   bicycle: <><circle cx="6" cy="16" r="3.6" /><circle cx="18" cy="16" r="3.6" /><path d="M6 16l4-7h6l2 7M10 9l2.5 7H6M16 9l-3.5 7" /><path d="M8.8 7.4h2.6M15.4 6.8h2.2L16 9" /></>,
@@ -46,7 +46,8 @@ export function PartyLogo({ id, size = 36, className = '' }: { id?: string | nul
       <circle cx="24" cy="24" r="24" fill={p.color2} />
       <circle cx="24" cy="24" r="21" fill={p.color} />
       {glyph ? (
-        <g transform="translate(10.5 10.5) scale(1.125)" fill="none" stroke={fg} color={fg} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">{glyph}</g>
+        // Thicker lines on small badges, so the drawing stays clear in a list or the top bar.
+        <g transform="translate(9 9) scale(1.25)" fill="none" stroke={fg} color={fg} strokeWidth={size <= 30 ? 2.2 : size <= 44 ? 1.85 : 1.55} strokeLinecap="round" strokeLinejoin="round">{glyph}</g>
       ) : (
         <text x="24" y="24" dy=".35em" textAnchor="middle" fill={fg} fontFamily="system-ui, sans-serif" fontWeight="700" fontSize={letters.length >= 4 ? 12 : letters.length === 3 ? 14 : 17} letterSpacing=".02em">{letters}</text>
       )}

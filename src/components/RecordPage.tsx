@@ -650,22 +650,22 @@ export function RecordForm({ resource, title, fields, row, canDelete, onClose, o
 function PhotoField({ label: l, L, file, url, onPick }: { label: string; L: Lang; file?: File | null; url?: string; onPick: (f: File | null) => void }) {
   const cam = useRef<HTMLInputElement>(null);
   const gal = useRef<HTMLInputElement>(null);
-  const [preview, setPreview] = useState<string | null>(null);
-  const [broken, setBroken] = useState(false);
-  useEffect(() => {
-    if (!file) { setPreview(null); return; }
-    const u = URL.createObjectURL(file);
-    setPreview(u); setBroken(false);
-    return () => URL.revokeObjectURL(u);
-  }, [file]);
+  const preview = useMemo(() => (file ? URL.createObjectURL(file) : null), [file]);
+  // Picture links made here are let go when the form closes.
+  const made = useRef<string[]>([]);
+  useEffect(() => { if (preview) made.current.push(preview); }, [preview]);
+  useEffect(() => () => { made.current.forEach((u) => URL.revokeObjectURL(u)); made.current = []; }, []);
+  /** The picture that could not be shown (a new pick clears the message). */
+  const [brokenSrc, setBrokenSrc] = useState<string | null>(null);
   const src = preview ?? (file === null ? undefined : url);
+  const broken = !!src && brokenSrc === src;
   const take = async (e: React.ChangeEvent<HTMLInputElement>) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) onPick(await profileSize(f)); };
   return (
     <div>
       <div className="label">{l} <span className="font-normal text-slate-400">({RX.photoOptional[L]})</span></div>
       <div className="flex items-center gap-3">
         <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 text-slate-300">
-          {src && !broken ? <img src={src} alt="" className="h-full w-full object-cover" onError={() => setBroken(true)} /> : <Camera size={26} />}
+          {src && !broken ? <img src={src} alt="" className="h-full w-full object-cover" onError={() => setBrokenSrc(src)} /> : <Camera size={26} />}
         </div>
         <div className="flex flex-wrap gap-2">
           <button type="button" className="btn-soft btn-sm min-h-10" onClick={() => cam.current?.click()}><Camera size={15} /> {RX.takePhoto[L]}</button>
@@ -791,7 +791,7 @@ const IX = {
 };
 const MOBILE_HEAD = /mobile|phone|mob\b|contact|मोबा|फोन|फ़ोन|संपर्क/i;
 /** Headings compared without spaces, dots and slashes: "Village / ward" matches the key village_ward, "Booth no." matches booth_no. */
-const squash = (v: string) => v.toLowerCase().replace(/[^a-z0-9\u0900-\u097f]+/g, '');
+const squash = (v: string) => v.toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, '');
 
 /** Import rows from an Excel sheet saved as CSV. Columns are matched by heading. A mobile field is checked the same way as in the form. */
 function ImportCsv({ resource, fields, onClose, onDone }: { resource: string; fields: Field[]; onClose: () => void; onDone: () => void }) {
@@ -839,18 +839,16 @@ function ImportCsv({ resource, fields, onClose, onDone }: { resource: string; fi
   }
 
   // What the sheet looks like before adding: rows without a number, with a wrong one, and repeated numbers.
-  const pre = useMemo(() => {
-    const out = { none: 0, wrong: 0, dup: 0 };
-    if (!mob || mobCol < 0) return out;
+  const pre = { none: 0, wrong: 0, dup: 0 };
+  if (mob && mobCol >= 0) {
     const seen = new Set<string>();
     for (const r of body) {
       const ph = mobile10(r[mobCol]);
-      if (!ph) out.none++;
-      else if (!validMobile(ph)) out.wrong++;
-      else { if (have.has(ph) || seen.has(ph)) out.dup++; seen.add(ph); }
+      if (!ph) pre.none++;
+      else if (!validMobile(ph)) pre.wrong++;
+      else { if (have.has(ph) || seen.has(ph)) pre.dup++; seen.add(ph); }
     }
-    return out;
-  }, [body, mob, mobCol, have]);
+  }
 
   async function run() {
     if (!rows) return;
