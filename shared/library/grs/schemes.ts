@@ -1,0 +1,52 @@
+// GRs of State works schemes (hill areas, farm roads) known from Planning Department documents.
+// Every entry was checked against an official page on the date in checkedOn.
+import { T, type LibGr } from '../types';
+
+const PLAN = T('Planning Department', 'नियोजन विभाग', 'नियोजन विभाग');
+
+export const GRS_SCHEMES: LibGr[] = [
+  {
+    id: 'dongri_vikas_2024', doc_type: 'gr', topic: 'district_plan', department: PLAN,
+    title: T(
+      'Hill Area (Dongri) Development Programme: wider coverage of hill talukas and limit per work',
+      'डोंगरी विभाग विकास कार्यक्रम: व्याप्ती वाढ व प्रति काम मर्यादा',
+      'डोंगरी (पहाड़ी) क्षेत्र विकास कार्यक्रम: दायरा बढ़ाना और प्रति काम सीमा',
+    ),
+    gr_date: '2024-03-13',
+    summary: T(
+      'After a Cabinet sub-committee\'s report, this decision brought 77 full-group and 101 sub-group hill talukas in 28 districts under the Dongri programme, and set a limit of ₹ 25 lakh for each permitted work. Works are recommended by the district committee chaired by the Guardian Minister. The allocation is ₹ 2 crore for each full-group taluka and ₹ 1 crore for each sub-group taluka.',
+      'मंत्रिमंडळ उपसमितीच्या शिफारशीनंतर या निर्णयाने 28 जिल्ह्यांतील 77 पूर्ण गट आणि 101 उपगट डोंगरी तालुके डोंगरी विकास कार्यक्रमात आले, आणि प्रत्येक अनुज्ञेय कामासाठी ₹ 25 लाखांची मर्यादा ठरली. कामांची शिफारस पालकमंत्र्यांच्या अध्यक्षतेखालील जिल्हास्तरीय समिती करते. पूर्ण गट तालुक्यासाठी ₹ 2 कोटी आणि उपगट तालुक्यासाठी ₹ 1 कोटी निधी अनुज्ञेय आहे.',
+      'मंत्रिमंडल उपसमिति की सिफारिश के बाद इस निर्णय से 28 जिलों के 77 पूर्ण गट और 101 उपगट पहाड़ी तालुके डोंगरी विकास कार्यक्रम में आए, और हर अनुमत काम के लिए ₹ 25 लाख की सीमा तय हुई. कामों की सिफारिश पालक मंत्री की अध्यक्षता वाली जिला समिति करती है. पूर्ण गट तालुके के लिए ₹ 2 करोड़ और उपगट तालुके के लिए ₹ 1 करोड़ निधि अनुमत है.',
+    ),
+    url: 'https://cdnbbsr.s3waas.gov.in/s323af4b45f1e166141a790d1a3126e77a/uploads/2025/07/202507101352280654.pdf',
+    verifiedFrom: 'Described with its date in two Planning Department documents (programme note PDF on plan.maharashtra.gov.in and the Department\'s programme web page); ₹ 2 crore / ₹ 1 crore also stated in the 30 September 2025 e-Samarth GR. GR copy itself not opened, so number left out.',
+    checkedOn: '2026-12-04',
+    amendedNote: T(
+      'Earlier orders: GR of 1 November 2010 set up the Guardian Minister\'s committee. GR of 26 February 2021 (Donvika-2020/Pr.Kr.53/Ka.1481-A) raised the amount to ₹ 2 crore (full group) and ₹ 1 crore (sub group). GR of 22 December 2022 formed the Cabinet sub-committee. From 30 September 2025 the work process is moving to the e-Samarth online system.',
+      'आधीचे आदेश: 1 नोव्हेंबर 2010 च्या शासन निर्णयाने पालकमंत्र्यांच्या अध्यक्षतेखाली समिती नेमली. 26 फेब्रुवारी 2021 च्या शासन निर्णयाने (डोंविका-2020/प्र.क्र.53/का.1481-अ) निधी पूर्ण गटासाठी ₹ 2 कोटी व उपगटासाठी ₹ 1 कोटी केला. 22 डिसेंबर 2022 च्या शासन निर्णयाने मंत्रिमंडळ उपसमिती नेमली. 30 सप्टेंबर 2025 पासून कामांची प्रक्रिया "ई-समर्थ" ऑनलाईन प्रणालीवर जात आहे.',
+      'पहले के आदेश: 1 नवंबर 2010 के शासन निर्णय से पालक मंत्री की अध्यक्षता में समिति बनी. 26 फरवरी 2021 के शासन निर्णय (डोंविका-2020/प्र.क्र.53/का.1481-अ) से निधि पूर्ण गट के लिए ₹ 2 करोड़ और उपगट के लिए ₹ 1 करोड़ हुई. 22 दिसंबर 2022 के शासन निर्णय से मंत्रिमंडल उपसमिति बनी. 30 सितंबर 2025 से कामों की प्रक्रिया "ई-समर्थ" ऑनलाइन प्रणाली पर जा रही है.',
+    ),
+  },
+  {
+    id: 'matoshree_panand_raste_2021', doc_type: 'gr', topic: 'roads_works', department: PLAN,
+    title: T(
+      'Matoshree Gram Samruddhi Farm / Panand Roads Scheme',
+      'मातोश्री ग्राम समृद्धी शेत/पाणंद रस्ते योजना',
+      'मातोश्री ग्राम समृद्धि खेत/पाणंद सड़क योजना',
+    ),
+    gr_date: '2021-11-11',
+    summary: T(
+      'Scheme for farm and panand roads, done by joining MGNREGA (unskilled labour) with the State Employment Guarantee Scheme (skilled work and material). The labour-to-material ratio of 60:40 is kept. For each kilometre at least ₹ 3 lakh goes to unskilled labour and ₹ 2 lakh to skilled work under MGNREGA. Under the scheme, works are approved at the Government level.',
+      'शेत रस्ते व पाणंद रस्त्यांसाठी योजना. महात्मा गांधी राष्ट्रीय ग्रामीण रोजगार हमी योजना (अकुशल मजुरी) आणि राज्य रोजगार हमी योजना (कुशल काम व साहित्य) यांची सांगड घालून कामे होतात. अकुशल व कुशल खर्चाचे 60:40 प्रमाण राखले जाते. प्रति किलोमीटर किमान ₹ 3 लाख अकुशल मजुरीवर आणि ₹ 2 लाख कुशल कामावर मनरेगातून खर्च होतात. योजनेअंतर्गत कामांना शासनस्तरावर मान्यता दिली जाते.',
+      'खेत सड़कों और पाणंद सड़कों के लिए योजना. मनरेगा (अकुशल मजदूरी) और राज्य रोजगार गारंटी योजना (कुशल काम और सामग्री) को जोड़कर काम होते हैं. अकुशल और कुशल खर्च का 60:40 अनुपात रखा जाता है. प्रति किलोमीटर कम से कम ₹ 3 लाख अकुशल मजदूरी पर और ₹ 2 लाख कुशल काम पर मनरेगा से खर्च होते हैं. योजना के तहत कामों को शासन स्तर पर मंजूरी दी जाती है.',
+    ),
+    url: 'https://cdnbbsr.s3waas.gov.in/s323af4b45f1e166141a790d1a3126e77a/uploads/2025/07/2025071035435899.pdf',
+    verifiedFrom: 'Described with dates in the Planning Department programme note (PDF on plan.maharashtra.gov.in) and in its Performance Budget 2025-26; GR copy itself not opened, so number left out.',
+    checkedOn: '2026-12-04',
+    amendedNote: T(
+      'A Government decision of 9 February 2024, on a State committee\'s advice, revised the cost limits for these roads (separate limits for roads with earthwork and stone pitching and for stone pitching only). Ask the Employment Guarantee Scheme officers for the current limits before promising a road.',
+      '9 फेब्रुवारी 2024 च्या शासन निर्णयाने राज्यस्तरीय समितीच्या शिफारशीनुसार या रस्त्यांच्या खर्चमर्यादा सुधारल्या (मातीकाम व खडीकरण असलेल्या रस्त्यांसाठी आणि केवळ खडीकरणासाठी वेगवेगळ्या मर्यादा). रस्त्याचे आश्वासन देण्यापूर्वी रोजगार हमी योजनेच्या अधिकाऱ्यांकडून चालू मर्यादा जाणून घ्याव्यात.',
+      '9 फरवरी 2024 के शासन निर्णय से राज्य स्तरीय समिति की सिफारिश पर इन सड़कों की खर्च सीमाएं संशोधित हुईं (मिट्टी काम और पत्थर बिछाई वाली सड़कों और केवल पत्थर बिछाई के लिए अलग सीमाएं). सड़क का वादा करने से पहले रोजगार गारंटी योजना के अधिकारियों से मौजूदा सीमाएं जान लें.',
+    ),
+  },
+];
