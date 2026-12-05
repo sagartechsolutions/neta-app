@@ -27,5 +27,10 @@ Validator for doc keys / keywords: see scratchpad vcheck.ts (not committed); `np
 
 - health.ts verified: pmjay (nha.gov.in/PM-JAY), mjpjay (zpyavatmal + jeevandayee), ayushman_vay_vandana (NHA FAQ pdf), cm_relief_fund (newsonair Apr 2026 + FPJ Apr 2026)
 
+- women.ts verified: ladki_bahin, lek_ladki (zpsatara ?p=8588), pmmvy (nanded.gov.in/?p=36021), ujjwala (pmuy.gov.in), sukanya (indiapost savings page; age limits left out)
+- Left out so far: Annapurna 3 free cylinders (2024 GR, current 2026 status not confirmed); Lakhpati Didi (no source opened)
+- NOTE: WebSearch budget is exhausted in this run. Only WebFetch on URLs already seen works. Useful hubs: sjsa.maharashtra.gov.in pages,
+  sas.mahait.org (SGNAY/Shravanbal details), zpsatara.gov.in scheme pages, mahadbt.maharashtra.gov.in.
+
 ## Next
 Re-verify the rest of the 21, then add new schemes by category.
