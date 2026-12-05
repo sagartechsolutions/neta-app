@@ -85,6 +85,8 @@ export type RecordPageProps = {
   whatsapp?: false | ((row: Row, sign: string) => WaShare | null);
   /** Top of the record panel in place of the plain list of fields (e.g. a profile card). */
   card?: (row: Row) => ReactNode;
+  /** Draw each row of the phone list yourself (tapping the row opens the record). Wider screens keep the table. */
+  phoneRow?: (row: Row) => ReactNode;
 };
 export type WaShare = { phone?: string; messages: WaMsgs; title?: string };
 
@@ -127,9 +129,10 @@ const RX = {
   mobileOld: T('This entry has no mobile number yet. Add it to save the changes.', 'या नोंदीत अजून मोबाईल नंबर नाही. बदल जतन करण्यासाठी तो लिहा.', 'इस प्रविष्टि में अभी मोबाइल नंबर नहीं है. बदलाव सहेजने के लिए उसे लिखें.'),
   takePhoto: T('Take photo', 'फोटो काढा', 'फ़ोटो लें'),
   gallery: T('Gallery', 'गॅलरी', 'गैलरी'),
-  removePhoto: T('Remove photo', 'फोटो काढा', 'फ़ोटो हटाएँ'),
+  removePhoto: T('Remove photo', 'फोटो हटवा', 'फ़ोटो हटाएँ'),
   photoOptional: T('Optional', 'हवा असल्यास', 'चाहें तो'),
   photoBad: T('This photo could not be opened. Please choose another.', 'हा फोटो उघडला नाही. कृपया दुसरा निवडा.', 'यह फ़ोटो नहीं खुली. कृपया दूसरी चुनें.'),
+  waTitle: T('Send on WhatsApp', 'WhatsApp वर पाठवा', 'WhatsApp पर भेजें'),
 };
 const lx = (lang: string): Lang => (lang === 'mr' || lang === 'hi' ? lang : 'en');
 /** A singular name given as plain text (already in the person's language) or in three languages. */
@@ -378,7 +381,12 @@ export function RecordPage(p: RecordPageProps) {
             </table>
           </div>
           <div className="card divide-y divide-slate-100 sm:hidden">
-            {rows.map((r) => (
+            {rows.map((r) => p.phoneRow ? (
+              <div key={r.id} className="cursor-pointer px-3 py-2.5" onClick={() => open(r)}>
+                {p.phoneRow(r)}
+                <QueuedMark row={r} /* offline feature */ />
+              </div>
+            ) : (
               <div key={r.id} className="px-3 py-3" onClick={() => open(r)}>
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0 flex-1 text-sm">{p.columns[0].render ? p.columns[0].render(r) : <span className="font-medium">{textOf(p.columns[0], r)}</span>}</div>
@@ -400,7 +408,7 @@ export function RecordPage(p: RecordPageProps) {
         </>
       )}
 
-      {wa && <WhatsAppShare title={wa.title} phone={wa.phone} messages={wa.messages} onClose={() => setWa(null)} />}
+      {wa && <WhatsAppShare title={wa.title ?? RX.waTitle[L]} phone={wa.phone} messages={wa.messages} onClose={() => setWa(null)} />}
       {viewing && (
         <Drawer
           title={String(viewing.name || viewing.title || viewing.subject || viewing.full_name || viewing.description || viewing[p.columns[0].key] || one).slice(0, 120)}
@@ -637,7 +645,7 @@ function PhotoField({ label: l, L, file, url, onPick }: { label: string; L: Lang
     return () => URL.revokeObjectURL(u);
   }, [file]);
   const src = preview ?? (file === null ? undefined : url);
-  const take = (e: React.ChangeEvent<HTMLInputElement>) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) onPick(f); };
+  const take = async (e: React.ChangeEvent<HTMLInputElement>) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) onPick(await profileSize(f)); };
   return (
     <div>
       <div className="label">{l} <span className="font-normal text-slate-400">({RX.photoOptional[L]})</span></div>
@@ -656,6 +664,27 @@ function PhotoField({ label: l, L, file, url, onPick }: { label: string; L: Lang
       <input ref={gal} type="file" accept="image/*" className="hidden" onChange={take} />
     </div>
   );
+}
+
+/** A profile photo does not need to be big: at most 720 px on the long side, so lists with many photos stay light on mobile data.
+ * Anything the browser cannot open (e.g. some HEIC photos) goes as it is; uploadFile handles it. */
+async function profileSize(f: File): Promise<File> {
+  if (!/^image\/(jpeg|png|webp|heic|heif|avif)$/i.test(f.type)) return f;
+  const url = URL.createObjectURL(f);
+  try {
+    const img = await new Promise<HTMLImageElement>((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+    const s = Math.min(1, 720 / Math.max(img.naturalWidth, img.naturalHeight));
+    if (!img.naturalWidth || (s === 1 && f.size < 150 * 1024)) return f;
+    const c = document.createElement('canvas');
+    c.width = Math.round(img.naturalWidth * s); c.height = Math.round(img.naturalHeight * s);
+    const ctx = c.getContext('2d');
+    if (!ctx) return f;
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, c.width, c.height);
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(img, 0, 0, c.width, c.height);
+    const b = await new Promise<Blob | null>((res) => c.toBlob(res, 'image/jpeg', 0.84));
+    return b && b.size < f.size ? new File([b], 'photo.jpg', { type: 'image/jpeg' }) : f;
+  } catch { return f; } finally { URL.revokeObjectURL(url); }
 }
 
 function toLocalInput(v: unknown) {
