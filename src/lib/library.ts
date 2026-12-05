@@ -1,5 +1,9 @@
 // The ready library the pages read from: what ships with the app, plus anything the platform admin added or corrected since.
 // (Owned by the library feature. An admin entry with the same id replaces the shipped one; a switched-off entry hides it.)
+// The shipped lists show at once. The admin's entries are fetched once per visit in the background and kept on this
+// phone (localStorage), so the library also works without network.
+import { useEffect, useMemo, useState } from 'react';
+import { api } from './api';
 import { FUND_SCHEMES } from '../../shared/library/fundSchemes';
 import { LIB_GRS } from '../../shared/library/grs';
 import { RIGHTS } from '../../shared/library/rights';
@@ -8,6 +12,97 @@ import type { FundScheme, LibGr, RightsDoc } from '../../shared/library/types';
 
 export type Library = { funds: FundScheme[]; grs: LibGr[]; schemes: Scheme[]; rights: RightsDoc[]; loading: boolean };
 
+/** One row of library_items as GET /library gives it. */
+export type LibRow = { id: string; kind: string; data: unknown; active: number; updated_at?: string | null };
+
+const KEY = 'neta:library';
+const read = (): LibRow[] | null => {
+  try { const v = JSON.parse(localStorage.getItem(KEY) || 'null'); return Array.isArray(v) ? (v as LibRow[]) : null; } catch { return null; }
+};
+let rows: LibRow[] | null = read();
+let asked: Promise<void> | null = null;
+const subs = new Set<(r: LibRow[] | null) => void>();
+
+/** Fetches the admin's entries once per visit (call again with `force` after the admin changed something). */
+export function refreshLibrary(force = false): Promise<void> {
+  if (asked && !force) return asked;
+  asked = api.get<{ items: LibRow[] }>('/library').then((r) => {
+    rows = Array.isArray(r.items) ? r.items : [];
+    try { localStorage.setItem(KEY, JSON.stringify(rows)); } catch { /* phone storage full: the copy in memory still works */ }
+    subs.forEach((f) => f(rows));
+  }, () => {
+    // No network or not signed in: keep what this phone has, and try again on the next visit to a library screen.
+    asked = null;
+    subs.forEach((f) => f(rows));
+  });
+  return asked;
+}
+
+const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
+const l3 = (v: unknown) => isObj(v) && typeof v.en === 'string';
+const list = (v: unknown) => Array.isArray(v);
+/** Just enough to draw the entry without breaking the screen (the server checked the full rules before saving). */
+const USABLE: Record<string, (d: Record<string, unknown>) => boolean> = {
+  gr: (d) => l3(d.title) && l3(d.summary) && l3(d.department) && typeof d.url === 'string',
+  fund: (d) => l3(d.name) && l3(d.about) && list(d.works) && list(d.steps) && list(d.papers) && list(d.area) && list(d.ownFundOf),
+  scheme: (d) => l3(d.name) && l3(d.who) && l3(d.where) && list(d.docs) && typeof d.cat === 'string',
+  rights: (d) => l3(d.title) && l3(d.law) && list(d.levels) && list(d.sections) && list(d.sources),
+};
+
+/** The shipped list with the admin's entries of one kind merged in. */
+export function mergeKind<T extends { id: string }>(shipped: T[], kind: string, extra: LibRow[] | null): T[] {
+  if (!extra?.length) return shipped;
+  const byId = new Map<string, T>(shipped.map((x) => [x.id, x]));
+  for (const r of extra) {
+    if (r.kind !== kind) continue;
+    const d = isObj(r.data) ? r.data : null;
+    const id = String(d?.id || String(r.id).split(':').slice(1).join(':') || '');
+    if (!id) continue;
+    if (!Number(r.active)) { byId.delete(id); continue; }
+    if (d && USABLE[kind]?.(d)) byId.set(id, { ...(d as unknown as T), id });
+  }
+  return [...byId.values()];
+}
+
 export function useLibrary(): Library {
-  return { funds: FUND_SCHEMES, grs: LIB_GRS, schemes: SCHEMES, rights: RIGHTS, loading: false };
+  const [extra, setExtra] = useState<LibRow[] | null>(rows);
+  const [loading, setLoading] = useState(!rows);
+  useEffect(() => {
+    const f = (r: LibRow[] | null) => { setExtra(r); setLoading(false); };
+    subs.add(f);
+    refreshLibrary().then(() => setLoading(false));
+    if (rows !== extra) setExtra(rows);
+    return () => { subs.delete(f); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return useMemo(() => ({
+    funds: mergeKind(FUND_SCHEMES, 'fund', extra),
+    grs: mergeKind(LIB_GRS, 'gr', extra),
+    schemes: mergeKind(SCHEMES, 'scheme', extra),
+    rights: mergeKind(RIGHTS, 'rights', extra),
+    loading,
+  }), [extra, loading]);
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Searching the library: the same spelling in many forms (Marathi, Hindi, English, and Marathi typed in English letters).
+// ---------------------------------------------------------------------------------------------------------------------
+
+/** One spelling for the ways the same word is typed: long / short i and u, nukta, chandrabindu, ee / i, w / v, doubled letters. */
+export function searchKey(raw: string): string {
+  let s = String(raw ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  s = s.replace(/[\u200b-\u200d\u2060\ufeff\u00ad\u093c]/g, '').normalize('NFC');
+  s = s.replace(/[\u0966-\u096f]/g, (d) => String(d.charCodeAt(0) - 0x966));
+  s = s.replace(/\u0901/g, '\u0902').replace(/\u0972|\u090d/g, '\u090f').replace(/\u0945/g, '\u0947').replace(/\u0949/g, '\u094b');
+  s = s.replace(/\u0940/g, '\u093f').replace(/\u0942/g, '\u0941').replace(/\u0908/g, '\u0907').replace(/\u090a/g, '\u0909').replace(/\u0937/g, '\u0936').replace(/\u0931/g, '\u0930').replace(/\u0933/g, '\u0932');
+  s = s.replace(/w/g, 'v').replace(/ee/g, 'i').replace(/oo/g, 'u').replace(/ph/g, 'f').replace(/ck/g, 'k').replace(/z/g, 'j');
+  s = s.replace(/([a-z])\1+/g, '$1');
+  s = s.replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ');
+  return s.trim();
+}
+
+/** Every word of the query is somewhere in the text (both already passed through searchKey). */
+export function hasAll(hay: string, q: string): boolean {
+  if (!q) return true;
+  return q.split(' ').every((w) => hay.includes(w));
 }
