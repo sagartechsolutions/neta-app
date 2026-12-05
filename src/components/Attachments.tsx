@@ -100,7 +100,7 @@ export function Attachments({ resource, recordId, canWrite = true, title }: { re
       {!items ? <div className="text-xs text-slate-400">{FX.loading[L]}</div> : items.length === 0 ? (
         <div className="rounded-lg border border-dashed border-slate-200 px-3 py-4 text-center text-xs text-slate-400">{T('No files yet', 'अजून फाईल नाहीत', 'अभी कोई फ़ाइल नहीं')[L]}</div>
       ) : (
-        <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(5.5rem,1fr))] gap-2">
           {items.map((a) => (
             <div key={a.id} className="relative overflow-hidden rounded-lg border border-slate-200 bg-slate-50">
               <button type="button" className="block w-full text-left" onClick={() => open(a)} title={String(a.file_name ?? '')}>

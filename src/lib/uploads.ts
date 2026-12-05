@@ -17,7 +17,7 @@ export const FX = {
   loading: T('Loading…', 'उघडत आहे…', 'खुल रहा है…'),
   shrinking: T('Making smaller…', 'लहान करत आहे…', 'छोटा कर रहे हैं…'),
   uploading: T('Uploading…', 'अपलोड होत आहे…', 'अपलोड हो रहा है…'),
-  waiting: T('Waiting', 'थांबले आहे', 'रुका है'),
+  waiting: T('Waiting', 'वाट पाहत आहे', 'इंतज़ार में'),
   removeOne: T('Remove this file?', 'ही फाईल काढून टाकायची?', 'यह फ़ाइल हटाएँ?'),
   removePhoto: T('Remove this photo?', 'हा फोटो काढून टाकायचा?', 'यह फोटो हटाएँ?'),
   removed: T('Removed', 'काढून टाकले', 'हटा दिया'),

@@ -201,7 +201,7 @@ export function IssueDetail() {
             {overdue && <Chip value="overdue" text={tr('past follow-up', 'पाठपुरावा चुकला', 'अनुवर्तन बीता')} />}
           </div>
           <h1 className="text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">{String(issue.title)}</h1>
-          <div className="mt-1 text-sm text-slate-500">{tr('Received', 'आली', 'मिली')} {fmtDate(issue.created_at)} · {T(`${age} day${age === 1 ? '' : 's'} ago`, `${age} दिवसांपूर्वी`, `${age} दिन पहले`)[UL]} · {word(ISSUE_CAT_W, issue.category, UL)}</div>
+          <div className="mt-1 text-sm text-slate-500">{tr('Received', 'आली', 'मिली')} {fmtDate(issue.created_at)} · {age < 1 ? tr('today', 'आज', 'आज') : T(`${age} day${age === 1 ? '' : 's'} ago`, `${age} दिवसांपूर्वी`, `${age} दिन पहले`)[UL]} · {word(ISSUE_CAT_W, issue.category, UL)}</div>
         </div>
         <div className="flex flex-wrap gap-2">
           {issue.citizen_phone ? (
