@@ -71,10 +71,12 @@ const W = {
     '{post} से पार्टी और कानून क्या अपेक्षा करते हैं, इसकी जानकारी तैयार हो रही है. ऐप के अपडेट के साथ यह यहाँ दिखेगी.',
   ),
   seeParty: T('Open Party and the law', '"पक्ष व कायदा" उघडा', '"पार्टी और कानून" खोलें'),
-  backMine: T('Back to my post', 'माझ्या पदावर परत', 'मेरे पद पर वापस'),
+  backMine: T('Show my post', 'माझे पद दाखवा', 'मेरा पद दिखाएँ'),
 };
 
 type Tab = 'post' | 'party';
+/** Name of a post, also for one added to the app later that this screen has no name for yet. */
+const levelName = (k: string, L: Lang) => LEVEL_W[k as Level]?.[L] ?? k.replace(/_/g, ' ');
 const isLevel = (v: unknown): v is Level => LEVELS.includes(String(v));
 
 /** Shows the words of the search in yellow. */
@@ -119,7 +121,7 @@ export function RightsPage() {
   const partyDocs = lib.rights.filter((d) => d.kind === 'party' && d.levels.includes(level));
   const docs = tab === 'party' ? partyDocs : postDocs;
   const doc = docs.find((d) => d.id === sp.get('doc')) ?? docs[0];
-  const post = LEVEL_W[level][UL];
+  const post = levelName(level, UL);
 
   function printDoc(d: RightsDoc) {
     printContent(
@@ -148,7 +150,7 @@ export function RightsPage() {
         <label className="min-w-0 flex-1 basis-56 sm:max-w-xs">
           <span className="label">{W.position[UL]}</span>
           <select className="input" value={level} onChange={(e) => set('level', e.target.value === own ? null : e.target.value)}>
-            {(LEVELS as Level[]).map((k) => <option key={k} value={k}>{LEVEL_W[k][UL]}{k === own ? ` ${W.yours[UL]}` : ''}</option>)}
+            {(LEVELS as Level[]).map((k) => <option key={k} value={k}>{levelName(k, UL)}{k === own ? ` ${W.yours[UL]}` : ''}</option>)}
           </select>
         </label>
         {level !== own && <button className="btn-ghost btn-sm" onClick={() => set('level', null)}>{W.backMine[UL]}</button>}
