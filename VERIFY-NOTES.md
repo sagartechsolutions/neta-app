@@ -16,3 +16,5 @@ Done:
 - gramin_yatrasthal_b_varg: checked (GRs 11 Sep 2025, RDD page), kept.
 - jalyukt_shivar_2: checked (GRs 6 Aug and 22 Aug 2025). Departments list corrected; convergence rule added; fund flow reworded; Jalyukt Shivar 3.0 Cabinet approval of 1 Dec 2026 noted (FPJ + UNI).
 - galmukt_dharan_galyukt_shivar: checked (budget 2025-26, FPJ 19 Aug 2026, Navbharat 18 Jun 2026). Removed single-source machine/fuel payment and "before monsoon".
+- gramin_mulbhut_suvidha_2515: checked (RDD page, works list matches), kept.
+- dpc_women_child_3pc_anganwadi: checked (WCD GR 31 Jan 2022). "nursing mothers room" corrected to waiting room for mothers; "bore well" dropped.

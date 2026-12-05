@@ -87,9 +87,9 @@ export const RURAL_OTHER: FundScheme[] = [
     area: ['rural', 'urban'],
     works: ['anganwadi'],
     about: T(
-      'By the Women and Child Development Department Government Resolution of 31 January 2022, at least 3% of the District Annual Plan (General) is kept every year for the women and child empowerment scheme. For Anganwadi centres it covers new building, extension, special repairs, bore well water supply, electricity, kitchen improvement, a room for nursing mothers and a compound wall.',
-      'महिला व बाल विकास विभागाच्या 31 जानेवारी 2022 च्या शासन निर्णयानुसार जिल्हा वार्षिक योजना (सर्वसाधारण) मधील किमान 3% निधी दरवर्षी महिला व बाल सशक्तीकरण योजनेसाठी राखून ठेवला जातो. अंगणवाडी केंद्रांसाठी यात नवीन इमारत बांधकाम, विस्तार, विशेष दुरुस्ती, विंधन विहिरीद्वारे पाणीपुरवठा, वीजपुरवठा, स्वयंपाकघर सुधारणा, स्तनदा मातांसाठी स्वतंत्र खोली आणि संरक्षक भिंत ही कामे येतात.',
-      'महिला एवं बाल विकास विभाग के 31 जनवरी 2022 के शासन निर्णय के अनुसार जिला वार्षिक योजना (सामान्य) का कम से कम 3% हर वर्ष महिला एवं बाल सशक्तिकरण योजना के लिए रखा जाता है। आंगनवाड़ी केंद्रों के लिए इसमें नया भवन, विस्तार, विशेष मरम्मत, बोरवेल से जल आपूर्ति, बिजली, रसोई सुधार, स्तनपान कराने वाली माताओं के लिए अलग कक्ष और चारदीवारी के काम आते हैं।',
+      'By the Women and Child Development Department Government Resolution of 31 January 2022, at least 3% of the District Annual Plan (General) is kept every year for the women and child empowerment scheme. For Anganwadi centres it covers new building, extension, special repairs, water supply, electricity, modern kitchen, a separate waiting room for mothers and a compound wall.',
+      'महिला व बाल विकास विभागाच्या 31 जानेवारी 2022 च्या शासन निर्णयानुसार जिल्हा वार्षिक योजना (सर्वसाधारण) मधील किमान 3% निधी दरवर्षी महिला व बाल सशक्तीकरण योजनेसाठी राखून ठेवला जातो. अंगणवाडी केंद्रांसाठी यात नवीन इमारत बांधकाम, इमारतीचे विस्तारीकरण, विशेष दुरुस्ती, पाणीपुरवठा, वीजपुरवठा, स्वयंपाकघराचे आधुनिकीकरण, मातांसाठी स्वतंत्र प्रतीक्षागृह आणि संरक्षक भिंत ही कामे येतात.',
+      'महिला एवं बाल विकास विभाग के 31 जनवरी 2022 के शासन निर्णय के अनुसार जिला वार्षिक योजना (सामान्य) का कम से कम 3% हर वर्ष महिला एवं बाल सशक्तिकरण योजना के लिए रखा जाता है। आंगनवाड़ी केंद्रों के लिए इसमें नया भवन, विस्तार, विशेष मरम्मत, जल आपूर्ति, बिजली, रसोई का आधुनिकीकरण, माताओं के लिए अलग प्रतीक्षा कक्ष और चारदीवारी के काम आते हैं।',
     ),
     ownFundOf: [],
     whoRecommends: T(
