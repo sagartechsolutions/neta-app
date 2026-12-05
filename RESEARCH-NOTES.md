@@ -21,8 +21,12 @@ Started 2026-12-04. File: shared/library/funds.urban.ts (helpers in shared/libra
 - agnisuraksha_abhiyan: UDD GR 12 Mar 2021 https://mahafireservice.gov.in/gr/Abhiyaan%20-%20Revised%20Funds%20for%20Fire%20Engine%20and%20Fire%20Station%2012.03.2021.pdf
   (+ 2009 and 2016 GRs on the same site; station drawings at https://mahafireservice.gov.in/firestation.php). No GR after 2021 found.
 
+- ulb_women_child_5pc: UDD GR 29 Mar 2022 https://www.mbmc.gov.in/wp-content/uploads/2022/07/202203291323241025_220329_222205.pdf
+- nagarotthan: added district-level note (Pudhari 18 Sep 2026 + Dhyeya 6 Mar 2025, news only, so kept general)
+
 ## Next
-- road grants, dalitetar, annabhau sathe nagari vasti, urban adivasi vasti, DPC nagari suvidha, slum, street vendors.
+- road grants, dalitetar, annabhau sathe nagari vasti, urban adivasi vasti: NO official guideline found (wardha.gov.in pages unreachable). Left out so far.
+- maybe: divyang 5% fund in ULBs (official GR?), slum, footpath, market_shed, community_hall still uncovered.
 
 ## For a successor
 - gr.maharashtra.gov.in search needs captcha; find GR PDFs via district sites / department sites instead.
