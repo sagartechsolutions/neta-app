@@ -227,7 +227,7 @@ export const SECTOR_MINORITY: FundScheme[] = [
       ),
     ],
     sourceUrl: 'https://eparlib.sansad.in/bitstream/123456789/2994697/1/AU2951_ngYztn.pdf',
-    sourceNote: 'Lok Sabha Unstarred Question No. 2951 answered on 6 August 2025 (all districts, 25 percent within 15 km, demand driven). Steps from the Ministry of Minority Affairs Citizens\' Charter of May 2025. Background on the Maharashtra Minority Development Department PMJVK page (updated 21 August 2025).',
+    sourceNote: 'Lok Sabha Unstarred Question No. 2951 answered on 6 August 2025 (all districts, 25 percent within 15 km, demand driven). Steps and sectors (including solar power) from the Ministry of Minority Affairs Citizens\' Charter of May 2025. Still running: Lok Sabha Unstarred Question No. 3101 of 11 March 2026, and ₹ 2,000 crore in the Union budget estimate for 2026-27 (Demand No. 70).',
     checkedOn: '2026-12-04',
   },
 ];
