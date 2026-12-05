@@ -39,7 +39,7 @@ export function CreateSheet({ onClose }: { onClose: () => void }) {
   return createPortal(
     <div className="no-print anim-fade fixed inset-0 z-modal flex items-end bg-slate-900/45 backdrop-blur-[1px] lg:items-start lg:justify-end lg:bg-slate-900/10 lg:backdrop-blur-none" onMouseDown={onClose}>
       <div role="dialog" aria-modal="true" aria-label={title} data-sheet="create"
-        className="anim-sheet flex max-h-[calc(100dvh-var(--safe-t)-3rem)] w-full flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl lg:mr-4 lg:mt-[3.75rem] lg:max-h-[calc(100dvh-5rem)] lg:w-[27rem] lg:rounded-2xl lg:ring-1 lg:ring-slate-900/10"
+        className="anim-sheet flex max-h-[calc(100dvh-var(--safe-t)-3rem)] w-full flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl sm:mx-auto sm:max-w-lg lg:mr-4 lg:mt-[3.75rem] lg:max-h-[calc(100dvh-5rem)] lg:w-[27rem] lg:rounded-2xl lg:ring-1 lg:ring-slate-900/10"
         onMouseDown={(e) => e.stopPropagation()}>
         <div className="mx-auto mt-2 h-1 w-10 shrink-0 rounded-full bg-slate-200 lg:hidden" />
         <div className="flex shrink-0 items-center justify-between gap-2 pl-5 pr-2 pt-1 lg:pt-2">
