@@ -20,6 +20,7 @@ Started 2026-12-05 by researcher 2. Found an untracked colleague draft `shared/l
   (GAD 11-05-2021 refs 1-3 = GRs of 06-08-2010, 19-01-2013, 26-11-2014, all superseded)
 
 - dongri_vikas_2024, matoshree_panand_raste_2021: from Planning Dept programme note PDFs (plan site 2025/07/202507101352280654.pdf, 2025071035435899.pdf, Performance Budget 202507111953695856.pdf). GR copies not opened -> no gr_no (in grs/schemes.ts)
+- matoshree_gp_building_2018 (base no./date cited in 3 RDD Sept 2025 GRs; link = 12-09-2025 GR 202509121151510620.pdf), fc15_tied_grant_release_2026 (RDD GR 23-03-2026, 20260323346342686.pdf; 10:10:80 confirmed, "tied" confirmed in body) (in grs/planRural.ts)
 - NOTE: WebSearch budget exhausted at this point; only WebFetch of URLs already seen works.
 
 ## Dead ends

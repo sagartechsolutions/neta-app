@@ -62,4 +62,48 @@ export const GRS_PLAN_RURAL: LibGr[] = [
     verifiedFrom: 'Document page opened on panchayat.gov.in (title, award period, published 2 July 2026); PIB release of 2 July 2026 on the national workshop confirms the 2026-31 period and that the guidelines were issued by the Department of Expenditure. PDF is a scan, contents not read.',
     checkedOn: '2026-12-04',
   },
+  {
+    id: 'matoshree_gp_building_2018', doc_type: 'gr', topic: 'rural_development', department: RDD,
+    title: T(
+      'Balasaheb Thackeray Smruti Matoshree Gram Panchayat Building Scheme',
+      'मा. बाळासाहेब ठाकरे स्मृती मातोश्री ग्रामपंचायत बांधणी योजना',
+      'मा. बालासाहेब ठाकरे स्मृति मातोश्री ग्राम पंचायत भवन निर्माण योजना',
+    ),
+    gr_no: 'ग्रापंई-2017/प्र.क्र.246/बांधकाम-4', gr_date: '2018-01-23',
+    summary: T(
+      'State scheme to build an office for Gram Panchayats that have none. The Gram Sabha must pass a resolution, the Gram Panchayat must confirm it has no office of its own and that land is available, and the Zilla Parishad sends the proposal. The Government sanctions buildings village by village (recent sanctions are ₹ 20 lakh or ₹ 25 lakh each, by population slab), and the building is to be finished within one year on the standard plan.',
+      'स्वतःचे कार्यालय नसलेल्या ग्रामपंचायतींना इमारत बांधण्यासाठी राज्य योजना. ग्रामसभेचा ठराव, ग्रामपंचायतीला स्वतःची इमारत नसल्याचे आणि जागा उपलब्ध असल्याचे प्रमाणपत्र आवश्यक; प्रस्ताव जिल्हा परिषदेमार्फत जातो. शासन गावनिहाय इमारतींना मंजुरी देते (अलीकडील मंजुरी लोकसंख्येनुसार प्रत्येकी ₹ 20 लाख किंवा ₹ 25 लाख). इमारत प्रमाणित आराखड्यानुसार एका वर्षात पूर्ण करायची आहे.',
+      'जिन ग्राम पंचायतों का अपना कार्यालय नहीं है, उनके भवन निर्माण के लिए राज्य योजना. ग्राम सभा का प्रस्ताव, ग्राम पंचायत का अपना भवन न होने और जमीन उपलब्ध होने की पुष्टि जरूरी; प्रस्ताव जिला परिषद के जरिए जाता है. शासन गांववार भवनों को मंजूरी देता है (हाल की मंजूरियां आबादी के अनुसार ₹ 20 लाख या ₹ 25 लाख प्रति भवन). भवन मानक नक्शे के अनुसार एक वर्ष में पूरा करना है.',
+    ),
+    url: 'https://cdnbbsr.s3waas.gov.in/s3e6c2dc3dee4a51dcec3a876aa2339a78/uploads/2025/09/202509121151510620.pdf',
+    verifiedFrom: 'Base GR number and date cited the same way in three Rural Development Department sanction GRs of September 2025 (PDFs opened from rdd.maharashtra.gov.in file store; link is the 12 September 2025 sanction GR). Base GR copy itself not opened.',
+    checkedOn: '2026-12-04',
+    amendedNote: T(
+      'Changed by GRs of 2 November 2018 and 1 December 2023 (ग्रापंई-2023/प्र.क्र.177/बांधकाम-4). The 2023 GR changed the funding norms and extended the scheme. Sanctions for individual villages keep coming as separate GRs (for example 3, 12 and 18 September 2025).',
+      '2 नोव्हेंबर 2018 आणि 1 डिसेंबर 2023 (ग्रापंई-2023/प्र.क्र.177/बांधकाम-4) च्या शासन निर्णयांनी सुधारणा. 2023 च्या शासन निर्णयाने निधीचे निकष बदलले आणि योजनेला मुदतवाढ दिली. गावनिहाय मंजुरी स्वतंत्र शासन निर्णयांनी दिली जाते (उदा. 3, 12 व 18 सप्टेंबर 2025).',
+      '2 नवंबर 2018 और 1 दिसंबर 2023 (ग्रापंई-2023/प्र.क्र.177/बांधकाम-4) के शासन निर्णयों से संशोधन. 2023 के शासन निर्णय ने निधि के मानदंड बदले और योजना की अवधि बढ़ाई. गांववार मंजूरी अलग शासन निर्णयों से दी जाती है (जैसे 3, 12 और 18 सितंबर 2025).',
+    ),
+  },
+  {
+    id: 'fc15_tied_grant_release_2026', doc_type: 'gr', topic: 'rural_development', department: RDD,
+    title: T(
+      '15th Finance Commission: release of tied grants for 2022-23 to rural local bodies, with the sharing and use rules',
+      'पंधराव्या वित्त आयोगांतर्गत सन 2022-23 च्या बंधित अनुदानाचे ग्रामीण स्थानिक स्वराज्य संस्थांना वितरण',
+      '15वें वित्त आयोग के तहत 2022-23 के बंधित अनुदान का ग्रामीण स्थानीय निकायों को वितरण',
+    ),
+    gr_date: '2026-03-23', unique_code: '202603231215547520',
+    summary: T(
+      'Releases ₹ 224.65 crore of pending 15th Finance Commission tied grants to duly constituted rural local bodies. It restates the State rules: money is shared Zilla Parishad 10%, Panchayat Samiti 10%, Gram Panchayat 80%. Tied grants go about half to sanitation and open-defecation-free upkeep and half to drinking water, rainwater harvesting and water recycling. The Zilla Parishad must pass the money on within 3 working days, and about half must be spent by 30 April 2026 for the next instalment.',
+      'पंधराव्या वित्त आयोगाचे प्रलंबित बंधित अनुदान ₹ 224.65 कोटी रीतसर स्थापन ग्रामीण स्थानिक स्वराज्य संस्थांना वितरित. राज्याचे नियम पुन्हा दिले आहेत: निधीचे वाटप जिल्हा परिषद 10%, पंचायत समिती 10%, ग्रामपंचायत 80%. बंधित अनुदानापैकी साधारण निम्मे स्वच्छता व हागणदारीमुक्त स्थिती टिकवण्यासाठी आणि निम्मे पिण्याचे पाणी, पावसाचे पाणी साठवण व पाण्याच्या पुनर्वापरासाठी. जिल्हा परिषदेने 3 कामकाजाच्या दिवसांत निधी पुढे द्यायचा आहे, आणि पुढील हप्त्यासाठी 30 एप्रिल 2026 पर्यंत साधारण निम्मा निधी खर्च व्हायला हवा.',
+      '15वें वित्त आयोग का लंबित बंधित अनुदान ₹ 224.65 करोड़ विधिवत गठित ग्रामीण स्थानीय निकायों को जारी. राज्य के नियम दोहराए गए हैं: निधि का बंटवारा जिला परिषद 10%, पंचायत समिति 10%, ग्राम पंचायत 80%. बंधित अनुदान का लगभग आधा स्वच्छता और खुले में शौच मुक्त स्थिति बनाए रखने पर और आधा पेयजल, वर्षा जल संचयन और पानी के पुनर्चक्रण पर. जिला परिषद को 3 कार्य दिवसों में निधि आगे देनी है, और अगली किस्त के लिए 30 अप्रैल 2026 तक लगभग आधी निधि खर्च होनी चाहिए.',
+    ),
+    url: 'https://cdnbbsr.s3waas.gov.in/s3e6c2dc3dee4a51dcec3a876aa2339a78/uploads/2026/03/20260323346342686.pdf',
+    verifiedFrom: 'GR PDF opened from the Rural Development Department site (listed there under important GRs, dated 23/03/2026); date, code, split and conditions read from it (GR number not clearly legible, left out).',
+    checkedOn: '2026-12-04',
+    amendedNote: T(
+      'It rests on the State GRs on 15th Finance Commission grants of 26 June 2020, 4 December 2020, 18 November 2022 and 6 April 2023. From 2026-27 the 16th Finance Commission guidelines apply; watch for the new State GR on sharing.',
+      'हा शासन निर्णय पंधराव्या वित्त आयोगाबाबतच्या 26 जून 2020, 4 डिसेंबर 2020, 18 नोव्हेंबर 2022 आणि 6 एप्रिल 2023 च्या राज्य शासन निर्णयांवर आधारित आहे. 2026-27 पासून सोळाव्या वित्त आयोगाच्या सूचना लागू; वाटपाबाबतच्या नवीन राज्य शासन निर्णयाकडे लक्ष ठेवावे.',
+      'यह शासन निर्णय 15वें वित्त आयोग पर 26 जून 2020, 4 दिसंबर 2020, 18 नवंबर 2022 और 6 अप्रैल 2023 के राज्य शासन निर्णयों पर आधारित है. 2026-27 से 16वें वित्त आयोग के दिशानिर्देश लागू; बंटवारे पर नए राज्य शासन निर्णय पर नजर रखें.',
+    ),
+  },
 ];
