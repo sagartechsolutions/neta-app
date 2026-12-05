@@ -38,6 +38,8 @@ export const DOCS: Record<string, L3> = {
   fees: T('Admission / fee receipt', 'प्रवेश / फी पावती', 'प्रवेश / शुल्क रसीद'),
   declaration: T('Self-declaration form', 'स्वयंघोषणापत्र', 'स्व-घोषणा पत्र'),
   property: T('Property / plot document', 'जागेचा / मालमत्तेचा पुरावा', 'भूखंड / संपत्ति दस्तावेज'),
+  farmer_id: T('AgriStack Farmer ID', 'ॲग्रिस्टॅक शेतकरी ओळख क्रमांक (फार्मर आयडी)', 'एग्रीस्टैक किसान आईडी (फार्मर आईडी)'),
+  e_peek: T('e-Pik Pahani crop entry for the season', 'हंगामाची ई-पीक पाहणी नोंद', 'मौसम की ई-पीक पाहणी (फसल) प्रविष्टि'),
 };
 
 export type SchemeCat = 'farmers' | 'housing' | 'health' | 'women' | 'pension' | 'insurance' | 'students' | 'business' | 'workers';

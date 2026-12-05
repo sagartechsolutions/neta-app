@@ -10,5 +10,10 @@ Validator for doc keys / keywords: see scratchpad vcheck.ts (not committed); `np
 - mjpjay: Rs 5 lakh/family/yr, universal, integrated with PM-JAY from 1 Jul 2024: https://zpyavatmal.gov.in/?p=7617
 - ladki_bahin: Rs 1,500/month, 21-65, income <= 2.5 lakh: https://pune.gov.in/scheme/mukhyamantri-majhi-ladki-bahin-yojana/ ; annual e-KYC (Lokmat Oct 2025); new registrations reported halted (FPJ Jul 2025) -> do not promise new registration.
 
+- pmfby: Rs 1 scheme ended 2025; farmer share 2/1.5/5% (ThePrint + Lokmat 29 Apr 2025); AgriStack ID + e-Pik Pahani (FPJ Jul 2025)
+- crop_loan_interest: PIB PRID=2131988 (MISS FY 2025-26, 3 lakh, 7%, 4% prompt); state Panjabrao Deshmukh (Navbharat Jul 2026 + Deccan Herald)
+- mahadbt_farmer: portal opened; Farmer ID mandatory, FCFS, pre-sanction
+- crop_loss_relief: Revenue GR 30 Oct 2025 on cdnbbsr (DBT, banks must not adjust)
+
 ## Next
 Re-verify the rest of the 21, then add new schemes by category.
