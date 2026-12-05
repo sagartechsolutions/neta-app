@@ -49,7 +49,6 @@ const W = {
   understood: T('We understood:', 'आम्हाला समजले:', 'हमने समझा:'),
   remove: T('Remove', 'काढा', 'हटाएँ'),
   details: T('Details and steps', 'सविस्तर माहिती व पायऱ्या', 'पूरी जानकारी और चरण'),
-  less: T('Show less', 'कमी दाखवा', 'कम दिखाएँ'),
   dept: T('Department', 'विभाग', 'विभाग'),
   rec: T('Who recommends', 'शिफारस कोण करते', 'सिफारिश कौन करता है'),
   ok: T('Who approves', 'मंजुरी कोण देते', 'मंजूरी कौन देता है'),
