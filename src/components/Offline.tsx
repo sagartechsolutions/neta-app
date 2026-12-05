@@ -141,7 +141,7 @@ export function OfflineHost() {
   } else if (s.updateReady && hidden !== 'update') {
     strip = (
       <Strip tone="brand" icon={<RefreshCw size={16} className="text-brand-600" />} onClose={() => setHidden('update')}
-        action={<button className="btn-primary btn-sm shrink-0" onClick={applyUpdate}>{TX.update[L]}</button>}>{TX.newVersion[L]}</Strip>
+        action={<button className="btn-primary btn-sm shrink-0" onClick={() => applyUpdate()}>{TX.update[L]}</button>}>{TX.newVersion[L]}</Strip>
     );
   } else if (s.savedAt && hidden !== 'saved' + s.savedAt) {
     strip = <Strip tone="amber" icon={<WifiOff size={16} />} onClose={() => setHidden('saved' + s.savedAt)}>{savedText}</Strip>;

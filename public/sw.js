@@ -113,20 +113,22 @@ function apiRoute(event, url) {
 async function networkFirst(event) {
   const req = event.request;
   const asked = Date.now();
-  const cache = await caches.open(API);
+  let saving = null;
   const net = fetch(req).then((res) => {
     if (res.ok && res.status === 200 && res.type === 'basic' && !res.headers.has('set-cookie') && (res.headers.get('content-type') || '').includes('application/json')) {
-      event.waitUntil(save(req, res.clone(), asked));
+      saving = save(req, res.clone(), asked);
     }
     return res;
   });
-  const saved = await cache.match(req);
+  // Stay alive until the answer is in and saved, also when the page already got the saved copy (a slow answer still
+  // refreshes it). Called before any await, while the event is being dispatched.
+  event.waitUntil(net.then(() => saving, () => {}));
+  const saved = await caches.match(req, { cacheName: API });
   if (!saved) return net; // nothing saved yet: wait for the network (fails when there is none)
   try {
     const res = await withTimeout(net, DATA_WAIT);
     if (res) return res;
   } catch { /* no network */ }
-  net.catch(() => {}); // a slow answer still refreshes the saved copy when it arrives
   return marked(saved);
 }
 

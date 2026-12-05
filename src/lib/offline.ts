@@ -189,16 +189,18 @@ type Snap = {
   savedAt: number | null;
   canInstall: boolean; installed: boolean; updateReady: boolean;
 };
+// (All state used by makeSnap() is declared here, above the first call: module start-up order matters.)
 let bip: BIPEvent | null = null;
 let installedNow = false;
 let waitingSw: ServiceWorker | null = null;
+let reloading = false;
 const subs = new Set<() => void>();
 let snap: Snap = makeSnap();
 function isOnline() { return (typeof navigator === 'undefined' || navigator.onLine !== false) && reachable; }
 function makeSnap(): Snap {
   return {
     online: isOnline(), items: visible(), syncing, savedAt,
-    canInstall: !!bip, installed: installedNow || isStandalone(), updateReady: !!waitingSw,
+    canInstall: !!bip, installed: installedNow || isStandalone(), updateReady: !!waitingSw && !reloading,
   };
 }
 function emit() { snap = makeSnap(); subs.forEach((f) => f()); }
@@ -607,13 +609,18 @@ export async function promptInstall(): Promise<boolean> {
 }
 
 // ---------- New version of the app ----------
-let reloading = false;
-/** Switches to the new version now (the page reloads once). */
-export function applyUpdate() {
+/**
+ * Switches to the new version now: the page reloads once the new version has taken over. `silent` (at start-up): if it
+ * does not take over quickly, nothing reloads and the "new version" strip is shown instead.
+ */
+export function applyUpdate(silent = false) {
   if (!waitingSw) { location.reload(); return; }
   reloading = true;
   waitingSw.postMessage({ type: 'SKIP_WAITING' });
-  setTimeout(() => location.reload(), 3000); // in case the switch is not announced
+  setTimeout(() => {
+    if (!silent) location.reload(); // the switch was not announced: reload anyway
+    else { reloading = false; emit(); }
+  }, silent ? 10000 : 8000);
 }
 
 /** Registers public/sw.js (production builds only, see main.tsx). Never lets a failure here stop the app. */
@@ -628,10 +635,8 @@ export function registerServiceWorker() {
       if (reg.waiting && navigator.serviceWorker.controller && performance.now() < 15000 && !sessionStorage.getItem('neta:sw-switched')) {
         sessionStorage.setItem('neta:sw-switched', '1');
         waitingSw = reg.waiting;
-        applyUpdate();
-        return;
-      }
-      waiting(reg.waiting);
+        applyUpdate(true);
+      } else waiting(reg.waiting);
       reg.addEventListener('updatefound', () => {
         const w = reg.installing;
         w?.addEventListener('statechange', () => { if (w.state === 'installed') waiting(w); });
