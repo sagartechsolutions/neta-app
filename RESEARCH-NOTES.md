@@ -57,3 +57,11 @@ Started fresh (no earlier commits). Plan: 4 docs in shared/library/rights/ impor
   s58 https://future.indiankanoon.org/doc/191764932/ (preside, executive functions, 1-A financial sanction for State-prescribed works, (2) emergency powers + limits)
   s77 https://future.indiankanoon.org/doc/97482874/ (CO runs admin, Govt representative, illegal resolution to Collector in 3 days under s308, prepares budget for SC)
   Mah. Act XXXI of 2025 (s341B-5, NP president elected by councillors, 2/3 removal): https://cdnbbsr.s3waas.gov.in/s36a4cbdaedcbda0fa8ddc7ea32073c475/uploads/2025/07/20250722296416833.pdf
+- Councils Act s16 https://future.indiankanoon.org/doc/56142745/ ((h) arrears after bill u/s150, (i) contract interest, (k) >2 children, (l) MLA/MP, (1D) SEC 3 yrs)
+  s44 https://future.indiankanoon.org/doc/114230980/ ((d) absent 6 successive months w/o leave, leave deemed if not refused in 60 days; (e) illegal construction;
+  CO reports to Collector in 1 month; Collector decides; appeal to State Govt in 15 days)  s61 https://future.indiankanoon.org/doc/57593666/
+- Constitution 74th Amendment (official, MoHUA): https://mohua.gov.in/upload/uploadfiles/files/ConsAct74.pdf (243Q..243ZG, 12th Schedule 18 items)
+- LAMD Act 1986 India Code: https://www.indiacode.nic.in/bitstream/123456789/21409/1/maharashtra_local_authority.pdf
+  s3(1)(a) voluntarily giving up party, (b) voting/abstaining against party direction (not condoned in 15 days), s3(2) independent joining party;
+  s5 merger 2/3; s7 corporation councillor -> Divisional Commissioner, others -> Collector, decide in 90 days; appeal State Govt 30 days.
+- Honorarium amounts: NOT verified (vary by class); write "as fixed by Government" (MMC s19A, Councils s61).
