@@ -66,7 +66,7 @@ export const RURAL_ROADS: FundScheme[] = [
       T(
         'Follow up with the same office until the road and the bridges needed on it are completed.',
         'रस्ता व त्यावरील आवश्यक पूल पूर्ण होईपर्यंत त्याच कार्यालयाकडे पाठपुरावा करा.',
-        'सड़क और उस पर जरूरी पुल पूरे होने तक उसी कार्यालय से फॉलो-अप करते रहें।',
+        'सड़क और उस पर जरूरी पुल पूरे होने तक उसी कार्यालय से लगातार संपर्क बनाए रखें।',
       ),
     ],
     papers: [

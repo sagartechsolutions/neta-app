@@ -64,7 +64,7 @@ export const RURAL_EMPLOYMENT: FundScheme[] = [
       T(
         'Get the estimate prepared and follow up with the Programme Officer and the District Programme Coordinator for sanction.',
         'कामाचे अंदाजपत्रक तयार करून घ्या आणि मान्यतेसाठी कार्यक्रम अधिकारी व जिल्हा कार्यक्रम समन्वयक यांच्याकडे पाठपुरावा करा.',
-        'काम का प्राक्कलन बनवाएँ और स्वीकृति के लिए कार्यक्रम अधिकारी और जिला कार्यक्रम समन्वयक से फॉलो-अप करें।',
+        'काम का प्राक्कलन बनवाएँ और स्वीकृति के लिए कार्यक्रम अधिकारी और जिला कार्यक्रम समन्वयक से लगातार संपर्क बनाए रखें।',
       ),
       T(
         'The work is done by registered workers of the village, through the Gram Panchayat or the agency named for it. No contractor.',

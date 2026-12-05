@@ -197,7 +197,7 @@ export const RURAL_VILLAGE: FundScheme[] = [
       T(
         'The Zilla Parishad sends the proposal to the Rural Development Department. Follow it up there.',
         'जिल्हा परिषद प्रस्ताव ग्रामविकास विभागाकडे पाठवते. तेथे पाठपुरावा करा.',
-        'जिला परिषद प्रस्ताव ग्राम विकास विभाग को भेजती है। वहाँ फॉलो-अप करें।',
+        'जिला परिषद प्रस्ताव ग्राम विकास विभाग को भेजती है। वहाँ लगातार संपर्क बनाए रखें।',
       ),
       T(
         'After administrative approval by Government Resolution, the first part of the money is released and the Zilla Parishad gets the work done.',

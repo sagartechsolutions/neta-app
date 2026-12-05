@@ -51,7 +51,7 @@ export const RURAL_WATER: FundScheme[] = [
       T(
         'Follow up with the executing agency until the source, the tank, the pipeline and the tap connections are complete and tested.',
         'पाण्याचा स्रोत, टाकी, जलवाहिनी व नळजोडण्या पूर्ण होऊन चाचणी होईपर्यंत काम करणाऱ्या यंत्रणेकडे पाठपुरावा करा.',
-        'जल स्रोत, टंकी, पाइपलाइन और नल कनेक्शन पूरे होकर परीक्षण होने तक काम करने वाली एजेंसी से फॉलो-अप करें।',
+        'जल स्रोत, टंकी, पाइपलाइन और नल कनेक्शन पूरे होकर परीक्षण होने तक काम करने वाली एजेंसी से लगातार संपर्क बनाए रखें।',
       ),
       T(
         'The finished scheme is formally handed over to the Gram Panchayat and the Village Water and Sanitation Committee ("Jal Arpan"). Check the work before taking it over.',

@@ -121,7 +121,7 @@ export const RURAL_OTHER: FundScheme[] = [
       T(
         'The District Programme Officer puts the work in the yearly proposal to the District Planning Committee. Members of the committee can press for it there.',
         'जिल्हा कार्यक्रम अधिकारी हे काम जिल्हा नियोजन समितीकडील वार्षिक प्रस्तावात घेतात. समितीचे सदस्य तेथे त्याचा पाठपुरावा करू शकतात.',
-        'जिला कार्यक्रम अधिकारी यह काम जिला नियोजन समिति के वार्षिक प्रस्ताव में लेते हैं। समिति के सदस्य वहाँ इसका फॉलो-अप कर सकते हैं।',
+        'जिला कार्यक्रम अधिकारी यह काम जिला नियोजन समिति के वार्षिक प्रस्ताव में लेते हैं। समिति के सदस्य वहाँ इसके लिए जोर दे सकते हैं।',
       ),
       T(
         'After technical sanction and the administrative approval of the Collector, the work is carried out through the Public Works Department.',
@@ -197,7 +197,7 @@ export const RURAL_OTHER: FundScheme[] = [
       T(
         'After the plant starts, the Gram Panchayat is due the yearly grant for 3 years. Follow up with Mahavitaran for it.',
         'प्रकल्प कार्यान्वित झाल्यानंतर ग्रामपंचायतीला 3 वर्षे वार्षिक अनुदान देय आहे. त्यासाठी महावितरणकडे पाठपुरावा करा.',
-        'संयंत्र चालू होने के बाद ग्राम पंचायत को 3 वर्ष तक वार्षिक अनुदान देय है। इसके लिए महावितरण से फॉलो-अप करें।',
+        'संयंत्र चालू होने के बाद ग्राम पंचायत को 3 वर्ष तक वार्षिक अनुदान देय है। इसके लिए महावितरण से लगातार संपर्क बनाए रखें।',
       ),
     ],
     papers: [
