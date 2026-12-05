@@ -126,8 +126,8 @@ export const CORE_DISTRICT_PLAN: FundScheme[] = [
       ),
       T(
         'The office checks that no regular scheme covers the work and that it is not on the "not allowed" list.',
-        'हे काम नियमित योजनेत बसत नाही ना आणि अनुज्ञेय नसलेल्या बाबींत येत नाही ना, याची तपासणी होते.',
-        'जाँच होती है कि काम किसी नियमित योजना में नहीं आता और अनुमति न होने वाली बातों में नहीं है.',
+        'काम कोणत्याही नियमित योजनेत बसत नाही आणि अनुज्ञेय नसलेल्या बाबींमध्ये येत नाही, याची तपासणी केली जाते.',
+        'जाँच होती है कि काम किसी नियमित योजना में नहीं आता और वर्जित कामों की सूची में नहीं है.',
       ),
       T(
         'After the Committee approves, the Collector gives administrative approval and the implementing office gets the work done.',
