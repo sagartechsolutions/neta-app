@@ -1,7 +1,7 @@
 import { prepareUpload, type PrepareOpts } from './compress';
 import {
-  enqueue, hasWaitingId, isKeepError, localAnswer, mergeAnswer, newKey, offlineText, queueRule, reach, ready, rememberOffice,
-  rewriteBody, rewritePath, sawData, sawUser, sendWait, signedIn, signedOut, tempWrite,
+  changedNow, enqueue, hasWaitingId, isKeepError, localAnswer, mergeAnswer, newKey, offlineText, queueRule, reach, ready, rememberOffice,
+  rewriteBody, rewritePath, sawData, sawUser, sendWait, signedIn, signedOut, tempWrite, wantFresh,
 } from './offline';
 
 export class ApiError extends Error {
@@ -56,6 +56,8 @@ async function request<T>(method: string, path: string, body?: unknown, retried 
   }
 
   const init: RequestInit = { method, credentials: 'same-origin', headers: {} };
+  // Just after a change: wait for the server's answer, never the saved copy because the network is slow (public/sw.js).
+  if (method === 'GET' && wantFresh()) init.cache = 'no-cache';
   const headers = init.headers as Record<string, string>;
   if (body instanceof FormData) {
     init.body = body;
@@ -76,7 +78,9 @@ async function request<T>(method: string, path: string, body?: unknown, retried 
     if (rule) return keepHere(true);
     throw noNetwork(method === 'GET' ? 'notSaved' : 'needsNet');
   }
-  reach(true);
+  // An answer from the copy saved on this phone (public/sw.js) says nothing about the network being back.
+  const why = res.headers.get('X-Neta-Saved-Why');
+  if (why === 'offline') reach(false); else if (!why) reach(true);
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     const d = data as { error?: string; code?: string };
@@ -87,9 +91,10 @@ async function request<T>(method: string, path: string, body?: unknown, retried 
   if (method === 'GET') {
     // "Showing saved data" when the answer came from the copy saved on this phone (public/sw.js marks it).
     sawData(path, res.headers.get('X-Neta-Saved'));
-    if (path === '/auth/me') await sawUser((data as Me).user?.id ?? null);
+    if (path === '/auth/me') await sawUser((data as Me).user?.id ?? null, (data as Me).user?.lang);
     return mergeAnswer(path, data) as T;
   }
+  changedNow();
   // Log out, or someone signs in: what was saved on this phone for the earlier person is wiped.
   if (path === '/auth/logout') await signedOut();
   if (path === '/auth/login' || path === '/auth/signup') await signedIn();

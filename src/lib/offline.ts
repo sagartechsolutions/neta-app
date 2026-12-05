@@ -48,7 +48,15 @@ type Entry = {
 };
 
 // ---------- Words ----------
-const lang = (): Lang => { const l = localStorage.getItem('lang'); return l === 'mr' || l === 'hi' ? l : 'en'; };
+// The language chosen on this phone, else the one in the person's profile (the app shows that one too).
+const ME_LANG = 'neta:me-lang';
+const lang = (): Lang => {
+  let l: string | null = null;
+  try { l = localStorage.getItem('lang') || localStorage.getItem(ME_LANG); } catch { /* private mode */ }
+  return l === 'mr' || l === 'hi' ? l : 'en';
+};
+/** Language for messages shown outside the app's screens (offline messages, the safety net). */
+export const offlineLang = lang;
 export const OFFLINE_TX = {
   needsNet: T('No network. This needs the network. Try again when you are back in range.',
     'नेटवर्क नाही. यासाठी नेटवर्क लागते. नेटवर्क आल्यावर पुन्हा प्रयत्न करा.',
@@ -228,13 +236,28 @@ export function useOutbox(): { online: boolean; items: QueuedItem[]; syncing: bo
 }
 
 // ---------- Network state ----------
+// Right after a change reached the server, screens wait for the server's answer instead of showing the saved copy just
+// because the network is slow (public/sw.js), so a new entry never seems missing and is not added twice.
+let freshUntil = 0;
+export const changedNow = () => { freshUntil = Date.now() + 60e3; };
+export const wantFresh = () => Date.now() < freshUntil;
 export function reach(ok: boolean) {
   if (reachable === ok) return;
   reachable = ok;
+  if (ok) refreshSaved();
   emit();
   if (ok) schedule(200);
 }
+// Record lists that were filled from the saved copy: they load again when the network is back.
+const staleLists = new Set<string>();
+function refreshSaved() {
+  savedAt = null;
+  for (const r of staleLists) notifyChanged(r);
+  staleLists.clear();
+}
 export function sawData(path: string, saved: string | null) {
+  const list = path.match(/^\/o\/[^/]+\/r\/([\w-]+)(?:\?|$)/);
+  if (saved && list) staleLists.add(list[1]);
   const v = saved ? Number(saved) || Date.now() : null;
   if (v === savedAt) return;
   if (!path.startsWith('/o/')) return; // only office screens count, not who is signed in
@@ -245,10 +268,11 @@ export function sawData(path: string, saved: string | null) {
 // ---------- Who is signed in ----------
 const UID_KEY = 'neta:uid', OFFICE_KEY = 'neta:office';
 /** Called with every answer of /auth/me. A different person on this phone: forget the saved screens and files first. */
-export async function sawUser(id: string | null) {
+export async function sawUser(id: string | null, userLang?: string | null) {
+  if (userLang && localStorage.getItem(ME_LANG) !== userLang) localStorage.setItem(ME_LANG, userLang);
   if (id) {
     const before = localStorage.getItem(UID_KEY);
-    if (before && before !== id) await wipeSaved();
+    if (before && before !== id) { forgetPlaces(); await wipeSaved(); }
     if (before !== id) localStorage.setItem(UID_KEY, id);
   }
   if (uid === id) return;
@@ -259,15 +283,20 @@ export async function sawUser(id: string | null) {
 /** After a successful log out (or sign in): saved screens and files of this phone are wiped. Waiting entries stay with their owner. */
 export async function signedOut() {
   localStorage.removeItem(UID_KEY);
-  localStorage.removeItem(OFFICE_KEY);
-  for (const k of Object.keys(localStorage)) if (k.startsWith('neta:warm:')) localStorage.removeItem(k);
-  warmed.clear();
+  localStorage.removeItem(ME_LANG);
+  forgetPlaces();
   uid = null;
   savedAt = null;
   await wipeSaved();
   emit();
 }
 export async function signedIn() { await wipeSaved(); }
+/** The last used office (home-screen shortcuts) and the warm-up times belong to the person who used them. */
+function forgetPlaces() {
+  localStorage.removeItem(OFFICE_KEY);
+  for (const k of Object.keys(localStorage)) if (k.startsWith('neta:warm:')) localStorage.removeItem(k);
+  warmed.clear();
+}
 
 export async function wipeSaved() {
   try {
@@ -301,7 +330,7 @@ function warmUp(officeId: string) {
   const k = 'neta:warm:' + officeId;
   if (Date.now() - Number(localStorage.getItem(k) || 0) < 6 * 3600e3) return;
   setTimeout(() => {
-    Promise.all(['info', 'members'].map((p) => fetch(`/api/o/${officeId}/${p}`, { credentials: 'same-origin' }).then((r) => { if (!r.ok) throw new Error(); })))
+    Promise.all(['info', 'members'].map((p) => fetch(`/api/o/${officeId}/${p}`, { credentials: 'same-origin' }).then((r) => { if (!r.ok) throw new Error(); return r.arrayBuffer(); })))
       .then(() => localStorage.setItem(k, String(Date.now())), () => {});
   }, 2500);
 }
@@ -533,6 +562,7 @@ async function run(): Promise<number> {
         const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
         const real = e.kind === 'file' ? data.file_key : data.id;
         if (e.tempId && real) await mapId(e.tempId, String(real));
+        changedNow();
         await drop(e.id);
         sent++;
         changed.add(e.kind === 'attach' ? e.resource : e.kind === 'file' ? '' : e.resource);
@@ -682,11 +712,12 @@ export function registerServiceWorker() {
     // and the office details, so the app opens without network next time (not on the log-in page).
     if (firstTime && !firstWarm) {
       firstWarm = true;
-      fetch('/api/auth/me', { credentials: 'same-origin' }).catch(() => {});
+      const ask = (u: string) => { fetch(u, { credentials: 'same-origin' }).then((r) => r.arrayBuffer()).catch(() => {}); };
+      ask('/api/auth/me');
       const o = localStorage.getItem(OFFICE_KEY);
       if (o) {
         warmUp(o);
-        for (const p of ['summary', 'followups']) fetch(`/api/o/${o}/${p}`, { credentials: 'same-origin' }).catch(() => {}); // the home screen
+        for (const p of ['summary', 'followups']) ask(`/api/o/${o}/${p}`); // the home screen
       }
     }
   });
@@ -728,7 +759,7 @@ if (typeof window !== 'undefined') {
   window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); bip = e as BIPEvent; emit(); });
   window.addEventListener('appinstalled', () => { bip = null; installedNow = true; emit(); });
   // Network back: entries upload, open lists reload (notifyChanged), and "showing saved data" no longer applies.
-  window.addEventListener('online', () => { reachable = true; savedAt = null; emit(); schedule(800); });
+  window.addEventListener('online', () => { reachable = true; refreshSaved(); emit(); schedule(800); });
   window.addEventListener('offline', () => emit());
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && waitingCount()) schedule(1000); });
   // Every 30 seconds: upload what waits; after a failed request, check whether the server can be reached again.

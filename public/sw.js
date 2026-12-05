@@ -169,11 +169,13 @@ async function networkFirst(event) {
   event.waitUntil(net.then(() => saving, () => {}));
   const saved = await caches.match(req, { cacheName: API });
   if (!saved) return net; // nothing saved yet: wait for the network (fails when there is none)
+  // The page asks for a fresh answer (just after a change): wait for the network however slow; the saved copy only without one.
+  const fresh = req.cache === 'no-cache' || req.cache === 'reload' || req.cache === 'no-store';
   try {
-    const res = await withTimeout(net, DATA_WAIT);
+    const res = await (fresh ? net : withTimeout(net, DATA_WAIT));
     if (res) return res;
-  } catch { /* no network */ }
-  return marked(saved);
+  } catch { return marked(saved, 'offline'); }
+  return marked(saved, 'slow');
 }
 
 async function save(req, res, asked) {
@@ -192,9 +194,11 @@ async function save(req, res, asked) {
 }
 let saves = 0;
 
-function marked(saved) {
+// why: 'offline' (the network failed) or 'slow' (no answer in time), so the app knows whether the network is there.
+function marked(saved, why) {
   const h = new Headers(saved.headers);
   h.set('X-Neta-Saved', h.get('X-Neta-Saved-At') || '1');
+  h.set('X-Neta-Saved-Why', why);
   return new Response(saved.body, { status: saved.status, statusText: saved.statusText, headers: h });
 }
 
@@ -211,9 +215,12 @@ async function file(event, url) {
   if (res.ok && res.status === 200 && res.type === 'basic' && size <= MAX_FILE_BYTES) {
     const copy = res.clone();
     event.waitUntil((async () => {
-      if (asked < wipedAt) return;
+      const blob = await copy.blob(); // the size is not always told up front: check it before keeping the file
+      if (asked < wipedAt || blob.size > MAX_FILE_BYTES) return;
+      const h = new Headers(copy.headers);
+      h.delete('content-encoding'); h.delete('content-length');
       const c = await caches.open(FILES);
-      await c.put(event.request, copy);
+      await c.put(event.request, new Response(blob, { status: 200, statusText: copy.statusText, headers: h }));
       await trim(c);
     })().catch(() => {}));
   }

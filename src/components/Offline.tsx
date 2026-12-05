@@ -5,7 +5,7 @@ import { ApiError, type Row } from '../lib/api';
 import { useSession } from '../lib/session';
 import { T, type Lang } from '../../shared/library/types';
 import {
-  QUEUED_EVENT, UPLOADED_EVENT, applyUpdate, discard, flush, isIos, promptInstall, resourceName, useOfflineState, type QueuedItem,
+  QUEUED_EVENT, UPLOADED_EVENT, applyUpdate, discard, flush, isIos, offlineLang, promptInstall, resourceName, useOfflineState, type QueuedItem,
 } from '../lib/offline';
 import { MenuItem, Modal, toast } from './ui';
 import { uploadError } from '../lib/uploads';
@@ -69,6 +69,7 @@ const when = (ms: number) => {
 // Phones: a small strip above the bottom bar, clear of its raised "+" button (the bar is hidden from lg up). Hidden while typing.
 const STRIP = 'no-print hide-on-kb fixed inset-x-0 z-bar flex justify-center px-3 bottom-[calc(var(--bar-b)+var(--safe-b)+2.75rem)] lg:inset-x-auto lg:right-5 lg:bottom-5 lg:px-0';
 function Strip({ tone, icon, children, action, onClose }: { tone: 'dark' | 'amber' | 'brand'; icon: ReactNode; children: ReactNode; action?: ReactNode; onClose?: () => void }) {
+  const L = useL();
   const c = tone === 'amber' ? 'bg-amber-50 text-amber-900 ring-amber-200' : tone === 'brand' ? 'bg-white text-slate-800 ring-brand-200' : 'bg-slate-900 text-white ring-slate-900';
   return (
     <div className={STRIP} role="status">
@@ -76,7 +77,7 @@ function Strip({ tone, icon, children, action, onClose }: { tone: 'dark' | 'ambe
         <span className="shrink-0">{icon}</span>
         <span className="min-w-0 flex-1 py-1">{children}</span>
         {action}
-        {onClose && <button className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg opacity-70 hover:opacity-100" onClick={onClose} aria-label="Close"><X size={16} /></button>}
+        {onClose && <button className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg opacity-70 hover:opacity-100" onClick={onClose} aria-label={TX.close[L]}><X size={16} /></button>}
       </div>
     </div>
   );
@@ -331,8 +332,7 @@ export class AppGuard extends Component<{ children: ReactNode }, { failed: boole
   componentWillUnmount() { window.removeEventListener('popstate', this.back); }
   render() {
     if (!this.state.failed) return this.props.children;
-    const l = localStorage.getItem('lang');
-    const L: Lang = l === 'mr' || l === 'hi' ? l : 'en';
+    const L: Lang = offlineLang();
     return (
       <div className="flex min-h-dvh items-center justify-center bg-slate-50 p-6">
         <div className="card w-full max-w-sm p-5 text-center">
