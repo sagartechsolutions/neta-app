@@ -14,8 +14,14 @@ File: `shared/library/funds.sector.ts` imports the group files in `shared/librar
 - `pmjvk`. Sources opened: Lok Sabha USQ 2951 of 06.08.2025, Ministry Citizens' Charter May 2025, mdd PMJVK page.
 - `divyang_5_percent_nidhi` (sector.social.ts). Sources opened: divyangsahayak.maharashtra.gov.in GR list, RDD GR 25.06.2018, UDD GR 30.09.2022. Senior citizen centre scheme: no official scheme page found, left out.
 
+- `vyayamshala_vikas_anudan` and `kridangan_vikas_anudan` (sector.sports.ts). Sources opened: GR 8 Jan 2019 + corrigendum 26 Feb 2019 (gym, ₹ 7 lakh), GR 7 Sep 2019 (playground, ₹ 7 lakh + ₹ 3 lakh equipment), both PDFs listed on mahasports.maharashtra.gov.in/en/documents/ (pages 2 and 6). No later revision found.
+
+## Facts found for everyone
+- Since 24 June 2026 several Mantralaya departments were split (AIR news 9 June 2026; dropdown on gr.maharashtra.gov.in/1145/Government-Resolutions): Sports Department (क्रीडा विभाग), Tourism Department (पर्यटन विभाग), Energy (ऊर्जा विभाग), Agriculture (कृषी विभाग), Marketing (पणन विभाग), Relief and Rehabilitation (मदत व पुनर्वसन विभाग), Forest (वन विभाग), School Education (शालेय शिक्षण विभाग), Cultural Affairs.
+- mahartds.maharashtra.gov.in (Regional Tourism scheme portal) and sports.maharashtra.gov.in do not open from here (robots). Sports site that opens: mahasports.maharashtra.gov.in.
+
 ## Next (in this order)
-tourism / pilgrimage, sports (kridangan, vyayamshala), library grants, school infra, health (NHM), solar, AIF / godown, lake / tree / disaster / CCTV, Human Development Mission.
+tourism / pilgrimage (portal did not open, try district pages), library grants, school infra, health (NHM), solar, AIF / godown, lake / tree / disaster / CCTV, Human Development Mission.
 
 ## For a successor
 - Run `npm run check:library -- --allow-samples` from the working copy before each commit.

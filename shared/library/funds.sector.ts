@@ -5,5 +5,6 @@ import { SECTOR_SC } from './funds/sector.sc';
 import { SECTOR_TRIBAL_TANDA } from './funds/sector.tribal_tanda';
 import { SECTOR_MINORITY } from './funds/sector.minority';
 import { SECTOR_SOCIAL } from './funds/sector.social';
+import { SECTOR_SPORTS } from './funds/sector.sports';
 
-export const FUNDS_SECTOR: FundScheme[] = [...SECTOR_SC, ...SECTOR_TRIBAL_TANDA, ...SECTOR_MINORITY, ...SECTOR_SOCIAL];
+export const FUNDS_SECTOR: FundScheme[] = [...SECTOR_SC, ...SECTOR_TRIBAL_TANDA, ...SECTOR_MINORITY, ...SECTOR_SOCIAL, ...SECTOR_SPORTS];
