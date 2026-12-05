@@ -13,7 +13,7 @@ import { useBrand } from '../lib/brand';
 import { formatDate, waLink } from '../lib/format';
 import { lhFor } from '../lib/profile';
 import { GREETINGS, fillGreeting } from '../lib/greetings';
-import { MAX_SHORTCUTS, useRunShortcut, useShortcuts, type Shortcut } from '../lib/shortcuts';
+import { MAX_SHORTCUTS, canOpen, useRunShortcut, useShortcuts, visibleCreate, type Shortcut } from '../lib/shortcuts';
 import { T, type L3, type Lang } from '../../shared/library/types';
 
 type Summary = {
@@ -138,9 +138,14 @@ const RTI_NEXT: Record<string, L3> = {
 const word = (v: unknown, L: Lang) => WORDS[String(v ?? '')]?.[L] ?? label(v);
 const LOCALE: Record<Lang, string> = { en: 'en-IN', mr: 'mr-IN-u-nu-latn', hi: 'hi-IN-u-nu-latn' };
 const dayMonth = (iso: unknown, L: Lang) => formatDate(String(iso ?? '').slice(0, 10), L, 'long').replace(/ \d{4}$/, '');
+// Marathi and Hindi name the part of the day (सकाळी, संध्याकाळी) instead of AM / PM.
+const DAY_PART: Record<'mr' | 'hi', [string, string, string, string]> = { mr: ['सकाळी', 'दुपारी', 'संध्याकाळी', 'रात्री'], hi: ['सुबह', 'दोपहर', 'शाम', 'रात'] };
 const dateTime = (s: unknown, L: Lang) => {
   const d = new Date(String(s));
-  return isNaN(d.getTime()) ? String(s ?? '') : d.toLocaleString(LOCALE[L], { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+  if (isNaN(d.getTime())) return String(s ?? '');
+  if (L === 'en') return d.toLocaleString(LOCALE[L], { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+  const h = d.getHours(), part = DAY_PART[L][h >= 4 && h < 12 ? 0 : h >= 12 && h < 17 ? 1 : h >= 17 && h < 20 ? 2 : 3];
+  return `${d.toLocaleDateString(LOCALE[L], { day: 'numeric', month: 'short' })}, ${part} ${h % 12 || 12}:${String(d.getMinutes()).padStart(2, '0')}`;
 };
 
 export function Dashboard() {
@@ -163,6 +168,9 @@ export function Dashboard() {
   const leaderSign = lhFor(profile, office, L).name || office.leader_name;
   const maxCat = Math.max(1, ...(s?.openByCategory.map((c) => c.n) ?? [1]));
   const open = n(['new', 'in_progress', 'with_department']);
+  // Links only to screens this person may open (an associate does not see the inward / outward register).
+  const may = (to: string) => canOpen(to, office.role, office.level);
+  const canAddEvent = visibleCreate(office.role).some((a) => a.id === 'event');
 
   return (
     <div>
@@ -179,7 +187,7 @@ export function Dashboard() {
                 { n: open, l: TX.openIssuesLc[L], s: TX.issuesShort[L], to: 'issues' },
                 { n: s.darbarWaiting, l: TX.waitingDarbar[L], s: TX.waitingShort[L], to: 'darbar' },
                 { n: s.pendingReplies, l: TX.lettersToReplyLc[L], s: TX.toReplyShort[L], to: 'documents' },
-              ].map((x) => (
+              ].filter((x) => may(x.to)).map((x) => (
                 <Link key={x.to} to={`${base}/${x.to}`} className="flex min-h-9 items-center gap-1 rounded-xl bg-white/12 px-2.5 py-1 ring-1 ring-white/20 backdrop-blur-sm transition hover:bg-white/20 sm:px-3 sm:py-1.5">
                   <b className="text-sm font-semibold sm:text-base">{x.n}</b> <span className="text-white/80 sm:hidden">{x.s}</span><span className="hidden text-white/80 sm:inline">{x.l}</span>
                 </Link>
@@ -220,7 +228,7 @@ export function Dashboard() {
               tone={s.overdueIssues ? 'red' : 'brand'} onClick={() => nav(`${base}/issues${s.overdueIssues ? '?tab=overdue' : ''}`)} />
             <Stat icon={<UsersRound size={18} />} tone="sky" label={TX.darbarToday[L]} value={s.visitorsToday}
               hint={s.darbarWaiting ? T(`${s.darbarWaiting} waiting now`, `${s.darbarWaiting} जण प्रतीक्षेत`, `${s.darbarWaiting} लोग प्रतीक्षा में`)[L] : TX.noneWaiting[L]} onClick={() => nav(`${base}/darbar`)} />
-            <Stat icon={<ArrowLeftRight size={18} />} tone="amber" label={TX.lettersToReply[L]} value={s.pendingReplies} hint={TX.lettersHint[L]} onClick={() => nav(`${base}/documents`)} />
+            {may('documents') && <Stat icon={<ArrowLeftRight size={18} />} tone="amber" label={TX.lettersToReply[L]} value={s.pendingReplies} hint={TX.lettersHint[L]} onClick={() => nav(`${base}/documents`)} />}
             <Stat icon={<ListChecks size={18} />} tone="violet" label={TX.pendingTasks[L]} value={s.openTasks} onClick={() => nav(`${base}/tasks`)} />
             <Stat icon={<HardHat size={18} />} tone="green" label={TX.projects[L]} value={(works?.n ?? 0) - (works?.done ?? 0)}
               hint={T(`active · ${works?.done ?? 0} completed · ${inr(works?.sanc)} sanctioned`, `सुरू · ${works?.done ?? 0} पूर्ण · ${inr(works?.sanc)} मंजूर`, `चालू · ${works?.done ?? 0} पूरे · ${inr(works?.sanc)} मंजूर`)[L]} onClick={() => nav(`${base}/projects`)} />
@@ -288,7 +296,7 @@ export function Dashboard() {
                 <h3 className="flex items-center gap-2 font-semibold"><CalendarDays size={17} className="shrink-0 text-brand-600" /> {TX.comingUp[L]}</h3>
                 <Link to={`${base}/events`} className="flex min-h-9 items-center text-sm text-brand-700 hover:underline">{TX.calendar[L]}</Link>
               </div>
-              {s.upcoming.length === 0 ? <p className="text-sm text-slate-500">{TX.noEvents[L]} <Link className="font-medium text-brand-700 hover:underline" to={`${base}/events?new=1`}>{TX.addOne[L]}</Link></p> : (
+              {s.upcoming.length === 0 ? <p className="text-sm text-slate-500">{TX.noEvents[L]} {canAddEvent && <Link className="font-medium text-brand-700 hover:underline" to={`${base}/events?new=1`}>{TX.addOne[L]}</Link>}</p> : (
                 <ul className="divide-y divide-slate-100">
                   {s.upcoming.map((e) => (
                     <li key={e.id} className="py-2 text-sm">
@@ -410,14 +418,19 @@ type Follow = {
 
 /** Everything whose follow-up date has come: reminders, projects, letters awaiting reply and RTI deadlines. */
 function FollowUps() {
-  const { base } = useOffice();
+  const { base, office } = useOffice();
   const { lang } = useSession();
   const L: Lang = lang === 'mr' || lang === 'hi' ? lang : 'en';
   const [f, setF] = useState<Follow | null>(null);
   const load = () => api.get<Follow>(`${base}/followups`).then(setF).catch(() => {});
   useEffect(() => { load(); }, [base]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!f) return null;
-  const route = (r: Follow['reminders'][number]) => (r.link_resource === 'works' ? `projects/${r.link_id}` : r.link_resource === 'rti' ? `rti?open=${r.link_id}` : r.link_resource === 'documents' ? `documents?open=${r.link_id}` : `tasks?open=${r.id}`);
+  const may = (to: string) => canOpen(to, office.role, office.level);
+  // A reminder opens what it is about, or the reminder itself when this person may not open that screen.
+  const route = (r: Follow['reminders'][number]) => {
+    const to = r.link_resource === 'works' ? `projects/${r.link_id}` : r.link_resource === 'rti' ? `rti?open=${r.link_id}` : r.link_resource === 'documents' ? `documents?open=${r.link_id}` : '';
+    return to && r.link_id && may(to) ? to : `tasks?open=${r.id}`;
+  };
   const items = [
     ...f.reminders.map((r) => ({ key: 't' + r.id, to: route(r), title: r.title, sub: r.link_title ?? TX.reminder[L], due: r.due_date, tone: 'bg-amber-100 text-amber-800', tag: TX.reminder[L], done: r.id })),
     ...f.projects.map((p) => ({ key: 'p' + p.id, to: `projects/${p.id}`, title: p.title, sub: [p.ref_no, STAGE[p.status] ? stageLabel(p.status, L) : word(p.status, L), p.department].filter(Boolean).join(' · '), due: p.next_followup, tone: 'bg-brand-100 text-brand-800', tag: TX.project[L], done: null })),
@@ -429,7 +442,7 @@ function FollowUps() {
     <div className="card mt-5 min-w-0 border-amber-200 p-4">
       <div className="mb-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
         <h3 className="flex items-center gap-2 font-semibold"><AlarmClock size={17} className="shrink-0 text-amber-600" /> {TX.followUp[L]} <span className="chip bg-amber-100 text-amber-800">{items.length}</span></h3>
-        <Link to={`${base}/pending`} className="flex min-h-9 items-center gap-1 text-sm text-brand-700 hover:underline">{TX.allPending[L]} <ArrowRight size={14} /></Link>
+        {may('pending') && <Link to={`${base}/pending`} className="flex min-h-9 items-center gap-1 text-sm text-brand-700 hover:underline">{TX.allPending[L]} <ArrowRight size={14} /></Link>}
       </div>
       <ul className="divide-y divide-slate-100">
         {items.slice(0, 12).map((i) => (
