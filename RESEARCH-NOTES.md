@@ -11,5 +11,15 @@ Started 2026-12-05 by researcher 2. Found an untracked colleague draft `shared/l
 - mplads_guidelines_2023: PDF opened via plan.maharashtra.gov.in document page; e-SAKSHI confirmed in Lok Sabha Starred Q 338 of 18-12-2024 (eparlib.sansad.in). No 2025/2026 replacement found.
 (all 5 in shared/library/grs/mlaMp.ts, committed)
 
+- dap_fund_allocation_2014: PDF on plan site store .../2025/08/202508121089278416.pdf (valid to 2019; current shares from plan "specific programmes" page)
+- rgsa_gp_building_2025: RDD PDF .../s3e6c2dc.../2025/07/202507282066857389.pdf (gr_no garbled, left out)
+- fc16_rlb_operational_guidelines_2026: panchayat.gov.in/?p=18335 + PIB PRID=2280334 (PDF scanned)
+(in shared/library/grs/planRural.ts)
+
+## Dead ends
+- plan site DAP GR PDFs (procedure, AA procedure, guiding principles) are scans: no text.
+- gr.maharashtra.gov.in search is postback + captcha: unusable. Use WebSearch -> cdnbbsr PDFs.
+- Jansuvidha: only district summary pages found (25-01-2018 GR cited), base GR not opened yet.
+
 ## Next
 - then DPC/DAP, 2515, Jansuvidha/Nagari suvidha, SC/NB vasti, Thakkar Bappa, tanda, minority, FC grants, panand, GP building, tourism, sports, Nagarotthan, execution rules, GeM, protocol

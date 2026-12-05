@@ -2,5 +2,6 @@
 // Entries live in shared/library/grs/ (one file per group). Every entry was opened on an official site on the date in checkedOn.
 import type { LibGr } from './types';
 import { GRS_MLA_MP } from './grs/mlaMp';
+import { GRS_PLAN_RURAL } from './grs/planRural';
 
-export const GRS_WORKS: LibGr[] = [...GRS_MLA_MP];
+export const GRS_WORKS: LibGr[] = [...GRS_MLA_MP, ...GRS_PLAN_RURAL];
