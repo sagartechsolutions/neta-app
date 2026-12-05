@@ -66,7 +66,7 @@ export function registerExtra(app: Hono<{ Bindings: Env; Variables: Vars }>) {
     const where = c.req.query('all') ? '' : tag ? ' AND tag = ?' : " AND (tag IS NULL OR tag = '')";
     const binds: unknown[] = [c.get('office').id, resource, recordId];
     if (tag && !c.req.query('all')) binds.push(tagOf(tag));
-    const r = await c.env.DB.prepare(`SELECT * FROM attachments WHERE office_id = ? AND resource = ? AND record_id = ?${where} ORDER BY created_at`)
+    const r = await c.env.DB.prepare(`SELECT * FROM attachments WHERE office_id = ? AND resource = ? AND record_id = ?${where} ORDER BY created_at, rowid`)
       .bind(...binds).all();
     return c.json({ items: r.results });
   });
@@ -100,11 +100,11 @@ export function registerExtra(app: Hono<{ Bindings: Env; Variables: Vars }>) {
       const limit = Math.min(cap, Number(b.max) > 0 ? Math.floor(Number(b.max)) : cap);
       // Replacing a photo: the old one makes room for the new one, and is removed after.
       const replace = str(b.replace, 64);
-      let old: { id: string; file_key: string } | null = null;
+      let old: { id: string; file_key: string; created_at: string } | null = null;
       if (replace) {
         guard(c, rule.remove);
-        old = await c.env.DB.prepare('SELECT id, file_key FROM attachments WHERE id = ? AND office_id = ? AND resource = ? AND record_id = ? AND tag = ?')
-          .bind(replace, officeId, resource, recordId, tag).first<{ id: string; file_key: string }>();
+        old = await c.env.DB.prepare('SELECT id, file_key, created_at FROM attachments WHERE id = ? AND office_id = ? AND resource = ? AND record_id = ? AND tag = ?')
+          .bind(replace, officeId, resource, recordId, tag).first<{ id: string; file_key: string; created_at: string }>();
         if (!old) throw new HttpError(404, 'The photo to replace was not found. Please reload.');
       }
       const r = await c.env.DB.prepare(`INSERT INTO attachments ${cols} SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
@@ -115,7 +115,11 @@ export function registerExtra(app: Hono<{ Bindings: Env; Variables: Vars }>) {
         throw new HttpError(409, `Only ${limit} photos fit here. Remove one to add another.`, 'photo_limit');
       }
       if (old) {
-        await c.env.DB.prepare('DELETE FROM attachments WHERE id = ? AND office_id = ?').bind(old.id, officeId).run();
+        // The new photo takes the old one's place in the row.
+        await c.env.DB.batch([
+          c.env.DB.prepare('DELETE FROM attachments WHERE id = ? AND office_id = ?').bind(old.id, officeId),
+          c.env.DB.prepare('UPDATE attachments SET created_at = ? WHERE id = ? AND office_id = ?').bind(old.created_at, id, officeId),
+        ]);
         if (c.env.DOCS && old.file_key.startsWith(officeId + '/')) await c.env.DOCS.delete(old.file_key).catch(() => {});
       }
     }

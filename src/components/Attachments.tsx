@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Camera, Copy, Download, FilePlus2, FileText, Images, Loader2, MoreVertical, Paperclip, ScanLine, Trash2 } from 'lucide-react';
+import { Camera, Copy, Download, FilePlus2, FileText, ImageOff, Images, Loader2, MoreVertical, Paperclip, ScanLine, Trash2 } from 'lucide-react';
 import { api, fileUrl, type Row } from '../lib/api';
 import { useOffice, useSession } from '../lib/session';
 import { FX, isImage, isViewable, sendFile, smallerNote, uiL, uploadError, viewItem } from '../lib/uploads';
@@ -46,7 +46,8 @@ export function Attachments({ resource, recordId, canWrite = true, title }: { re
         ok++;
         if (up.after < up.before) { before += up.before; after += up.after; changed++; }
       } catch (e) {
-        toast(`${f.name}: ${uploadError(e, L, f.name)}`, 'error');
+        const m = uploadError(e, L, f.name);
+        toast(m.includes(f.name) ? m : `${f.name}: ${m}`, 'error');
       }
       setJobs((js) => js.filter((j) => j.id !== id));
       if (ok) load();
@@ -99,7 +100,12 @@ export function Attachments({ resource, recordId, canWrite = true, title }: { re
           {items.map((a) => (
             <div key={a.id} className="relative overflow-hidden rounded-lg border border-slate-200 bg-slate-50">
               <button type="button" className="block w-full text-left" onClick={() => open(a)} title={String(a.file_name ?? '')}>
-                {isImage(a) ? <img src={fileUrl(base, a.file_key, true)} alt="" loading="lazy" className="h-24 w-full object-cover" /> : (
+                {isImage(a) ? (
+                  <div className="relative h-24 w-full">
+                    <ImageOff size={22} className="absolute inset-0 m-auto text-slate-300" aria-hidden />
+                    <img src={fileUrl(base, a.file_key, true)} alt="" loading="lazy" className="relative h-24 w-full object-cover" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
+                  </div>
+                ) : (
                   <div className="flex h-24 flex-col items-center justify-center gap-1 text-slate-400"><FileText size={26} /><span className="text-[10px] uppercase">{String(a.file_name ?? '').split('.').pop()}</span></div>
                 )}
                 <div className="truncate border-t border-slate-200 bg-white px-1.5 py-1 text-[11px] text-slate-600">{String(a.caption || a.file_name)}</div>

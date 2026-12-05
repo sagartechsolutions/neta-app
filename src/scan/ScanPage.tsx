@@ -5,6 +5,7 @@ import {
   RotateCw, ScanLine, ScanText, Sparkles, Trash2, Upload, WandSparkles, Flag, Landmark,
 } from 'lucide-react';
 import { api, uploadFile } from '../lib/api';
+import { MAX_UPLOAD } from '../lib/compress';
 import { useOffice, useSession } from '../lib/session';
 import { uiL } from '../lib/uploads';
 import { T, type Lang } from '../../shared/library/types';
@@ -102,8 +103,9 @@ export function ScanPage() {
   async function fileBlob(): Promise<{ blob: Blob; name: string }> {
     const b = await blobs();
     const stem = (meta.subject || 'Scan').replace(/[\\/:*?"<>|]+/g, ' ').slice(0, 60) + ' ' + meta.doc_date;
-    if (b.length === 1) return { blob: b[0], name: stem + '.jpg' };
-    return { blob: await makePdf(b, meta.subject || 'Scan'), name: stem + '.pdf' };
+    const out = b.length === 1 ? { blob: b[0], name: stem + '.jpg' } : { blob: await makePdf(b, meta.subject || 'Scan'), name: stem + '.pdf' };
+    if (out.blob.size > MAX_UPLOAD) throw new Error(tr('This scan is larger than 15 MB. Save fewer pages at a time, or choose "Black & white".', 'हा स्कॅन 15 MB पेक्षा मोठा आहे. एका वेळी कमी पाने जतन करा, किंवा "काळा-पांढरा" निवडा.', 'यह स्कैन 15 MB से बड़ा है. एक बार में कम पन्ने सहेजें, या "श्वेत-श्याम" चुनें.'));
+    return out;
   }
 
   async function downloadPdf() {

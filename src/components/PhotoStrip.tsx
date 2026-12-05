@@ -1,6 +1,6 @@
 // A small row of photos for one purpose on a record, e.g. up to 3 completion photos of a work. (Owned by the files feature.)
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Camera, ImagePlus, Images, Loader2, MoreVertical, RefreshCw, Trash2 } from 'lucide-react';
+import { Camera, ImageOff, ImagePlus, Images, Loader2, MoreVertical, RefreshCw, Trash2 } from 'lucide-react';
 import { api, fileUrl, type Row } from '../lib/api';
 import { useOffice, useSession } from '../lib/session';
 import { T } from '../../shared/library/types';
@@ -102,8 +102,9 @@ export function PhotoStrip({ resource, recordId, tag, label, max = 3, canWrite =
         <div className="grid grid-cols-3 gap-2 sm:max-w-md">
           {items.map((a, i) => (
             <div key={a.id} className="relative aspect-square overflow-hidden rounded-xl border border-slate-200 bg-slate-100">
-              <button type="button" className="block h-full w-full" onClick={() => openViewer(list[i], list)} aria-label={`${label} ${i + 1}`}>
-                <img src={fileUrl(base, a.file_key, true)} alt="" loading="lazy" className="h-full w-full object-cover" />
+              <button type="button" className="relative block h-full w-full" onClick={() => openViewer(list[i], list)} aria-label={`${label} ${i + 1}`}>
+                <ImageOff size={22} className="absolute inset-0 m-auto text-slate-300" aria-hidden />
+                <img src={fileUrl(base, a.file_key, true)} alt="" loading="lazy" className="relative h-full w-full object-cover" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
               </button>
               {canRemove && (
                 <div className="absolute right-0.5 top-0.5">

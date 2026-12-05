@@ -51,17 +51,21 @@ export function uploadError(e: unknown, L: Lang, name?: string): string {
   if ((e as Error)?.name === 'TooBig') return (e as Error).message;
   return FX.offline[L];
 }
-const tooBig = (name: string, L: Lang) => T(
+const tooBig = (name: string, L: Lang, shrunk = true) => (shrunk ? T(
   `${name} is larger than 15 MB even after making it smaller. Please choose a smaller file.`,
   `${name} लहान केल्यानंतरही 15 MB पेक्षा मोठी आहे. कृपया लहान फाईल निवडा.`,
   `${name} छोटा करने के बाद भी 15 MB से बड़ी है. कृपया छोटी फ़ाइल चुनें.`,
-)[L];
+) : T(
+  `${name} is larger than 15 MB, and this kind of file cannot be made smaller. Please choose a smaller file.`,
+  `${name} 15 MB पेक्षा मोठी आहे, आणि अशी फाईल लहान करता येत नाही. कृपया लहान फाईल निवडा.`,
+  `${name} 15 MB से बड़ी है, और ऐसी फ़ाइल छोटी नहीं की जा सकती. कृपया छोटी फ़ाइल चुनें.`,
+))[L];
 
 /** Make the file smaller, check it fits, upload it. The 15 MB check is on the smaller file, so a big phone photo goes through. */
 export async function sendFile(base: string, f: File, L: Lang, onStep?: (s: 'shrink' | 'send') => void) {
   onStep?.('shrink');
   const p = await prepareUpload(f);
-  if (p.after > MAX_UPLOAD) { const e = new Error(tooBig(f.name, L)); e.name = 'TooBig'; throw e; }
+  if (p.after > MAX_UPLOAD) { const e = new Error(tooBig(f.name, L, p.after < p.before)); e.name = 'TooBig'; throw e; }
   onStep?.('send');
   const up = await uploadFile(base, f); // the work done above is reused, not repeated
   return { ...up, before: p.before, after: p.after, mime: p.mime ?? mimeOf(p.file, p.name) };

@@ -38,7 +38,8 @@ const TX = {
 };
 
 // ---------- What kind of file ----------
-const nameOf = (v: ViewItem) => v.name || decodeURIComponent(new URL(v.url, location.href).pathname.split('/').pop() || 'file');
+// The stored key is "office/id/name.pdf", sent as one encoded path part: the name is its last piece.
+const nameOf = (v: ViewItem) => v.name || decodeURIComponent(new URL(v.url, location.href).pathname.split('/').pop() || '').split('/').pop() || 'file';
 function kindOf(v: ViewItem): 'image' | 'pdf' | 'other' {
   const m = (v.mime || '').toLowerCase();
   if (/^image\/(jpeg|png|webp|gif|avif)$/.test(m)) return 'image';
@@ -92,7 +93,8 @@ export function ViewerHost() {
       try { u = new URL(a.href, location.href); } catch { return; }
       if (u.origin !== location.origin || !FILE_PATH.test(u.pathname)) return;
       e.preventDefault();
-      const item: ViewItem = { url: u.pathname + u.search, name: a.dataset.name, mime: a.dataset.mime };
+      const text = (a.textContent ?? '').trim();
+      const item: ViewItem = { url: u.pathname + u.search, name: a.dataset.name || (/^[^\n]{1,200}\.[a-z0-9]{2,5}$/i.test(text) ? text : undefined), mime: a.dataset.mime };
       if (kindOf(item) === 'other') { downloadNow(item.url, nameOf(item)); return; }
       setOpen({ list: [{ ...item, url: withInline(item.url, true) }], i: 0 });
     };
