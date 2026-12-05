@@ -29,7 +29,7 @@ const TX = {
   nothingWaits: T('Nothing is waiting to upload. Everything has reached the office.', 'अपलोडसाठी काहीही बाकी नाही. सर्व नोंदी कार्यालयापर्यंत पोहोचल्या आहेत.', 'अपलोड के लिए कुछ भी बाकी नहीं है। सब कुछ कार्यालय तक पहुँच गया है।'),
   offlineNote: T('There is no network right now. These entries are safe on this phone and will upload by themselves when the network is back.', 'सध्या नेटवर्क नाही. या नोंदी या फोनवर सुरक्षित आहेत आणि नेटवर्क आल्यावर आपोआप अपलोड होतील.', 'अभी नेटवर्क नहीं है। ये प्रविष्टियाँ इस फ़ोन पर सुरक्षित हैं और नेटवर्क आने पर अपने आप अपलोड हो जाएँगी।'),
   onlineNote: T('These entries upload by themselves. If one was not accepted, read the reason and discard it or add it again.', 'या नोंदी आपोआप अपलोड होतात. एखादी नोंद स्वीकारली गेली नसेल तर कारण वाचा आणि ती काढून टाका किंवा पुन्हा जोडा.', 'ये प्रविष्टियाँ अपने आप अपलोड होती हैं। कोई प्रविष्टि स्वीकार न हुई हो तो कारण पढ़ें और उसे हटाएँ या फिर से जोड़ें।'),
-  kindCreate: T('New', 'नवीन', 'नया'),
+  kindCreate: T('New', 'नवीन', 'नई प्रविष्टि'),
   kindEdit: T('Change', 'बदल', 'बदलाव'),
   kindFile: T('Photo or file', 'फोटो / फाइल', 'फ़ोटो / फ़ाइल'),
   kindAttach: T('Photo added to an entry', 'नोंदीला जोडलेला फोटो', 'प्रविष्टि में जोड़ी गई फ़ोटो'),
