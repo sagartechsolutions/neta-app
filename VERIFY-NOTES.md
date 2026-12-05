@@ -9,3 +9,4 @@ Entries checked so far:
 - minority_gramin_kshetra_vikas: done (kept)
 - minority_nagari_kshetra_vikas: done (kept)
 - pmjvk: done (kept, sourceNote updated with 2026 status)
+- divyang_5_percent_nidhi: done (unspent-money rule made exact)

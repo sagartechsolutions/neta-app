@@ -20,14 +20,14 @@ export const SECTOR_SOCIAL: FundScheme[] = [
     area: ['rural', 'urban'],
     works: ['divyang_senior'],
     about: T(
-      'Every Zilla Parishad, Panchayat Samiti, Gram Panchayat, Municipal Corporation, Municipal Council and Nagar Panchayat has to keep 5 percent of its own income for persons with disability. It is spent on common facilities, such as therapy and rehabilitation centres, ramps and barrier-free public buildings, accessible toilets, help to self-help groups of persons with disability, and on help to a person, such as aids and appliances, self-employment, house repair, education and marriage incentive.',
+      'Every Zilla Parishad, Panchayat Samiti, Gram Panchayat, Municipal Corporation, Municipal Council and Nagar Panchayat has to keep 5 percent of its own income for persons with disability. It is spent on common facilities, such as therapy and rehabilitation centres, ramps and barrier-free public buildings, accessible toilets, help to self-help groups of persons with disability, and on help to a person, such as aids and appliances, self-employment, facilities in a house built under a housing scheme, education and marriage incentive.',
       'प्रत्येक जिल्हा परिषद, पंचायत समिती, ग्रामपंचायत, महानगरपालिका, नगरपरिषद व नगरपंचायतीने आपल्या स्वउत्पन्नातील 5 टक्के निधी दिव्यांगांसाठी राखून ठेवणे बंधनकारक आहे. हा निधी सामूहिक सुविधांवर खर्च होतो, उदा. उपचार व पुनर्वसन केंद्र, रॅम्प व अडथळामुक्त सार्वजनिक इमारती, दिव्यांगांसाठी सुलभ शौचालय, दिव्यांग बचत गटांना अर्थसहाय्य. तसेच वैयक्तिक लाभावर खर्च होतो, उदा. सहाय्यक साधने, स्वयंरोजगार, घरकुलातील सुविधा, शिक्षण, विवाह प्रोत्साहन.',
       'हर जिला परिषद, पंचायत समिति, ग्राम पंचायत, महानगरपालिका, नगर परिषद और नगर पंचायत को अपनी आय का 5 प्रतिशत दिव्यांगों के लिए अलग रखना अनिवार्य है. यह निधि सामूहिक सुविधाओं पर खर्च होती है, जैसे उपचार और पुनर्वास केंद्र, रैंप और बाधा-मुक्त सार्वजनिक भवन, दिव्यांगों के लिए सुलभ शौचालय, दिव्यांग स्वयं सहायता समूहों को सहायता. साथ ही व्यक्तिगत लाभ पर खर्च होती है, जैसे सहायक उपकरण, स्वरोजगार, घर की सुविधाएँ, शिक्षा, विवाह प्रोत्साहन.',
     ),
     notFor: T(
-      'It cannot be spent on anything other than the welfare of persons with disability. Unspent money does not go back to general use. In a Gram Panchayat or Panchayat Samiti it goes to the disability fund of the Zilla Parishad. In an urban body it is carried to the next year for the same purpose.',
-      'हा निधी दिव्यांग कल्याणाशिवाय इतर कामांवर खर्च करता येत नाही. अखर्चित निधी सर्वसाधारण वापरासाठी परत जात नाही. ग्रामपंचायत व पंचायत समितीचा अखर्चित निधी जिल्हा परिषदेच्या दिव्यांग निधीत जमा होतो. नागरी संस्थेत तो पुढील वर्षी फक्त दिव्यांग कल्याणासाठीच खर्च करावा लागतो.',
-      'यह निधि दिव्यांग कल्याण के अलावा किसी और काम पर खर्च नहीं हो सकती. बची निधि सामान्य उपयोग में वापस नहीं जाती. ग्राम पंचायत और पंचायत समिति की बची निधि जिला परिषद की दिव्यांग निधि में जमा होती है. शहरी निकाय में वह अगले वर्ष केवल दिव्यांग कल्याण पर ही खर्च करनी होती है.',
+      'It cannot be spent on anything other than the welfare of persons with disability. Unspent money does not go back to general use. A Gram Panchayat or Panchayat Samiti can keep it for one more year with the approval of the Chief Executive Officer, after which it goes to the disability welfare fund of the Zilla Parishad. In an urban body it is carried to the next year for the same purpose.',
+      'हा निधी दिव्यांग कल्याणाशिवाय इतर कामांवर खर्च करता येत नाही. अखर्चित निधी सर्वसाधारण वापरासाठी परत जात नाही. ग्रामपंचायत व पंचायत समितीला मुख्य कार्यकारी अधिकारी यांच्या मान्यतेने हा निधी एक वर्षापर्यंत ठेवता येतो. त्यानंतर तो जिल्हा परिषदेच्या दिव्यांग कल्याण निधीत जमा होतो. नागरी संस्थेत तो पुढील वर्षी फक्त दिव्यांग कल्याणासाठीच खर्च करावा लागतो.',
+      'यह निधि दिव्यांग कल्याण के अलावा किसी और काम पर खर्च नहीं हो सकती. बची निधि सामान्य उपयोग में वापस नहीं जाती. ग्राम पंचायत और पंचायत समिति मुख्य कार्यकारी अधिकारी की मंजूरी से यह निधि एक वर्ष तक रख सकती है. उसके बाद वह जिला परिषद की दिव्यांग कल्याण निधि में जमा होती है. शहरी निकाय में वह अगले वर्ष केवल दिव्यांग कल्याण पर ही खर्च करनी होती है.',
     ),
     ownFundOf: ['sarpanch', 'gram_panchayat_member', 'panchayat_samiti', 'zilla_parishad', 'corporator', 'mayor'],
     whoRecommends: T(
@@ -80,7 +80,7 @@ export const SECTOR_SOCIAL: FundScheme[] = [
       T('For a common facility: estimate of the work', 'सामूहिक सुविधेसाठी: कामाचे अंदाजपत्रक', 'सामूहिक सुविधा के लिए: काम का प्राक्कलन'),
     ],
     sourceUrl: 'https://divyangsahayak.maharashtra.gov.in/site/government-resolutions',
-    sourceNote: 'GR list on the State disability portal. Opened from it: Rural Development Department GR dated 25 June 2018 (guidelines for the 5 percent fund of Panchayat Raj bodies, lists of common and individual schemes) and Urban Development Department GR dated 30 September 2022 (5 percent of urban local bodies, unspent money carried forward).',
+    sourceNote: 'GR list on the State disability portal. Opened from it: Rural Development Department GR No. Zipau-2018/Pra.Kra.54/Vitta-3 dated 25 June 2018 (guidelines for the 5 percent fund of Panchayat Raj bodies, lists of common and individual schemes) and Urban Development Department GR dated 30 September 2022, which builds on the GR of 10 May 2018 (5 percent of urban local bodies, unspent money carried forward).',
     checkedOn: '2026-12-04',
   },
 ];
