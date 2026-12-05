@@ -1,4 +1,8 @@
 import { prepareUpload, type PrepareOpts } from './compress';
+import {
+  enqueue, hasWaitingId, isKeepError, localAnswer, mergeAnswer, newKey, offlineText, queueRule, reach, ready, rememberOffice,
+  rewriteBody, rewritePath, sawData, sawUser, signedIn, signedOut, tempWrite,
+} from './offline';
 
 export class ApiError extends Error {
   status: number;
@@ -15,26 +19,89 @@ export class ApiError extends Error {
 let stepupHandler: ((msg: string) => Promise<boolean>) | null = null;
 export const setStepupHandler = (h: typeof stepupHandler) => { stepupHandler = h; };
 
-async function request<T>(method: string, path: string, body?: unknown, retried = false): Promise<T> {
+/** Error for a request that needed the network and had none (code 'offline'). */
+const noNetwork = (what: 'needsNet' | 'notSaved') => new ApiError(0, offlineText(what), 'offline');
+
+async function request<T>(method: string, path: string, body?: unknown, retried = false, key?: string): Promise<T> {
+  // Without network: entries people make in the field wait on this phone (lib/offline.ts) and upload later.
+  await ready();
+  path = rewritePath(path);
+  if (body !== undefined) body = rewriteBody(body);
+  rememberOffice(path);
+  if (method === 'GET') {
+    const local = localAnswer(path);
+    if (local) {
+      if ('error' in local) throw new ApiError(local.status, local.error);
+      return mergeAnswer(path, local.data) as T;
+    }
+  } else {
+    const t = await tempWrite(method, path, body);
+    if (t !== undefined) return t as T;
+  }
+  const rule = method === 'GET' ? null : queueRule(method, path, body);
+  if (rule) key ??= newKey();
+  const keepHere = async (tried = false) => {
+    try { return (await enqueue(rule!, method, path, body, key!, tried)) as T; } catch (e) { throw isKeepError(e) ? new ApiError(0, (e as Error).message, 'offline') : e; }
+  };
+  if (method !== 'GET') {
+    // Uses an entry that is still waiting on this phone: it has to wait for it.
+    if (hasWaitingId(path, body)) {
+      if (rule) return keepHere();
+      throw new ApiError(409, offlineText('waitingEntry'), 'waiting');
+    }
+    if (navigator.onLine === false) {
+      if (rule) return keepHere();
+      throw noNetwork('needsNet');
+    }
+  }
+
   const init: RequestInit = { method, credentials: 'same-origin', headers: {} };
+  const headers = init.headers as Record<string, string>;
   if (body instanceof FormData) {
     init.body = body;
   } else if (body !== undefined) {
     init.body = JSON.stringify(body);
-    (init.headers as Record<string, string>)['Content-Type'] = 'application/json';
+    headers['Content-Type'] = 'application/json';
   } else if (method !== 'GET') {
     init.body = '{}';
-    (init.headers as Record<string, string>)['Content-Type'] = 'application/json';
+    headers['Content-Type'] = 'application/json';
   }
-  const res = await fetch('/api' + path, init);
+  // A write that may be sent again later carries a key, so the server never applies it twice (worker/offline.ts).
+  if (key) headers['Idempotency-Key'] = key;
+  let res: Response;
+  try {
+    res = await send('/api' + path, init, rule ? (body instanceof FormData ? 90e3 : 25e3) : 0);
+  } catch {
+    reach(false);
+    if (rule) return keepHere(true);
+    throw noNetwork(method === 'GET' ? 'notSaved' : 'needsNet');
+  }
+  reach(true);
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     const d = data as { error?: string; code?: string };
-    if (res.status === 428 && d.code === 'stepup' && !retried && stepupHandler && await stepupHandler(d.error || '')) return request<T>(method, path, body, true);
+    if (res.status === 428 && d.code === 'stepup' && !retried && stepupHandler && await stepupHandler(d.error || '')) return request<T>(method, path, body, true, key);
     if (res.status === 428 && d.code === 'phone') window.dispatchEvent(new Event('neta:phone-required'));
     throw new ApiError(res.status, d.error || `Request failed (${res.status})`, d.code);
   }
+  if (method === 'GET') {
+    // "Showing saved data" when the answer came from the copy saved on this phone (public/sw.js marks it).
+    sawData(path, res.headers.get('X-Neta-Saved'));
+    if (path === '/auth/me') await sawUser((data as Me).user?.id ?? null);
+    return mergeAnswer(path, data) as T;
+  }
+  // Log out, or someone signs in: what was saved on this phone for the earlier person is wiped.
+  if (path === '/auth/logout') await signedOut();
+  if (path === '/auth/login' || path === '/auth/signup') await signedIn();
   return data as T;
+}
+
+/** fetch, given up after `ms` (0: no limit). A write given up on is kept on the phone and sent again with the same key. */
+async function send(url: string, init: RequestInit, ms: number) {
+  if (!ms) return fetch(url, init);
+  const ctl = new AbortController();
+  const t = setTimeout(() => ctl.abort(), ms);
+  try { return await fetch(url, { ...init, signal: ctl.signal }); } finally { clearTimeout(t); }
 }
 
 export const api = {
@@ -68,13 +135,17 @@ export const fileUrl = (base: string, key: unknown, inline = false) => `/api${ba
 export const CHANGED_EVENT = 'neta:changed';
 export const notifyChanged = (resource: string) => window.dispatchEvent(new CustomEvent(CHANGED_EVENT, { detail: { resource } }));
 
-/** Uploads a file. Photos and PDFs are made smaller first (see lib/compress.ts); pass `keep` for files that must not change. */
+/**
+ * Uploads a file. Photos and PDFs are made smaller first (see lib/compress.ts); pass `keep` for files that must not change.
+ * Without network the file waits on this phone: the answer then has a temporary `file_key` and `_queued: true`
+ * (the photo still shows on screen, and the key is replaced by the real one when it uploads).
+ */
 export async function uploadFile(base: string, file: File | Blob, name?: string, opts: PrepareOpts = {}) {
   const p = await prepareUpload(file, name, opts);
   const fd = new FormData();
   fd.append('file', p.file, p.name);
   if (p.stored) { fd.append('stored', p.stored); fd.append('mime', p.mime ?? ''); }
-  const r = await api.post<{ file_key: string; file_name: string }>(`${base}/files`, fd);
+  const r = await api.post<{ file_key: string; file_name: string; _queued?: boolean }>(`${base}/files`, fd);
   return { ...r, size: p.after, saved: p.before - p.after, mime: p.mime ?? p.file.type };
 }
 export type Row = Record<string, unknown> & { id: string };

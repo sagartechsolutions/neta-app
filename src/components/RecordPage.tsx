@@ -11,6 +11,7 @@ import { PhotoStrip } from './PhotoStrip';
 import { ReportHeader } from '../letters/Sheet';
 import { WaIcon, WhatsAppShare, type WaMsgs } from './WhatsApp';
 import { lhFor } from '../lib/profile';
+import { QueuedMark } from './Offline'; // offline feature: "waiting to upload" mark on rows made without network
 
 export type Field = {
   key: string;
@@ -296,9 +297,10 @@ export function RecordPage(p: RecordPageProps) {
               <tbody className="divide-y divide-slate-100">
                 {rows.map((r) => (
                   <tr key={r.id} className="cursor-pointer hover:bg-brand-50/40" onClick={() => open(r)}>
-                    {p.columns.map((c) => (
+                    {p.columns.map((c, ci) => (
                       <td key={c.key} className={`px-3 py-2.5 align-top ${c.className ?? ''}`}>
                         {c.render ? c.render(r) : c.chip ? <Chip value={r[c.key]} /> : textOf(c, r)}
+                        {ci === 0 && <QueuedMark row={r} /* offline feature */ />}
                       </td>
                     ))}
                     {p.rowActions && <td className="whitespace-nowrap px-3 py-2 text-right" onClick={(e) => e.stopPropagation()}>{p.rowActions(r, load)}</td>}
@@ -314,6 +316,7 @@ export function RecordPage(p: RecordPageProps) {
                   <div className="min-w-0 flex-1 text-sm">{p.columns[0].render ? p.columns[0].render(r) : <span className="font-medium">{textOf(p.columns[0], r)}</span>}</div>
                   {p.columns.filter((c) => c.chip).slice(0, 2).map((c) => <Chip key={c.key} value={r[c.key]} text={c.text?.(r)} />)}
                 </div>
+                <QueuedMark row={r} /* offline feature */ />
                 <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-slate-500">
                   {p.columns.slice(1).filter((c) => !c.chip).map((c) => { const v = textOf(c, r); return v ? <span key={c.key}>{v}</span> : null; })}
                 </div>
