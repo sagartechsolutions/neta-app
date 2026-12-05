@@ -67,9 +67,9 @@ const W = {
   apply: T('Where to apply', 'अर्ज कुठे करावा', 'आवेदन कहाँ करें'),
   guide: T('Scheme guide', 'योजना मार्गदर्शक', 'योजना मार्गदर्शिका'),
   general: T(
-    'We could not recognise the exact work. Here are the usual routes for your office. Pick the kind of work below, or ask AI.',
-    'नेमके काम ओळखता आले नाही. तुमच्या कार्यालयासाठी नेहमीचे मार्ग खाली दिले आहेत. खाली कामाचा प्रकार निवडा किंवा AI ला विचारा.',
-    'ठीक-ठीक काम पहचाना नहीं जा सका. आपके कार्यालय के सामान्य रास्ते नीचे दिए हैं. नीचे काम का प्रकार चुनें या AI से पूछें.',
+    'We could not recognise the exact work. Here are the usual routes for your office. Pick the kind of work above, or ask AI.',
+    'नेमके काम ओळखता आले नाही. तुमच्या कार्यालयासाठी नेहमीचे मार्ग खाली दिले आहेत. वर कामाचा प्रकार निवडा किंवा AI ला विचारा.',
+    'ठीक-ठीक काम पहचाना नहीं जा सका. आपके कार्यालय के सामान्य रास्ते नीचे दिए हैं. ऊपर काम का प्रकार चुनें या AI से पूछें.',
   ),
   noMatch: T(
     'No fund in the list names this kind of work for this place and locality. Here are the usual routes for your office. Change the place or locality above, or ask AI.',
@@ -253,8 +253,10 @@ export function SchemeFinderPage() {
   const writable = can(['leader', 'pa', 'staff']);
   const writeLetter = (h: FundHit) => {
     const scheme = h.fund.short?.[L] || h.fund.name[L];
-    prefillLetter({ work_name: workName, scheme, ...(h.own ? { financial_year: fyOf(todayIso()) } : {}) });
-    nav(`${base}/letters/new?tpl=${h.own ? 'fund_recommend' : 'fund_demand'}&lang=${L}`);
+    // The recommendation letter (to the Collector) is for an MLA / MP fund of one's own; any other fund gets a request letter.
+    const recommend = h.own && h.fund.kind === 'own_fund';
+    prefillLetter({ work_name: workName, scheme, ...(recommend ? { financial_year: fyOf(todayIso()) } : {}) });
+    nav(`${base}/letters/new?tpl=${recommend ? 'fund_recommend' : 'fund_demand'}&lang=${L}`);
   };
 
   return (
@@ -432,7 +434,7 @@ function WorkPicker({ L, picked, onToggle }: { L: Lang; picked: string[]; onTogg
             <div className="mt-3 rounded-xl bg-slate-50 p-2">
               <div className="flex flex-wrap gap-2">
                 {list.map((w) => (
-                  <button key={w.id} type="button" aria-pressed={picked.includes(w.id)} className={`${chip} h-auto min-h-10 whitespace-normal py-1.5 text-left ${picked.includes(w.id) ? chipOn : chipOff}`} onClick={() => onToggle(w)}>
+                  <button key={w.id} type="button" aria-pressed={picked.includes(w.id)} className={`${chip} h-auto min-h-10 max-w-full whitespace-normal py-1.5 text-left ${picked.includes(w.id) ? chipOn : chipOff}`} onClick={() => onToggle(w)}>
                     {picked.includes(w.id) && <Check size={14} className="shrink-0" />}{w.name[L]}
                   </button>
                 ))}
