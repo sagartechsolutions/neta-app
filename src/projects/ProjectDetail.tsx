@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { RecordForm } from '../components/RecordPage';
 import { Attachments } from '../components/Attachments';
+import { PhotoStrip } from '../components/PhotoStrip';
 import { Reminders } from '../components/Reminders';
 import { PickModal } from '../components/Pickers';
 import { Chip, ErrorNote, KV, Menu, MenuItem, Modal, Segmented, Spinner, Tabs, printContent, toast } from '../components/ui';
@@ -21,6 +22,8 @@ import { TEMPLATES, CATEGORIES } from '../letters/templates';
 import { docFields } from '../pages/Records';
 import { addDays, rtiNext } from '../../shared/rti';
 import { CLOSED, KINDS, SIDE_STAGES, STAGE_LETTERS, UPDATE_KIND, isClosed, projectShareText, stageLabel, stagesFor } from './stages';
+import { T } from '../../shared/library/types';
+import { DOC_W, LETTER_W, RTI_W, word } from '../lib/words';
 import { StageChip, fundName, mailto, prefillLetter, uiLang, useFunds } from './common';
 import { ProjectForm } from './ProjectForm';
 
@@ -29,11 +32,22 @@ type DTab = 'timeline' | 'papers' | 'letters' | 'rti' | 'grs' | 'photos';
 
 const tplTitle = (id: string, L: Lang) => TEMPLATES.find((t) => t.id === id)?.title[L] ?? label(id);
 
+// Photo places on a development work (at most 3 each). Which ones show near the top depends on the stage.
+const PHOTO_PLACES = {
+  status: { t: T('Work status photos', 'कामाच्या सद्यस्थितीचे फोटो', 'कार्य की स्थिति के फोटो'), hint: T('How the work looks on site now.', 'जागेवर काम आता कसे दिसते.', 'साइट पर कार्य अभी कैसा दिखता है.') },
+  completion: { t: T('Completion photos', 'काम पूर्ण झाल्याचे फोटो', 'कार्य पूर्ण होने के फोटो'), hint: T('The finished work, for the record and for press notes.', 'पूर्ण झालेले काम, नोंदीसाठी व प्रसिद्धीसाठी.', 'पूरा हुआ कार्य, रिकॉर्ड और प्रेस नोट के लिए.') },
+  inauguration: { t: T('Bhoomipujan / inauguration photos', 'भूमिपूजन / लोकार्पण फोटो', 'भूमिपूजन / लोकार्पण फोटो'), hint: T('Ground-breaking at the start, inauguration at the end.', 'सुरुवातीचे भूमिपूजन, शेवटी लोकार्पण.', 'शुरुआत में भूमिपूजन, अंत में लोकार्पण.') },
+} as const;
+type Place = keyof typeof PHOTO_PLACES;
+const placesFor = (status: string): Place[] =>
+  status === 'handed_over' ? ['inauguration', 'completion'] : status === 'completed' ? ['completion', 'status'] : ['in_progress', 'stalled'].includes(status) ? ['status', 'inauguration'] : status === 'work_order' ? ['inauguration'] : [];
+
 export function ProjectDetail() {
   const { projectId } = useParams();
   const { base, can } = useOffice();
   const { lang } = useSession();
   const L = uiLang(lang);
+  const tr = (en: string, mr: string, hi: string) => T(en, mr, hi)[L];
   const { profile, office } = useBrand();
   const nav = useNavigate();
   const members = useMembers();
@@ -65,12 +79,13 @@ export function ProjectDetail() {
     if (!data) return [];
     const t: { date: string; kind: string; title: string; sub?: string; tone: string; to?: string; stage?: string }[] = [];
     for (const u of data.updates) t.push({ date: String(u.update_date || u.created_at).slice(0, 10), kind: String(u.kind || 'update'), title: String(u.note), tone: u.kind === 'stage' ? 'bg-brand-600' : u.kind === 'reply_received' ? 'bg-emerald-500' : 'bg-slate-300', stage: u.stage as string });
-    for (const d of data.documents) t.push({ date: String(d.doc_date || d.created_at).slice(0, 10), kind: d.direction === 'inward' ? 'paper_in' : 'paper_out', title: String(d.subject), sub: [d.from_to, d.ref_no ? `No. ${d.ref_no}` : null].filter(Boolean).join(' · '), tone: d.direction === 'inward' ? 'bg-sky-500' : 'bg-violet-500', to: `documents?open=${d.id}` });
-    for (const l of data.letters) t.push({ date: String(l.letter_date || l.created_at).slice(0, 10), kind: 'letter', title: String(l.subject), sub: [l.addressed_to, l.ref_no ? `No. ${l.ref_no}` : null, label(l.status)].filter(Boolean).join(' · '), tone: 'bg-violet-500', to: `letters/${l.id}` });
-    for (const r of data.rti) t.push({ date: String(r.application_date || '').slice(0, 10), kind: 'rti', title: String(r.subject), sub: `${r.ref_no} · ${label(r.status)}`, tone: 'bg-amber-500', to: `rti?open=${r.id}` });
-    t.push({ date: String(data.project.created_at).slice(0, 10), kind: 'created', title: 'Project added', tone: 'bg-slate-400' });
+    const no = T('No.', 'क्र.', 'क्र.')[L];
+    for (const d of data.documents) t.push({ date: String(d.doc_date || d.created_at).slice(0, 10), kind: d.direction === 'inward' ? 'paper_in' : 'paper_out', title: String(d.subject), sub: [d.from_to, d.ref_no ? `${no} ${d.ref_no}` : null].filter(Boolean).join(' · '), tone: d.direction === 'inward' ? 'bg-sky-500' : 'bg-violet-500', to: `documents?open=${d.id}` });
+    for (const l of data.letters) t.push({ date: String(l.letter_date || l.created_at).slice(0, 10), kind: 'letter', title: String(l.subject), sub: [l.addressed_to, l.ref_no ? `${no} ${l.ref_no}` : null, word(LETTER_W, l.status, L)].filter(Boolean).join(' · '), tone: 'bg-violet-500', to: `letters/${l.id}` });
+    for (const r of data.rti) t.push({ date: String(r.application_date || '').slice(0, 10), kind: 'rti', title: String(r.subject), sub: `${r.ref_no} · ${word(RTI_W, r.status, L)}`, tone: 'bg-amber-500', to: `rti?open=${r.id}` });
+    t.push({ date: String(data.project.created_at).slice(0, 10), kind: 'created', title: T('Project added', 'प्रकल्प जोडला', 'परियोजना जोड़ी')[L], tone: 'bg-slate-400' });
     return t.filter((x) => x.date).sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
-  }, [data]);
+  }, [data, L]);
 
   if (!data) return error ? <ErrorNote error={error} /> : <Spinner />;
   const p = data.project;
@@ -105,13 +120,13 @@ export function ProjectDetail() {
   ].join('\n');
 
   async function setFollowup(date: string | null) {
-    try { await api.patch(`${base}/r/works/${p.id}`, { next_followup: date }); toast(date ? `Next follow-up ${fmtDate(date)}` : 'Follow-up date removed'); load(); } catch (e) { toast((e as Error).message, 'error'); }
+    try { await api.patch(`${base}/r/works/${p.id}`, { next_followup: date }); toast(date ? `${tr('Next follow-up', 'पुढील पाठपुरावा', 'अगला अनुवर्तन')} ${fmtDate(date)}` : tr('Follow-up date removed', 'पाठपुराव्याची तारीख काढली', 'अनुवर्तन की तारीख हटाई')); load(); } catch (e) { toast((e as Error).message, 'error'); }
   }
   async function assign(userId: string) {
     try { await api.patch(`${base}/r/works/${p.id}`, { assigned_to: userId || null }); load(); } catch (e) { toast((e as Error).message, 'error'); }
   }
   async function unlinkPaper(id: string, resource: 'documents' | 'letters' | 'rti') {
-    if (!confirm('Remove the link to this project? The record itself stays.')) return;
+    if (!confirm(tr('Remove the link to this project? The record itself stays.', 'या प्रकल्पाशी असलेली जोडणी काढायची? मूळ नोंद तशीच राहील.', 'इस परियोजना से जुड़ाव हटाएँ? मूल रिकॉर्ड बना रहेगा.'))) return;
     await api.patch(`${base}/r/${resource}/${id}`, { project_id: null }).catch((e) => toast((e as Error).message, 'error'));
     load();
   }
@@ -149,13 +164,13 @@ export function ProjectDetail() {
   const linkRender = (r: Row) => (
     <>
       <div className="font-medium text-slate-900">{String(r.subject ?? r.title ?? '')}</div>
-      <div className="text-xs text-slate-500">{[r.ref_no, r.gr_no, fmtDate(r.doc_date || r.letter_date || r.application_date || r.gr_date), r.from_to || r.addressed_to || r.department, r.project_id ? 'linked to a project' : null].filter(Boolean).join(' · ')}</div>
+      <div className="text-xs text-slate-500">{[r.ref_no, r.gr_no, fmtDate(r.doc_date || r.letter_date || r.application_date || r.gr_date), r.from_to || r.addressed_to || r.department, r.project_id ? tr('linked to a project', 'प्रकल्पाशी जोडलेले', 'परियोजना से जुड़ा') : null].filter(Boolean).join(' · ')}</div>
     </>
   );
 
   return (
     <div>
-      <button className="btn-ghost -ml-2 mb-2" onClick={() => nav(`${base}/projects`)}><ArrowLeft size={16} /> All projects</button>
+      <button className="btn-ghost -ml-2 mb-2" onClick={() => nav(`${base}/projects`)}><ArrowLeft size={16} /> {tr('All projects', 'सर्व प्रकल्प', 'सभी परियोजनाएँ')}</button>
       <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="mb-1 flex flex-wrap items-center gap-2 text-sm">
@@ -163,35 +178,35 @@ export function ProjectDetail() {
             <StageChip stage={status} lang={L} />
             {kind === 'subject' && <span className="chip bg-sky-50 text-sky-700">{KINDS[1].t[L]}</span>}
             {['high', 'urgent'].includes(String(p.priority)) && <Chip value={p.priority} />}
-            {late && <span className="chip bg-red-100 text-red-700">Follow-up due</span>}
+            {late && <span className="chip bg-red-100 text-red-700">{tr('Follow-up due', 'पाठपुरावा बाकी', 'अनुवर्तन बाकी')}</span>}
           </div>
           <h1 className="text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">{String(p.title)}</h1>
-          <div className="mt-1 text-sm text-slate-500">{[p.village_ward || p.location, p.department, fundTxt, p.financial_year].filter(Boolean).join(' · ') || 'Add department and place with Edit'}</div>
+          <div className="mt-1 text-sm text-slate-500">{[p.village_ward || p.location, p.department, fundTxt, p.financial_year].filter(Boolean).join(' · ') || tr('Add department and place with Edit', '"बदला" वापरून विभाग व ठिकाण जोडा', '"बदलें" से विभाग व स्थान जोड़ें')}</div>
         </div>
         <div className="flex flex-wrap gap-2">
-          {writable && <button className="btn-primary" onClick={() => setStageTo(next ?? status)}><ArrowRight size={16} /> Change stage</button>}
+          {writable && <button className="btn-primary" onClick={() => setStageTo(next ?? status)}><ArrowRight size={16} /> {tr('Change stage', 'टप्पा बदला', 'चरण बदलें')}</button>}
           {office_ && (
-            <Menu button={(o) => <button className="btn-outline" onClick={o}><Mail size={16} /> Write letter</button>}>
+            <Menu button={(o) => <button className="btn-outline" onClick={o}><Mail size={16} /> {tr('Write letter', 'पत्र लिहा', 'पत्र लिखें')}</button>}>
               {(close) => (<div className="max-h-[60vh] overflow-y-auto">
-                {suggested.length > 0 && <div className="px-3 pb-1 pt-1.5 text-[11px] font-semibold uppercase tracking-wide text-brand-700">For this stage</div>}
+                {suggested.length > 0 && <div className="px-3 pb-1 pt-1.5 text-[11px] font-semibold uppercase tracking-wide text-brand-700">{tr('For this stage', 'या टप्प्यासाठी', 'इस चरण के लिए')}</div>}
                 {suggested.map((id) => <MenuItem key={id} icon={<FileText size={15} className="text-brand-600" />} onClick={() => { close(); writeLetter(id); }}>{tplTitle(id, L)}</MenuItem>)}
-                <div className="px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wide text-slate-400">{CATEGORIES.find((c) => c.k === 'project')?.t[L] ?? 'Projects'}</div>
+                <div className="px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wide text-slate-400">{CATEGORIES.find((c) => c.k === 'project')?.t[L] ?? tr('Projects', 'प्रकल्प', 'परियोजनाएँ')}</div>
                 {projectLetters.map((t) => <MenuItem key={t.id} onClick={() => { close(); writeLetter(t.id); }}>{t.title[L]}</MenuItem>)}
                 <div className="my-1 border-t border-slate-100" />
                 {['reminder', 'meeting_request', 'general'].filter((id) => !suggested.includes(id)).map((id) => <MenuItem key={id} onClick={() => { close(); writeLetter(id); }}>{tplTitle(id, L)}</MenuItem>)}
               </div>)}
             </Menu>
           )}
-          <Menu button={(o) => <button className="btn-outline" onClick={o}><MessageCircle size={16} /> Share</button>}>
+          <Menu button={(o) => <button className="btn-outline" onClick={o}><MessageCircle size={16} /> {tr('Share', 'पाठवा', 'भेजें')}</button>}>
             {(close) => (<>
-              {p.officer_email ? <MenuItem icon={<Mail size={15} />} href={mailto(p.officer_email, `${p.title} (${p.ref_no})`, emailBody)} onClick={close}>Email the officer</MenuItem> : null}
-              {p.officer_phone ? <MenuItem icon={<Phone size={15} />} href={`tel:${p.officer_phone}`} onClick={close}>Call the officer</MenuItem> : null}
-              {(['mr', 'hi', 'en'] as Lang[]).map((l) => <MenuItem key={l} icon={<Send size={15} />} href={waLink('', share(l))} onClick={close}>WhatsApp update in {l === 'mr' ? 'मराठी' : l === 'hi' ? 'हिंदी' : 'English'}</MenuItem>)}
-              <MenuItem icon={<Mail size={15} />} href={mailto('', `${p.title} (${p.ref_no})`, emailBody)} onClick={close}>Email (choose recipient)</MenuItem>
+              {p.officer_email ? <MenuItem icon={<Mail size={15} />} href={mailto(p.officer_email, `${p.title} (${p.ref_no})`, emailBody)} onClick={close}>{tr('Email the officer', 'अधिकाऱ्यांना ईमेल करा', 'अधिकारी को ईमेल करें')}</MenuItem> : null}
+              {p.officer_phone ? <MenuItem icon={<Phone size={15} />} href={`tel:${p.officer_phone}`} onClick={close}>{tr('Call the officer', 'अधिकाऱ्यांना फोन करा', 'अधिकारी को फोन करें')}</MenuItem> : null}
+              {(['mr', 'hi', 'en'] as Lang[]).map((l) => <MenuItem key={l} icon={<Send size={15} />} href={waLink('', share(l))} onClick={close}>{tr('WhatsApp update in', 'WhatsApp संदेश:', 'WhatsApp संदेश:')} {l === 'mr' ? 'मराठी' : l === 'hi' ? 'हिंदी' : 'English'}</MenuItem>)}
+              <MenuItem icon={<Mail size={15} />} href={mailto('', `${p.title} (${p.ref_no})`, emailBody)} onClick={close}>{tr('Email (choose recipient)', 'ईमेल (कोणाला ते निवडा)', 'ईमेल (किसे, यह चुनें)')}</MenuItem>
             </>)}
           </Menu>
-          <button className="btn-outline" onClick={printSummary}><Printer size={16} /> Print</button>
-          {writable && <button className="btn-outline" onClick={() => setEditing(true)}><Pencil size={16} /> Edit</button>}
+          <button className="btn-outline" onClick={printSummary}><Printer size={16} /> {tr('Print', 'छापा', 'प्रिंट')}</button>
+          {writable && <button className="btn-outline" onClick={() => setEditing(true)}><Pencil size={16} /> {tr('Edit', 'बदला', 'बदलें')}</button>}
         </div>
       </div>
       <ErrorNote error={error} />
@@ -200,7 +215,7 @@ export function ProjectDetail() {
       <div className="card mb-4 p-4">
         {SIDE_STAGES.includes(status as never) && (
           <div className={`mb-3 flex items-center gap-2 rounded-lg px-3 py-2 text-sm ${status === 'stalled' ? 'bg-red-50 text-red-800' : 'bg-slate-100 text-slate-700'}`}>
-            <AlertTriangle size={16} /> {stageLabel(status, L)} since {fmtDate(p.stage_changed_at)}. {status === 'stalled' ? 'Write a delay letter or ask for a meeting to restart it.' : ''}
+            <AlertTriangle size={16} /> {T(`${stageLabel(status, L)} since ${fmtDate(p.stage_changed_at)}.`, `${fmtDate(p.stage_changed_at)} पासून ${stageLabel(status, L)}.`, `${fmtDate(p.stage_changed_at)} से ${stageLabel(status, L)}.`)[L]} {status === 'stalled' ? tr('Write a delay letter or ask for a meeting to restart it.', 'विलंबाचे पत्र लिहा किंवा काम पुन्हा सुरू करण्यासाठी बैठक मागा.', 'देरी का पत्र लिखें या काम फिर शुरू करने के लिए बैठक माँगें.') : ''}
           </div>
         )}
         <ol ref={stepRef} className="no-scrollbar flex items-start gap-0 overflow-x-auto pb-1">
@@ -211,13 +226,14 @@ export function ProjectDetail() {
               <li key={s} data-cur={cur ? 1 : undefined} className="flex min-w-[92px] flex-1 flex-col items-center text-center">
                 <div className="flex w-full items-center">
                   <div className={`h-0.5 flex-1 ${i === 0 ? 'invisible' : done || cur ? 'bg-brand-500' : 'bg-slate-200'}`} />
-                  <button disabled={!writable} onClick={() => setStageTo(s)} title={`Move to: ${stageLabel(s, L)}`}
-                    className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold transition ${cur ? 'bg-brand-600 text-white ring-4 ring-brand-100' : done ? 'bg-brand-500 text-white' : 'border-2 border-slate-200 bg-white text-slate-400 hover:border-brand-300'}`}>
-                    {done ? <Check size={14} /> : i + 1}
+                  <button disabled={!writable} onClick={() => setStageTo(s)} title={`${tr('Move to', 'या टप्प्यावर न्या', 'इस चरण पर ले जाएँ')}: ${stageLabel(s, L)}`} className="group flex h-10 w-10 shrink-0 items-center justify-center rounded-full">
+                    <span className={`flex h-7 w-7 items-center justify-center rounded-full text-xs font-semibold transition ${cur ? 'bg-brand-600 text-white ring-4 ring-brand-100' : done ? 'bg-brand-500 text-white' : 'border-2 border-slate-200 bg-white text-slate-400 group-hover:border-brand-300'}`}>
+                      {done ? <Check size={14} /> : i + 1}
+                    </span>
                   </button>
                   <div className={`h-0.5 flex-1 ${i === stages.length - 1 ? 'invisible' : done ? 'bg-brand-500' : 'bg-slate-200'}`} />
                 </div>
-                <div className={`mt-1.5 px-1 text-[11.5px] leading-tight ${cur ? 'font-semibold text-brand-800' : done ? 'text-slate-700' : 'text-slate-400'}`}>{stageLabel(s, L)}</div>
+                <div className={`mt-0.5 px-1 text-[11.5px] leading-tight ${cur ? 'font-semibold text-brand-800' : done ? 'text-slate-700' : 'text-slate-400'}`}>{stageLabel(s, L)}</div>
                 {stageDates[s] && <div className="text-[10.5px] text-slate-400">{fmtDate(stageDates[s])}</div>}
               </li>
             );
@@ -225,35 +241,44 @@ export function ProjectDetail() {
         </ol>
         {!closed && (
           <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3 text-sm">
-            <span className="text-slate-500">In this stage for <b className={inStage > 60 ? 'text-amber-700' : 'text-slate-800'}>{inStage} days</b>.</span>
-            {next && <span className="text-slate-500">Next: <b className="text-slate-800">{stageLabel(next, L)}</b>.</span>}
+            <span className="text-slate-500">{tr('In this stage for', 'या टप्प्यात', 'इस चरण में')} <b className={inStage > 60 ? 'text-amber-700' : 'text-slate-800'}>{inStage} {tr('days', 'दिवस', 'दिन')}</b>.</span>
+            {next && <span className="text-slate-500">{tr('Next:', 'पुढे:', 'अगला:')} <b className="text-slate-800">{stageLabel(next, L)}</b>.</span>}
             {office_ && suggested.slice(0, 3).map((id) => (
               <button key={id} className="btn-soft btn-sm" onClick={() => writeLetter(id)}><FileText size={14} /> {tplTitle(id, L)}</button>
             ))}
-            {writable && next && <button className="btn-outline btn-sm ml-auto" onClick={() => setStageTo(next)}>Done, move to {stageLabel(next, L)} <ArrowRight size={14} /></button>}
+            {writable && next && <button className="btn-outline btn-sm ml-auto" onClick={() => setStageTo(next)}>{tr('Done, move to', 'झाले, पुढे:', 'हो गया, आगे:')} {stageLabel(next, L)} <ArrowRight size={14} /></button>}
           </div>
         )}
       </div>
+
+      {work && tab !== 'photos' && placesFor(status).length > 0 && (
+        <div className="card mb-4 p-4">
+          <div className="grid gap-5 sm:grid-cols-2">
+            {placesFor(status).map((k) => <PhotoStrip key={k} resource="works" recordId={p.id} tag={k} label={PHOTO_PLACES[k].t[L]} hint={PHOTO_PLACES[k].hint[L]} max={3} canWrite={writable} />)}
+          </div>
+          <button className="mt-3 inline-flex min-h-10 items-center text-sm font-medium text-brand-700 hover:underline" onClick={() => setTab('photos')}>{tr('All photos and files of this work', 'या कामाचे सर्व फोटो व फाईल', 'इस कार्य के सभी फोटो व फ़ाइलें')}</button>
+        </div>
+      )}
 
       <div className="grid gap-4 lg:grid-cols-3">
         <div className="min-w-0 space-y-4">
           {(openPapers.length > 0 || waitingLetters.length > 0) && (
             <div className="card border-amber-200 bg-amber-50/50 p-4">
-              <h3 className="mb-2 text-sm font-semibold text-amber-900">Waiting for action</h3>
+              <h3 className="mb-2 text-sm font-semibold text-amber-900">{tr('Waiting for action', 'कारवाई बाकी', 'कार्रवाई बाकी')}</h3>
               <ul className="space-y-1.5 text-sm">
                 {openPapers.map((d) => (
                   <li key={d.id} className="flex items-start gap-2">
-                    <span className="chip shrink-0 bg-sky-100 text-sky-800">Reply</span>
+                    <span className="chip shrink-0 bg-sky-100 text-sky-800">{tr('Reply', 'उत्तर द्या', 'जवाब दें')}</span>
                     <button className="min-w-0 text-left hover:text-brand-700" onClick={() => nav(`${base}/letters/new?tpl=reply_ack&doc=${d.id}&project=${p.id}&lang=${letterLang}`)}>
-                      {String(d.subject)} <span className="text-xs text-slate-500">· from {String(d.from_to ?? '')} · {fmtDate(d.doc_date)}</span>
+                      {String(d.subject)} <span className="text-xs text-slate-500">· {T(`from ${String(d.from_to ?? '')}`, `${String(d.from_to ?? '')} कडून`, `${String(d.from_to ?? '')} से`)[L]} · {fmtDate(d.doc_date)}</span>
                     </button>
                   </li>
                 ))}
                 {waitingLetters.map((l) => (
                   <li key={l.id} className="flex items-start gap-2">
-                    <span className={`chip shrink-0 ${String(l.followup_date) <= today ? 'bg-red-100 text-red-700' : 'bg-slate-100 text-slate-600'}`}>Their reply</span>
+                    <span className={`chip shrink-0 ${String(l.followup_date) <= today ? 'bg-red-100 text-red-700' : 'bg-slate-100 text-slate-600'}`}>{tr('Their reply', 'त्यांचे उत्तर', 'उनका जवाब')}</span>
                     <button className="min-w-0 text-left hover:text-brand-700" onClick={() => nav(`${base}/letters/${l.id}`)}>
-                      {String(l.subject)} <span className="text-xs text-slate-500">· sent {fmtDate(l.letter_date)} · follow up {fmtDate(l.followup_date)}</span>
+                      {String(l.subject)} <span className="text-xs text-slate-500">· {tr('sent', 'पाठवले', 'भेजा')} {fmtDate(l.letter_date)} · {tr('follow up', 'पाठपुरावा', 'अनुवर्तन')} {fmtDate(l.followup_date)}</span>
                     </button>
                   </li>
                 ))}
@@ -264,23 +289,23 @@ export function ProjectDetail() {
           {work && (
             <div className="card p-4">
               <div className="mb-2 flex items-center justify-between">
-                <h3 className="flex items-center gap-2 text-sm font-semibold"><IndianRupee size={15} className="text-emerald-600" /> Money</h3>
-                {writable && <button className="btn-ghost btn-sm" onClick={() => setMoney(true)}><Pencil size={13} /> Update</button>}
+                <h3 className="flex items-center gap-2 text-sm font-semibold"><IndianRupee size={15} className="text-emerald-600" /> {tr('Money', 'रक्कम', 'राशि')}</h3>
+                {writable && <button className="btn-ghost btn-sm" onClick={() => setMoney(true)}><Pencil size={13} /> {tr('Update', 'बदला', 'बदलें')}</button>}
               </div>
               <div className="grid grid-cols-2 gap-2 text-sm">
-                {[['Estimated', p.estimated_cost], ['Sanctioned', p.sanctioned_amount], ['Released', p.released_amount], ['Spent', p.spent_amount]].map(([k, v]) => (
+                {[[tr('Estimated', 'अंदाजित', 'अनुमानित'), p.estimated_cost], [tr('Sanctioned', 'मंजूर', 'स्वीकृत'), p.sanctioned_amount], [tr('Released', 'वितरित', 'जारी'), p.released_amount], [tr('Spent', 'खर्च', 'खर्च'), p.spent_amount]].map(([k, v]) => (
                   <div key={String(k)} className="rounded-lg bg-slate-50 px-2.5 py-1.5">
                     <div className="text-[11px] text-slate-500">{String(k)}</div>
-                    <div className="font-semibold text-slate-900">{v ? inr(v) : '—'}</div>
+                    <div className="font-semibold text-slate-900">{v ? inr(v) : '-'}</div>
                   </div>
                 ))}
               </div>
               {Number(p.sanctioned_amount) > 0 && (
-                <div className="mt-2 text-xs text-slate-500">Balance from sanction: <b className={balance < 0 ? 'text-red-600' : 'text-slate-800'}>{inr(balance)}</b>
-                  {Number(p.released_amount) > 0 ? ` · ${Math.round((Number(p.released_amount) / Number(p.sanctioned_amount)) * 100)}% released` : ''}</div>
+                <div className="mt-2 text-xs text-slate-500">{tr('Balance from sanction:', 'मंजुरीतून शिल्लक:', 'स्वीकृति में से शेष:')} <b className={balance < 0 ? 'text-red-600' : 'text-slate-800'}>{inr(balance)}</b>
+                  {Number(p.released_amount) > 0 ? ` · ${Math.round((Number(p.released_amount) / Number(p.sanctioned_amount)) * 100)}% ${tr('released', 'वितरित', 'जारी')}` : ''}</div>
               )}
               <div className="mt-3">
-                <div className="mb-1 flex justify-between text-xs text-slate-500"><span>Work done on site</span><span>{Number(p.progress || 0)}%</span></div>
+                <div className="mb-1 flex justify-between text-xs text-slate-500"><span>{tr('Work done on site', 'जागेवर झालेले काम', 'साइट पर हुआ काम')}</span><span>{Number(p.progress || 0)}%</span></div>
                 <div className="h-2 rounded-full bg-slate-100"><div className="h-2 rounded-full bg-emerald-500" style={{ width: `${Math.min(100, Number(p.progress || 0))}%` }} /></div>
               </div>
             </div>
@@ -288,60 +313,60 @@ export function ProjectDetail() {
 
           <div className="card p-4">
             <div className="divide-y divide-slate-100">
-              <KV k="Department" v={p.department ? <button className="text-brand-700 hover:underline" onClick={() => nav(`${base}/departments/view?name=${encodeURIComponent(String(p.department))}`)}>{String(p.department)}</button> : null} />
-              <KV k="Village / ward" v={p.village_ward as string} />
-              <KV k="Place" v={p.location as string} />
-              <KV k="Fund / scheme" v={fundTxt} />
-              <KV k="Financial year" v={p.financial_year as string} />
-              <KV k="Sanction" v={[p.sanction_no, fmtDate(p.sanction_date)].filter(Boolean).join(' · ')} />
-              <KV k="Work order" v={[p.work_order_no, fmtDate(p.work_order_date)].filter(Boolean).join(' · ')} />
-              <KV k="Contractor" v={p.contractor as string} />
-              <KV k="Started" v={fmtDate(p.start_date)} />
-              <KV k="Target" v={p.end_date ? <span className={!closed && String(p.end_date) < today ? 'font-medium text-red-600' : ''}>{fmtDate(p.end_date)}{!closed && String(p.end_date) < today ? ' (passed)' : ''}</span> : null} />
-              <KV k="Completed" v={fmtDate(p.completed_date)} />
+              <KV k={tr('Department', 'विभाग', 'विभाग')} v={p.department ? <button className="text-brand-700 hover:underline" onClick={() => nav(`${base}/departments/view?name=${encodeURIComponent(String(p.department))}`)}>{String(p.department)}</button> : null} />
+              <KV k={tr('Village / ward', 'गाव / प्रभाग', 'गाँव / वार्ड')} v={p.village_ward as string} />
+              <KV k={tr('Place', 'ठिकाण', 'स्थान')} v={p.location as string} />
+              <KV k={tr('Fund / scheme', 'निधी / योजना', 'निधि / योजना')} v={fundTxt} />
+              <KV k={tr('Financial year', 'आर्थिक वर्ष', 'वित्तीय वर्ष')} v={p.financial_year as string} />
+              <KV k={tr('Sanction', 'मंजुरी', 'स्वीकृति')} v={[p.sanction_no, fmtDate(p.sanction_date)].filter(Boolean).join(' · ')} />
+              <KV k={tr('Work order', 'कार्यारंभ आदेश', 'कार्यादेश')} v={[p.work_order_no, fmtDate(p.work_order_date)].filter(Boolean).join(' · ')} />
+              <KV k={tr('Contractor', 'ठेकेदार', 'ठेकेदार')} v={p.contractor as string} />
+              <KV k={tr('Started', 'सुरुवात', 'शुरुआत')} v={fmtDate(p.start_date)} />
+              <KV k={tr('Target', 'लक्ष्य तारीख', 'लक्ष्य तिथि')} v={p.end_date ? <span className={!closed && String(p.end_date) < today ? 'font-medium text-red-600' : ''}>{fmtDate(p.end_date)}{!closed && String(p.end_date) < today ? ` (${tr('passed', 'उलटून गेली', 'निकल गई')})` : ''}</span> : null} />
+              <KV k={tr('Completed', 'पूर्ण', 'पूर्ण')} v={fmtDate(p.completed_date)} />
               <div className="grid grid-cols-[minmax(7rem,35%)_1fr] items-center gap-3 py-1.5 text-sm">
-                <div className="text-slate-500">Handled by</div>
+                <div className="text-slate-500">{tr('Handled by', 'जबाबदारी', 'ज़िम्मेदार')}</div>
                 <select className="input py-1" disabled={!writable} value={String(p.assigned_to ?? '')} onChange={(e) => assign(e.target.value)}>
-                  <option value="">— Nobody —</option>
+                  <option value="">{tr('Nobody', 'कोणी नाही', 'कोई नहीं')}</option>
                   {members.map((m) => <option key={String(m.user_id)} value={String(m.user_id)}>{String(m.full_name)}</option>)}
                 </select>
               </div>
             </div>
-            {p.description ? <div className="mt-3 border-t border-slate-100 pt-3"><div className="mb-1 text-xs text-slate-500">Details</div><p className="whitespace-pre-wrap text-sm">{String(p.description)}</p></div> : null}
-            {p.notes ? <div className="mt-3 border-t border-slate-100 pt-3"><div className="mb-1 text-xs text-slate-500">Office notes</div><p className="whitespace-pre-wrap text-sm">{String(p.notes)}</p></div> : null}
+            {p.description ? <div className="mt-3 border-t border-slate-100 pt-3"><div className="mb-1 text-xs text-slate-500">{tr('Details', 'तपशील', 'विवरण')}</div><p className="whitespace-pre-wrap text-sm">{String(p.description)}</p></div> : null}
+            {p.notes ? <div className="mt-3 border-t border-slate-100 pt-3"><div className="mb-1 text-xs text-slate-500">{tr('Office notes', 'कार्यालयीन नोंदी', 'कार्यालय नोट्स')}</div><p className="whitespace-pre-wrap text-sm">{String(p.notes)}</p></div> : null}
           </div>
 
           <div className="card p-4">
-            <h3 className="mb-2 flex items-center gap-2 text-sm font-semibold"><UserSearch size={15} className="text-sky-600" /> Officer</h3>
+            <h3 className="mb-2 flex items-center gap-2 text-sm font-semibold"><UserSearch size={15} className="text-sky-600" /> {tr('Officer', 'अधिकारी', 'अधिकारी')}</h3>
             {p.officer_name || p.officer_phone ? (
               <>
                 <div className="text-sm font-medium text-slate-900">{String(p.officer_name ?? '')}</div>
                 <div className="mt-2 flex flex-wrap gap-1.5">
                   {p.officer_phone ? <a className="btn-outline btn-sm" href={`tel:${p.officer_phone}`}><Phone size={14} /> {String(p.officer_phone)}</a> : null}
                   {p.officer_phone ? <a className="btn-outline btn-sm" href={waLink(p.officer_phone, `Namaskar. Regarding "${p.title}" (${p.ref_no}). `)} target="_blank" rel="noreferrer"><MessageCircle size={14} /> WhatsApp</a> : null}
-                  {p.officer_email ? <a className="btn-outline btn-sm" href={mailto(p.officer_email, `${p.title} (${p.ref_no})`, emailBody)}><Mail size={14} /> Email</a> : null}
+                  {p.officer_email ? <a className="btn-outline btn-sm" href={mailto(p.officer_email, `${p.title} (${p.ref_no})`, emailBody)}><Mail size={14} /> {tr('Email', 'ईमेल', 'ईमेल')}</a> : null}
                 </div>
               </>
-            ) : <p className="text-xs text-slate-500">No officer added. Use Edit to add the officer handling this {work ? 'work' : 'subject'}.</p>}
+            ) : <p className="text-xs text-slate-500">{work ? tr('No officer added. Use Edit to add the officer handling this work.', 'अधिकारी जोडलेले नाहीत. हे काम पाहणारे अधिकारी जोडण्यासाठी "बदला" वापरा.', 'कोई अधिकारी नहीं जोड़ा. यह कार्य देखने वाले अधिकारी को जोड़ने के लिए "बदलें" दबाएँ.') : tr('No officer added. Use Edit to add the officer handling this subject.', 'अधिकारी जोडलेले नाहीत. हा विषय पाहणारे अधिकारी जोडण्यासाठी "बदला" वापरा.', 'कोई अधिकारी नहीं जोड़ा. यह विषय देखने वाले अधिकारी को जोड़ने के लिए "बदलें" दबाएँ.')}</p>}
           </div>
 
           <div className="card p-4">
             <div className="mb-3 flex flex-wrap items-center gap-2 text-sm">
-              <span className="text-slate-500">Next follow-up:</span>
+              <span className="text-slate-500">{tr('Next follow-up:', 'पुढील पाठपुरावा:', 'अगला अनुवर्तन:')}</span>
               <input type="date" className={`input w-auto py-1 ${late ? 'border-red-300 text-red-700' : ''}`} disabled={!writable} value={String(p.next_followup ?? '')} onChange={(e) => setFollowup(e.target.value || null)} />
-              {writable && [7, 15].map((d) => <button key={d} className="btn-ghost btn-sm border border-slate-200 px-2" onClick={() => setFollowup(addDays(today, d))}>+{d}d</button>)}
+              {writable && [7, 15].map((d) => <button key={d} className="btn-ghost btn-sm border border-slate-200 px-2" onClick={() => setFollowup(addDays(today, d))}>+{d} {tr('days', 'दिवस', 'दिन')}</button>)}
             </div>
-            <Reminders resource="works" recordId={p.id} recordTitle={String(p.title)} suggest={next ? `Follow up for ${stageLabel(next, L)}` : 'Follow up with the department'} onChange={load} />
+            <Reminders resource="works" recordId={p.id} recordTitle={String(p.title)} suggest={next ? T(`Follow up for ${stageLabel(next, 'en')}`, `${stageLabel(next, 'mr')} साठी पाठपुरावा`, `${stageLabel(next, 'hi')} के लिए अनुवर्तन`)[L] : tr('Follow up with the department', 'विभागाकडे पाठपुरावा', 'विभाग से अनुवर्तन')} onChange={load} />
           </div>
         </div>
 
         <div className="min-w-0 lg:col-span-2">
           <Tabs value={tab} onChange={setTab} items={[
-            { k: 'timeline', l: 'History', n: timeline.length },
-            { k: 'papers', l: 'Papers', n: data.documents.length },
-            ...(office_ ? [{ k: 'letters' as DTab, l: 'Letters', n: data.letters.length }, { k: 'rti' as DTab, l: 'RTI', n: data.rti.length }] : []),
-            { k: 'grs', l: 'GR / orders', n: data.grs.length },
-            { k: 'photos', l: 'Photos & files' },
+            { k: 'timeline', l: tr('History', 'इतिहास', 'इतिहास'), n: timeline.length },
+            { k: 'papers', l: tr('Papers', 'कागदपत्रे', 'कागज़ात'), n: data.documents.length },
+            ...(office_ ? [{ k: 'letters' as DTab, l: tr('Letters', 'पत्रे', 'पत्र'), n: data.letters.length }, { k: 'rti' as DTab, l: tr('RTI', 'माहिती अधिकार', 'RTI'), n: data.rti.length }] : []),
+            { k: 'grs', l: tr('GR / orders', 'शासन निर्णय / आदेश', 'शासनादेश / आदेश'), n: data.grs.length },
+            { k: 'photos', l: tr('Photos & files', 'फोटो व फाईल', 'फोटो व फ़ाइलें') },
           ]} />
           <div className="card p-4">
             {tab === 'timeline' && (<>
@@ -366,31 +391,31 @@ export function ProjectDetail() {
 
             {tab === 'papers' && (<>
               <div className="mb-3 flex flex-wrap gap-2">
-                {writable && <button className="btn-primary btn-sm" onClick={() => setAddPaper('inward')}><Plus size={14} /> Paper received</button>}
-                {writable && <button className="btn-outline btn-sm" onClick={() => setAddPaper('outward')}><Plus size={14} /> Paper sent</button>}
-                {writable && <button className="btn-outline btn-sm" onClick={() => nav(`${base}/scan?project=${p.id}`)}><ScanLine size={14} /> Scan a paper</button>}
-                {writable && <button className="btn-ghost btn-sm" onClick={() => setLinking('documents')}><Link2 size={14} /> Link from register</button>}
+                {writable && <button className="btn-primary btn-sm" onClick={() => setAddPaper('inward')}><Plus size={14} /> {tr('Paper received', 'आलेले पत्र', 'आया पत्र')}</button>}
+                {writable && <button className="btn-outline btn-sm" onClick={() => setAddPaper('outward')}><Plus size={14} /> {tr('Paper sent', 'पाठवलेले पत्र', 'भेजा पत्र')}</button>}
+                {writable && <button className="btn-outline btn-sm" onClick={() => nav(`${base}/scan?project=${p.id}`)}><ScanLine size={14} /> {tr('Scan a paper', 'कागद स्कॅन करा', 'कागज़ स्कैन करें')}</button>}
+                {writable && <button className="btn-ghost btn-sm" onClick={() => setLinking('documents')}><Link2 size={14} /> {tr('Link from register', 'नोंदवहीतून जोडा', 'रजिस्टर से जोड़ें')}</button>}
               </div>
-              {data.documents.length === 0 ? <p className="py-6 text-center text-sm text-slate-500">No papers yet. Add estimates, sanction orders, replies and letters received for this {work ? 'work' : 'subject'}.</p> : (
+              {data.documents.length === 0 ? <p className="py-6 text-center text-sm text-slate-500">{work ? tr('No papers yet. Add estimates, sanction orders, replies and letters received for this work.', 'अजून कागदपत्रे नाहीत. या कामाची अंदाजपत्रके, मंजुरी आदेश, उत्तरे व आलेली पत्रे जोडा.', 'अभी कोई कागज़ात नहीं. इस कार्य के प्राक्कलन, स्वीकृति आदेश, जवाब और आए पत्र जोड़ें.') : tr('No papers yet. Add replies and letters received for this subject.', 'अजून कागदपत्रे नाहीत. या विषयाची उत्तरे व आलेली पत्रे जोडा.', 'अभी कोई कागज़ात नहीं. इस विषय के जवाब और आए पत्र जोड़ें.')}</p> : (
                 <ul className="divide-y divide-slate-100">
                   {data.documents.map((d) => (
                     <li key={d.id} className="flex items-start gap-3 py-2.5 text-sm">
-                      <Chip value={d.direction} />
+                      <Chip value={d.direction} text={word(DOC_W, d.direction, L)} />
                       <div className="min-w-0 flex-1">
                         <button className="text-left font-medium text-slate-900 hover:text-brand-700" onClick={() => nav(`${base}/documents?open=${d.id}`)}>{String(d.subject)}</button>
-                        <div className="text-xs text-slate-500">{[fmtDate(d.doc_date), d.from_to, d.ref_no ? `No. ${d.ref_no}` : null].filter(Boolean).join(' · ')}</div>
+                        <div className="text-xs text-slate-500">{[fmtDate(d.doc_date), d.from_to, d.ref_no ? `${tr('No.', 'क्र.', 'क्र.')} ${d.ref_no}` : null].filter(Boolean).join(' · ')}</div>
                         <div className="mt-1 flex flex-wrap items-center gap-1.5">
-                          <Chip value={d.status} />
-                          {d.file_key ? <a className="text-xs text-brand-700 hover:underline" href={fileUrl(base, d.file_key, true)} target="_blank" rel="noreferrer">Open file</a> : null}
+                          <Chip value={d.status} text={word(DOC_W, d.status, L)} />
+                          {d.file_key ? <a className="text-xs text-brand-700 hover:underline" href={fileUrl(base, d.file_key, true)} target="_blank" rel="noreferrer">{tr('Open file', 'फाईल उघडा', 'फ़ाइल खोलें')}</a> : null}
                           {d.direction === 'inward' && ['open', 'pending_reply'].includes(String(d.status)) && office_ && (
-                            <button className="text-xs font-medium text-brand-700 hover:underline" onClick={() => nav(`${base}/letters/new?tpl=reply_ack&doc=${d.id}&project=${p.id}&lang=${letterLang}`)}>Write reply</button>
+                            <button className="text-xs font-medium text-brand-700 hover:underline" onClick={() => nav(`${base}/letters/new?tpl=reply_ack&doc=${d.id}&project=${p.id}&lang=${letterLang}`)}>{tr('Write reply', 'उत्तर लिहा', 'जवाब लिखें')}</button>
                           )}
                           {d.direction === 'inward' && ['open', 'pending_reply'].includes(String(d.status)) && writable && (
-                            <button className="text-xs text-slate-500 hover:text-emerald-700" onClick={async () => { await api.patch(`${base}/r/documents/${d.id}`, { status: 'replied' }); load(); }}>Mark replied</button>
+                            <button className="text-xs text-slate-500 hover:text-emerald-700" onClick={async () => { await api.patch(`${base}/r/documents/${d.id}`, { status: 'replied' }); load(); }}>{tr('Mark replied', 'उत्तर दिले', 'जवाब दिया')}</button>
                           )}
                         </div>
                       </div>
-                      {writable && <button className="text-slate-300 hover:text-red-500" title="Remove link" onClick={() => unlinkPaper(d.id, 'documents')}><Unlink size={14} /></button>}
+                      {writable && <button className="text-slate-300 hover:text-red-500" title={tr('Remove link', 'जोडणी काढा', 'जुड़ाव हटाएँ')} onClick={() => unlinkPaper(d.id, 'documents')}><Unlink size={14} /></button>}
                     </li>
                   ))}
                 </ul>
@@ -401,31 +426,31 @@ export function ProjectDetail() {
               <div className="mb-3 flex flex-wrap gap-2">
                 {suggested.slice(0, 2).map((id) => <button key={id} className="btn-primary btn-sm" onClick={() => writeLetter(id)}><Plus size={14} /> {tplTitle(id, L)}</button>)}
                 <button className="btn-outline btn-sm" onClick={() => writeLetter('reminder')}><Plus size={14} /> {tplTitle('reminder', L)}</button>
-                <button className="btn-ghost btn-sm" onClick={() => setLinking('letters')}><Link2 size={14} /> Link a letter</button>
+                <button className="btn-ghost btn-sm" onClick={() => setLinking('letters')}><Link2 size={14} /> {tr('Link a letter', 'पत्र जोडा', 'पत्र जोड़ें')}</button>
               </div>
-              {data.letters.length === 0 ? <p className="py-6 text-center text-sm text-slate-500">No letters yet. Every letter you write from here is kept with this project.</p> : (
+              {data.letters.length === 0 ? <p className="py-6 text-center text-sm text-slate-500">{tr('No letters yet. Every letter you write from here is kept with this project.', 'अजून पत्रे नाहीत. इथून लिहिलेले प्रत्येक पत्र या प्रकल्पासोबत ठेवले जाते.', 'अभी कोई पत्र नहीं. यहाँ से लिखा हर पत्र इस परियोजना के साथ रखा जाता है.')}</p> : (
                 <ul className="divide-y divide-slate-100">
                   {data.letters.map((l) => (
                     <li key={l.id} className="flex items-start gap-3 py-2.5 text-sm">
                       <Mail size={16} className="mt-0.5 shrink-0 text-violet-500" />
                       <div className="min-w-0 flex-1">
                         <button className="text-left font-medium text-slate-900 hover:text-brand-700" onClick={() => nav(`${base}/letters/${l.id}`)}>{String(l.subject)}</button>
-                        <div className="text-xs text-slate-500">{[fmtDate(l.letter_date || l.created_at), l.addressed_to, l.ref_no ? `No. ${l.ref_no}` : null].filter(Boolean).join(' · ')}</div>
+                        <div className="text-xs text-slate-500">{[fmtDate(l.letter_date || l.created_at), l.addressed_to, l.ref_no ? `${tr('No.', 'क्र.', 'क्र.')} ${l.ref_no}` : null].filter(Boolean).join(' · ')}</div>
                         <div className="mt-1 flex flex-wrap items-center gap-1.5">
-                          <Chip value={l.status} />
-                          {l.followup_date && l.status === 'sent' ? <span className={`text-xs ${String(l.followup_date) <= today ? 'font-medium text-red-600' : 'text-slate-500'}`}>Reply expected by {fmtDate(l.followup_date)}</span> : null}
+                          <Chip value={l.status} text={word(LETTER_W, l.status, L)} />
+                          {l.followup_date && l.status === 'sent' ? <span className={`text-xs ${String(l.followup_date) <= today ? 'font-medium text-red-600' : 'text-slate-500'}`}>{tr('Reply expected by', 'उत्तर अपेक्षित:', 'जवाब अपेक्षित:')} {fmtDate(l.followup_date)}</span> : null}
                           {l.status === 'sent' && <button className="text-xs font-medium text-emerald-700 hover:underline" onClick={async () => {
                             await api.patch(`${base}/r/letters/${l.id}`, { status: 'replied', followup_date: null });
                             await api.post(`${base}/r/project_updates`, { project_id: p.id, kind: 'reply_received', note: `Reply received to letter ${l.ref_no ? `No. ${l.ref_no} ` : ''}"${l.subject}"`, update_date: today });
-                            toast('Marked as replied'); load();
-                          }}>Reply received</button>}
+                            toast(tr('Marked as replied', 'उत्तर मिळाल्याची नोंद केली', 'जवाब मिलना दर्ज किया')); load();
+                          }}>{tr('Reply received', 'उत्तर मिळाले', 'जवाब मिला')}</button>}
                           {l.status === 'sent' && <button className="text-xs text-brand-700 hover:underline" onClick={() => {
                             prefillLetter({ earlier_ref: l.ref_no, earlier_date: l.letter_date, earlier_subject: l.subject });
                             writeLetter('reminder');
-                          }}>Send reminder</button>}
+                          }}>{tr('Send reminder', 'स्मरणपत्र पाठवा', 'स्मरण पत्र भेजें')}</button>}
                         </div>
                       </div>
-                      <button className="text-slate-300 hover:text-red-500" title="Remove link" onClick={() => unlinkPaper(l.id, 'letters')}><Unlink size={14} /></button>
+                      <button className="text-slate-300 hover:text-red-500" title={tr('Remove link', 'जोडणी काढा', 'जुड़ाव हटाएँ')} onClick={() => unlinkPaper(l.id, 'letters')}><Unlink size={14} /></button>
                     </li>
                   ))}
                 </ul>
@@ -434,11 +459,11 @@ export function ProjectDetail() {
 
             {tab === 'rti' && (<>
               <div className="mb-3 flex flex-wrap gap-2">
-                <button className="btn-primary btn-sm" onClick={() => nav(`${base}/rti?new=1&project=${p.id}`)}><Plus size={14} /> New RTI for this {work ? 'work' : 'subject'}</button>
-                <button className="btn-ghost btn-sm" onClick={() => setLinking('rti')}><Link2 size={14} /> Link an RTI</button>
+                <button className="btn-primary btn-sm" onClick={() => nav(`${base}/rti?new=1&project=${p.id}`)}><Plus size={14} /> {work ? tr('New RTI for this work', 'या कामासाठी नवा माहिती अधिकार अर्ज', 'इस कार्य के लिए नया RTI आवेदन') : tr('New RTI for this subject', 'या विषयासाठी नवा माहिती अधिकार अर्ज', 'इस विषय के लिए नया RTI आवेदन')}</button>
+                <button className="btn-ghost btn-sm" onClick={() => setLinking('rti')}><Link2 size={14} /> {tr('Link an RTI', 'माहिती अधिकार अर्ज जोडा', 'RTI आवेदन जोड़ें')}</button>
               </div>
-              <p className="mb-3 text-xs text-slate-500">When a department does not share the estimate, sanction or reason for delay, ask for it under the RTI Act. Deadlines are tracked for you.</p>
-              {data.rti.length === 0 ? <p className="py-4 text-center text-sm text-slate-500">No RTI application for this project.</p> : (
+              <p className="mb-3 text-xs text-slate-500">{tr('When a department does not share the estimate, sanction or reason for delay, ask for it under the RTI Act. Deadlines are tracked for you.', 'विभाग अंदाजपत्रक, मंजुरी किंवा विलंबाचे कारण देत नसेल तर माहिती अधिकार कायद्याखाली मागा. मुदतींचा हिशोब ॲप ठेवते.', 'विभाग प्राक्कलन, स्वीकृति या देरी का कारण नहीं बताता तो सूचना का अधिकार कानून के तहत माँगें. समय सीमा का हिसाब ऐप रखता है.')}</p>
+              {data.rti.length === 0 ? <p className="py-4 text-center text-sm text-slate-500">{tr('No RTI application for this project.', 'या प्रकल्पासाठी माहिती अधिकार अर्ज नाही.', 'इस परियोजना के लिए कोई RTI आवेदन नहीं.')}</p> : (
                 <ul className="divide-y divide-slate-100">
                   {data.rti.map((r) => {
                     const n = rtiNext(r, today);
@@ -447,10 +472,10 @@ export function ProjectDetail() {
                         <ScrollText size={16} className="mt-0.5 shrink-0 text-amber-500" />
                         <div className="min-w-0 flex-1">
                           <button className="text-left font-medium text-slate-900 hover:text-brand-700" onClick={() => nav(`${base}/rti?open=${r.id}`)}>{String(r.subject)}</button>
-                          <div className="text-xs text-slate-500">{String(r.ref_no)} · filed {fmtDate(r.application_date)} · {label(r.status)}</div>
+                          <div className="text-xs text-slate-500">{String(r.ref_no)} · {tr('filed', 'दाखल', 'दायर')} {fmtDate(r.application_date)} · {word(RTI_W, r.status, L)}</div>
                           {n.due && <div className={`text-xs ${n.due < today ? 'font-medium text-red-600' : 'text-amber-700'}`}>{n.note}: {fmtDate(n.due)}</div>}
                         </div>
-                        <button className="text-slate-300 hover:text-red-500" title="Remove link" onClick={() => unlinkPaper(r.id, 'rti')}><Unlink size={14} /></button>
+                        <button className="text-slate-300 hover:text-red-500" title={tr('Remove link', 'जोडणी काढा', 'जुड़ाव हटाएँ')} onClick={() => unlinkPaper(r.id, 'rti')}><Unlink size={14} /></button>
                       </li>
                     );
                   })}
@@ -460,20 +485,20 @@ export function ProjectDetail() {
 
             {tab === 'grs' && (<>
               <div className="mb-3 flex flex-wrap gap-2">
-                {writable && <button className="btn-primary btn-sm" onClick={() => setLinking('grs')}><Link2 size={14} /> Link a GR / order</button>}
-                {writable && <button className="btn-outline btn-sm" onClick={() => nav(`${base}/grs?new=1`)}><Plus size={14} /> Add to GR library</button>}
+                {writable && <button className="btn-primary btn-sm" onClick={() => setLinking('grs')}><Link2 size={14} /> {tr('Link a GR / order', 'शासन निर्णय / आदेश जोडा', 'शासनादेश / आदेश जोड़ें')}</button>}
+                {writable && <button className="btn-outline btn-sm" onClick={() => nav(`${base}/grs?new=1`)}><Plus size={14} /> {tr('Add to GR library', 'GR संग्रहात जोडा', 'GR संग्रह में जोड़ें')}</button>}
               </div>
-              <p className="mb-3 text-xs text-slate-500">Keep the government resolution, circular or sanction order this {work ? 'work' : 'subject'} depends on. Quote it in letters.</p>
-              {data.grs.length === 0 ? <p className="py-4 text-center text-sm text-slate-500">No GR linked.</p> : (
+              <p className="mb-3 text-xs text-slate-500">{tr('Keep the government resolution, circular or sanction order this depends on. Quote it in letters.', 'ज्या शासन निर्णय, परिपत्रक किंवा मंजुरी आदेशावर हे अवलंबून आहे तो इथे ठेवा. पत्रांत त्याचा संदर्भ द्या.', 'जिस शासनादेश, परिपत्र या स्वीकृति आदेश पर यह निर्भर है, उसे यहाँ रखें. पत्रों में उसका हवाला दें.')}</p>
+              {data.grs.length === 0 ? <p className="py-4 text-center text-sm text-slate-500">{tr('No GR linked.', 'कोणताही शासन निर्णय जोडलेला नाही.', 'कोई शासनादेश नहीं जुड़ा.')}</p> : (
                 <ul className="divide-y divide-slate-100">
                   {data.grs.map((g) => (
                     <li key={String(g.link_id)} className="flex items-start gap-3 py-2.5 text-sm">
                       <Landmark size={16} className="mt-0.5 shrink-0 text-slate-500" />
                       <div className="min-w-0 flex-1">
                         <button className="text-left font-medium text-slate-900 hover:text-brand-700" onClick={() => nav(`${base}/grs?open=${g.id}`)}>{String(g.subject)}</button>
-                        <div className="text-xs text-slate-500">{[g.gr_no ? `No. ${g.gr_no}` : null, fmtDate(g.gr_date), g.department].filter(Boolean).join(' · ')}</div>
+                        <div className="text-xs text-slate-500">{[g.gr_no ? `${tr('No.', 'क्र.', 'क्र.')} ${g.gr_no}` : null, fmtDate(g.gr_date), g.department].filter(Boolean).join(' · ')}</div>
                       </div>
-                      {writable && <button className="text-slate-300 hover:text-red-500" title="Remove link" onClick={() => unlinkGr(String(g.link_id))}><Unlink size={14} /></button>}
+                      {writable && <button className="text-slate-300 hover:text-red-500" title={tr('Remove link', 'जोडणी काढा', 'जुड़ाव हटाएँ')} onClick={() => unlinkGr(String(g.link_id))}><Unlink size={14} /></button>}
                     </li>
                   ))}
                 </ul>
@@ -481,31 +506,36 @@ export function ProjectDetail() {
             </>)}
 
             {tab === 'photos' && (<>
-              <p className="mb-3 flex items-center gap-1.5 text-xs text-slate-500"><Images size={14} /> Add site photos before, during and after the work, and the estimate or sanction PDF.</p>
-              <Attachments resource="works" recordId={p.id} canWrite={writable} />
+              {work && (
+                <div className="mb-5 grid gap-5 border-b border-slate-100 pb-5 sm:grid-cols-2">
+                  {(Object.keys(PHOTO_PLACES) as Place[]).map((k) => <PhotoStrip key={k} resource="works" recordId={p.id} tag={k} label={PHOTO_PLACES[k].t[L]} hint={PHOTO_PLACES[k].hint[L]} max={3} canWrite={writable} />)}
+                </div>
+              )}
+              <p className="mb-3 flex items-center gap-1.5 text-xs text-slate-500"><Images size={14} /> {work ? tr('Other site photos, and the estimate or sanction PDF.', 'इतर जागेचे फोटो, आणि अंदाजपत्रक किंवा मंजुरीची PDF.', 'साइट के अन्य फोटो, और प्राक्कलन या स्वीकृति की PDF.') : tr('Photos and papers for this subject.', 'या विषयाचे फोटो व कागदपत्रे.', 'इस विषय के फोटो व कागज़ात.')}</p>
+              <Attachments resource="works" recordId={p.id} canWrite={writable} title={work ? tr('More photos & files', 'इतर फोटो व फाईल', 'अन्य फोटो व फ़ाइलें') : undefined} />
             </>)}
           </div>
         </div>
       </div>
 
-      {editing && <ProjectForm row={p} onClose={() => setEditing(false)} onSaved={() => { setEditing(false); load(); toast('Saved'); }} />}
+      {editing && <ProjectForm row={p} onClose={() => setEditing(false)} onSaved={() => { setEditing(false); load(); toast(tr('Saved', 'जतन केले', 'सहेजा गया')); }} />}
       {stageTo && <StageModal project={p} initial={stageTo} onClose={() => setStageTo(null)} onDone={(s) => {
-        setStageTo(null); load(); toast(`Stage: ${stageLabel(s, L)}`);
+        setStageTo(null); load(); toast(`${tr('Stage', 'टप्पा', 'चरण')}: ${stageLabel(s, L)}`);
       }} />}
       {money && <MoneyModal project={p} onClose={() => setMoney(false)} onDone={() => { setMoney(false); load(); }} />}
       {addPaper && (
-        <RecordForm resource="documents" title={addPaper === 'inward' ? 'Paper received for this project' : 'Paper sent for this project'} fields={docFields(depts)}
+        <RecordForm resource="documents" title={addPaper === 'inward' ? tr('Paper received for this project', 'या प्रकल्पासाठी आलेले पत्र', 'इस परियोजना के लिए आया पत्र') : tr('Paper sent for this project', 'या प्रकल्पासाठी पाठवलेले पत्र', 'इस परियोजना के लिए भेजा पत्र')} fields={docFields(depts, true, L)}
           row={null} initial={{ direction: addPaper, project_id: p.id, department: p.department ?? '', status: addPaper === 'inward' ? 'open' : 'closed' }}
-          onClose={() => setAddPaper(null)} onSaved={() => { setAddPaper(null); load(); toast('Paper added'); }} />
+          onClose={() => setAddPaper(null)} onSaved={() => { setAddPaper(null); load(); toast(tr('Paper added', 'पत्र जोडले', 'पत्र जोड़ा')); }} />
       )}
       {linking && linking !== 'grs' && (
-        <PickModal resource={linking} title={linking === 'documents' ? 'Link a paper from the register' : linking === 'letters' ? 'Link a letter' : 'Link an RTI application'}
+        <PickModal resource={linking} title={linking === 'documents' ? tr('Link a paper from the register', 'नोंदवहीतील पत्र जोडा', 'रजिस्टर से पत्र जोड़ें') : linking === 'letters' ? tr('Link a letter', 'पत्र जोडा', 'पत्र जोड़ें') : tr('Link an RTI application', 'माहिती अधिकार अर्ज जोडा', 'RTI आवेदन जोड़ें')}
           render={linkRender} onClose={() => setLinking(null)}
-          onPick={async (r) => { await api.patch(`${base}/r/${linking}/${r.id}`, { project_id: p.id }).catch((e) => toast((e as Error).message, 'error')); load(); toast('Linked'); }} />
+          onPick={async (r) => { await api.patch(`${base}/r/${linking}/${r.id}`, { project_id: p.id }).catch((e) => toast((e as Error).message, 'error')); load(); toast(tr('Linked', 'जोडले', 'जोड़ा गया')); }} />
       )}
       {linking === 'grs' && (
-        <PickModal resource="grs" title="Link a GR / order" render={linkRender} onClose={() => setLinking(null)}
-          onPick={async (r) => { await api.post(`${base}/gr-links`, { gr_id: r.id, resource: 'works', record_id: p.id }).catch((e) => toast((e as Error).message, 'error')); load(); toast('GR linked'); }} />
+        <PickModal resource="grs" title={tr('Link a GR / order', 'शासन निर्णय / आदेश जोडा', 'शासनादेश / आदेश जोड़ें')} render={linkRender} onClose={() => setLinking(null)}
+          onPick={async (r) => { await api.post(`${base}/gr-links`, { gr_id: r.id, resource: 'works', record_id: p.id }).catch((e) => toast((e as Error).message, 'error')); load(); toast(tr('Linked', 'जोडले', 'जोड़ा गया')); }} />
       )}
     </div>
   );
@@ -531,12 +561,13 @@ function AddUpdate({ project, letters, onDone }: { project: Row; letters: Row[];
   const [letterId, setLetterId] = useState('');
   const [busy, setBusy] = useState(false);
   const sent = letters.filter((l) => l.status === 'sent');
+  const tr = (en: string, mr: string, hi: string) => T(en, mr, hi)[L];
   const hints: Record<string, string> = {
-    update: 'What happened? e.g. File is with the Deputy Engineer for checking',
-    call: 'Whom did you call and what did they say?',
-    meeting: 'Who attended, what was decided?',
-    site_visit: 'What did you see on site? Add photos under Photos & files.',
-    reply_received: 'What did the department reply?',
+    update: tr('What happened? e.g. File is with the Deputy Engineer for checking', 'काय झाले? उदा. फाईल तपासणीसाठी उपअभियंत्यांकडे आहे', 'क्या हुआ? जैसे फ़ाइल जाँच के लिए उप अभियंता के पास है'),
+    call: tr('Whom did you call and what did they say?', 'कोणाला फोन केला आणि ते काय म्हणाले?', 'किसे फोन किया और उन्होंने क्या कहा?'),
+    meeting: tr('Who attended, what was decided?', 'कोण उपस्थित होते, काय ठरले?', 'कौन आए, क्या तय हुआ?'),
+    site_visit: tr('What did you see on site? Add photos under Photos & files.', 'जागेवर काय दिसले? फोटो "फोटो व फाईल" मध्ये जोडा.', 'साइट पर क्या दिखा? फोटो "फोटो व फ़ाइलें" में जोड़ें.'),
+    reply_received: tr('What did the department reply?', 'विभागाने काय उत्तर दिले?', 'विभाग ने क्या जवाब दिया?'),
   };
   async function save(e: React.FormEvent) {
     e.preventDefault();
@@ -548,7 +579,7 @@ function AddUpdate({ project, letters, onDone }: { project: Row; letters: Row[];
       await api.post(`${base}/r/project_updates`, { project_id: project.id, kind, note: text, update_date: date });
       if (l) await api.patch(`${base}/r/letters/${l.id}`, { status: 'replied', followup_date: null });
       setNote(''); setLetterId('');
-      toast('Added to history');
+      toast(tr('Added to history', 'इतिहासात जोडले', 'इतिहास में जोड़ा'));
       onDone();
     } catch (err) { toast((err as Error).message, 'error'); } finally { setBusy(false); }
   }
@@ -562,11 +593,11 @@ function AddUpdate({ project, letters, onDone }: { project: Row; letters: Row[];
         <input type="date" className="input w-auto bg-white py-1.5" value={date} onChange={(e) => setDate(e.target.value)} />
         {kind === 'reply_received' && sent.length > 0 && (
           <select className="input w-auto bg-white py-1.5" value={letterId} onChange={(e) => setLetterId(e.target.value)}>
-            <option value="">Reply to which letter? (optional)</option>
-            {sent.map((l) => <option key={l.id} value={l.id}>{String(l.subject).slice(0, 60)}{l.ref_no ? ` (No. ${l.ref_no})` : ''}</option>)}
+            <option value="">{tr('Reply to which letter? (optional)', 'कोणत्या पत्राचे उत्तर? (ऐच्छिक)', 'किस पत्र का जवाब? (वैकल्पिक)')}</option>
+            {sent.map((l) => <option key={l.id} value={l.id}>{String(l.subject).slice(0, 60)}{l.ref_no ? ` (${tr('No.', 'क्र.', 'क्र.')} ${l.ref_no})` : ''}</option>)}
           </select>
         )}
-        <button className="btn-primary btn-sm ml-auto" disabled={busy || (!note.trim() && !letterId)}>Add to history</button>
+        <button className="btn-primary btn-sm ml-auto" disabled={busy || (!note.trim() && !letterId)}>{tr('Add to history', 'इतिहासात जोडा', 'इतिहास में जोड़ें')}</button>
       </div>
     </form>
   );
@@ -578,6 +609,7 @@ function StageModal({ project, initial, onClose, onDone }: { project: Row; initi
   const { lang } = useSession();
   const L = uiLang(lang);
   const funds = useFunds();
+  const tr = (en: string, mr: string, hi: string) => T(en, mr, hi)[L];
   const kind = project.kind === 'subject' ? 'subject' : 'work';
   const [stage, setStage] = useState(initial);
   const [date, setDate] = useState(todayIso());
@@ -595,25 +627,25 @@ function StageModal({ project, initial, onClose, onDone }: { project: Row; initi
     </div>
   );
   const extra: Record<string, ReactNode[]> = {
-    estimate: [field('estimated_cost', 'Estimate amount (₹)', 'number')],
-    technical_sanction: [field('estimated_cost', 'Technically sanctioned amount (₹)', 'number')],
-    admin_approval: [field('sanction_no', 'Approval / sanction no.'), field('sanction_date', 'Sanction date', 'date'), field('sanctioned_amount', 'Sanctioned amount (₹)', 'number'),
+    estimate: [field('estimated_cost', tr('Estimate amount (₹)', 'अंदाजपत्रकीय रक्कम (₹)', 'प्राक्कलन राशि (₹)'), 'number')],
+    technical_sanction: [field('estimated_cost', tr('Technically sanctioned amount (₹)', 'तांत्रिक मान्यता रक्कम (₹)', 'तकनीकी स्वीकृत राशि (₹)'), 'number')],
+    admin_approval: [field('sanction_no', tr('Approval / sanction no.', 'मान्यता / मंजुरी क्रमांक', 'स्वीकृति क्रमांक')), field('sanction_date', tr('Sanction date', 'मंजुरी दिनांक', 'स्वीकृति दिनांक'), 'date'), field('sanctioned_amount', tr('Sanctioned amount (₹)', 'मंजूर रक्कम (₹)', 'स्वीकृत राशि (₹)'), 'number'),
       funds.length ? (
-        <div key="fund"><label className="label">Fund</label>
+        <div key="fund"><label className="label">{tr('Fund', 'निधी', 'निधि')}</label>
           <select className="input" value={v('fund_id')} onChange={(e) => setX((o) => ({ ...o, fund_id: e.target.value }))}>
-            <option value="">—</option>{funds.map((f) => <option key={f.id} value={f.id}>{fundName(f)}</option>)}
+            <option value="">-</option>{funds.map((f) => <option key={f.id} value={f.id}>{fundName(f)}</option>)}
           </select></div>
-      ) : field('fund_source', 'Fund / scheme')],
-    work_order: [field('work_order_no', 'Work order no.'), field('work_order_date', 'Work order date', 'date'), field('contractor', 'Contractor / agency')],
-    in_progress: [field('start_date', 'Work started on', 'date'), field('end_date', 'Target completion', 'date'), field('progress', 'Progress %', 'number')],
-    completed: [field('spent_amount', 'Total spent (₹)', 'number')],
-    with_department: [field('department', 'Department'), field('officer_name', 'Officer handling it')],
+      ) : field('fund_source', tr('Fund / scheme', 'निधी / योजना', 'निधि / योजना'))],
+    work_order: [field('work_order_no', tr('Work order no.', 'कार्यारंभ आदेश क्रमांक', 'कार्यादेश क्रमांक')), field('work_order_date', tr('Work order date', 'कार्यारंभ आदेश दिनांक', 'कार्यादेश दिनांक'), 'date'), field('contractor', tr('Contractor / agency', 'ठेकेदार / संस्था', 'ठेकेदार / एजेंसी'))],
+    in_progress: [field('start_date', tr('Work started on', 'काम सुरू झाले', 'कार्य शुरू हुआ'), 'date'), field('end_date', tr('Target completion', 'पूर्ण होण्याची लक्ष्य तारीख', 'पूरा होने की लक्ष्य तिथि'), 'date'), field('progress', tr('Progress %', 'प्रगती %', 'प्रगति %'), 'number')],
+    completed: [field('spent_amount', tr('Total spent (₹)', 'एकूण खर्च (₹)', 'कुल खर्च (₹)'), 'number')],
+    with_department: [field('department', tr('Department', 'विभाग', 'विभाग')), field('officer_name', tr('Officer handling it', 'हाताळणारे अधिकारी', 'देखने वाले अधिकारी'))],
   };
   const placeholder: Record<string, string> = {
-    stalled: 'Why is it stuck? e.g. Land dispute, funds not released',
-    cancelled: 'Why was it dropped?',
-    reply_received: 'What did the department reply?',
-    completed: 'e.g. Work completed and checked on site',
+    stalled: tr('Why is it stuck? e.g. Land dispute, funds not released', 'का अडले? उदा. जमिनीचा वाद, निधी मिळाला नाही', 'क्यों रुका? जैसे ज़मीन विवाद, निधि जारी नहीं हुई'),
+    cancelled: tr('Why was it dropped?', 'का रद्द झाले?', 'क्यों रद्द हुआ?'),
+    reply_received: tr('What did the department reply?', 'विभागाने काय उत्तर दिले?', 'विभाग ने क्या जवाब दिया?'),
+    completed: tr('e.g. Work completed and checked on site', 'उदा. काम पूर्ण झाले व जागेवर तपासले', 'जैसे कार्य पूरा हुआ और साइट पर जाँचा गया'),
   };
   async function save(e: React.FormEvent) {
     e.preventDefault();
@@ -631,32 +663,32 @@ function StageModal({ project, initial, onClose, onDone }: { project: Row; initi
     } catch (err) { setError((err as Error).message); } finally { setBusy(false); }
   }
   return (
-    <Modal title="Change stage" onClose={onClose}
-      footer={<div className="flex justify-end gap-2"><button type="button" className="btn-ghost" onClick={onClose}>Cancel</button><button className="btn-primary" form="stage-form" disabled={busy}>{busy ? 'Saving…' : 'Save stage'}</button></div>}>
+    <Modal title={tr('Change stage', 'टप्पा बदला', 'चरण बदलें')} onClose={onClose}
+      footer={<div className="flex justify-end gap-2"><button type="button" className="btn-ghost" onClick={onClose}>{tr('Cancel', 'रद्द करा', 'रद्द करें')}</button><button className="btn-primary" form="stage-form" disabled={busy}>{busy ? tr('Saving…', 'जतन होत आहे…', 'सहेज रहे हैं…') : tr('Save stage', 'टप्पा जतन करा', 'चरण सहेजें')}</button></div>}>
       <form id="stage-form" onSubmit={save} className="space-y-3">
         <ErrorNote error={error} />
         <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
           {[...stagesFor(kind), ...SIDE_STAGES].map((s) => (
             <button type="button" key={s} onClick={() => setStage(s)}
-              className={`rounded-lg border px-2 py-1.5 text-left text-xs font-medium ${stage === s ? 'border-brand-500 bg-brand-50 text-brand-800 ring-1 ring-brand-500' : s === project.status ? 'border-slate-300 bg-slate-50 text-slate-600' : 'border-slate-200 text-slate-700 hover:border-slate-300'}`}>
-              {stageLabel(s, L)}{s === project.status ? ' (now)' : ''}
+              className={`min-h-10 rounded-lg border px-2 py-1.5 text-left text-xs font-medium ${stage === s ? 'border-brand-500 bg-brand-50 text-brand-800 ring-1 ring-brand-500' : s === project.status ? 'border-slate-300 bg-slate-50 text-slate-600' : 'border-slate-200 text-slate-700 hover:border-slate-300'}`}>
+              {stageLabel(s, L)}{s === project.status ? ` (${tr('now', 'सध्या', 'अभी')})` : ''}
             </button>
           ))}
         </div>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <div><label className="label">Date</label><input type="date" className="input" value={date} onChange={(e) => setDate(e.target.value)} /></div>
+          <div><label className="label">{tr('Date', 'दिनांक', 'दिनांक')}</label><input type="date" className="input" value={date} onChange={(e) => setDate(e.target.value)} /></div>
           {extra[stage]}
         </div>
         <div>
-          <label className="label">Note</label>
-          <textarea className="input min-h-16" value={note} onChange={(e) => setNote(e.target.value)} placeholder={placeholder[stage] ?? 'Optional. e.g. Order received from the Executive Engineer'} />
+          <label className="label">{tr('Note', 'नोंद', 'टिप्पणी')}</label>
+          <textarea className="input min-h-16" value={note} onChange={(e) => setNote(e.target.value)} placeholder={placeholder[stage] ?? tr('Optional. e.g. Order received from the Executive Engineer', 'ऐच्छिक. उदा. कार्यकारी अभियंत्यांकडून आदेश आला', 'वैकल्पिक. जैसे कार्यकारी अभियंता से आदेश मिला')} />
         </div>
         {!closed && (
           <label className="flex flex-wrap items-center gap-2 text-sm">
-            <CheckCircle2 size={16} className="text-amber-500" /> Remind to follow up after
+            <CheckCircle2 size={16} className="text-amber-500" /> {tr('Remind to follow up after', 'पाठपुराव्याची आठवण:', 'अनुवर्तन की याद:')}
             <select className="input w-auto py-1" value={remind} onChange={(e) => setRemind(Number(e.target.value))}>
-              <option value={0}>no reminder</option>
-              {[3, 7, 15, 30, 45, 60].map((d) => <option key={d} value={d}>{d} days</option>)}
+              <option value={0}>{tr('no reminder', 'आठवण नको', 'याद नहीं')}</option>
+              {[3, 7, 15, 30, 45, 60].map((d) => <option key={d} value={d}>{T(`${d} days`, `${d} दिवसांनी`, `${d} दिन बाद`)[L]}</option>)}
             </select>
           </label>
         )}
@@ -667,7 +699,10 @@ function StageModal({ project, initial, onClose, onDone }: { project: Row; initi
 
 function MoneyModal({ project, onClose, onDone }: { project: Row; onClose: () => void; onDone: () => void }) {
   const { base } = useOffice();
-  const keys: [string, string][] = [['estimated_cost', 'Estimated (₹)'], ['sanctioned_amount', 'Sanctioned (₹)'], ['released_amount', 'Released so far (₹)'], ['spent_amount', 'Spent so far (₹)'], ['progress', 'Work done on site (%)']];
+  const { lang } = useSession();
+  const L = uiLang(lang);
+  const tr = (en: string, mr: string, hi: string) => T(en, mr, hi)[L];
+  const keys: [string, string][] = [['estimated_cost', tr('Estimated (₹)', 'अंदाजित (₹)', 'अनुमानित (₹)')], ['sanctioned_amount', tr('Sanctioned (₹)', 'मंजूर (₹)', 'स्वीकृत (₹)')], ['released_amount', tr('Released so far (₹)', 'आतापर्यंत वितरित (₹)', 'अब तक जारी (₹)')], ['spent_amount', tr('Spent so far (₹)', 'आतापर्यंत खर्च (₹)', 'अब तक खर्च (₹)')], ['progress', tr('Work done on site (%)', 'जागेवर झालेले काम (%)', 'साइट पर हुआ काम (%)')]];
   const [x, setX] = useState<Record<string, string>>(() => Object.fromEntries(keys.map(([k]) => [k, project[k] === null || project[k] === undefined ? '' : String(project[k])])));
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
@@ -678,19 +713,19 @@ function MoneyModal({ project, onClose, onDone }: { project: Row; onClose: () =>
       await api.patch(`${base}/r/works/${project.id}`, Object.fromEntries(keys.map(([k]) => [k, x[k] === '' ? null : Number(x[k])])));
       const changes = keys.filter(([k]) => String(project[k] ?? '') !== x[k]).map(([k, l]) => `${l.replace(/ \(.*\)/, '')}: ${k === 'progress' ? `${x[k]}%` : inr(x[k])}`);
       if (changes.length || note.trim()) await api.post(`${base}/r/project_updates`, { project_id: project.id, kind: 'update', note: [note.trim(), changes.join(', ')].filter(Boolean).join('\n'), update_date: todayIso() });
-      toast('Money updated');
+      toast(tr('Money updated', 'रक्कम अद्ययावत केली', 'राशि अपडेट की'));
       onDone();
     } catch (err) { toast((err as Error).message, 'error'); } finally { setBusy(false); }
   }
   return (
-    <Modal title="Update money and progress" onClose={onClose}
-      footer={<div className="flex justify-end gap-2"><button type="button" className="btn-ghost" onClick={onClose}>Cancel</button><button className="btn-primary" form="money-form" disabled={busy}>Save</button></div>}>
+    <Modal title={tr('Update money and progress', 'रक्कम व प्रगती बदला', 'राशि व प्रगति बदलें')} onClose={onClose}
+      footer={<div className="flex justify-end gap-2"><button type="button" className="btn-ghost" onClick={onClose}>{tr('Cancel', 'रद्द करा', 'रद्द करें')}</button><button className="btn-primary" form="money-form" disabled={busy}>{tr('Save', 'जतन करा', 'सहेजें')}</button></div>}>
       <form id="money-form" onSubmit={save} className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {keys.map(([k, l]) => (
           <div key={k}><label className="label">{l}</label><input className="input" type="number" min={0} step="any" inputMode="decimal" value={x[k]} onChange={(e) => setX((o) => ({ ...o, [k]: e.target.value }))} /></div>
         ))}
-        <div className="sm:col-span-2"><label className="label">Note (optional)</label><input className="input" value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. Second instalment released" /></div>
-        <p className="text-xs text-slate-500 sm:col-span-2">This is a record for your office only. No money is moved.</p>
+        <div className="sm:col-span-2"><label className="label">{tr('Note (optional)', 'नोंद (ऐच्छिक)', 'टिप्पणी (वैकल्पिक)')}</label><input className="input" value={note} onChange={(e) => setNote(e.target.value)} placeholder={tr('e.g. Second instalment released', 'उदा. दुसरा हप्ता मिळाला', 'जैसे दूसरी किस्त जारी हुई')} /></div>
+        <p className="text-xs text-slate-500 sm:col-span-2">{tr('This is a record for your office only. No money is moved.', 'ही फक्त तुमच्या कार्यालयाची नोंद आहे. कोणतेही पैसे हलवले जात नाहीत.', 'यह केवल आपके कार्यालय का रिकॉर्ड है. कोई पैसा नहीं भेजा जाता.')}</p>
       </form>
     </Modal>
   );

@@ -312,7 +312,7 @@ export function RecordPage(p: RecordPageProps) {
               <div key={r.id} className="px-3 py-3" onClick={() => open(r)}>
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0 flex-1 text-sm">{p.columns[0].render ? p.columns[0].render(r) : <span className="font-medium">{textOf(p.columns[0], r)}</span>}</div>
-                  {p.columns.filter((c) => c.chip).slice(0, 2).map((c) => <Chip key={c.key} value={r[c.key]} />)}
+                  {p.columns.filter((c) => c.chip).slice(0, 2).map((c) => <Chip key={c.key} value={r[c.key]} text={c.text?.(r)} />)}
                 </div>
                 <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-slate-500">
                   {p.columns.slice(1).filter((c) => !c.chip).map((c) => { const v = textOf(c, r); return v ? <span key={c.key}>{v}</span> : null; })}
