@@ -69,7 +69,7 @@ export const SECTOR_TOURISM: FundScheme[] = [
       T('Photographs and data on tourist numbers', 'छायाचित्रे व पर्यटक संख्येची माहिती', 'फोटो और पर्यटक संख्या की जानकारी'),
     ],
     sourceUrl: 'https://maharashtratourism.gov.in/wp-content/uploads/2024/11/Maharashtra-Tourism-Policy-2024_English.pdf',
-    sourceNote: 'Tourism Policy of Maharashtra 2024, GR No. TDS-2022/09/CR No 542/Tourism-4 dated 18 July 2024, section 21 and Annexure A (MAHA Destination Development Programme), on the Department of Tourism website. The amended copy of June 2025 on the same site still carries the programme.',
+    sourceNote: 'Tourism Policy of Maharashtra 2024, GR No. TDS-2022/09/CR No 542/Tourism-4 dated 18 July 2024, section 12 (50 special destinations), section 21 (funding, including money earmarked from the Regional Tourism Development Scheme) and Annexure A (procedure, State Sanctioning and Monitoring Committee for projects under ₹ 50 crore, items not funded), on the Department of Tourism website. The amended copy of June 2025 on the same site still carries the programme.',
     checkedOn: '2026-12-04',
   },
   {
@@ -134,7 +134,7 @@ export const SECTOR_TOURISM: FundScheme[] = [
       T('Consent of the local body and the temple trust', 'स्थानिक स्वराज्य संस्था व देवस्थान ट्रस्टची संमती', 'स्थानीय निकाय और मंदिर ट्रस्ट की सहमति'),
     ],
     sourceUrl: 'https://tourism.gov.in/sites/default/files/2026-02/Redevelopment%20of%20Temple%20Corridors%20and%20Pilgrimage%20Sites.pdf',
-    sourceNote: 'Ministry of Tourism release of 9 February 2026 on redevelopment of temple corridors and pilgrimage sites (PRASHAD components, ongoing scheme), and Lok Sabha Unstarred Question 2693 of 9 March 2026 (funds given on proposals from State Governments; Trimbakeshwar sanctioned in Maharashtra).',
+    sourceNote: 'Ministry of Tourism release of 9 February 2026 (Lok Sabha written reply) on redevelopment of temple corridors and pilgrimage sites: PRASHAD is a central sector scheme that gives financial help to State Governments, the works it funds, project reports made with the State, local bodies and stakeholders, and projects marked ongoing.',
     checkedOn: '2026-12-04',
   },
 ];
