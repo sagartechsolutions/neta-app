@@ -8,7 +8,7 @@ export const RURAL_EMPLOYMENT: FundScheme[] = [
     name: T(
       'Viksit Bharat - Guarantee for Rozgar and Ajeevika Mission (Gramin) Act, 2025 (VB-G RAM G): rural employment guarantee works',
       'विकसित भारत - गॅरंटी फॉर रोजगार अँड आजीविका मिशन (ग्रामीण) अधिनियम, 2025 (व्हीबी-जी राम जी): ग्रामीण रोजगार हमीची कामे',
-      'विकसित भारत - गारंटी फॉर रोजगार एंड आजीविका मिशन (ग्रामीण) अधिनियम, 2025 (वीबी-जी राम जी): ग्रामीण रोजगार गारंटी के कार्य',
+      'विकसित भारत - गारंटी फॉर रोजगार एवं आजीविका मिशन (ग्रामीण) अधिनियम, 2025 (वीबी-जी राम जी): ग्रामीण रोजगार गारंटी के कार्य',
     ),
     short: T('VB-G RAM G (earlier MGNREGA)', 'व्हीबी-जी राम जी (पूर्वीची मनरेगा / रोहयो)', 'वीबी-जी राम जी (पहले मनरेगा)'),
     kind: 'central_scheme',
@@ -105,11 +105,6 @@ export const RURAL_EMPLOYMENT: FundScheme[] = [
       'शेतापर्यंत बारमाही रस्ता देण्यासाठीची राज्य योजना. मंत्रिमंडळाने 7 डिसेंबर 2025 रोजी मान्यता दिली आणि महसूल व वन विभागाने 14 डिसेंबर 2025 रोजी शासन निर्णय काढला. हे रस्ते पूर्णपणे यंत्रसामुग्रीचा वापर करून बांधले जातात. रस्त्याच्या दोन्ही बाजूंना वृक्ष लागवड करायची आहे. यापूर्वीची शेत रस्ते योजना (मातोश्री ग्रामसमृद्धी शेत/पाणंद रस्ते योजना या नावाने ओळखली जाणारी) रोजगार हमीच्या मजुरांवर अवलंबून होती.',
       'खेत तक बारहमासी रास्ता देने की राज्य योजना। मंत्रिमंडल ने 7 दिसंबर 2025 को मंजूरी दी और राजस्व एवं वन विभाग ने 14 दिसंबर 2025 को शासन निर्णय जारी किया। ये रास्ते पूरी तरह मशीनों से बनाए जाते हैं। रास्ते के दोनों ओर पेड़ लगाने हैं। इससे पहले की खेत रास्ता योजना (मातोश्री ग्रामसमृद्धि शेत/पाणंद रास्ते योजना के नाम से जानी जाने वाली) रोजगार गारंटी के मजदूरों पर निर्भर थी।',
     ),
-    notFor: T(
-      'Land for the road is not bought under this scheme. A farmer who gives land does so by choice and cannot take it back later.',
-      'या योजनेत रस्त्यासाठी जमीन विकत घेतली जात नाही. शेतकरी जमीन स्वेच्छेने देतो आणि ती नंतर परत मागता येत नाही.',
-      'इस योजना में रास्ते के लिए जमीन खरीदी नहीं जाती। किसान जमीन अपनी इच्छा से देता है और बाद में वापस नहीं ले सकता।',
-    ),
     ownFundOf: [],
     whoRecommends: T(
       'The Assembly constituency level committee takes up the roads. The Sub-Divisional Officer is its member secretary. The Revenue Minister names a co-chairperson, and five progressive farmers approved by the Collector are members. The district level committee is chaired by the Guardian Minister.',
@@ -154,7 +149,7 @@ export const RURAL_EMPLOYMENT: FundScheme[] = [
       T('Where a farmer gives land: his or her written consent, in the form the revenue office asks for', 'शेतकरी जमीन देत असल्यास: महसूल कार्यालय सांगेल त्या नमुन्यात त्याची लेखी संमती', 'किसान जमीन दे रहा हो तो: राजस्व कार्यालय के बताए प्रारूप में उसकी लिखित सहमति'),
     ],
     sourceUrl: 'https://cdnbbsr.s3waas.gov.in/s3c30fb4dc55d801fc7473840b5b161dfa/uploads/2026/01/20260113259007509.pdf',
-    sourceNote: 'Revenue and Forest Department GR dated 7 January 2026 (committees for the scheme, cites the main GR of 14 December 2025), on the Chhatrapati Sambhajinagar Divisional Commissioner site; GR dated 23 February 2026 (budget head and CSR account); news reports of the Cabinet decision of 7 December 2025 and of the correction of 18 February 2026',
+    sourceNote: 'Revenue and Forest Department GR dated 7 January 2026 (committees for the scheme, cites the main GR of 14 December 2025), on the Chhatrapati Sambhajinagar Divisional Commissioner site; GR dated 23 February 2026 (budget head, CSR account, roads fully by machine); corrigendum dated 15 April 2026 (contractors\' machinery); two news reports of the Cabinet decision of 7 December 2025 (fee and royalty waivers, tree planting)',
     checkedOn: '2026-12-04',
   },
 ];
