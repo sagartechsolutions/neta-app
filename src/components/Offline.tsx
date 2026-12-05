@@ -64,8 +64,8 @@ const when = (ms: number) => {
   return d.toDateString() === now.toDateString() ? time : `${d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}, ${time}`;
 };
 
-// Phones: a small strip just above the bottom bar (the bar is hidden from lg up). Kept out of the way of typing.
-const STRIP = 'no-print hide-on-kb fixed inset-x-0 z-bar flex justify-center px-3 bottom-[calc(var(--bar-b)+var(--safe-b)+0.5rem)] lg:inset-x-auto lg:right-5 lg:bottom-5 lg:px-0';
+// Phones: a small strip above the bottom bar, clear of its raised "+" button (the bar is hidden from lg up). Hidden while typing.
+const STRIP = 'no-print hide-on-kb fixed inset-x-0 z-bar flex justify-center px-3 bottom-[calc(var(--bar-b)+var(--safe-b)+2.75rem)] lg:inset-x-auto lg:right-5 lg:bottom-5 lg:px-0';
 function Strip({ tone, icon, children, action, onClose }: { tone: 'dark' | 'amber' | 'brand'; icon: ReactNode; children: ReactNode; action?: ReactNode; onClose?: () => void }) {
   const c = tone === 'amber' ? 'bg-amber-50 text-amber-900 ring-amber-200' : tone === 'brand' ? 'bg-white text-slate-800 ring-brand-200' : 'bg-slate-900 text-white ring-slate-900';
   return (
@@ -159,7 +159,7 @@ export function SyncBadge() {
         className={`flex h-9 min-w-0 shrink items-center gap-1.5 rounded-full px-2.5 text-[12.5px] font-semibold ring-1 ring-inset ${tone}`}>
         {s.syncing ? <Loader2 size={16} className="shrink-0 animate-spin" /> : !s.online ? <WifiOff size={16} className="shrink-0" /> : <CloudUpload size={16} className="shrink-0" />}
         {n > 0 && <span className="shrink-0 tabular-nums">{n}</span>}
-        <span className={`truncate ${n > 0 ? 'hidden sm:inline' : 'max-[379px]:hidden'}`}>{n > 0 ? TX.waitingTitle[L] : label}</span>
+        <span className="hidden truncate sm:inline">{n > 0 ? TX.waitingTitle[L] : label}</span>
       </button>
       {open && <OutboxSheet onClose={() => setOpen(false)} />}
     </>

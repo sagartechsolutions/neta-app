@@ -256,6 +256,8 @@ export async function sawUser(id: string | null) {
 export async function signedOut() {
   localStorage.removeItem(UID_KEY);
   localStorage.removeItem(OFFICE_KEY);
+  for (const k of Object.keys(localStorage)) if (k.startsWith('neta:warm:')) localStorage.removeItem(k);
+  warmed.clear();
   uid = null;
   savedAt = null;
   await wipeSaved();
@@ -282,7 +284,22 @@ export async function wipeSaved() {
 /** The office last used, for the home-screen shortcuts ("New issue" opens that office's issues). */
 export function rememberOffice(path: string) {
   const m = path.match(/^\/o\/([\w-]+)/);
-  if (m && localStorage.getItem(OFFICE_KEY) !== m[1]) localStorage.setItem(OFFICE_KEY, m[1]);
+  if (!m) return;
+  if (localStorage.getItem(OFFICE_KEY) !== m[1]) localStorage.setItem(OFFICE_KEY, m[1]);
+  warmUp(m[1]);
+}
+// Office details and the team list are used by many screens: once in a while, while there is network, fetch them so a
+// copy is saved even if the person never opened the screens that load them (the service worker saves the answers).
+const warmed = new Set<string>();
+function warmUp(officeId: string) {
+  if (warmed.has(officeId) || !navigator.serviceWorker?.controller || navigator.onLine === false) return;
+  warmed.add(officeId);
+  const k = 'neta:warm:' + officeId;
+  if (Date.now() - Number(localStorage.getItem(k) || 0) < 6 * 3600e3) return;
+  localStorage.setItem(k, String(Date.now()));
+  setTimeout(() => {
+    for (const p of ['info', 'members']) fetch(`/api/o/${officeId}/${p}`, { credentials: 'same-origin' }).catch(() => {});
+  }, 4000);
 }
 /** Home-screen shortcuts open /?go=<where>; send them to the right screen of the last used office before the app starts. */
 export function openShortcut() {
@@ -368,7 +385,10 @@ export async function tempWrite(method: string, path: string, body: unknown): Pr
 }
 
 // ---------- Answering reads from the outbox ----------
+// Numbers the server gives (issue and project numbers) come after upload; until then they are empty, not "undefined".
+const NUMBERED: Record<string, string> = { issues: 'ref_no', works: 'ref_no', rti: 'ref_no' };
 const rowOf = (e: Entry): Record<string, unknown> => applyEdits({
+  ...(NUMBERED[e.resource] ? { [NUMBERED[e.resource]]: '' } : {}),
   ...e.body, id: e.tempId, created_at: sqlTime(e.createdAt), updated_at: sqlTime(e.createdAt), created_by: e.uid, _queued: true, ...(e.error ? { _error: e.error } : {}),
 }, e.officeId, e.resource);
 function applyEdits(row: Record<string, unknown>, officeId: string, resource: string) {
@@ -564,10 +584,10 @@ export async function discard(id: string) {
 export const waitingCount = () => (uid ? entries.filter((e) => e.uid === uid).length : 0);
 
 // ---------- Install as an app ----------
-export const isStandalone = () => {
+export function isStandalone() {
   try { return matchMedia('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true; } catch { return false; }
-};
-export const isIos = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+}
+export function isIos() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
 /** Shows the phone's own "Install app" question. Returns true when the person said yes. */
 export async function promptInstall(): Promise<boolean> {
   const e = bip;
@@ -621,7 +641,8 @@ export function registerServiceWorker() {
 if (typeof window !== 'undefined') {
   window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); bip = e as BIPEvent; emit(); });
   window.addEventListener('appinstalled', () => { bip = null; installedNow = true; emit(); });
-  window.addEventListener('online', () => { reachable = true; emit(); schedule(800); });
+  // Network back: entries upload, open lists reload (notifyChanged), and "showing saved data" no longer applies.
+  window.addEventListener('online', () => { reachable = true; savedAt = null; emit(); schedule(800); });
   window.addEventListener('offline', () => emit());
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && waitingCount()) schedule(1000); });
   // Every 30 seconds while something waits.

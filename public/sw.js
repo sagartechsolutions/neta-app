@@ -90,7 +90,9 @@ async function cacheFirst(event, cacheName) {
   const hit = await cache.match(event.request, { ignoreVary: true });
   if (hit) return hit;
   const res = await fetch(event.request);
-  if (res.ok && res.status === 200 && res.type === 'basic') event.waitUntil(cache.put(event.request, res.clone()).catch(() => {}));
+  // A missing file is answered with the app page (Pages' fallback): never keep that in place of a script.
+  const html = (res.headers.get('content-type') || '').includes('text/html');
+  if (res.ok && res.status === 200 && res.type === 'basic' && !html) event.waitUntil(cache.put(event.request, res.clone()).catch(() => {}));
   return res;
 }
 
