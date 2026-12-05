@@ -1,16 +1,17 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
-  ArrowLeft, BadgeCheck, Ban, Building2, KeyRound, Loader2, Megaphone, Search, ShieldCheck, Sparkles, Trash2, Users, LayoutDashboard, HardDrive,
+  ArrowLeft, BadgeCheck, Ban, Building2, KeyRound, Loader2, Megaphone, Search, ShieldCheck, Sparkles, Trash2, Users, LayoutDashboard, HardDrive, Library,
 } from 'lucide-react';
 import { api, fmtDate, fmtDateTime, label, type Row } from '../../lib/api';
 import { useSession } from '../../lib/session';
 import { applyTheme } from '../../lib/theme';
 import { APP_NAME, LEVELS } from '../../config';
 import { Chip, Drawer, Empty, ErrorNote, KV, Modal, PageHeader, Spinner, Stat, Tabs, toast } from '../../components/ui';
+import { AdminLibrary } from './AdminLibrary';
 
 const PLANS = ['pilot', 'trial', 'basic', 'standard', 'premium', 'custom'];
-type Tab = 'overview' | 'offices' | 'users' | 'announcements' | 'ai';
+type Tab = 'overview' | 'offices' | 'users' | 'announcements' | 'ai' | 'library';
 
 /** Platform admin for the team that runs the app. Sees accounts and usage, never the contents of an office's records. */
 export function AdminPage() {
@@ -37,12 +38,14 @@ export function AdminPage() {
           { k: 'users', l: <><Users size={15} /> Users</> },
           { k: 'announcements', l: <><Megaphone size={15} /> Announcements</> },
           { k: 'ai', l: <><Sparkles size={15} /> AI usage</> },
+          { k: 'library', l: <><Library size={15} /> Library</> },
         ]} />
         {tab === 'overview' && <Overview go={setTab} />}
         {tab === 'offices' && <Offices />}
         {tab === 'users' && <UsersTab />}
         {tab === 'announcements' && <Announcements />}
         {tab === 'ai' && <AiUsage />}
+        {tab === 'library' && <AdminLibrary />}
       </div>
     </div>
   );

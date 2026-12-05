@@ -6,13 +6,16 @@ import type { Hono } from 'hono';
 import type { Env } from './lib';
 import { newId } from './lib';
 import { type C, type Vars, HttpError, bad, body } from './http';
-import { LIB_KINDS, checkLibEntry, libRowId, type LibKind } from '../shared/libraryCheck';
+import { ID_RE, LIB_KINDS, checkLibEntry, libRowId, type LibKind } from '../shared/libraryCheck';
 
 type Row = { id: string; kind: string; data: string; active: number; created_by?: string | null; created_at?: string; updated_at: string | null };
 
 const parse = (s: string): unknown => { try { return JSON.parse(s); } catch { return null; } };
 const out = (r: Row) => ({ id: r.id, kind: r.kind, data: parse(r.data), active: r.active ? 1 : 0, updated_at: r.updated_at ?? r.created_at ?? null });
 const now = () => new Date().toISOString().replace('T', ' ').slice(0, 19);
+
+/** `{ id }` and nothing else: a row that only switches off a shipped entry. */
+const hideOnly = (d: unknown) => !!d && typeof d === 'object' && Object.keys(d).length === 1 && typeof (d as { id?: unknown }).id === 'string' && ID_RE.test((d as { id: string }).id);
 
 function admin(c: C) {
   if (!c.get('user')?.is_admin) throw new HttpError(403, 'Admins only');
@@ -52,13 +55,15 @@ export function registerLibrary(app: Hono<{ Bindings: Env; Variables: Vars }>) {
     const b = await body(c);
     const kind = String(b.kind ?? '');
     if (!LIB_KINDS.includes(kind as LibKind)) throw bad(`Unknown kind (use ${LIB_KINDS.join(', ')})`);
-    check(kind, b.data);
+    const off = b.active === 0 || b.active === false;
+    // Switching off an entry that ships with the app needs only its id: { kind, data: { id }, active: 0 }.
+    if (!(off && hideOnly(b.data))) check(kind, b.data);
     const data = b.data as { id: string };
     const id = libRowId(kind as LibKind, data.id);
     const has = await c.env.DB.prepare('SELECT id FROM library_items WHERE id = ?').bind(id).first();
     if (has) throw new HttpError(409, `An entry with the id "${data.id}" was already added. Open it in the list and correct it there.`);
     await c.env.DB.prepare('INSERT INTO library_items (id, kind, data, active, created_by, updated_at) VALUES (?, ?, ?, ?, ?, ?)')
-      .bind(id, kind, JSON.stringify(data), b.active === 0 || b.active === false ? 0 : 1, c.get('user').id, now()).run();
+      .bind(id, kind, JSON.stringify(data), off ? 0 : 1, c.get('user').id, now()).run();
     await log(c, 'library_add', id);
     return c.json({ ok: true, id });
   });
@@ -77,7 +82,11 @@ export function registerLibrary(app: Hono<{ Bindings: Env; Variables: Vars }>) {
       if (libRowId(row.kind as LibKind, data.id) !== row.id) throw bad(`The id cannot be changed here (it is "${row.id.split(':').slice(1).join(':')}"). Add a new entry for a new id.`);
       sets.push('data = ?'); p.push(JSON.stringify(data));
     }
-    if (b.active !== undefined) { sets.push('active = ?'); p.push(b.active === true || b.active === 1 || b.active === '1' ? 1 : 0); }
+    if (b.active !== undefined) {
+      const on = b.active === true || b.active === 1 || b.active === '1';
+      if (on && b.data === undefined && hideOnly(parse(row.data))) throw bad('This row only hides an entry that ships with the app. Delete the row to show that entry again.');
+      sets.push('active = ?'); p.push(on ? 1 : 0);
+    }
     if (!sets.length) throw bad('Nothing to change');
     sets.push('updated_at = ?'); p.push(now());
     await c.env.DB.prepare(`UPDATE library_items SET ${sets.join(', ')} WHERE id = ?`).bind(...p, id).run();

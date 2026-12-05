@@ -2,7 +2,7 @@
 // (Owned by the library feature. An admin entry with the same id replaces the shipped one; a switched-off entry hides it.)
 // The shipped lists show at once. The admin's entries are fetched once per visit in the background and kept on this
 // phone (localStorage), so the library also works without network.
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useSyncExternalStore } from 'react';
 import { api } from './api';
 import { FUND_SCHEMES } from '../../shared/library/fundSchemes';
 import { LIB_GRS } from '../../shared/library/grs';
@@ -19,21 +19,24 @@ const KEY = 'neta:library';
 const read = (): LibRow[] | null => {
   try { const v = JSON.parse(localStorage.getItem(KEY) || 'null'); return Array.isArray(v) ? (v as LibRow[]) : null; } catch { return null; }
 };
-let rows: LibRow[] | null = read();
+// What the screens see: the admin's rows (or null when none were ever fetched) and whether the first fetch has finished.
+let state: { rows: LibRow[] | null; settled: boolean } = { rows: read(), settled: false };
 let asked: Promise<void> | null = null;
-const subs = new Set<(r: LibRow[] | null) => void>();
+const subs = new Set<() => void>();
+const publish = (s: typeof state) => { state = s; subs.forEach((f) => f()); };
+const subscribe = (f: () => void) => { subs.add(f); return () => { subs.delete(f); }; };
 
 /** Fetches the admin's entries once per visit (call again with `force` after the admin changed something). */
 export function refreshLibrary(force = false): Promise<void> {
   if (asked && !force) return asked;
   asked = api.get<{ items: LibRow[] }>('/library').then((r) => {
-    rows = Array.isArray(r.items) ? r.items : [];
+    const rows = Array.isArray(r.items) ? r.items : [];
     try { localStorage.setItem(KEY, JSON.stringify(rows)); } catch { /* phone storage full: the copy in memory still works */ }
-    subs.forEach((f) => f(rows));
+    publish({ rows, settled: true });
   }, () => {
     // No network or not signed in: keep what this phone has, and try again on the next visit to a library screen.
     asked = null;
-    subs.forEach((f) => f(rows));
+    publish({ ...state, settled: true });
   });
   return asked;
 }
@@ -65,23 +68,15 @@ export function mergeKind<T extends { id: string }>(shipped: T[], kind: string, 
 }
 
 export function useLibrary(): Library {
-  const [extra, setExtra] = useState<LibRow[] | null>(rows);
-  const [loading, setLoading] = useState(!rows);
-  useEffect(() => {
-    const f = (r: LibRow[] | null) => { setExtra(r); setLoading(false); };
-    subs.add(f);
-    refreshLibrary().then(() => setLoading(false));
-    if (rows !== extra) setExtra(rows);
-    return () => { subs.delete(f); };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  const { rows, settled } = useSyncExternalStore(subscribe, () => state);
+  useEffect(() => { refreshLibrary(); }, []);
   return useMemo(() => ({
-    funds: mergeKind(FUND_SCHEMES, 'fund', extra),
-    grs: mergeKind(LIB_GRS, 'gr', extra),
-    schemes: mergeKind(SCHEMES, 'scheme', extra),
-    rights: mergeKind(RIGHTS, 'rights', extra),
-    loading,
-  }), [extra, loading]);
+    funds: mergeKind(FUND_SCHEMES, 'fund', rows),
+    grs: mergeKind(LIB_GRS, 'gr', rows),
+    schemes: mergeKind(SCHEMES, 'scheme', rows),
+    rights: mergeKind(RIGHTS, 'rights', rows),
+    loading: !rows && !settled,
+  }), [rows, settled]);
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -91,7 +86,7 @@ export function useLibrary(): Library {
 /** One spelling for the ways the same word is typed: long / short i and u, nukta, chandrabindu, ee / i, w / v, doubled letters. */
 export function searchKey(raw: string): string {
   let s = String(raw ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-  s = s.replace(/[\u200b-\u200d\u2060\ufeff\u00ad\u093c]/g, '').normalize('NFC');
+  s = s.replace(/[\u200b-\u200d\u2060\ufeff\u00ad]/g, '').replace(/\u093c/g, '').normalize('NFC');
   s = s.replace(/[\u0966-\u096f]/g, (d) => String(d.charCodeAt(0) - 0x966));
   s = s.replace(/\u0901/g, '\u0902').replace(/\u0972|\u090d/g, '\u090f').replace(/\u0945/g, '\u0947').replace(/\u0949/g, '\u094b');
   s = s.replace(/\u0940/g, '\u093f').replace(/\u0942/g, '\u0941').replace(/\u0908/g, '\u0907').replace(/\u090a/g, '\u0909').replace(/\u0937/g, '\u0936').replace(/\u0931/g, '\u0930').replace(/\u0933/g, '\u0932');
