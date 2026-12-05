@@ -110,7 +110,7 @@ export const WORK_TYPES: WorkType[] = [
     'street light', 'streetlight', 'street lamp', 'high mast', 'highmast', 'hi mast', 'high mast light', 'solar light', 'solar street light', 'solar lamp', 'led light', 'led', 'lamp post', 'light pole', 'light', 'lighting', 'flood light', 'mast light',
     'पथदिवे', 'पथदिवा', 'पथ दिवे', 'हायमास्ट', 'हाय मास्ट', 'हायमास्ट दिवे', 'हायमास्ट लाईट', 'सौर दिवे', 'सौर पथदिवे', 'सोलर लाईट', 'सोलर दिवे', 'दिवाबत्ती', 'दिवा बत्ती', 'लाईट', 'लाइट', 'स्ट्रीट लाईट', 'स्ट्रीट लाइट', 'दिवे', 'एलईडी', 'एलईडी दिवे', 'फ्लड लाईट',
     'हाईमास्ट', 'हाई मास्ट', 'सोलर लाइट', 'सौर लाइट', 'बत्ती', 'रोड लाइट', 'रोड लाईट',
-    'pathdive', 'path dive', 'divabatti', 'diva batti', 'dive', 'laight', 'lait', 'haymast', 'himast', 'solar dive', 'batti', 'road light',
+    'pathdive', 'path dive', 'divabatti', 'diva batti', 'dive', 'laight', 'lait', 'haymast', 'himast', 'solar dive', 'batti', 'road light', 'street lite', 'streetlite', 'lite', 'pole light',
   ] },
   { id: 'electric_supply', group: 'power', name: T('Electric transformer (DP), poles or new line', 'विद्युत रोहित्र (डीपी), खांब किंवा नवीन वाहिनी', 'ट्रांसफॉर्मर (डीपी), खंभे या नई लाइन'), keywords: [
     'transformer', 'dp', 'd.p.', 'electric pole', 'pole', 'electricity', 'electricity line', 'electric line', 'power supply', 'power line', 'power cut', 'load shedding', 'low voltage', 'voltage', 'electric connection', 'electricity connection', 'ht line', 'lt line', 'feeder', 'substation', 'sub station', 'msedcl', 'mseb', 'mahavitaran',
