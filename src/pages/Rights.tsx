@@ -152,7 +152,6 @@ export function RightsPage() {
           </select>
         </label>
         {level !== own && <button className="btn-ghost btn-sm" onClick={() => set('level', null)}>{W.backMine[UL]}</button>}
-        <span className="ml-auto" title={W.textIn[UL]}><Segmented size="sm" value={L} onChange={setL} items={[{ k: 'mr', l: 'मराठी' }, { k: 'hi', l: 'हिंदी' }, { k: 'en', l: 'EN' }]} /></span>
       </div>
       <Tabs value={tab} onChange={(t) => set('tab', t === 'party' ? 'party' : null)} items={[
         { k: 'post', l: <><BookOpenText size={15} /> {level === own ? W.myPost[UL] : W.thisPost[UL]}</>, n: postDocs.length },
@@ -173,13 +172,13 @@ export function RightsPage() {
         <Empty icon={<Scale size={22} />} action={tab === 'post' && partyDocs.length ? <button className="btn-outline" onClick={() => set('tab', 'party')}><Users size={16} /> {W.seeParty[UL]}</button> : undefined}>
           {(tab === 'party' ? W.noParty : W.noPost)[UL].replace('{post}', post)}
         </Empty>
-      ) : <DocView key={`${doc.id}:${L}`} doc={doc} L={L} UL={UL} />}
+      ) : <DocView key={doc.id} doc={doc} L={L} UL={UL} setL={setL} />}
       <div className="mt-4"><Note tone="warn">{W.caution[UL]}</Note></div>
     </div>
   );
 }
 
-function DocView({ doc, L, UL }: { doc: RightsDoc; L: Lang; UL: Lang }) {
+function DocView({ doc, L, UL, setL }: { doc: RightsDoc; L: Lang; UL: Lang; setL: (l: Lang) => void }) {
   const [q, setQ] = useState('');
   const [open, setOpen] = useState<Set<number>>(() => new Set([0]));
   const sq = searchKey(q);
@@ -202,7 +201,7 @@ function DocView({ doc, L, UL }: { doc: RightsDoc; L: Lang; UL: Lang }) {
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <div className="relative min-w-0 flex-1 basis-56 sm:max-w-sm">
           <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-          <input className="input pl-9 pr-10" type="search" placeholder={W.find[UL]} value={q} onChange={(e) => setQ(e.target.value)} aria-label={W.find[UL]} />
+          <input className="input pl-9 pr-10" type="text" enterKeyHint="search" data-lib-search placeholder={W.find[UL]} value={q} onChange={(e) => setQ(e.target.value)} aria-label={W.find[UL]} />
           {q && <button className="btn-ghost absolute right-0.5 top-1/2 h-9 w-9 -translate-y-1/2 p-0" onClick={() => setQ('')} aria-label={W.clear[UL]}><X size={16} /></button>}
         </div>
         {!sq && doc.sections.length > 1 && (
@@ -211,6 +210,7 @@ function DocView({ doc, L, UL }: { doc: RightsDoc; L: Lang; UL: Lang }) {
           </button>
         )}
         {sq && <span className="text-xs text-slate-500">{hits ? W.found[UL].replace('{n}', String(hits)) : ''}</span>}
+        <span className="ml-auto" title={W.textIn[UL]}><Segmented size="sm" value={L} onChange={setL} items={[{ k: 'mr', l: 'मराठी' }, { k: 'hi', l: 'हिंदी' }, { k: 'en', l: 'EN' }]} /></span>
       </div>
       {sq && !hits && <p className="py-6 text-center text-sm text-slate-500">{W.notFound[UL]}</p>}
       <div className="mt-3 space-y-2">

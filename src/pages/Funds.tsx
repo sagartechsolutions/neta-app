@@ -246,7 +246,7 @@ export function SchemeGuidePage() {
         <div className="flex min-w-0 flex-1 basis-64 items-center gap-1 sm:max-w-md">
           <div className="relative min-w-0 flex-1">
             <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-            <input className="input pl-9 pr-10" type="search" placeholder={SW.find[UL]} value={q} onChange={(e) => setQ(e.target.value)} aria-label={SW.find[UL]} />
+            <input className="input pl-9 pr-10" type="text" enterKeyHint="search" data-lib-search placeholder={SW.find[UL]} value={q} onChange={(e) => setQ(e.target.value)} aria-label={SW.find[UL]} />
             {q && <button className="btn-ghost absolute right-0.5 top-1/2 h-9 w-9 -translate-y-1/2 p-0" onClick={() => setQ('')} aria-label={SW.clear[UL]}><X size={16} /></button>}
           </div>
           <MicButton lang={L} onText={(t) => setQ(t)} />
@@ -254,7 +254,7 @@ export function SchemeGuidePage() {
         {mh && <Segmented size="sm" value={scope} onChange={setScope} items={scopes} />}
         <span title={SW.textIn[UL]}><Segmented size="sm" value={L} onChange={setL} items={[{ k: 'mr', l: 'मराठी' }, { k: 'hi', l: 'हिंदी' }, { k: 'en', l: 'EN' }]} /></span>
       </div>
-      <div className="no-scrollbar -mx-1 mb-3 flex gap-1.5 overflow-x-auto px-1 pb-1">
+      <div className="no-scrollbar -mx-1 mb-3 flex gap-1.5 overflow-x-auto px-1 pb-1 sm:flex-wrap sm:overflow-visible">
         <button className={chip(!cat)} onClick={() => setCat('')}>{SW.all[UL]} <span className="opacity-70">{searched.length}</span></button>
         {chips.map((k) => <button key={k} className={chip(cat === k)} onClick={() => setCat(cat === k ? '' : k)}>{catName(k, UL)} <span className="opacity-70">{counts[k] ?? 0}</span></button>)}
       </div>

@@ -5,7 +5,7 @@ import {
 } from 'lucide-react';
 import { RecordPage, type Field } from '../components/RecordPage';
 import { PickModal } from '../components/Pickers';
-import { Empty, Menu, MenuItem, Note, PageHeader, Segmented, Tabs, toast } from '../components/ui';
+import { Empty, Menu, MenuItem, Note, PageHeader, Segmented, Spinner, Tabs, toast } from '../components/ui';
 import { api, fileUrl, fmtDate, label, type Row } from '../lib/api';
 import { useOffice, useSession } from '../lib/session';
 import { useBrand } from '../lib/brand';
@@ -216,11 +216,16 @@ export function GrsPage() {
   const mh = /maharashtra/i.test(String(office.state ?? ''));
   const writable = can(['leader', 'pa', 'staff']);
 
-  const loadSaved = () => api.get<{ items: Saved[] }>(`${base}/library/saved-grs`).then((r) => setSaved(r.items)).catch(() => setSaved((s) => s ?? []));
+  // The tab to open with: "Our GRs", or the ready library while the office has saved none. Chosen once, so saving a GR
+  // from the library does not jump to the other tab.
+  const [first, setFirst] = useState<Tab | null>(null);
+  const loadSaved = () => api.get<{ items: Saved[] }>(`${base}/library/saved-grs`)
+    .then((r) => { setSaved(r.items); setFirst((f) => f ?? (r.items.length || !lib.grs.length ? 'ours' : 'library')); })
+    .catch(() => { setSaved((s) => s ?? []); setFirst((f) => f ?? 'ours'); });
   useEffect(() => { loadSaved(); }, [base]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const asked = sp.get('tab');
-  const tab: Tab | null = asked === 'ours' || asked === 'library' ? asked : saved === null ? null : saved.length || !lib.grs.length ? 'ours' : 'library';
+  const tab: Tab | null = asked === 'ours' || asked === 'library' ? asked : first;
   const setTab = (t: Tab) => { const n = new URLSearchParams(sp); n.set('tab', t); setSp(n, { replace: true }); };
   const addNew = () => { const n = new URLSearchParams(sp); n.set('tab', 'ours'); n.set('new', '1'); setSp(n, { replace: true }); };
 
@@ -266,6 +271,7 @@ export function GrsPage() {
         { k: 'ours', l: <><Landmark size={15} /> {W.ours[UL]}</>, n: saved?.length },
         { k: 'library', l: <><BookMarked size={15} /> {W.ready[UL]}</>, n: lib.grs.length },
       ]} />
+      {tab === null && <Spinner />}
       {tab === 'library' && <ReadyLibrary grs={lib.grs} saved={saved ?? []} writable={writable} onSaved={(s) => { setSaved((x) => [...(x ?? []), s]); setReloadKey((k) => k + 1); }} />}
       {tab === 'ours' && (
         <RecordPage
@@ -391,7 +397,7 @@ function ReadyLibrary({ grs, saved, writable, onSaved }: { grs: LibGr[]; saved: 
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <div className="relative min-w-0 flex-1 basis-60 sm:max-w-sm">
           <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-          <input className="input pl-9 pr-10" type="search" placeholder={W.find[UL]} value={q} onChange={(e) => setQ(e.target.value)} aria-label={W.find[UL]} />
+          <input className="input pl-9 pr-10" type="text" enterKeyHint="search" data-lib-search placeholder={W.find[UL]} value={q} onChange={(e) => setQ(e.target.value)} aria-label={W.find[UL]} />
           {q && <button className="btn-ghost absolute right-0.5 top-1/2 h-9 w-9 -translate-y-1/2 p-0" onClick={() => setQ('')} aria-label={W.clear[UL]}><X size={16} /></button>}
         </div>
         {types.length > 1 && (
@@ -402,7 +408,7 @@ function ReadyLibrary({ grs, saved, writable, onSaved }: { grs: LibGr[]; saved: 
         )}
         <Segmented size="sm" value={L} onChange={setL} items={[{ k: 'mr', l: 'मराठी' }, { k: 'hi', l: 'हिंदी' }, { k: 'en', l: 'EN' }]} />
       </div>
-      <div className="no-scrollbar -mx-1 mb-3 flex gap-1.5 overflow-x-auto px-1 pb-1">
+      <div className="no-scrollbar -mx-1 mb-3 flex gap-1.5 overflow-x-auto px-1 pb-1 sm:flex-wrap sm:overflow-visible">
         <button className={chip(!topic)} onClick={() => setTopic('')}>{W.all[UL]} <span className="opacity-70">{searched.length}</span></button>
         {topics.map((k) => <button key={k} className={chip(topic === k)} onClick={() => setTopic(topic === k ? '' : k)}>{topicName(k, UL)} <span className="opacity-70">{counts[k] ?? 0}</span></button>)}
       </div>
