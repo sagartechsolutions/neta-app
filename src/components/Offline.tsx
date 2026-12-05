@@ -35,6 +35,8 @@ const TX = {
   kindFile: T('Photo or file', 'फोटो / फाइल', 'फ़ोटो / फ़ाइल'),
   kindAttach: T('Photo added to an entry', 'नोंदीला जोडलेला फोटो', 'प्रविष्टि में जोड़ी गई फ़ोटो'),
   refused: T('Not accepted', 'स्वीकारले नाही', 'स्वीकार नहीं हुआ'),
+  noRole: T('Your role in this office cannot do this.', 'कार्यालयातील तुमच्या भूमिकेला हे करता येत नाही.', 'कार्यालय में आपकी भूमिका यह नहीं कर सकती।'),
+  gone: T('This entry is no longer in the office. Someone may have removed it.', 'ही नोंद आता कार्यालयात नाही. कोणीतरी ती काढून टाकली असावी.', 'यह प्रविष्टि अब कार्यालय में नहीं है। शायद किसी ने इसे हटा दिया है।'),
   blocked: T('Waits for the entry it belongs to, which was not accepted.', 'ज्या नोंदीसोबत आहे ती स्वीकारली गेली नाही, म्हणून थांबले आहे.', 'जिस प्रविष्टि के साथ है वह स्वीकार नहीं हुई, इसलिए रुका है।'),
   queuedMark: T('Waiting to upload', 'अपलोड बाकी', 'अपलोड बाकी'),
   installApp: T('Install app', 'ॲप इन्स्टॉल करा', 'ऐप इंस्टॉल करें'),
@@ -183,12 +185,15 @@ export function OutboxSheet({ onClose }: { onClose: () => void }) {
   const kind = (i: QueuedItem) => (i.kind === 'create' ? TX.kindCreate : i.kind === 'edit' ? TX.kindEdit : i.kind === 'file' ? TX.kindFile : TX.kindAttach)[L];
   const what = (i: QueuedItem) => (i.kind === 'file' ? i.fileName : i.title) || resourceName(i.resource, L);
   // Photos and files: the reason in the person's language where the app knows it (full photo place, too big, role).
-  const why = (i: QueuedItem) => (i.kind === 'file' || i.kind === 'attach') && i.status && i.error ? uploadError(new ApiError(i.status, i.error, i.code), L, i.fileName) : i.error;
+  const why = (i: QueuedItem) => {
+    if ((i.kind === 'file' || i.kind === 'attach') && i.status && i.error) return uploadError(new ApiError(i.status, i.error, i.code), L, i.fileName);
+    return i.status === 403 ? TX.noRole[L] : i.status === 404 ? TX.gone[L] : i.error; // other reasons: the server's own words
+  };
   return (
     <Modal title={TX.waitingTitle[L]} onClose={onClose} footer={
       <div className="flex flex-wrap items-center justify-end gap-2">
         <button className="btn-outline" onClick={onClose}>{TX.close[L]}</button>
-        {s.items.length > 0 && (
+        {s.items.some((i) => !i.error && !i.blocked) && (
           <button className="btn-primary" disabled={s.syncing} onClick={() => { flush(); }}>
             {s.syncing ? <Loader2 size={16} className="animate-spin" /> : <CloudUpload size={16} />} {s.syncing ? TX.uploading[L] : TX.uploadNow[L]}
           </button>
@@ -299,7 +304,7 @@ export function InstallCard() {
           {n ? <CloudUpload size={16} /> : <CheckCircle2 size={16} className="text-emerald-600" />} {n ? fill(TX.waitingNow[L], { n }) : TX.nothingWaits[L]}
         </span>
         {n > 0 && <button className="btn-outline btn-sm" onClick={() => setList(true)}>{TX.seeList[L]}</button>}
-        {n > 0 && (
+        {s.items.some((i) => !i.error && !i.blocked) && (
           <button className="btn-primary btn-sm" disabled={s.syncing} onClick={() => { flush(); }}>
             {s.syncing ? <Loader2 size={14} className="animate-spin" /> : <CloudUpload size={14} />} {s.syncing ? TX.uploading[L] : TX.uploadNow[L]}
           </button>
