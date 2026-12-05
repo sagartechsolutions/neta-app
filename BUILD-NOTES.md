@@ -10,7 +10,8 @@
 
 ## Status
 - DONE + tested: engine and keywords (all 1538 checks pass: `node scripts/run-finder-cases.mjs`).
-- NEXT: package.json `check:finder` line, server, migration, screen, browser run.
+- DONE (type checked, not yet run): `check:finder` line, server routes in worker/finder.ts, migration 11 (finder_misses).
+- NEXT: screen, then browser run.
 
 ## Decisions
 - "for X" / "Xसाठी" / "X के लिए" marks X as the beneficiary (counts 0.85), so "ambulance for the PHC" is an ambulance.

@@ -9,6 +9,7 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "check:library": "tsc -p tsconfig.library.json && node scripts/run-check-library.mjs",
+    "check:finder": "node scripts/run-finder-cases.mjs",
     "serve:test": "scripts/dev/serve.sh"
   },
   "dependencies": {
