@@ -8,7 +8,7 @@ import { FUND_SCHEMES } from '../../shared/library/fundSchemes';
 import { LIB_GRS } from '../../shared/library/grs';
 import { RIGHTS } from '../../shared/library/rights';
 import { SCHEMES, type Scheme } from '../../shared/library/citizenSchemes';
-import type { FundScheme, LibGr, RightsDoc } from '../../shared/library/types';
+import { T, type FundScheme, type GrTopic, type L3, type Lang, type LibGr, type RightsDoc } from '../../shared/library/types';
 
 export type Library = { funds: FundScheme[]; grs: LibGr[]; schemes: Scheme[]; rights: RightsDoc[]; loading: boolean };
 
@@ -106,3 +106,45 @@ export function hasAll(hay: string, q: string): boolean {
   if (!q) return true;
   return q.split(' ').every((w) => hay.includes(w));
 }
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Names shown for the GR library's codes
+// ---------------------------------------------------------------------------------------------------------------------
+
+export const GR_TOPIC_NAMES: Record<GrTopic, L3> = {
+  mla_mp_funds: T('MLA and MP funds', 'आमदार व खासदार निधी', 'विधायक व सांसद निधि'),
+  district_plan: T('District plan (DPDC)', 'जिल्हा वार्षिक योजना (DPDC)', 'जिला योजना (DPDC)'),
+  rural_development: T('Rural development', 'ग्रामविकास', 'ग्रामीण विकास'),
+  urban_development: T('Urban development', 'नगरविकास', 'नगर विकास'),
+  social_justice: T('Social justice', 'सामाजिक न्याय', 'सामाजिक न्याय'),
+  tribal: T('Tribal development', 'आदिवासी विकास', 'आदिवासी विकास'),
+  minority_obc: T('Minorities and OBC', 'अल्पसंख्याक व इतर मागास वर्ग', 'अल्पसंख्यक व अन्य पिछड़ा वर्ग'),
+  roads_works: T('Roads and public works', 'रस्ते व बांधकाम', 'सड़क व निर्माण कार्य'),
+  water: T('Water supply', 'पाणीपुरवठा', 'जल आपूर्ति'),
+  agriculture: T('Farming', 'शेती', 'खेती'),
+  women_child: T('Women and children', 'महिला व बालविकास', 'महिला व बाल विकास'),
+  health: T('Health', 'आरोग्य', 'स्वास्थ्य'),
+  education: T('Education', 'शिक्षण', 'शिक्षा'),
+  housing: T('Housing', 'घरकुल', 'आवास'),
+  pension_support: T('Pensions and support', 'निवृत्तिवेतन व अर्थसहाय्य', 'पेंशन व सहायता'),
+  protocol_legislators: T('Protocol for representatives', 'लोकप्रतिनिधींचा राजशिष्टाचार', 'जनप्रतिनिधियों का प्रोटोकॉल'),
+  office_procedure: T('Office procedure', 'कार्यालयीन कार्यपद्धती', 'कार्यालय की कार्यप्रणाली'),
+  revenue_certificates: T('Revenue and certificates', 'महसूल व दाखले', 'राजस्व व प्रमाणपत्र'),
+  employment: T('Employment', 'रोजगार', 'रोज़गार'),
+  other: T('Other', 'इतर', 'अन्य'),
+};
+
+/** Kinds of government papers, for the office's own GRs and the ready library. */
+export const GR_TYPE_NAMES: Record<string, L3> = {
+  gr: T('Government resolution (GR)', 'शासन निर्णय (GR)', 'शासन निर्णय (GR)'),
+  circular: T('Circular', 'परिपत्रक', 'परिपत्र'),
+  notification: T('Notification', 'अधिसूचना', 'अधिसूचना'),
+  order: T('Government / sanction order', 'शासन / मंजुरी आदेश', 'शासन / मंज़ूरी आदेश'),
+  act_rule: T('Act or rules', 'कायदा किंवा नियम', 'अधिनियम या नियम'),
+  scheme_guideline: T('Scheme guidelines', 'योजनेच्या मार्गदर्शक सूचना', 'योजना के दिशानिर्देश'),
+  court_order: T('Court order', 'न्यायालयाचा आदेश', 'अदालत का आदेश'),
+  other: T('Other', 'इतर', 'अन्य'),
+};
+
+/** Topic name, also for a topic added later that this version does not know yet. */
+export const topicName = (k: string, L: Lang) => GR_TOPIC_NAMES[k as GrTopic]?.[L] ?? k.replace(/_/g, ' ');
