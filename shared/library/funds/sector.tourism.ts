@@ -72,4 +72,69 @@ export const SECTOR_TOURISM: FundScheme[] = [
     sourceNote: 'Tourism Policy of Maharashtra 2024, GR No. TDS-2022/09/CR No 542/Tourism-4 dated 18 July 2024, section 21 and Annexure A (MAHA Destination Development Programme), on the Department of Tourism website. The amended copy of June 2025 on the same site still carries the programme.',
     checkedOn: '2026-12-04',
   },
+  {
+    id: 'prashad_central',
+    name: T(
+      'PRASHAD: Pilgrimage Rejuvenation and Spiritual, Heritage Augmentation Drive',
+      'प्रसाद योजना (तीर्थक्षेत्र पुनरुज्जीवन व आध्यात्मिक, वारसा संवर्धन अभियान)',
+      'प्रसाद योजना (तीर्थ स्थल पुनरुद्धार और आध्यात्मिक, विरासत संवर्धन अभियान)',
+    ),
+    short: T('PRASHAD', 'प्रसाद योजना', 'प्रसाद योजना'),
+    kind: 'central_scheme',
+    scope: 'central',
+    department: T(
+      'Ministry of Tourism, Government of India, through the State Tourism Department',
+      'पर्यटन मंत्रालय, भारत सरकार, राज्याच्या पर्यटन विभागामार्फत',
+      'पर्यटन मंत्रालय, भारत सरकार, राज्य के पर्यटन विभाग के माध्यम से',
+    ),
+    area: ['rural', 'urban'],
+    works: ['pilgrimage'],
+    about: T(
+      'Central sector scheme for tourism facilities at major pilgrimage sites and temple corridors. Works funded include queue complexes, waiting halls, widening of approach roads, parking, CCTV for pilgrim safety, tourist information centres, last-mile links, waste management, lighting, sanitation, amenity centres and rainwater harvesting. It is for large, well-known pilgrimage centres, not for small village temples. (For other tourist places the Ministry runs Swadesh Darshan 2.0 in the same way.)',
+      'मोठ्या तीर्थक्षेत्रांवर व मंदिर परिसरात पर्यटक सुविधांसाठी केंद्र शासनाची योजना. रांग व्यवस्थापन संकुल, प्रतीक्षालय, पोहोच रस्त्यांचे रुंदीकरण, वाहनतळ, भाविकांच्या सुरक्षेसाठी सीसीटीव्ही, पर्यटक माहिती केंद्र, शेवटच्या टप्प्यातील जोडणी, कचरा व्यवस्थापन, विद्युत रोषणाई, स्वच्छता, सुविधा केंद्र व पावसाचे पाणी साठवण अशी कामे यात होतात. ही योजना मोठ्या व प्रसिद्ध तीर्थक्षेत्रांसाठी आहे, गावातील छोट्या मंदिरांसाठी नाही. (इतर पर्यटन स्थळांसाठी मंत्रालय याच पद्धतीने स्वदेश दर्शन 2.0 योजना राबवते.)',
+      'बड़े तीर्थ स्थलों और मंदिर परिसरों में पर्यटक सुविधाओं के लिए केंद्र सरकार की योजना. कतार प्रबंधन परिसर, प्रतीक्षालय, पहुँच मार्ग का चौड़ीकरण, पार्किंग, श्रद्धालुओं की सुरक्षा के लिए सीसीटीवी, पर्यटक सूचना केंद्र, अंतिम छोर तक संपर्क, कचरा प्रबंधन, रोशनी, स्वच्छता, सुविधा केंद्र और वर्षा जल संचयन जैसे काम इसमें होते हैं. यह योजना बड़े और प्रसिद्ध तीर्थ स्थलों के लिए है, गाँव के छोटे मंदिरों के लिए नहीं. (अन्य पर्यटन स्थलों के लिए मंत्रालय इसी तरह स्वदेश दर्शन 2.0 योजना चलाता है.)',
+    ),
+    ownFundOf: [],
+    whoRecommends: T(
+      'The State Government sends the project proposal to the Ministry of Tourism. An MP or MLA can ask the State Tourism Department and the District Collector to prepare and send a proposal for a major pilgrimage centre.',
+      'राज्य शासन प्रकल्प प्रस्ताव केंद्र पर्यटन मंत्रालयाकडे पाठवते. खासदार किंवा आमदार मोठ्या तीर्थक्षेत्रासाठी प्रस्ताव तयार करून पाठविण्याची मागणी राज्याच्या पर्यटन विभागाकडे व जिल्हाधिकाऱ्यांकडे करू शकतात.',
+      'राज्य सरकार परियोजना प्रस्ताव केंद्रीय पर्यटन मंत्रालय को भेजती है. सांसद या विधायक बड़े तीर्थ स्थल के लिए प्रस्ताव बनाकर भेजने की माँग राज्य के पर्यटन विभाग और कलेक्टर से कर सकते हैं.',
+    ),
+    sanctionedBy: T(
+      'Ministry of Tourism, Government of India, as per the scheme guidelines, available funds and priority.',
+      'पर्यटन मंत्रालय, भारत सरकार, योजनेच्या मार्गदर्शक सूचना, उपलब्ध निधी व प्राधान्यानुसार.',
+      'पर्यटन मंत्रालय, भारत सरकार, योजना दिशानिर्देश, उपलब्ध निधि और प्राथमिकता के अनुसार.',
+    ),
+    steps: [
+      T(
+        'Write to the State Tourism Department and the District Collector with the need: number of pilgrims, crowding, missing facilities.',
+        'गरज स्पष्ट करून राज्याच्या पर्यटन विभागाला व जिल्हाधिकाऱ्यांना पत्र द्या: भाविकांची संख्या, गर्दी, नसलेल्या सुविधा.',
+        'ज़रूरत बताकर राज्य के पर्यटन विभाग और कलेक्टर को पत्र दें: श्रद्धालुओं की संख्या, भीड़, कमी वाली सुविधाएँ.',
+      ),
+      T(
+        'A detailed project report is prepared with the State Government, the local body, the temple trust and other stakeholders, with an upkeep plan.',
+        'राज्य शासन, स्थानिक स्वराज्य संस्था, देवस्थान ट्रस्ट व इतर भागधारकांशी चर्चा करून देखभाल आराखड्यासह सविस्तर प्रकल्प अहवाल तयार होतो.',
+        'राज्य सरकार, स्थानीय निकाय, मंदिर ट्रस्ट और अन्य हितधारकों से चर्चा कर रखरखाव योजना सहित विस्तृत परियोजना रिपोर्ट बनती है.',
+      ),
+      T(
+        'The State Government sends the proposal to the Ministry of Tourism, which sanctions it if it fits the guidelines and funds are available.',
+        'राज्य शासन प्रस्ताव केंद्र पर्यटन मंत्रालयाकडे पाठवते. मार्गदर्शक सूचनांनुसार व निधी उपलब्धतेनुसार मंत्रालय मंजुरी देते.',
+        'राज्य सरकार प्रस्ताव केंद्रीय पर्यटन मंत्रालय को भेजती है. दिशानिर्देश और निधि उपलब्धता के अनुसार मंत्रालय मंजूरी देता है.',
+      ),
+      T(
+        'The State agency carries out the works and the local body or trust looks after upkeep as agreed in the report.',
+        'राज्याची यंत्रणा कामे करते व अहवालात ठरल्याप्रमाणे स्थानिक संस्था किंवा ट्रस्ट देखभाल करते.',
+        'राज्य की एजेंसी काम कराती है और रिपोर्ट में तय अनुसार स्थानीय निकाय या ट्रस्ट रखरखाव करता है.',
+      ),
+    ],
+    papers: [
+      T('Letter of the representative explaining the need', 'गरज स्पष्ट करणारे लोकप्रतिनिधींचे पत्र', 'ज़रूरत बताने वाला जनप्रतिनिधि का पत्र'),
+      T('Data on pilgrim numbers and festivals', 'भाविकांची संख्या व यात्रा-उत्सवांची माहिती', 'श्रद्धालुओं की संख्या और मेलों-उत्सवों की जानकारी'),
+      T('Land ownership papers of the sites for the works', 'कामांच्या जागांच्या मालकीची कागदपत्रे', 'कामों के स्थलों के स्वामित्व के कागज़ात'),
+      T('Consent of the local body and the temple trust', 'स्थानिक स्वराज्य संस्था व देवस्थान ट्रस्टची संमती', 'स्थानीय निकाय और मंदिर ट्रस्ट की सहमति'),
+    ],
+    sourceUrl: 'https://tourism.gov.in/sites/default/files/2026-02/Redevelopment%20of%20Temple%20Corridors%20and%20Pilgrimage%20Sites.pdf',
+    sourceNote: 'Ministry of Tourism release of 9 February 2026 on redevelopment of temple corridors and pilgrimage sites (PRASHAD components, ongoing scheme), and Lok Sabha Unstarred Question 2693 of 9 March 2026 (funds given on proposals from State Governments; Trimbakeshwar sanctioned in Maharashtra).',
+    checkedOn: '2026-12-04',
+  },
 ];
