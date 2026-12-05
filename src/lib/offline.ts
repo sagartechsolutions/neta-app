@@ -1,9 +1,630 @@
 // Works without network: entries made offline wait on the device and are sent when the network is back.
 // (Owned by the offline feature. lib/api.ts hands a request here when it cannot reach the server.)
+//
+// How it fits together:
+//  - public/sw.js keeps the app and the last copy of each screen's data on the phone (network first, saved copy when offline).
+//  - lib/api.ts sends every request. A write of the kinds people make in the field (add or change an ordinary record, a photo,
+//    attaching it) that cannot reach the server is handed to the outbox below instead of failing.
+//  - The outbox lives in IndexedDB ('neta-offline'), so entries survive closing the app. Each entry carries an
+//    Idempotency-Key (worker/offline.ts), so an entry whose first answer was lost is never applied twice.
+//  - New records get a temporary id ("offline-" + 16 letters). Later entries that use it (a photo attached to that record,
+//    an edit of it) wait for it, and the temporary id is replaced by the real one when it is known.
+import { useSyncExternalStore } from 'react';
+import { T, type L3, type Lang } from '../../shared/library/types';
+import { notifyChanged } from './api';
 
-export type QueuedItem = { id: string; method: string; path: string; label: string; createdAt: number; error?: string };
+export type QueuedItem = {
+  id: string; method: string; path: string; label: string; createdAt: number; error?: string;
+  /** What kind of entry: a new record, a change, a photo or file, a photo attached to a record. */
+  kind: Kind;
+  /** Record type, e.g. 'issues' (for 'file': 'files'; for 'attach': the record type it is attached to). */
+  resource: string;
+  title?: string;
+  fileName?: string;
+  /** Waits for another entry that was not accepted. */
+  blocked?: boolean;
+};
+type Kind = 'create' | 'edit' | 'file' | 'attach';
+
+type Entry = {
+  id: string;          // also the Idempotency-Key
+  seq: number;
+  uid: string;         // who made it; only that person's entries are shown and uploaded
+  officeId: string;
+  method: string;
+  path: string;
+  body?: Record<string, unknown>;
+  kind: Kind;
+  resource: string;
+  tempId?: string;     // temporary id of a new record / attachment, or temporary key of a file
+  blob?: Blob; fileName?: string; mime?: string; stored?: string;
+  title?: string;
+  createdAt: number;
+  error?: string; status?: number;
+};
+
+// ---------- Words ----------
+const lang = (): Lang => { const l = localStorage.getItem('lang'); return l === 'mr' || l === 'hi' ? l : 'en'; };
+export const OFFLINE_TX = {
+  needsNet: T('No network. This needs the network. Try again when you are back in range.',
+    'नेटवर्क नाही. यासाठी नेटवर्क लागते. नेटवर्क आल्यावर पुन्हा प्रयत्न करा.',
+    'नेटवर्क नहीं है। इसके लिए नेटवर्क चाहिए। नेटवर्क आने पर फिर से कोशिश करें।'),
+  notSaved: T('No network, and this screen was not opened on this phone before. Try again when you are back in range.',
+    'नेटवर्क नाही, आणि ही माहिती या फोनवर आधी उघडलेली नाही. नेटवर्क आल्यावर पुन्हा उघडा.',
+    'नेटवर्क नहीं है, और यह जानकारी इस फ़ोन पर पहले नहीं खोली गई। नेटवर्क आने पर फिर से खोलें।'),
+  waitingEntry: T('This entry is still waiting to upload. This part opens once it has uploaded.',
+    'ही नोंद अजून अपलोड व्हायची आहे. अपलोड झाल्यावर हा भाग उघडेल.',
+    'यह प्रविष्टि अभी अपलोड होनी बाकी है। अपलोड होने के बाद यह हिस्सा खुलेगा।'),
+  cannotKeep: T('This could not be saved on this phone. Please try again when you are back in range.',
+    'हे या फोनवर जतन करता आले नाही. नेटवर्क आल्यावर पुन्हा प्रयत्न करा.',
+    'यह इस फ़ोन पर सहेजा नहीं जा सका। नेटवर्क आने पर फिर से कोशिश करें।'),
+};
+export const offlineText = (k: keyof typeof OFFLINE_TX) => OFFLINE_TX[k][lang()];
+
+const RES: Record<string, L3> = {
+  issues: T('Issue', 'तक्रार', 'शिकायत'),
+  issue_updates: T('Issue update', 'तक्रारीवरील नोंद', 'शिकायत पर टिप्पणी'),
+  tasks: T('Task', 'काम', 'कार्य'),
+  citizens: T('Citizen', 'नागरिक', 'नागरिक'),
+  events: T('Event', 'कार्यक्रम', 'कार्यक्रम'),
+  karyakartas: T('Karyakarta', 'कार्यकर्ता', 'कार्यकर्ता'),
+  officers: T('Officer', 'अधिकारी', 'अधिकारी'),
+  works: T('Project', 'प्रकल्प', 'परियोजना'),
+  project_updates: T('Project update', 'प्रकल्पावरील नोंद', 'परियोजना पर टिप्पणी'),
+  departments: T('Department', 'विभाग', 'विभाग'),
+  rti: T('RTI', 'माहिती अधिकार अर्ज', 'RTI आवेदन'),
+  grs: T('GR', 'शासन निर्णय', 'शासन निर्णय'),
+  funds: T('Fund', 'निधी', 'निधि'),
+  files: T('Photo or file', 'फोटो / फाइल', 'फ़ोटो / फ़ाइल'),
+  attachments: T('Photo or file', 'फोटो / फाइल', 'फ़ोटो / फ़ाइल'),
+};
+export const resourceName = (r: string, l: Lang) => (RES[r] ?? T('Entry', 'नोंद', 'प्रविष्टि'))[l];
+
+// ---------- Which writes can wait on the phone ----------
+// Numbers people write on paper straight away (letters, inward/outward register, Darbar tokens, cash book vouchers) need the
+// server, so those never wait. Settings, AI, deleting, login and Tijori are not handed here at all.
+const NO_OFFLINE = new Set(['letters', 'letter_templates', 'documents', 'ledger', 'visitors']);
+type Rule = { kind: Kind; resource: string; officeId: string };
+
+export function queueRule(method: string, path: string, body?: unknown): Rule | null {
+  const p = path.split('?')[0];
+  let m: RegExpMatchArray | null;
+  if (method === 'POST' && (m = p.match(/^\/o\/([^/]+)\/r\/([\w-]+)$/)) && !NO_OFFLINE.has(m[2])) return { kind: 'create', resource: m[2], officeId: m[1] };
+  if (method === 'PATCH' && (m = p.match(/^\/o\/([^/]+)\/r\/([\w-]+)\/[^/]+$/)) && !NO_OFFLINE.has(m[2])) return { kind: 'edit', resource: m[2], officeId: m[1] };
+  if (method === 'POST' && body instanceof FormData && (m = p.match(/^\/o\/([^/]+)\/files$/))) return { kind: 'file', resource: 'files', officeId: m[1] };
+  if (method === 'POST' && (m = p.match(/^\/o\/([^/]+)\/attachments$/))) {
+    const r = String((body as { resource?: unknown } | undefined)?.resource ?? '');
+    if (r && r !== 'office') return { kind: 'attach', resource: r, officeId: m[1] };
+  }
+  if (method === 'PATCH' && (m = p.match(/^\/o\/([^/]+)\/attachments\/[^/]+$/))) return { kind: 'edit', resource: 'attachments', officeId: m[1] };
+  return null;
+}
+
+// ---------- Temporary ids ----------
+const TEMP_ONE = /offline-[0-9a-z]{16}/;
+const TEMP_ALL = /offline-[0-9a-z]{16}/g;
+export const isTemp = (s: unknown) => typeof s === 'string' && /^offline-[0-9a-z]{16}$/.test(s);
+const tempId = () => 'offline-' + Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => (b % 36).toString(36)).join('');
+export const newKey = () => (typeof crypto.randomUUID === 'function' ? crypto.randomUUID() : tempId().slice(8) + Date.now().toString(36));
+const ids = new Map<string, string>(); // temporary → real, for entries already uploaded
+
+/** Puts real ids in place of temporary ones that are known by now (a screen may still hold the temporary one). */
+export function rewritePath(path: string) {
+  return TEMP_ONE.test(path) ? path.replace(TEMP_ALL, (t) => (ids.has(t) ? encodeURIComponent(ids.get(t)!) : t)) : path;
+}
+export function rewriteBody<B>(b: B): B {
+  if (b === null || b === undefined || b instanceof FormData || b instanceof Blob) return b;
+  const s = JSON.stringify(b);
+  if (!s || !TEMP_ONE.test(s)) return b;
+  return JSON.parse(s.replace(TEMP_ALL, (t) => (ids.has(t) ? JSON.stringify(ids.get(t)).slice(1, -1) : t))) as B;
+}
+const tokensIn = (s: string) => [...new Set(s.match(TEMP_ALL) ?? [])];
+/** Temporary ids an entry uses that are not uploaded yet (other than its own). */
+const needs = (e: Entry) => tokensIn(e.path + JSON.stringify(e.body ?? {})).filter((t) => t !== e.tempId && !ids.has(t));
+export const hasWaitingId = (path: string, body?: unknown) =>
+  tokensIn(path + (body && !(body instanceof FormData) ? JSON.stringify(body) : '')).some((t) => !ids.has(t));
+
+// ---------- Storage on the phone (IndexedDB) ----------
+const DB_NAME = 'neta-offline', DB_VERSION = 1; // keep in step with public/sw.js
+let dbp: Promise<IDBDatabase> | null = null;
+function db(): Promise<IDBDatabase> {
+  dbp ??= new Promise<IDBDatabase>((resolve, reject) => {
+    const r = indexedDB.open(DB_NAME, DB_VERSION);
+    r.onupgradeneeded = () => {
+      const d = r.result;
+      if (!d.objectStoreNames.contains('outbox')) d.createObjectStore('outbox', { keyPath: 'id' });
+      if (!d.objectStoreNames.contains('ids')) d.createObjectStore('ids', { keyPath: 'temp' });
+    };
+    r.onsuccess = () => { const d = r.result; d.onversionchange = () => { d.close(); dbp = null; }; resolve(d); };
+    r.onerror = () => reject(r.error);
+  }).catch((e) => { dbp = null; throw e; });
+  return dbp;
+}
+async function idb<R>(name: 'outbox' | 'ids', mode: IDBTransactionMode, fn: (s: IDBObjectStore) => IDBRequest | void): Promise<R> {
+  const d = await db();
+  return new Promise<R>((resolve, reject) => {
+    const tx = d.transaction(name, mode);
+    const r = fn(tx.objectStore(name));
+    tx.oncomplete = () => resolve((r ? r.result : undefined) as R);
+    tx.onerror = () => reject(tx.error);
+    tx.onabort = () => reject(tx.error);
+  });
+}
+const put = (e: Entry) => idb<void>('outbox', 'readwrite', (s) => s.put(e));
+
+// ---------- State ----------
+let entries: Entry[] = [];
+let loaded: Promise<void> | null = null;
+let uid: string | null = null;
+let syncing = false;
+let reachable = true;
+let savedAt: number | null = null;
+const inFlight = new Set<string>();
+const bySeq = (a: Entry, b: Entry) => a.seq - b.seq;
+
+/** Loads waiting entries and known ids once. Every request waits for this (a few milliseconds, once). */
+export function ready(): Promise<void> {
+  // Never hold the app up for long if the phone's storage is slow or broken: after 1.5 s carry on without it.
+  loaded ??= Promise.race([load(), new Promise<void>((r) => setTimeout(r, 1500))]);
+  return loaded;
+}
+async function load() {
+  await (async () => {
+    try {
+      entries = (await idb<Entry[]>('outbox', 'readonly', (s) => s.getAll())).sort(bySeq);
+      const old = Date.now() - 30 * 864e5;
+      for (const m of await idb<{ temp: string; real: string; at: number }[]>('ids', 'readonly', (s) => s.getAll())) {
+        if (m.at > old) ids.set(m.temp, m.real); else idb('ids', 'readwrite', (s) => s.delete(m.temp)).catch(() => {});
+      }
+    } catch { /* no storage on this browser: offline entries are not possible, everything else works */ }
+    emit();
+  })();
+}
+
+// ---------- Live view for screens ----------
+type BIPEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }> };
+type Snap = {
+  online: boolean; items: QueuedItem[]; syncing: boolean;
+  /** When the screen's data came from the copy saved on this phone: when that copy was saved. */
+  savedAt: number | null;
+  canInstall: boolean; installed: boolean; updateReady: boolean;
+};
+let bip: BIPEvent | null = null;
+let installedNow = false;
+let waitingSw: ServiceWorker | null = null;
+const subs = new Set<() => void>();
+let snap: Snap = makeSnap();
+function isOnline() { return (typeof navigator === 'undefined' || navigator.onLine !== false) && reachable; }
+function makeSnap(): Snap {
+  return {
+    online: isOnline(), items: visible(), syncing, savedAt,
+    canInstall: !!bip, installed: installedNow || isStandalone(), updateReady: !!waitingSw,
+  };
+}
+function emit() { snap = makeSnap(); subs.forEach((f) => f()); }
+const subscribe = (f: () => void) => { subs.add(f); return () => { subs.delete(f); }; };
+export function useOfflineState(): Snap { return useSyncExternalStore(subscribe, () => snap, () => snap); }
+
+function visible(): QueuedItem[] {
+  if (!uid) return [];
+  return entries.filter((e) => e.uid === uid).map((e) => {
+    const n = needs(e);
+    return {
+      id: e.id, method: e.method, path: e.path, createdAt: e.createdAt, error: e.error, kind: e.kind, resource: e.resource, title: e.title, fileName: e.fileName,
+      label: `${resourceName(e.kind === 'file' ? 'files' : e.kind === 'attach' ? 'attachments' : e.resource, 'en')}${e.title ? ': ' + e.title : ''}`,
+      blocked: n.some((t) => { const o = entries.find((x) => x.tempId === t); return !o || !!o.error; }),
+    };
+  });
+}
 
 /** Live view of what is waiting to upload. */
 export function useOutbox(): { online: boolean; items: QueuedItem[]; syncing: boolean; flush: () => void; discard: (id: string) => void } {
-  return { online: true, items: [], syncing: false, flush: () => {}, discard: () => {} };
+  const s = useOfflineState();
+  return { online: s.online, items: s.items, syncing: s.syncing, flush: () => { flush(); }, discard: (id) => { discard(id); } };
+}
+
+// ---------- Network state ----------
+export function reach(ok: boolean) {
+  if (reachable === ok) return;
+  reachable = ok;
+  emit();
+  if (ok) schedule(200);
+}
+export function sawData(path: string, saved: string | null) {
+  const v = saved ? Number(saved) || Date.now() : null;
+  if (v === savedAt) return;
+  if (!v && !path.startsWith('/o/') && path !== '/auth/me') return;
+  savedAt = v;
+  emit();
+}
+
+// ---------- Who is signed in ----------
+const UID_KEY = 'neta:uid', OFFICE_KEY = 'neta:office';
+/** Called with every answer of /auth/me. A different person on this phone: forget the saved screens and files first. */
+export async function sawUser(id: string | null) {
+  if (id) {
+    const before = localStorage.getItem(UID_KEY);
+    if (before && before !== id) await wipeSaved();
+    if (before !== id) localStorage.setItem(UID_KEY, id);
+  }
+  if (uid === id) return;
+  uid = id;
+  emit();
+  if (id) schedule(500);
+}
+/** After a successful log out (or sign in): saved screens and files of this phone are wiped. Waiting entries stay with their owner. */
+export async function signedOut() {
+  localStorage.removeItem(UID_KEY);
+  localStorage.removeItem(OFFICE_KEY);
+  uid = null;
+  savedAt = null;
+  await wipeSaved();
+  emit();
+}
+export async function signedIn() { await wipeSaved(); }
+
+export async function wipeSaved() {
+  try {
+    const sw = navigator.serviceWorker?.controller;
+    if (sw) {
+      await new Promise<void>((resolve) => {
+        const ch = new MessageChannel();
+        const t = setTimeout(resolve, 1500);
+        ch.port1.onmessage = () => { clearTimeout(t); resolve(); };
+        sw.postMessage({ type: 'WIPE' }, [ch.port2]);
+      });
+    }
+    // Also directly, in case the service worker is not running (same cache names as public/sw.js).
+    if ('caches' in window) await Promise.all([caches.delete('neta-api-v1'), caches.delete('neta-files-v1')]);
+  } catch { /* nothing saved */ }
+}
+
+/** The office last used, for the home-screen shortcuts ("New issue" opens that office's issues). */
+export function rememberOffice(path: string) {
+  const m = path.match(/^\/o\/([\w-]+)/);
+  if (m && localStorage.getItem(OFFICE_KEY) !== m[1]) localStorage.setItem(OFFICE_KEY, m[1]);
+}
+/** Home-screen shortcuts open /?go=<where>; send them to the right screen of the last used office before the app starts. */
+export function openShortcut() {
+  try {
+    const go = new URLSearchParams(location.search).get('go');
+    if (location.pathname !== '/' || !go) return;
+    const to: Record<string, string> = { 'issues-new': 'issues?new=1', darbar: 'darbar', tasks: 'tasks', scan: 'scan' };
+    const office = localStorage.getItem(OFFICE_KEY);
+    history.replaceState(null, '', office && to[go] ? `/o/${office}/${to[go]}` : '/');
+  } catch { /* stay on the home page */ }
+}
+
+// ---------- Putting writes in the outbox ----------
+export const QUEUED_EVENT = 'neta:queued';
+export const UPLOADED_EVENT = 'neta:uploaded';
+const sqlTime = (ms: number) => new Date(ms).toISOString().replace('T', ' ').slice(0, 19);
+const titleOf = (b?: Record<string, unknown>) => {
+  const v = b?.title ?? b?.name ?? b?.subject ?? b?.note ?? b?.file_name ?? b?.caption;
+  return typeof v === 'string' && v.trim() ? v.trim().slice(0, 80) : undefined;
+};
+let lastSeq = 0;
+const nextSeq = () => (lastSeq = Math.max(Date.now(), lastSeq + 1, ...entries.map((e) => e.seq + 1)));
+
+class KeepError extends Error {}
+/** Keeps a write on this phone and answers at once, as the server would (with a temporary id and `_queued: true`). */
+export async function enqueue(rule: Rule, method: string, path: string, body: unknown, key: string): Promise<unknown> {
+  await ready();
+  if (!uid) throw new KeepError(offlineText('needsNet'));
+  const b = body && !(body instanceof FormData) ? { ...(body as Record<string, unknown>) } : undefined;
+  if (rule.kind === 'edit') {
+    // A second change to the same thing while the first still waits: one entry with both changes.
+    const same = entries.find((e) => e.kind === 'edit' && e.uid === uid && e.path === path && !e.error && !inFlight.has(e.id));
+    if (same) { same.body = { ...same.body, ...b }; await keep(same, true); return { ok: true, _queued: true }; }
+  }
+  const e: Entry = { id: key, seq: nextSeq(), uid, officeId: rule.officeId, method, path, kind: rule.kind, resource: rule.resource, createdAt: Date.now() };
+  if (rule.kind === 'file' && body instanceof FormData) {
+    const f = body.get('file');
+    if (!(f instanceof Blob)) throw new KeepError(offlineText('cannotKeep'));
+    e.tempId = tempId();
+    e.blob = f;
+    e.fileName = (f as File).name || 'file';
+    e.mime = String(body.get('mime') || f.type || '');
+    if (body.get('stored')) e.stored = String(body.get('stored'));
+    e.title = e.fileName;
+    await keep(e);
+    return { file_key: e.tempId, file_name: e.fileName, _queued: true };
+  }
+  e.body = b ?? {};
+  e.title = titleOf(e.body);
+  if (rule.kind === 'create' || rule.kind === 'attach') e.tempId = tempId();
+  await keep(e);
+  if (rule.kind === 'create') return { ...e.body, id: e.tempId, _queued: true };
+  if (rule.kind === 'attach') return { id: e.tempId, _queued: true };
+  return { ok: true, _queued: true };
+}
+async function keep(e: Entry, existing = false) {
+  try { await put(e); } catch { throw new KeepError(offlineText('cannotKeep')); }
+  if (!existing) entries.push(e);
+  emit();
+  window.dispatchEvent(new CustomEvent(QUEUED_EVENT, { detail: { kind: e.kind, resource: e.resource } }));
+  schedule(1500);
+}
+export const isKeepError = (e: unknown) => e instanceof KeepError;
+
+/**
+ * A change or delete of something that exists only on this phone so far (temporary id). Changes go into the waiting entry,
+ * a delete discards it. Returns undefined when the path is not about such an entry.
+ */
+export async function tempWrite(method: string, path: string, body: unknown): Promise<unknown> {
+  const last = path.split('?')[0].split('/').pop() ?? '';
+  if (!isTemp(last) || (method !== 'PATCH' && method !== 'DELETE')) return undefined;
+  await ready();
+  const owner = entries.find((e) => e.tempId === last);
+  if (method === 'DELETE') { if (owner) await discard(owner.id); return { ok: true }; }
+  if (owner && !inFlight.has(owner.id) && body && !(body instanceof FormData)) {
+    owner.body = { ...owner.body, ...(body as Record<string, unknown>) };
+    owner.title = titleOf(owner.body) ?? owner.title;
+    if (owner.error) { owner.error = undefined; owner.status = undefined; } // changed after it was refused: try again
+    await keep(owner, true);
+    return { ok: true, _queued: true };
+  }
+  return undefined; // being uploaded right now: queued as a change that follows it (see api.ts)
+}
+
+// ---------- Answering reads from the outbox ----------
+const rowOf = (e: Entry): Record<string, unknown> => applyEdits({
+  ...e.body, id: e.tempId, created_at: sqlTime(e.createdAt), updated_at: sqlTime(e.createdAt), created_by: e.uid, _queued: true, ...(e.error ? { _error: e.error } : {}),
+}, e.officeId, e.resource);
+function applyEdits(row: Record<string, unknown>, officeId: string, resource: string) {
+  const tail = `/o/${officeId}/r/${resource}/${row.id}`;
+  let out = row;
+  for (const e of entries) {
+    if (e.uid !== uid || e.kind !== 'edit') continue;
+    if (rewritePath(e.path) !== tail && e.path !== tail) continue;
+    out = { ...out, ...rewriteBody(e.body), _queued: true };
+  }
+  return out;
+}
+
+/** For reads that name an entry still waiting on this phone: answer here, the server does not know it yet. */
+export function localAnswer(path: string): { data: unknown } | { error: string; status: number } | null {
+  if (!TEMP_ONE.test(path) || !uid) return null;
+  const p = path.split('?')[0];
+  const m = p.match(/^\/o\/([^/]+)\/r\/([\w-]+)\/([^/]+)$/);
+  if (m && isTemp(m[3])) {
+    const e = entries.find((x) => x.tempId === m![3] && x.kind === 'create');
+    return e ? { data: { item: rowOf(e) } } : { error: 'Not found', status: 404 };
+  }
+  if (/^\/o\/[^/]+\/r\/[\w-]+$/.test(p) || /^\/o\/[^/]+\/attachments$/.test(p)) return { data: { items: [], total: 0 } };
+  return { error: offlineText('waitingEntry'), status: 409 };
+}
+
+const OPEN_ISSUE = ['new', 'in_progress', 'with_department'];
+const DONE_WORK = ['completed', 'handed_over', 'done'];
+function matches(row: Record<string, unknown>, params: URLSearchParams, resource: string) {
+  const today = sqlTime(Date.now() + 5.5 * 3600e3).slice(0, 10);
+  const st = String(row.status ?? '');
+  for (const [k, v] of params) {
+    if (v === '' || ['limit', 'offset', 'from', 'to', 'sort'].includes(k)) continue;
+    if (k === 'q') {
+      const s = v.toLowerCase();
+      if (!Object.values(row).some((x) => typeof x === 'string' && x.toLowerCase().includes(s))) return false;
+      continue;
+    }
+    if (k === 'open' && v === '1') {
+      if (resource === 'issues' && st && !OPEN_ISSUE.includes(st)) return false;
+      if (resource === 'works' && [...DONE_WORK, 'cancelled'].includes(st)) return false;
+      if (resource === 'rti' && st === 'closed') return false;
+      continue;
+    }
+    if (k === 'overdue' && v === '1') { if ((st && !OPEN_ISSUE.includes(st)) || !row.due_date || String(row.due_date) >= today) return false; continue; }
+    if (k === 'closed' && v === '1') { if (!DONE_WORK.includes(st)) return false; continue; }
+    if (k === 'due' && v === '1') { if (!row.next_followup || String(row.next_followup) > today) return false; continue; }
+    if (k === 'linked' && v === '1') { if (!row.link_resource) return false; continue; }
+    if (!(k in row)) continue; // not set on this entry: the server would fill a default; keep it in view
+    if (v === '__none') { if (row[k] !== null && row[k] !== undefined && row[k] !== '') return false; continue; }
+    const have = row[k];
+    if (String(typeof have === 'boolean' ? Number(have) : have ?? '') !== v) return false;
+  }
+  return true;
+}
+type ListAnswer = { items: Record<string, unknown>[]; total?: number };
+const isList = (d: unknown): d is ListAnswer => !!d && Array.isArray((d as ListAnswer).items);
+
+/** Adds entries waiting on this phone to a list or record the server (or the saved copy) answered with. */
+export function mergeAnswer(path: string, data: unknown): unknown {
+  if (!uid || !entries.length || !data || typeof data !== 'object') return data;
+  const [p, qs] = path.split('?');
+  const params = new URLSearchParams(qs ?? '');
+  let m = p.match(/^\/o\/([^/]+)\/r\/([\w-]+)$/);
+  if (m && isList(data)) {
+    const [, office, res] = m;
+    const mine = entries.filter((e) => e.uid === uid && e.officeId === office && e.resource === res);
+    if (!mine.length) return data;
+    let items = data.items.map((r) => applyEdits(r, office, res));
+    if (Number(params.get('offset') || 0) > 0) return { ...data, items };
+    const adds = mine.filter((e) => e.kind === 'create').map(rowOf).filter((r) => matches(r, params, res)).reverse();
+    items = [...adds, ...items.filter((r) => !adds.some((a) => a.id === r.id))];
+    return { ...data, items, total: (data.total ?? data.items.length) + adds.length };
+  }
+  m = p.match(/^\/o\/([^/]+)\/r\/([\w-]+)\/([^/]+)$/);
+  if (m && (data as { item?: Record<string, unknown> }).item) {
+    const item = (data as { item: Record<string, unknown> }).item;
+    return { ...data, item: applyEdits(item, m[1], m[2]) };
+  }
+  m = p.match(/^\/o\/([^/]+)\/attachments$/);
+  if (m && isList(data)) {
+    const res = params.get('resource'), rec = params.get('record_id');
+    const adds = entries
+      .filter((e) => e.uid === uid && e.officeId === m![1] && e.kind === 'attach')
+      .map((e) => ({ e, b: rewriteBody(e.body ?? {}) }))
+      .filter(({ b }) => b.resource === res && String(b.record_id) === rec)
+      .map(({ e, b }) => ({ ...b, id: e.tempId, created_at: sqlTime(e.createdAt), _queued: true, ...(e.error ? { _error: e.error } : {}) }));
+    return adds.length ? { ...data, items: [...data.items, ...adds] } : data;
+  }
+  return data;
+}
+
+// ---------- Uploading ----------
+let flushing: Promise<number> | null = null;
+let timer = 0;
+function schedule(ms: number) {
+  clearTimeout(timer);
+  timer = window.setTimeout(() => { flush(); }, ms);
+}
+/** Sends waiting entries in order. Safe to call any time; one run at a time. Returns how many uploaded. */
+export function flush(): Promise<number> {
+  flushing ??= run().finally(() => { flushing = null; });
+  return flushing;
+}
+async function run(): Promise<number> {
+  await ready();
+  if (!uid || (typeof navigator !== 'undefined' && navigator.onLine === false)) return 0;
+  const me = uid;
+  const todo = entries.filter((e) => e.uid === me && !e.error).sort(bySeq);
+  if (!todo.length) return 0;
+  syncing = true;
+  emit();
+  let sent = 0;
+  const changed = new Set<string>();
+  try {
+    for (const e of todo) {
+      if (!entries.includes(e) || e.error || uid !== me) continue; // discarded meanwhile, or signed out
+      if (needs(e).length) continue; // waits for the entry it belongs to
+      let res: Response;
+      inFlight.add(e.id);
+      try { res = await send(e); } catch { reachable = false; break; } finally { inFlight.delete(e.id); }
+      reachable = true;
+      if (res.ok) {
+        const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+        const real = e.kind === 'file' ? data.file_key : data.id;
+        if (e.tempId && real) await mapId(e.tempId, String(real));
+        await drop(e.id);
+        sent++;
+        changed.add(e.kind === 'attach' ? e.resource : e.kind === 'file' ? '' : e.resource);
+        if (e.resource === 'issue_updates') changed.add('issues');
+        continue;
+      }
+      // Not now (signed out, busy, server trouble): stop and try again later. Anything else: the server refused this one.
+      if ([401, 408, 409, 425, 429].includes(res.status) || res.status >= 500) break;
+      const d = (await res.json().catch(() => ({}))) as { error?: string };
+      e.error = d.error || `Not accepted (${res.status})`;
+      e.status = res.status;
+      await put(e).catch(() => {});
+    }
+  } finally {
+    syncing = false;
+    emit();
+  }
+  if (sent) {
+    for (const r of changed) if (r) notifyChanged(r);
+    window.dispatchEvent(new CustomEvent(UPLOADED_EVENT, { detail: { count: sent } }));
+    // Entries added while this run was going: send them too.
+    if (entries.some((e) => e.uid === me && !e.error && !needs(e).length)) schedule(300);
+  }
+  return sent;
+}
+
+async function send(e: Entry): Promise<Response> {
+  const headers: Record<string, string> = { 'Idempotency-Key': e.id };
+  let body: BodyInit;
+  if (e.kind === 'file' && e.blob) {
+    const fd = new FormData();
+    fd.append('file', e.blob, e.fileName || 'file');
+    if (e.stored) { fd.append('stored', e.stored); fd.append('mime', e.mime ?? ''); }
+    body = fd;
+  } else {
+    body = JSON.stringify(rewriteBody(e.body ?? {}));
+    headers['Content-Type'] = 'application/json';
+  }
+  const ctl = new AbortController();
+  const t = setTimeout(() => ctl.abort(), e.kind === 'file' ? 120e3 : 30e3);
+  try {
+    return await fetch('/api' + rewritePath(e.path), { method: e.method, credentials: 'same-origin', headers, body, signal: ctl.signal });
+  } finally { clearTimeout(t); }
+}
+
+async function mapId(temp: string, real: string) {
+  ids.set(temp, real);
+  await idb('ids', 'readwrite', (s) => s.put({ temp, real, at: Date.now() })).catch(() => {});
+}
+async function drop(id: string) {
+  entries = entries.filter((e) => e.id !== id);
+  await idb('outbox', 'readwrite', (s) => s.delete(id)).catch(() => {});
+  emit();
+}
+
+/** Removes a waiting entry, and the entries that belong to it (a photo attached to a record that is discarded). */
+export async function discard(id: string) {
+  const e = entries.find((x) => x.id === id);
+  if (!e) return;
+  await drop(id);
+  if (e.tempId && !ids.has(e.tempId)) {
+    for (const d of entries.filter((x) => x.uid === e.uid && tokensIn(x.path + JSON.stringify(x.body ?? {})).includes(e.tempId!))) await discard(d.id);
+  }
+}
+
+/** How many entries of the signed-in person wait. */
+export const waitingCount = () => (uid ? entries.filter((e) => e.uid === uid).length : 0);
+
+// ---------- Install as an app ----------
+export const isStandalone = () => {
+  try { return matchMedia('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true; } catch { return false; }
+};
+export const isIos = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+/** Shows the phone's own "Install app" question. Returns true when the person said yes. */
+export async function promptInstall(): Promise<boolean> {
+  const e = bip;
+  if (!e) return false;
+  bip = null;
+  emit();
+  try { await e.prompt(); return (await e.userChoice).outcome === 'accepted'; } catch { return false; }
+}
+
+// ---------- New version of the app ----------
+let reloading = false;
+/** Switches to the new version now (the page reloads once). */
+export function applyUpdate() {
+  if (!waitingSw) { location.reload(); return; }
+  reloading = true;
+  waitingSw.postMessage({ type: 'SKIP_WAITING' });
+  setTimeout(() => location.reload(), 3000); // in case the switch is not announced
+}
+
+/** Registers public/sw.js (production builds only, see main.tsx). Never lets a failure here stop the app. */
+export function registerServiceWorker() {
+  if (!('serviceWorker' in navigator)) return;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (reloading) location.reload(); });
+  const start = async () => {
+    try {
+      const reg = await navigator.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' });
+      const waiting = (w: ServiceWorker | null) => { if (w && navigator.serviceWorker.controller) { waitingSw = w; emit(); } };
+      // A new version downloaded during an earlier visit and never switched to: switch now, silently, as the app starts.
+      if (reg.waiting && navigator.serviceWorker.controller && performance.now() < 15000 && !sessionStorage.getItem('neta:sw-switched')) {
+        sessionStorage.setItem('neta:sw-switched', '1');
+        waitingSw = reg.waiting;
+        applyUpdate();
+        return;
+      }
+      waiting(reg.waiting);
+      reg.addEventListener('updatefound', () => {
+        const w = reg.installing;
+        w?.addEventListener('statechange', () => { if (w.state === 'installed') waiting(w); });
+      });
+      let lastCheck = Date.now();
+      const check = () => { if (Date.now() - lastCheck > 10 * 60e3) { lastCheck = Date.now(); reg.update().catch(() => {}); } };
+      window.addEventListener('online', () => { lastCheck = 0; check(); });
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check(); });
+      setInterval(check, 30 * 60e3);
+    } catch { /* the app works without it, only not offline */ }
+  };
+  if (document.readyState === 'complete') start(); else window.addEventListener('load', start, { once: true });
+}
+
+// ---------- Start-up wiring (runs once, when api.ts first loads this file) ----------
+if (typeof window !== 'undefined') {
+  window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); bip = e as BIPEvent; emit(); });
+  window.addEventListener('appinstalled', () => { bip = null; installedNow = true; emit(); });
+  window.addEventListener('online', () => { reachable = true; emit(); schedule(800); });
+  window.addEventListener('offline', () => emit());
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && waitingCount()) schedule(1000); });
+  // Every 30 seconds while something waits.
+  setInterval(() => { if (waitingCount() && !syncing && navigator.onLine !== false) flush(); }, 30e3);
+  ready();
 }

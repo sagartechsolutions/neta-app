@@ -1,13 +1,299 @@
 // Offline and install pieces shown in the app shell. (Owned by the offline feature.)
+import { useEffect, useState, type ReactNode } from 'react';
+import { CheckCircle2, CloudUpload, Download, Loader2, RefreshCw, Share, SquarePlus, Trash2, TriangleAlert, WifiOff, X } from 'lucide-react';
+import { ApiError, type Row } from '../lib/api';
+import { useSession } from '../lib/session';
+import { T, type Lang } from '../../shared/library/types';
+import {
+  QUEUED_EVENT, UPLOADED_EVENT, applyUpdate, discard, flush, isIos, promptInstall, resourceName, useOfflineState, type QueuedItem,
+} from '../lib/offline';
+import { MenuItem, Modal, toast } from './ui';
+
+const TX = {
+  noNet: T('No network', 'नेटवर्क नाही', 'नेटवर्क नहीं'),
+  keepWorking: T('No network: you can keep working, entries will upload later.', 'नेटवर्क नाही: काम चालू ठेवा, नोंदी नेटवर्क आल्यावर अपलोड होतील.', 'नेटवर्क नहीं है: काम जारी रखें, प्रविष्टियाँ नेटवर्क आने पर अपलोड होंगी।'),
+  savedFrom: T('Showing saved data from {t}.', '{t} ला जतन केलेली माहिती दिसत आहे.', '{t} की सहेजी गई जानकारी दिख रही है।'),
+  weak: T('Weak network. Showing saved data from {t}.', 'नेटवर्क कमजोर आहे. {t} ला जतन केलेली माहिती दिसत आहे.', 'नेटवर्क कमज़ोर है। {t} की सहेजी गई जानकारी दिख रही है।'),
+  waiting: T('{n} waiting to upload', '{n} अपलोड बाकी', '{n} अपलोड बाकी'),
+  uploading: T('Uploading…', 'अपलोड होत आहे…', 'अपलोड हो रहा है…'),
+  uploadNow: T('Upload now', 'आता अपलोड करा', 'अभी अपलोड करें'),
+  discard: T('Discard', 'काढून टाका', 'हटाएँ'),
+  discardAsk: T('Discard this entry? It has not reached the office yet, so it will be lost.', 'ही नोंद काढून टाकायची? ती अजून कार्यालयापर्यंत पोहोचलेली नाही, त्यामुळे ती कायमची जाईल.', 'यह प्रविष्टि हटाएँ? यह अभी कार्यालय तक नहीं पहुँची है, इसलिए यह हमेशा के लिए हट जाएगी।'),
+  savedHere: T('Saved on this phone. It will upload when the network is back.', 'या फोनवर जतन केले. नेटवर्क आल्यावर अपलोड होईल.', 'इस फ़ोन पर सहेजा गया। नेटवर्क आने पर अपलोड होगा।'),
+  uploadedOne: T('Entry saved on this phone is now uploaded.', 'फोनवर जतन केलेली नोंद अपलोड झाली.', 'फ़ोन पर सहेजी गई प्रविष्टि अपलोड हो गई।'),
+  uploadedN: T('{n} entries saved on this phone are now uploaded.', 'फोनवर जतन केलेल्या {n} नोंदी अपलोड झाल्या.', 'फ़ोन पर सहेजी गई {n} प्रविष्टियाँ अपलोड हो गईं।'),
+  newVersion: T('A new version of the app is ready.', 'ॲपची नवीन आवृत्ती तयार आहे.', 'ऐप का नया संस्करण तैयार है।'),
+  update: T('Update', 'अपडेट करा', 'अपडेट करें'),
+  waitingTitle: T('Waiting to upload', 'अपलोड बाकी', 'अपलोड बाकी'),
+  nothingWaits: T('Nothing is waiting to upload. Everything has reached the office.', 'अपलोडसाठी काहीही बाकी नाही. सर्व नोंदी कार्यालयापर्यंत पोहोचल्या आहेत.', 'अपलोड के लिए कुछ भी बाकी नहीं है। सब कुछ कार्यालय तक पहुँच गया है।'),
+  offlineNote: T('There is no network right now. These entries are safe on this phone and will upload by themselves when the network is back.', 'सध्या नेटवर्क नाही. या नोंदी या फोनवर सुरक्षित आहेत आणि नेटवर्क आल्यावर आपोआप अपलोड होतील.', 'अभी नेटवर्क नहीं है। ये प्रविष्टियाँ इस फ़ोन पर सुरक्षित हैं और नेटवर्क आने पर अपने आप अपलोड हो जाएँगी।'),
+  onlineNote: T('These entries upload by themselves. If one was not accepted, read the reason and discard it or add it again.', 'या नोंदी आपोआप अपलोड होतात. एखादी नोंद स्वीकारली गेली नसेल तर कारण वाचा आणि ती काढून टाका किंवा पुन्हा जोडा.', 'ये प्रविष्टियाँ अपने आप अपलोड होती हैं। कोई प्रविष्टि स्वीकार न हुई हो तो कारण पढ़ें और उसे हटाएँ या फिर से जोड़ें।'),
+  kindCreate: T('New', 'नवीन', 'नया'),
+  kindEdit: T('Change', 'बदल', 'बदलाव'),
+  kindFile: T('Photo or file', 'फोटो / फाइल', 'फ़ोटो / फ़ाइल'),
+  kindAttach: T('Photo added to an entry', 'नोंदीला जोडलेला फोटो', 'प्रविष्टि में जोड़ी गई फ़ोटो'),
+  refused: T('Not accepted', 'स्वीकारले नाही', 'स्वीकार नहीं हुआ'),
+  blocked: T('Waits for the entry it belongs to, which was not accepted.', 'ज्या नोंदीसोबत आहे ती स्वीकारली गेली नाही, म्हणून थांबले आहे.', 'जिस प्रविष्टि के साथ है वह स्वीकार नहीं हुई, इसलिए रुका है।'),
+  queuedMark: T('Waiting to upload', 'अपलोड बाकी', 'अपलोड बाकी'),
+  installApp: T('Install app', 'ॲप इन्स्टॉल करा', 'ऐप इंस्टॉल करें'),
+  install: T('Install', 'इन्स्टॉल करा', 'इंस्टॉल करें'),
+  bannerText: T('Install {app} on this phone. It opens like an app and works without network.', '{app} या फोनवर इन्स्टॉल करा. ते ॲपसारखे उघडते आणि नेटवर्क नसतानाही चालते.', '{app} इस फ़ोन पर इंस्टॉल करें। यह ऐप की तरह खुलता है और बिना नेटवर्क के भी चलता है।'),
+  notNow: T('Not now', 'आत्ता नको', 'अभी नहीं'),
+  iosTitle: T('Install on iPhone or iPad', 'iPhone / iPad वर इन्स्टॉल करा', 'iPhone / iPad पर इंस्टॉल करें'),
+  ios1: T('In Safari, tap the Share button (a square with an arrow) at the bottom of the screen.', 'Safari मध्ये स्क्रीनच्या खाली Share बटण (बाण असलेला चौकोन) दाबा.', 'Safari में स्क्रीन के नीचे Share बटन (तीर वाला चौकोर) दबाएँ।'),
+  ios2: T('Scroll down and tap "Add to Home Screen".', 'खाली सरकवा आणि "Add to Home Screen" दाबा.', 'नीचे स्क्रॉल करें और "Add to Home Screen" दबाएँ।'),
+  ios3: T('Tap "Add" at the top right. The app now opens from your home screen.', 'वर उजवीकडे "Add" दाबा. आता ॲप होम स्क्रीनवरून उघडेल.', 'ऊपर दाईं ओर "Add" दबाएँ। अब ऐप होम स्क्रीन से खुलेगा।'),
+  ok: T('OK', 'ठीक आहे', 'ठीक है'),
+  cardTitle: T('App on this phone', 'या फोनवरील ॲप', 'इस फ़ोन पर ऐप'),
+  installed: T('Installed on this phone', 'या फोनवर इन्स्टॉल केलेले आहे', 'इस फ़ोन पर इंस्टॉल है'),
+  installedHint: T('Open it from the home screen icon.', 'होम स्क्रीनवरील चिन्हावरून उघडा.', 'होम स्क्रीन के आइकन से खोलें।'),
+  cantInstall: T('If you do not see an Install button: open this site in Chrome on your Android phone, tap the menu (three dots) and choose "Install app" or "Add to Home screen".', 'इन्स्टॉल बटण दिसत नसेल तर: Android फोनवर Chrome मध्ये ही साइट उघडा, मेनू (तीन ठिपके) दाबा आणि "Install app" किंवा "Add to Home screen" निवडा.', 'इंस्टॉल बटन न दिखे तो: Android फ़ोन पर Chrome में यह साइट खोलें, मेनू (तीन बिंदु) दबाएँ और "Install app" या "Add to Home screen" चुनें।'),
+  worksTitle: T('Without network', 'नेटवर्क नसताना', 'बिना नेटवर्क के'),
+  works1: T('The app opens, and shows the screens you opened before.', 'ॲप उघडते, आणि आधी उघडलेल्या स्क्रीन दिसतात.', 'ऐप खुलता है, और पहले खोली गई स्क्रीन दिखती हैं।'),
+  works2: T('You can add issues, tasks, citizens and other entries, and photos. They wait on this phone and upload by themselves when the network is back.', 'तक्रारी, कामे, नागरिक व इतर नोंदी आणि फोटो जोडू शकता. त्या या फोनवर थांबतात आणि नेटवर्क आल्यावर आपोआप अपलोड होतात.', 'शिकायतें, कार्य, नागरिक व अन्य प्रविष्टियाँ और फ़ोटो जोड़ सकते हैं। ये इस फ़ोन पर रुकती हैं और नेटवर्क आने पर अपने आप अपलोड हो जाती हैं।'),
+  works3: T('These need the network: letter and register numbers, Darbar tokens, cash book, AI, deleting, settings and log in.', 'यासाठी नेटवर्क लागते: पत्र व आवक-जावक क्रमांक, दरबार टोकन, रोख वही, AI, काढून टाकणे, सेटिंग्ज आणि लॉग इन.', 'इनके लिए नेटवर्क चाहिए: पत्र व आवक-जावक क्रमांक, दरबार टोकन, कैश बुक, AI, हटाना, सेटिंग्स और लॉग इन।'),
+  waitingNow: T('Waiting to upload: {n}', 'अपलोड बाकी: {n}', 'अपलोड बाकी: {n}'),
+  seeList: T('See the list', 'यादी पाहा', 'सूची देखें'),
+  close: T('Close', 'बंद करा', 'बंद करें'),
+};
+const fill = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (_, k: string) => String(v[k] ?? ''));
+function useL(): Lang { const { lang } = useSession(); return lang === 'mr' || lang === 'hi' ? lang : 'en'; }
+const when = (ms: number) => {
+  const d = new Date(ms), now = new Date();
+  const time = d.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });
+  return d.toDateString() === now.toDateString() ? time : `${d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}, ${time}`;
+};
+
+// Phones: a small strip just above the bottom bar (the bar is hidden from lg up). Kept out of the way of typing.
+const STRIP = 'no-print hide-on-kb fixed inset-x-0 z-bar flex justify-center px-3 bottom-[calc(var(--bar-b)+var(--safe-b)+0.5rem)] lg:inset-x-auto lg:right-5 lg:bottom-5 lg:px-0';
+function Strip({ tone, icon, children, action, onClose }: { tone: 'dark' | 'amber' | 'brand'; icon: ReactNode; children: ReactNode; action?: ReactNode; onClose?: () => void }) {
+  const c = tone === 'amber' ? 'bg-amber-50 text-amber-900 ring-amber-200' : tone === 'brand' ? 'bg-white text-slate-800 ring-brand-200' : 'bg-slate-900 text-white ring-slate-900';
+  return (
+    <div className={STRIP} role="status">
+      <div className={`anim-fade flex w-full max-w-md items-center gap-2 rounded-xl py-1.5 pl-3 pr-1.5 text-[13px] leading-snug shadow-lg ring-1 ${c}`}>
+        <span className="shrink-0">{icon}</span>
+        <span className="min-w-0 flex-1 py-1">{children}</span>
+        {action}
+        {onClose && <button className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg opacity-70 hover:opacity-100" onClick={onClose} aria-label="Close"><X size={16} /></button>}
+      </div>
+    </div>
+  );
+}
+
+// The iPhone steps open from the account menu, which closes on the next tap; so OfflineHost shows them.
+const IOS_EVENT = 'neta:ios-steps';
+const showIosSteps = () => window.dispatchEvent(new Event(IOS_EVENT));
+
+const DISMISS_KEY = 'neta:install-dismissed';
+const DISMISS_DAYS = 14;
+const dismissedRecently = () => Date.now() - Number(localStorage.getItem(DISMISS_KEY) || 0) < DISMISS_DAYS * 864e5;
+const isPhone = () => { try { return matchMedia('(max-width: 1023px)').matches && matchMedia('(pointer: coarse)').matches; } catch { return false; } };
 
 /** Mounted once in App: offline banner, upload-on-reconnect, "new version" prompt. */
-export function OfflineHost() { return null; }
+export function OfflineHost() {
+  const L = useL();
+  const { me } = useSession();
+  const s = useOfflineState();
+  const [hidden, setHidden] = useState<string | null>(null);
+  const [installAway, setInstallAway] = useState(dismissedRecently);
+  const [steps, setSteps] = useState(false);
+  useEffect(() => {
+    const h = () => setSteps(true);
+    window.addEventListener(IOS_EVENT, h);
+    return () => window.removeEventListener(IOS_EVENT, h);
+  }, []);
+
+  useEffect(() => {
+    let last = 0;
+    const queued = () => { if (Date.now() - last > 2500) { last = Date.now(); toast(TX.savedHere[L]); } };
+    const uploaded = (e: Event) => {
+      const n = (e as CustomEvent<{ count: number }>).detail?.count ?? 0;
+      if (n) toast(n === 1 ? TX.uploadedOne[L] : fill(TX.uploadedN[L], { n }));
+    };
+    // Buttons elsewhere that need the network and do not show their own error: say why nothing happened.
+    const unhandled = (e: PromiseRejectionEvent) => {
+      if (e.reason instanceof ApiError && (e.reason.code === 'offline' || e.reason.code === 'waiting')) { e.preventDefault(); toast(e.reason.message, 'error'); }
+    };
+    window.addEventListener(QUEUED_EVENT, queued);
+    window.addEventListener(UPLOADED_EVENT, uploaded);
+    window.addEventListener('unhandledrejection', unhandled);
+    return () => {
+      window.removeEventListener(QUEUED_EVENT, queued);
+      window.removeEventListener(UPLOADED_EVENT, uploaded);
+      window.removeEventListener('unhandledrejection', unhandled);
+    };
+  }, [L]);
+
+  // What the strip shows, most important first. Closing one hides it until the situation changes.
+  const savedText = s.savedAt ? fill((s.online ? TX.weak : TX.savedFrom)[L], { t: when(s.savedAt) }) : '';
+  let strip: ReactNode = null;
+  if (!s.online) {
+    const id = 'offline' + (s.savedAt ?? '');
+    if (hidden !== id) strip = <Strip tone="dark" icon={<WifiOff size={16} className="text-amber-300" />} onClose={() => setHidden(id)}>{TX.keepWorking[L]}{savedText ? <span className="block text-xs text-slate-300">{savedText}</span> : null}</Strip>;
+  } else if (s.updateReady && hidden !== 'update') {
+    strip = (
+      <Strip tone="brand" icon={<RefreshCw size={16} className="text-brand-600" />} onClose={() => setHidden('update')}
+        action={<button className="btn-primary btn-sm shrink-0" onClick={applyUpdate}>{TX.update[L]}</button>}>{TX.newVersion[L]}</Strip>
+    );
+  } else if (s.savedAt && hidden !== 'saved' + s.savedAt) {
+    strip = <Strip tone="amber" icon={<WifiOff size={16} />} onClose={() => setHidden('saved' + s.savedAt)}>{savedText}</Strip>;
+  } else if (me?.user && !installAway && !s.installed && (s.canInstall || isIos()) && isPhone()) {
+    strip = <InstallButton variant="banner" onDone={() => { localStorage.setItem(DISMISS_KEY, String(Date.now())); setInstallAway(true); }} />;
+  }
+  return <>{strip}{steps && <IosSteps onClose={() => setSteps(false)} />}</>;
+}
 
 /** Small chip for the top bar: shows "Offline" or "3 waiting to upload", opens the list. Renders nothing when all is well. */
-export function SyncBadge() { return null; }
+export function SyncBadge() {
+  const L = useL();
+  const s = useOfflineState();
+  const [open, setOpen] = useState(false);
+  const n = s.items.length;
+  const refused = s.items.some((i) => i.error || i.blocked);
+  if (s.online && !n && !s.syncing) return open ? <OutboxSheet onClose={() => setOpen(false)} /> : null;
+  const label = !s.online ? TX.noNet[L] : s.syncing ? TX.uploading[L] : fill(TX.waiting[L], { n });
+  const tone = refused ? 'bg-red-50 text-red-700 ring-red-200' : !s.online ? 'bg-amber-50 text-amber-800 ring-amber-200' : 'bg-sky-50 text-sky-800 ring-sky-200';
+  return (
+    <>
+      <button onClick={() => setOpen(true)} title={label} aria-label={label}
+        className={`flex h-9 min-w-0 shrink items-center gap-1.5 rounded-full px-2.5 text-[12.5px] font-semibold ring-1 ring-inset ${tone}`}>
+        {s.syncing ? <Loader2 size={16} className="shrink-0 animate-spin" /> : !s.online ? <WifiOff size={16} className="shrink-0" /> : <CloudUpload size={16} className="shrink-0" />}
+        {n > 0 && <span className="shrink-0 tabular-nums">{n}</span>}
+        <span className={`truncate ${n > 0 ? 'hidden sm:inline' : 'max-[379px]:hidden'}`}>{n > 0 ? TX.waitingTitle[L] : label}</span>
+      </button>
+      {open && <OutboxSheet onClose={() => setOpen(false)} />}
+    </>
+  );
+}
+
+/** The list of entries waiting on this phone, with Upload now and Discard. */
+export function OutboxSheet({ onClose }: { onClose: () => void }) {
+  const L = useL();
+  const s = useOfflineState();
+  const kind = (i: QueuedItem) => (i.kind === 'create' ? TX.kindCreate : i.kind === 'edit' ? TX.kindEdit : i.kind === 'file' ? TX.kindFile : TX.kindAttach)[L];
+  const what = (i: QueuedItem) => (i.kind === 'file' ? i.fileName : i.title) || resourceName(i.resource, L);
+  return (
+    <Modal title={TX.waitingTitle[L]} onClose={onClose} footer={
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        <button className="btn-outline" onClick={onClose}>{TX.close[L]}</button>
+        {s.items.length > 0 && (
+          <button className="btn-primary" disabled={s.syncing} onClick={() => { flush(); }}>
+            {s.syncing ? <Loader2 size={16} className="animate-spin" /> : <CloudUpload size={16} />} {s.syncing ? TX.uploading[L] : TX.uploadNow[L]}
+          </button>
+        )}
+      </div>
+    }>
+      {!s.online && <div className="mb-3 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900"><WifiOff size={16} className="mt-0.5 shrink-0" />{TX.offlineNote[L]}</div>}
+      {s.items.length === 0 ? (
+        <div className="flex items-center gap-2 py-6 text-sm text-slate-600"><CheckCircle2 size={18} className="shrink-0 text-emerald-600" /> {TX.nothingWaits[L]}</div>
+      ) : (
+        <>
+          {s.online && <p className="mb-3 text-sm text-slate-600">{TX.onlineNote[L]}</p>}
+          <ul className="divide-y divide-slate-100 rounded-xl border border-slate-200">
+            {s.items.map((i) => (
+              <li key={i.id} className="flex items-start gap-3 px-3 py-2.5">
+                <div className="min-w-0 flex-1">
+                  <div className="text-xs font-medium text-slate-500">{kind(i)} · {resourceName(i.kind === 'attach' ? 'attachments' : i.resource, L)} · {when(i.createdAt)}</div>
+                  <div className="break-words text-sm font-medium text-slate-900">{what(i)}</div>
+                  {i.error && <div className="mt-1 flex items-start gap-1.5 text-xs text-red-700"><TriangleAlert size={14} className="mt-px shrink-0" /><span><b>{TX.refused[L]}:</b> {i.error}</span></div>}
+                  {!i.error && i.blocked && <div className="mt-1 text-xs text-amber-800">{TX.blocked[L]}</div>}
+                </div>
+                <button className="btn-danger btn-sm shrink-0" onClick={() => { if (confirm(TX.discardAsk[L])) discard(i.id); }}><Trash2 size={14} /> {TX.discard[L]}</button>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </Modal>
+  );
+}
+
+/** "Waiting to upload" mark on a list row made without network (lib/offline.ts adds `_queued` to such rows). */
+export function QueuedMark({ row }: { row: Row }) {
+  const L = useL();
+  if (!row._queued) return null;
+  return row._error
+    ? <span className="chip bg-red-100 text-red-700" title={String(row._error)}><TriangleAlert size={12} /> {TX.refused[L]}</span>
+    : <span className="chip bg-amber-100 text-amber-800"><CloudUpload size={12} /> {TX.queuedMark[L]}</span>;
+}
 
 /** "Install app" for the account menu and the phone banner. Renders nothing when already installed or not possible. */
-export function InstallButton(_p: { variant?: 'menu' | 'banner'; onDone?: () => void }) { return null; }
+export function InstallButton({ variant = 'menu', onDone }: { variant?: 'menu' | 'banner'; onDone?: () => void }) {
+  const L = useL();
+  const { me } = useSession();
+  const s = useOfflineState();
+  if (s.installed || (!s.canInstall && !isIos())) return null;
+  const go = async () => {
+    onDone?.();
+    if (s.canInstall) await promptInstall(); else showIosSteps();
+  };
+  if (variant === 'banner') {
+    return (
+      <Strip tone="brand" icon={<img src="/icon-192.png" alt="" className="h-8 w-8 rounded-lg" />} onClose={onDone}
+        action={<button className="btn-primary btn-sm shrink-0" onClick={go}><Download size={14} /> {TX.install[L]}</button>}>
+        {fill(TX.bannerText[L], { app: me?.appName || 'Neta App' })}
+      </Strip>
+    );
+  }
+  return <MenuItem icon={<Download size={16} />} onClick={go}>{TX.installApp[L]}</MenuItem>;
+}
+
+function IosSteps({ onClose }: { onClose: () => void }) {
+  const L = useL();
+  const steps: [ReactNode, string][] = [[<Share size={18} />, TX.ios1[L]], [<SquarePlus size={18} />, TX.ios2[L]], [<CheckCircle2 size={18} />, TX.ios3[L]]];
+  return (
+    <Modal title={TX.iosTitle[L]} onClose={onClose} footer={<div className="flex justify-end"><button className="btn-primary" onClick={onClose}>{TX.ok[L]}</button></div>}>
+      <ol className="grid gap-3">
+        {steps.map(([icon, text], i) => (
+          <li key={i} className="flex items-start gap-3">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-700">{icon}</span>
+            <span className="pt-1.5 text-sm text-slate-700"><b className="mr-1">{i + 1}.</b>{text}</span>
+          </li>
+        ))}
+      </ol>
+    </Modal>
+  );
+}
 
 /** Card on Settings › This phone: install the app, see what is waiting to upload, and how offline use works. */
-export function InstallCard() { return null; }
+export function InstallCard() {
+  const L = useL();
+  const s = useOfflineState();
+  const [list, setList] = useState(false);
+  const n = s.items.length;
+  return (
+    <div className="card p-4 sm:p-5">
+      <h3 className="mb-3 flex items-center gap-2 text-base font-semibold text-slate-900"><img src="/icon-192.png" alt="" className="h-7 w-7 rounded-lg" /> {TX.cardTitle[L]}</h3>
+      {s.installed ? (
+        <div className="flex items-start gap-2 rounded-lg bg-emerald-50 px-3 py-2.5 text-sm text-emerald-900">
+          <CheckCircle2 size={18} className="mt-0.5 shrink-0 text-emerald-600" />
+          <span><b>{TX.installed[L]}</b><span className="block text-emerald-800">{TX.installedHint[L]}</span></span>
+        </div>
+      ) : s.canInstall || isIos() ? (
+        <button className="btn-primary" onClick={() => (s.canInstall ? promptInstall() : showIosSteps())}><Download size={16} /> {TX.installApp[L]}</button>
+      ) : (
+        <p className="text-sm text-slate-600">{TX.cantInstall[L]}</p>
+      )}
+      <div className="mt-4 border-t border-slate-100 pt-4">
+        <h4 className="mb-2 flex items-center gap-1.5 text-sm font-semibold text-slate-800"><WifiOff size={15} /> {TX.worksTitle[L]}</h4>
+        <ul className="grid list-disc gap-1.5 pl-5 text-sm text-slate-600 marker:text-slate-400">
+          <li>{TX.works1[L]}</li>
+          <li>{TX.works2[L]}</li>
+          <li>{TX.works3[L]}</li>
+        </ul>
+      </div>
+      <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-4">
+        <span className={`mr-auto flex items-center gap-1.5 text-sm font-medium ${n ? 'text-sky-800' : 'text-slate-600'}`}>
+          {n ? <CloudUpload size={16} /> : <CheckCircle2 size={16} className="text-emerald-600" />} {n ? fill(TX.waitingNow[L], { n }) : TX.nothingWaits[L]}
+        </span>
+        {n > 0 && <button className="btn-outline btn-sm" onClick={() => setList(true)}>{TX.seeList[L]}</button>}
+        {n > 0 && (
+          <button className="btn-primary btn-sm" disabled={s.syncing} onClick={() => { flush(); }}>
+            {s.syncing ? <Loader2 size={14} className="animate-spin" /> : <CloudUpload size={14} />} {s.syncing ? TX.uploading[L] : TX.uploadNow[L]}
+          </button>
+        )}
+      </div>
+      {list && <OutboxSheet onClose={() => setList(false)} />}
+    </div>
+  );
+}
