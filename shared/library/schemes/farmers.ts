@@ -88,4 +88,23 @@ export const FARMERS: Scheme[] = [
       '7.5 HP तक के कृषि पंप कनेक्शन वाले किसानों को कृषि पंप का बिजली बिल नहीं भरना पड़ता; सरकार भरती है. अप्रैल 2024 से मार्च 2029 तक के लिए घोषित.'),
     docs: ['aadhaar', 'land'], where: T('Automatic for eligible pump connections; for bill problems, the Mahavitaran sub-division office', 'पात्र कृषी पंप जोडण्यांना आपोआप लाभ; बिलाबाबत अडचण असल्यास महावितरण उपविभाग कार्यालय', 'पात्र पंप कनेक्शनों को अपने आप लाभ; बिल की समस्या हो तो महावितरण उप-विभाग कार्यालय'),
     keywords: ['baliraja', 'बळीराजा', 'बलिराजा', 'mofat vij', 'मोफत वीज', 'muft bijli', 'मुफ्त बिजली', 'free electricity', 'krushi pump bill', 'कृषी पंप बिल', 'vij bill maaf', 'वीज बिल माफ', 'light bill', 'लाईट बिल', '7.5 hp'] },
+
+  // Source: Chandrapur district site https://chanda.nic.in/en/scheme/dr-babasaheb-ambedkar-agricultural-self-reliance-scheme (SC / Neo-Buddhist farmers,
+  // land 0.40 to 6 ha, Gram Sabha recommendation, components: new well, well repair, in-well boring, power connection, pump, farm pond lining, drip, sprinkler; apply on MahaDBT).
+  // The page shows older amounts (Rs 2.5 lakh well) while Navbharat Live 7 Oct 2025 reports Rs 4 lakh, so amounts are left out. Listed on MahaDBT. Checked 2026-12-04.
+  { id: 'ambedkar_krishi_swavalamban', cat: 'farmers', scope: 'maharashtra', name: T('Dr. Babasaheb Ambedkar Krishi Swavalamban (wells for SC farmers)', 'डॉ. बाबासाहेब आंबेडकर कृषी स्वावलंबन योजना', 'डॉ. बाबासाहेब आंबेडकर कृषि स्वावलंबन योजना'),
+    who: T('Scheduled Caste and Neo-Buddhist farmers with 0.40 to 6 hectares of land get subsidy for a new well, old well repair, in-well boring, electricity connection, pump set, farm pond lining, drip and sprinkler.',
+      '0.40 ते 6 हेक्टर जमीन असलेल्या अनुसूचित जाती व नवबौद्ध शेतकऱ्यांना नवीन विहीर, जुनी विहीर दुरुस्ती, इनवेल बोअरिंग, वीज जोडणी, पंप संच, शेततळ्याचे अस्तरीकरण, ठिबक व तुषार सिंचनासाठी अनुदान.',
+      '0.40 से 6 हेक्टेयर भूमि वाले अनुसूचित जाति व नवबौद्ध किसानों को नया कुआं, पुराने कुएं की मरम्मत, इनवेल बोरिंग, बिजली कनेक्शन, पंप सेट, खेत तालाब अस्तर, ड्रिप व स्प्रिंकलर के लिए अनुदान.'),
+    docs: ['aadhaar', 'caste', 'income', 'land', 'farmer_id', 'gram_sabha', 'bank'], where: T('Online on MahaDBT; agriculture officer at the Panchayat Samiti', 'महाडीबीटी पोर्टलवर ऑनलाईन; पंचायत समितीचे कृषी अधिकारी', 'महाडीबीटी पोर्टल पर ऑनलाइन; पंचायत समिति के कृषि अधिकारी'), url: 'https://chanda.nic.in/en/scheme/dr-babasaheb-ambedkar-agricultural-self-reliance-scheme',
+    keywords: ['ambedkar krishi swavalamban', 'आंबेडकर कृषी स्वावलंबन', 'krushi swavalamban', 'कृषी स्वावलंबन', 'navin vihir', 'नवीन विहीर', 'vihir anudan', 'विहीर अनुदान', 'kuan', 'कुआं', 'well subsidy', 'sc farmer', 'अनुसूचित जाती शेतकरी', 'navbauddha', 'नवबौद्ध', 'shettale', 'शेततळे'] },
+
+  // Source: ZP Satara https://www.zpsatara.gov.in/?p=7367 (Birsa Munda Krishi Kranti 2024-25: ST farmers, 0.40 to 6 ha, income limit waived, new well up to Rs 4,00,000,
+  // well repair Rs 1,00,000, farm pond lining up to Rs 2,00,000, pump, solar pump, pipes, drip, sprinkler; apply on MahaDBT). Navbharat Live 7 Oct 2025 also says Rs 4 lakh per well. Checked 2026-12-04.
+  { id: 'birsa_munda_krishi_kranti', cat: 'farmers', scope: 'maharashtra', name: T('Birsa Munda Krishi Kranti (wells for ST farmers)', 'बिरसा मुंडा कृषी क्रांती योजना', 'बिरसा मुंडा कृषि क्रांति योजना'),
+    who: T('Scheduled Tribe farmers with 0.40 to 6 hectares get subsidy for a new well (up to ₹ 4 lakh), well repair, farm pond lining, pump or solar pump, pipes, drip and sprinkler. Forest rights holders are also given priority.',
+      '0.40 ते 6 हेक्टर जमीन असलेल्या अनुसूचित जमातीच्या शेतकऱ्यांना नवीन विहीर (₹ 4 लाखांपर्यंत), विहीर दुरुस्ती, शेततळे अस्तरीकरण, पंप किंवा सौर पंप, पाईप, ठिबक व तुषारसाठी अनुदान. वनहक्कधारकांनाही प्राधान्य.',
+      '0.40 से 6 हेक्टेयर भूमि वाले अनुसूचित जनजाति के किसानों को नया कुआं (₹ 4 लाख तक), कुआं मरम्मत, खेत तालाब अस्तर, पंप या सौर पंप, पाइप, ड्रिप व स्प्रिंकलर के लिए अनुदान. वन अधिकार धारकों को भी प्राथमिकता.'),
+    docs: ['aadhaar', 'caste', 'land', 'farmer_id', 'bank'], where: T('Online on MahaDBT; agriculture officer at the Panchayat Samiti', 'महाडीबीटी पोर्टलवर ऑनलाईन; पंचायत समितीचे कृषी अधिकारी', 'महाडीबीटी पोर्टल पर ऑनलाइन; पंचायत समिति के कृषि अधिकारी'), url: 'https://www.zpsatara.gov.in/?p=7367',
+    keywords: ['birsa munda', 'बिरसा मुंडा', 'krishi kranti', 'कृषी क्रांती', 'adivasi shetkari', 'आदिवासी शेतकरी', 'st farmer', 'अनुसूचित जमाती', 'navin vihir', 'नवीन विहीर', 'vihir', 'विहीर', 'kuan anudan', 'कुआं अनुदान', 'vanhakka', 'वनहक्क'] },
 ];

@@ -19,5 +19,8 @@ Validator for doc keys / keywords: see scratchpad vcheck.ts (not committed); `np
 - magel_tyala_saur_pump: mahadiscom scheme_info page (10% / 5%, HP by acres)
 - baliraja_free_power: Zee Biz + The Week Jul 2026 (7.5 HP, Apr 2024 to Mar 2029), no url (no official page opened)
 
+- ambedkar_krishi_swavalamban: chanda.nic.in scheme page (amounts conflict with news -> left out)
+- birsa_munda_krishi_kranti: zpsatara.gov.in/?p=7367 (Rs 4 lakh well) + Navbharat Oct 2025
+
 ## Next
 Re-verify the rest of the 21, then add new schemes by category.
