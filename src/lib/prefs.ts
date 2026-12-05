@@ -1,15 +1,107 @@
 // Small personal settings that follow the person: pinned shortcuts, voice choices and the like.
-// (Owned by the profiles feature, which also keeps them on the server so they follow the person to another phone.)
-// Keys in use: 'shortcuts' (phone layout), 'voice' (voice). Keep values small.
+// (Owned by the profiles feature.) They are kept on this phone for instant use and saved with the account shortly after,
+// so they follow the person to another phone. Keys in use: 'shortcuts' (phone layout), 'voice' (voice). Keep values small:
+// the account keeps at most 8 KB in all, and keys are lower-case letters and "_" only.
+import { api, ApiError } from './api';
 
 const KEY = 'neta_prefs';
-const read = (): Record<string, unknown> => { try { return JSON.parse(localStorage.getItem(KEY) || '{}') as Record<string, unknown>; } catch { return {}; } };
+/** Keys changed on this phone that the account does not have yet. */
+const DIRTY = 'neta_prefs_dirty';
+/** Whose settings are on this phone. */
+const OWNER = 'neta_prefs_user';
+const EVENT = 'neta:prefs';
+const KEY_OK = /^[a-z_]{1,24}$/;
+
+const parse = <T,>(k: string, fb: T): T => { try { const v = JSON.parse(localStorage.getItem(k) || 'null') as T | null; return v ?? fb; } catch { return fb; } };
+const read = (): Record<string, unknown> => { const v = parse<Record<string, unknown>>(KEY, {}); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; };
+const dirty = (): string[] => { const v = parse<string[]>(DIRTY, []); return Array.isArray(v) ? v.filter((k) => typeof k === 'string') : []; };
+const store = (k: string, v: unknown) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* storage full or switched off: the setting lasts until the page closes */ } };
+const announce = (key: string) => window.dispatchEvent(new CustomEvent(EVENT, { detail: { key } }));
 
 export function getPref<T>(key: string, fallback: T): T {
   const v = read()[key];
   return v === undefined ? fallback : (v as T);
 }
+
+/** Changes a setting at once on this phone; it is saved with the account a moment later (quietly, and again later if there is no network). */
 export function setPref(key: string, value: unknown) {
-  localStorage.setItem(KEY, JSON.stringify({ ...read(), [key]: value }));
-  window.dispatchEvent(new CustomEvent('neta:prefs', { detail: { key } }));
+  const all = read();
+  if (value === undefined) delete all[key]; else all[key] = value;
+  store(KEY, all);
+  if (KEY_OK.test(key)) store(DIRTY, [...new Set([...dirty(), key])]);
+  announce(key);
+  schedule();
+}
+
+// ---------- Saving to the account ----------
+let user: string | null = null;
+let timer = 0;
+let sending = false;
+/** When each key was last saved: an account answer fetched just before that is older than this phone. */
+const saved = new Map<string, number>();
+function schedule(ms = 1500) {
+  if (!user || typeof window === 'undefined') return;
+  window.clearTimeout(timer);
+  timer = window.setTimeout(push, ms);
+}
+async function push() {
+  timer = 0;
+  if (!user || sending || navigator.onLine === false) return;
+  sending = true;
+  const who = user;
+  try {
+    for (const key of dirty()) {
+      if (user !== who) return;
+      const value = read()[key];
+      try {
+        await api.patch('/me/prefs', { key, value: value === undefined ? null : value });
+      } catch (e) {
+        // Refused for good (too big, bad key): stop trying this one. No network or a server hiccup: try again later.
+        if (e instanceof ApiError && e.status >= 400 && e.status < 500 && e.status !== 408 && e.status !== 429) { /* drop it */ } else return;
+      }
+      // Saved (or dropped). If it changed again meanwhile, it stays marked and goes in the next round.
+      saved.set(key, Date.now());
+      if (JSON.stringify(read()[key]) === JSON.stringify(value)) store(DIRTY, dirty().filter((k) => k !== key));
+    }
+  } finally {
+    sending = false;
+    if (dirty().length && user === who && !timer) schedule(30_000);
+  }
+}
+if (typeof window !== 'undefined') window.addEventListener('online', () => schedule(500));
+
+/**
+ * Called when the account is loaded (lib/session.tsx). The account's settings replace those on this phone, except ones
+ * changed here and not saved yet. Settings kept on this phone from before (or from another person) are handled too.
+ */
+export function loadAccountPrefs(userId: string | null, server: Record<string, unknown> | null | undefined) {
+  user = userId;
+  if (!userId) return;
+  const srv = server && typeof server === 'object' && !Array.isArray(server) ? server : {};
+  const local = read();
+  let next: Record<string, unknown>;
+  let pending: string[];
+  if (localStorage.getItem(OWNER) !== JSON.stringify(userId)) {
+    // Another person used this phone before, or the first sign-in since settings followed the account.
+    const first = localStorage.getItem(OWNER) === null;
+    next = { ...srv };
+    pending = [];
+    if (first) for (const [k, v] of Object.entries(local)) if (!(k in srv) && KEY_OK.test(k)) { next[k] = v; pending.push(k); }
+    store(OWNER, userId);
+  } else if (navigator.onLine === false) {
+    // Without network the account answer is the copy saved on this phone, older than the settings here: keep these.
+    next = local;
+    pending = dirty();
+  } else {
+    pending = dirty();
+    next = { ...srv };
+    const keep = [...pending, ...[...saved].filter(([, t]) => Date.now() - t < 20_000).map(([k]) => k)];
+    for (const k of keep) { if (k in local) next[k] = local[k]; else delete next[k]; }
+    // Kept here but never saved to the account (e.g. made while signed out): save it now.
+    for (const [k, v] of Object.entries(local)) if (!(k in srv) && !pending.includes(k) && KEY_OK.test(k)) { next[k] = v; pending.push(k); }
+  }
+  store(KEY, next);
+  store(DIRTY, pending);
+  for (const k of new Set([...Object.keys(local), ...Object.keys(next)])) if (JSON.stringify(local[k]) !== JSON.stringify(next[k])) announce(k);
+  if (pending.length) schedule(2000);
 }
