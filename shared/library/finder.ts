@@ -687,9 +687,9 @@ export function findSchemes(input: FinderInput, data: FinderData = {}): FinderRe
     if (all.length) citizen.push(...all.filter((x) => x.score >= all[0].score * 0.55).slice(0, 4));
   }
 
-  const general = !understood.length && !named.size && !citizen.length;
+  let general = !understood.length && !named.size && !citizen.length;
   const hits: FundHit[] = [];
-  funds.forEach((f, fi) => {
+  const collect = (general: boolean) => funds.forEach((f, fi) => {
     const isNamed = named.has(fi);
     if (area && !f.area.includes(area) && !isNamed) return;
     const only = (f.community ?? []).filter((c) => c !== 'general');
@@ -703,6 +703,8 @@ export function findSchemes(input: FinderInput, data: FinderData = {}): FinderRe
       // The usual routes: own fund, local body funds, the district plan, and the funds of the MLA / MP.
       if (f.kind === 'state_scheme' || f.kind === 'central_scheme') return;
       if (only.length && !comm) return;
+      // Funds kept for one narrow purpose (a share for persons with disability, for women and children...) are not "usual routes".
+      if (f.works.length < 6) return;
       score = KIND_RANK[f.kind];
       if (!own) reasons.push(T('A usual route for local works', 'स्थानिक कामांसाठी नेहमीचा मार्ग', 'स्थानीय कामों के लिए सामान्य रास्ता'));
     } else {
@@ -740,6 +742,9 @@ export function findSchemes(input: FinderInput, data: FinderData = {}): FinderRe
     if (isNamed) hit.named = true;
     hits.push(hit);
   });
+  collect(general);
+  // Always answer: when the kind of work was understood but no fund in the list names it, show the usual routes instead.
+  if (!general && !hits.length && !citizen.length) { general = true; collect(true); }
   hits.sort((a, b) => b.score - a.score);
 
   const res: FinderResult = { works: understood, funds: general ? hits.slice(0, 8) : hits, citizen, general };
