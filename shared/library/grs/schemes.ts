@@ -3,6 +3,7 @@
 import { T, type LibGr } from '../types';
 
 const PLAN = T('Planning Department', 'नियोजन विभाग', 'नियोजन विभाग');
+const RDD = T('Rural Development Department', 'ग्राम विकास विभाग', 'ग्राम विकास विभाग');
 
 export const GRS_SCHEMES: LibGr[] = [
   {
@@ -47,6 +48,28 @@ export const GRS_SCHEMES: LibGr[] = [
       'A Government decision of 9 February 2024, on a State committee\'s advice, revised the cost limits for these roads (separate limits for roads with earthwork and stone pitching and for stone pitching only). Ask the Employment Guarantee Scheme officers for the current limits before promising a road.',
       '9 फेब्रुवारी 2024 च्या शासन निर्णयाने राज्यस्तरीय समितीच्या शिफारशीनुसार या रस्त्यांच्या खर्चमर्यादा सुधारल्या (मातीकाम व खडीकरण असलेल्या रस्त्यांसाठी आणि केवळ खडीकरणासाठी वेगवेगळ्या मर्यादा). रस्त्याचे आश्वासन देण्यापूर्वी रोजगार हमी योजनेच्या अधिकाऱ्यांकडून चालू मर्यादा जाणून घ्याव्यात.',
       '9 फरवरी 2024 के शासन निर्णय से राज्य स्तरीय समिति की सिफारिश पर इन सड़कों की खर्च सीमाएं संशोधित हुईं (मिट्टी काम और पत्थर बिछाई वाली सड़कों और केवल पत्थर बिछाई के लिए अलग सीमाएं). सड़क का वादा करने से पहले रोजगार गारंटी योजना के अधिकारियों से मौजूदा सीमाएं जान लें.',
+    ),
+  },
+  {
+    id: 'tanda_samruddhi_2024', doc_type: 'gr', topic: 'minority_obc', department: RDD,
+    title: T(
+      'Sant Sevalal Maharaj Banjara / Labhana Tanda Samruddhi Yojana: basic amenities in tandas',
+      'संत सेवालाल महाराज बंजारा/लभाणा तांडा समृद्धी योजना',
+      'संत सेवालाल महाराज बंजारा/लभाणा तांडा समृद्धि योजना',
+    ),
+    gr_no: 'तांसुयो-2019/प्र.क्र.67/अस्था-5', gr_date: '2024-02-23',
+    summary: T(
+      'Rural Development Department scheme for basic amenities in Banjara and Labhana tandas, paid from budget head 2515 2753. The Government sanctions works tanda-wise; the Zilla Parishad carries them out, with its CEO as controlling officer. Money is released in parts (70%, then 30% after the utilisation certificate). A name board saying the work was done under this scheme must be put up at each site.',
+      'बंजारा व लभाणा तांड्यांमध्ये मूलभूत सुविधा देण्यासाठी ग्राम विकास विभागाची योजना. खर्च लेखाशीर्ष 2515 2753 मधून होतो. शासन तांडानिहाय कामांना मंजुरी देते; कामे जिल्हा परिषद करते आणि मुख्य कार्यकारी अधिकारी नियंत्रण अधिकारी असतात. निधी टप्प्याने (आधी 70%, उपयोगिता प्रमाणपत्रानंतर 30%) मिळतो. काम या योजनेतून झाल्याचा नामफलक कामाच्या ठिकाणी ठळकपणे लावायचा आहे.',
+      'बंजारा और लभाणा तांडों में बुनियादी सुविधाएं देने के लिए ग्राम विकास विभाग की योजना. खर्च लेखाशीर्ष 2515 2753 से होता है. शासन तांडावार कामों को मंजूरी देता है; काम जिला परिषद करती है और मुख्य कार्यकारी अधिकारी नियंत्रण अधिकारी होते हैं. निधि किस्तों में (पहले 70%, उपयोगिता प्रमाणपत्र के बाद 30%) मिलती है. काम इस योजना से हुआ, ऐसा नामफलक काम की जगह पर साफ दिखे ऐसा लगाना है.',
+    ),
+    url: 'https://cdnbbsr.s3waas.gov.in/s38a7c30f86cf0485f10ab51b351d9e6ba/uploads/2026/01/202601111214401581.pdf',
+    verifiedFrom: 'Scheme GR number and date read as reference 1 in the Rural Development Department GR of 5 January 2026 (code 202601051116201720), opened on two district websites. The 2024 scheme GR itself was not opened.',
+    checkedOn: '2026-12-04',
+    amendedNote: T(
+      'GR of 5 January 2026 (पुरक-2024/प्र.क्र.16/अस्था-5): ₹ 100 crore provided for 2025-26. Orders of 9 October 2024 sanctioned works in 1,348 tandas worth ₹ 139.35 crore. Each district keeps 2% of its sanction for administrative cost.',
+      '5 जानेवारी 2026 चा शासन निर्णय (पुरक-2024/प्र.क्र.16/अस्था-5): 2025-26 साठी ₹ 100 कोटी तरतूद. 9 ऑक्टोबर 2024 च्या आदेशांनी 1,348 तांड्यांतील ₹ 139.35 कोटींच्या कामांना मंजुरी. प्रत्येक जिल्ह्याने मंजूर निधीच्या 2% प्रशासकीय खर्चासाठी राखून ठेवायचा.',
+      '5 जनवरी 2026 का शासन निर्णय (पुरक-2024/प्र.क्र.16/अस्था-5): 2025-26 के लिए ₹ 100 करोड़ प्रावधान. 9 अक्टूबर 2024 के आदेशों से 1,348 तांडों में ₹ 139.35 करोड़ के कामों को मंजूरी. हर जिले को मंजूर निधि का 2% प्रशासकीय खर्च के लिए रखना है.',
     ),
   },
 ];
