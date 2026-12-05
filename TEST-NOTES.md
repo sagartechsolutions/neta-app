@@ -20,6 +20,13 @@ Running notes from the test-and-fix pass. Deleted in the last commit.
    they may not use (403). Reminder links to RTI / register fall back to the reminder. "Add one" event link
    hidden for roles that cannot add events. New canOpen() in shortcuts.ts.
 6. (fixed) Dashboard event times showed AM / PM in Marathi and Hindi.
+7. (fixed) Tap targets under 40 px: language button (36 wide), account menu language choices, Dashboard
+   chips / links / Change, side menu section headings.
+8. (fixed) 360 wide + no network / waiting badge: office name cut to 4 letters. Scan shows icon only then.
+9. (fixed) Side menu said "डॅशबोर्ड" while the bottom bar says "मुख्यपान"; office name in the hero wraps.
+
+## Still to do
+- final checks, stop server, delete this file
 
 ## Not ours (for the lead)
 - see final report
