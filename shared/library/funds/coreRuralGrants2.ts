@@ -97,9 +97,9 @@ export const CORE_RURAL_GRANTS_2: FundScheme[] = [
       '15वें वित्त आयोग की अवधि 31 मार्च 2026 को समाप्त हुई. 2026-27 से 16वें वित्त आयोग का अनुदान लागू है. महाराष्ट्र में 80% निधि ग्राम पंचायतों को, 10% पंचायत समितियों को और 10% जिला परिषदों को मिलती है. मूल अनुदान का आधा हिस्सा बंधित है और केवल स्वच्छता व ठोस कचरा प्रबंधन तथा जल प्रबंधन के लिए खर्च हो सकता है. बाकी आधा अबंधित है और संविधान में पंचायतों को दिए गए 29 विषयों की स्थानीय ज़रूरतों पर खर्च हो सकता है.',
     ),
     notFor: T(
-      'Untied money cannot be used for salaries or other establishment costs. Not more than 20% of the untied grant can be spent on building and repairing roads (tar, concrete, paver block, murum or earthen). No work can be taken without a Gram Sabha resolution (or a resolution of the Panchayat Samiti or Zilla Parishad for their share). A body that has not spent at least 50% of the last year\'s grant does not get the second instalment.',
-      'अबंधित निधी वेतन किंवा इतर आस्थापना खर्चासाठी वापरता येत नाही. अबंधित निधीच्या 20% पेक्षा जास्त रक्कम रस्त्यांच्या बांधकाम व दुरुस्तीवर (डांबरी, काँक्रीट, पेव्हर ब्लॉक, मुरूम किंवा मातीचे रस्ते) खर्च करता येत नाही. ग्रामसभेच्या ठरावाशिवाय (पंचायत समिती व जिल्हा परिषदेच्या हिश्शासाठी त्यांच्या ठरावाशिवाय) काम घेता येत नाही. मागील वर्षाच्या अनुदानापैकी किमान 50% खर्च न केलेल्या संस्थेला दुसरा हप्ता मिळत नाही.',
-      'अबंधित निधि वेतन या अन्य स्थापना खर्च के लिए इस्तेमाल नहीं हो सकती. अबंधित निधि का 20% से अधिक हिस्सा सड़कों के निर्माण और मरम्मत (डामर, कंक्रीट, पेवर ब्लॉक, मुरूम या कच्ची सड़क) पर खर्च नहीं हो सकता. ग्राम सभा के प्रस्ताव के बिना (पंचायत समिति और जिला परिषद के हिस्से के लिए उनके प्रस्ताव के बिना) काम नहीं लिया जा सकता. जिस संस्था ने पिछले वर्ष के अनुदान का कम से कम 50% खर्च नहीं किया, उसे दूसरी किस्त नहीं मिलती.',
+      'Untied money cannot be used for salaries or other establishment costs. Not more than 20% of the untied grant can be spent on building and repairing roads (tar, concrete, paver block, murum or earthen). No work can be taken without a Gram Sabha resolution (or a resolution of the Panchayat Samiti or Zilla Parishad for their share). A body that has not spent at least 50% of the last year\'s grant does not get the second instalment. From 2028-29 a body that still has more than 10% of its 15th Finance Commission money unspent will not get 16th Finance Commission money.',
+      'अबंधित निधी वेतन किंवा इतर आस्थापना खर्चासाठी वापरता येत नाही. अबंधित निधीच्या 20% पेक्षा जास्त रक्कम रस्त्यांच्या बांधकाम व दुरुस्तीवर (डांबरी, काँक्रीट, पेव्हर ब्लॉक, मुरूम किंवा मातीचे रस्ते) खर्च करता येत नाही. ग्रामसभेच्या ठरावाशिवाय (पंचायत समिती व जिल्हा परिषदेच्या हिश्शासाठी त्यांच्या ठरावाशिवाय) काम घेता येत नाही. मागील वर्षाच्या अनुदानापैकी किमान 50% खर्च न केलेल्या संस्थेला दुसरा हप्ता मिळत नाही. 15 व्या वित्त आयोगाचा 10% पेक्षा जास्त निधी अखर्चित असलेल्या संस्थेला 2028-29 पासून 16 व्या वित्त आयोगाचा निधी मिळणार नाही.',
+      'अबंधित निधि वेतन या अन्य स्थापना खर्च के लिए इस्तेमाल नहीं हो सकती. अबंधित निधि का 20% से अधिक हिस्सा सड़कों के निर्माण और मरम्मत (डामर, कंक्रीट, पेवर ब्लॉक, मुरूम या कच्ची सड़क) पर खर्च नहीं हो सकता. ग्राम सभा के प्रस्ताव के बिना (पंचायत समिति और जिला परिषद के हिस्से के लिए उनके प्रस्ताव के बिना) काम नहीं लिया जा सकता. जिस संस्था ने पिछले वर्ष के अनुदान का कम से कम 50% खर्च नहीं किया, उसे दूसरी किस्त नहीं मिलती. जिस संस्था के पास 15वें वित्त आयोग की 10% से अधिक निधि बिना खर्च पड़ी है, उसे 2028-29 से 16वें वित्त आयोग की निधि नहीं मिलेगी.',
     ),
     ownFundOf: ['sarpanch', 'gram_panchayat_member', 'panchayat_samiti', 'zilla_parishad'],
     whoRecommends: T(
@@ -113,9 +113,9 @@ export const CORE_RURAL_GRANTS_2: FundScheme[] = [
       'ग्राम पंचायत के कामों को ग्राम सभा प्रस्ताव से मंज़ूरी देती है. पंचायत समिति और जिला परिषद अपने हिस्से के कामों को अपने प्रस्ताव से मंज़ूरी देती हैं. तकनीकी स्वीकृति सक्षम अभियंता देते हैं.',
     ),
     limit: T(
-      'Maharashtra\'s rural local bodies are to get ₹ 32,817 crore in 5 years (basic grant ₹ 26,254 crore, performance grant ₹ 6,563 crore). For 2026-27 the amount is ₹ 4,216 crore. Each Gram Panchayat\'s share is fixed on its population (Census 2011).',
-      'महाराष्ट्रातील ग्रामीण स्थानिक स्वराज्य संस्थांना 5 वर्षांत ₹ 32,817 कोटी मिळणार आहेत (मूलभूत अनुदान ₹ 26,254 कोटी, कामगिरी अनुदान ₹ 6,563 कोटी). 2026-27 साठी ₹ 4,216 कोटी. प्रत्येक ग्रामपंचायतीचा हिस्सा तिच्या लोकसंख्येनुसार (जनगणना 2011) ठरतो.',
-      'महाराष्ट्र के ग्रामीण स्थानीय निकायों को 5 वर्षों में ₹ 32,817 करोड़ मिलने हैं (मूल अनुदान ₹ 26,254 करोड़, प्रदर्शन अनुदान ₹ 6,563 करोड़). 2026-27 के लिए ₹ 4,216 करोड़. हर ग्राम पंचायत का हिस्सा उसकी आबादी (जनगणना 2011) के अनुसार तय होता है.',
+      'Maharashtra\'s rural local bodies are to get ₹ 32,817 crore in 5 years (basic grant ₹ 26,254 crore, performance grant ₹ 6,563 crore). For 2026-27 the amount is ₹ 4,216 crore, all of it basic grant. Each Gram Panchayat\'s share is fixed on its population (Census 2011).',
+      'महाराष्ट्रातील ग्रामीण स्थानिक स्वराज्य संस्थांना 5 वर्षांत ₹ 32,817 कोटी मिळणार आहेत (मूलभूत अनुदान ₹ 26,254 कोटी, कामगिरी अनुदान ₹ 6,563 कोटी). 2026-27 साठी ₹ 4,216 कोटी, ही सर्व रक्कम मूलभूत अनुदानाची आहे. प्रत्येक ग्रामपंचायतीचा हिस्सा तिच्या लोकसंख्येनुसार (जनगणना 2011) ठरतो.',
+      'महाराष्ट्र के ग्रामीण स्थानीय निकायों को 5 वर्षों में ₹ 32,817 करोड़ मिलने हैं (मूल अनुदान ₹ 26,254 करोड़, प्रदर्शन अनुदान ₹ 6,563 करोड़). 2026-27 के लिए ₹ 4,216 करोड़, यह पूरी रकम मूल अनुदान की है. हर ग्राम पंचायत का हिस्सा उसकी आबादी (जनगणना 2011) के अनुसार तय होता है.',
     ),
     steps: [
       T(
@@ -150,8 +150,8 @@ export const CORE_RURAL_GRANTS_2: FundScheme[] = [
       T('Estimate and plan with technical sanction', 'तांत्रिक मान्यतेसह अंदाजपत्रक व आराखडा', 'तकनीकी स्वीकृति सहित प्राक्कलन और नक्शा'),
       T('Proof that the site belongs to the Gram Panchayat or the Government', 'जागा ग्रामपंचायतीची किंवा शासनाची असल्याचा पुरावा', 'जगह ग्राम पंचायत या सरकार की होने का प्रमाण'),
     ],
-    sourceUrl: 'https://www.indiabudget.gov.in/doc/16fc.pdf',
-    sourceNote: 'Explanatory Memorandum on action taken on the 16th Finance Commission report (Ministry of Finance, 1 February 2026) and Chapter 10 of the Commission\'s report. Maharashtra rules and amounts: Rural Development Department GR No. सोविआ-2026/प्र.क्र.92/वित्त-4 dated 15 June 2026 (read on a copy of the GR and matched with a news report, not on the Government GR site).',
+    sourceUrl: 'https://gr.maharashtra.gov.in/Site/Upload/Government%20Resolutions/Marathi/202606151435248020.pdf',
+    sourceNote: 'Rural Development Department GR No. सोविआ-2026/प्र.क्र.92/वित्त-4 dated 15 June 2026 on distribution of 16th Finance Commission grants to rural local bodies (opened on gr.maharashtra.gov.in). Central rules: Explanatory Memorandum on action taken on the 16th Finance Commission report (Ministry of Finance, 1 February 2026, indiabudget.gov.in/doc/16fc.pdf), paras 10 to 17.',
     checkedOn: '2026-12-04',
   },
 ];

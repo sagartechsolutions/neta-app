@@ -9,3 +9,6 @@ Done (checked against sources, fixes committed):
 - rdd_2515_people_rep_works: kept; added caution on Feb 2026 order giving priority only to villages with an approved cremation/burial ground (PTI + FPJ news; GR not opened).
 - jansuvidha_special_grant: kept as is (district note + ZP Thane agree; ceilings from district note with caveat).
 - nagari_suvidha_large_gp: removed public_toilet (not in the 6-item list on ZP Thane page); noted Thane's 26 Sept 2010 date.
+- finance_commission_16_rural: confirmed on the official GR at gr.maharashtra.gov.in (code 202606151435248020); sourceUrl switched to it; added 2026-27 all basic grant and the 2028-29 unspent 15th FC condition.
+- gram_nidhi_own_fund: 15%/10% not found on an official page; softened to "as given in guidance, confirm with Gram Sevak"; dropped unverified "half of disability share to individuals".
+- zp_ps_own_fund_cess: kept; Dharashiv budget re-read; added ZP Sangli (10% cess for women and child) and a PS cess budget showing 20/10/5 heads.

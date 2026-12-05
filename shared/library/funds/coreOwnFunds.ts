@@ -21,9 +21,9 @@ export const CORE_OWN_FUNDS: FundScheme[] = [
       'ग्राम पंचायत का अपना पैसा: गृह कर, जल शुल्क और अन्य कर व शुल्क, तथा राज्य सरकार द्वारा वसूले गए करों में हिस्सा. इसका उपयोग ग्राम पंचायत अपने बजट और वार्षिक विकास योजना में तय करती है. इस आय का तय हिस्सा हर साल विशेष वर्गों पर खर्च करना अनिवार्य है.',
     ),
     notFor: T(
-      'The compulsory shares cannot be moved to other works: 15% for the welfare of backward classes, 10% for women and child welfare and 5% for persons with disability. At least half of the disability share must go as benefit to individual persons with disability.',
-      'बंधनकारक हिस्सा इतर कामांकडे वळविता येत नाही: मागासवर्गीयांच्या कल्याणासाठी 15%, महिला व बालकल्याणासाठी 10% आणि दिव्यांग कल्याणासाठी 5%. दिव्यांग निधीपैकी किमान निम्मी रक्कम दिव्यांग व्यक्तींच्या वैयक्तिक लाभावर खर्च करावी लागते.',
-      'अनिवार्य हिस्सा दूसरे कामों में नहीं लगाया जा सकता: पिछड़े वर्गों के कल्याण के लिए 15%, महिला और बाल कल्याण के लिए 10% और दिव्यांग कल्याण के लिए 5%. दिव्यांग निधि की कम से कम आधी रकम दिव्यांग व्यक्तियों के व्यक्तिगत लाभ पर खर्च करनी होती है.',
+      'The compulsory shares kept for particular groups cannot be moved to other works. Guidance for Gram Panchayats gives them as 15% for the welfare of backward classes, 10% for women and child welfare and 5% for persons with disability. Confirm the current shares with the Gram Sevak or the Panchayat Samiti before planning.',
+      'विशिष्ट घटकांसाठी राखीव बंधनकारक हिस्सा इतर कामांकडे वळविता येत नाही. ग्रामपंचायतींसाठीच्या मार्गदर्शनात हा हिस्सा मागासवर्गीयांच्या कल्याणासाठी 15%, महिला व बालकल्याणासाठी 10% आणि दिव्यांग कल्याणासाठी 5% असा दिला आहे. नियोजनापूर्वी सध्याचा हिस्सा ग्रामसेवक किंवा पंचायत समितीकडून तपासून घ्यावा.',
+      'विशेष वर्गों के लिए रखा गया अनिवार्य हिस्सा दूसरे कामों में नहीं लगाया जा सकता. ग्राम पंचायतों के मार्गदर्शन में यह हिस्सा पिछड़े वर्गों के कल्याण के लिए 15%, महिला और बाल कल्याण के लिए 10% और दिव्यांग कल्याण के लिए 5% बताया गया है. योजना बनाने से पहले वर्तमान हिस्सा ग्राम सेवक या पंचायत समिति से जाँच लें.',
     ),
     ownFundOf: ['sarpanch', 'gram_panchayat_member'],
     whoRecommends: T(
@@ -37,9 +37,9 @@ export const CORE_OWN_FUNDS: FundScheme[] = [
       'ग्राम पंचायत प्रस्ताव से, बजट प्रावधान की सीमा में मंज़ूरी देती है. वार्षिक योजना को ग्राम सभा मंज़ूरी देती है. निर्माण कार्य की तकनीकी स्वीकृति पंचायत समिति या जिला परिषद के अभियंता से ली जाती है.',
     ),
     limit: T(
-      'Every year from own income: 15% for backward classes, 10% for women and child welfare, 5% for persons with disability.',
-      'दरवर्षी स्वउत्पन्नातून: मागासवर्गीयांसाठी 15%, महिला व बालकल्याणासाठी 10%, दिव्यांगांसाठी 5%.',
-      'हर साल अपनी आय से: पिछड़े वर्गों के लिए 15%, महिला और बाल कल्याण के लिए 10%, दिव्यांगों के लिए 5%.',
+      'Every year from own income, as given in guidance for Gram Panchayats: 15% for backward classes, 10% for women and child welfare, 5% for persons with disability. Confirm with the Gram Sevak.',
+      'ग्रामपंचायतींसाठीच्या मार्गदर्शनानुसार दरवर्षी स्वउत्पन्नातून: मागासवर्गीयांसाठी 15%, महिला व बालकल्याणासाठी 10%, दिव्यांगांसाठी 5%. ग्रामसेवकांकडून खात्री करावी.',
+      'ग्राम पंचायतों के मार्गदर्शन के अनुसार हर साल अपनी आय से: पिछड़े वर्गों के लिए 15%, महिला और बाल कल्याण के लिए 10%, दिव्यांगों के लिए 5%. ग्राम सेवक से पुष्टि कर लें.',
     ),
     steps: [
       T(
@@ -70,7 +70,7 @@ export const CORE_OWN_FUNDS: FundScheme[] = [
       T('For the compulsory shares: list of beneficiaries approved by the Gram Panchayat', 'बंधनकारक हिश्शासाठी: ग्रामपंचायतीने मंजूर केलेली लाभार्थी यादी', 'अनिवार्य हिस्से के लिए: ग्राम पंचायत द्वारा मंज़ूर लाभार्थी सूची'),
     ],
     sourceUrl: 'https://www.yashada.org/yashada_2019/pdfs/GPDP_BPDP_DPDP_1.pdf',
-    sourceNote: 'Rural Development Department GR No. जीपीडीपी-2015/प्र.क्र.38/पंरा-6 dated 4 November 2015 (Gram Panchayat development plan: own income and village fund as plan resources, Gram Sabha approval), copy on yashada.org. 5% for persons with disability: Rural Development Department GR No. जिपउ 2018/प्र.क्र.54/वित्त-3 dated 25 June 2018. The 15% and 10% shares were read on two independent guidance pages that cite the Government orders, not on the orders themselves.',
+    sourceNote: 'Rural Development Department GR No. जीपीडीपी-2015/प्र.क्र.38/पंरा-6 dated 4 November 2015 (Gram Panchayat development plan: own income and village fund as plan resources, Gram Sabha approval), copy on yashada.org. 5% for persons with disability: Rural Development Department GR No. जिपउ 2018/प्र.क्र.54/वित्त-3 dated 25 June 2018. The 15% and 10% shares were read on two independent guidance pages that cite the Government orders, not on the orders themselves; the checker could not find them on an official page, so the entry asks users to confirm.',
     checkedOn: '2026-12-04',
   },
   {
@@ -138,7 +138,7 @@ export const CORE_OWN_FUNDS: FundScheme[] = [
       T('Estimate and plan with technical sanction', 'तांत्रिक मान्यतेसह अंदाजपत्रक व आराखडा', 'तकनीकी स्वीकृति सहित प्राक्कलन और नक्शा'),
     ],
     sourceUrl: 'https://cdnbbsr.s3waas.gov.in/s3de7092ba6df4276921d27a3704c57998/uploads/2025/04/20250423489415774.pdf',
-    sourceNote: 'Budget of Zilla Parishad Dharashiv for 2025-26 (own income heads, the 20% / 10% / 5% / 20% heads and the works paid from own income). The steps describe usual Zilla Parishad practice. Amounts and works differ in every Zilla Parishad.',
+    sourceNote: 'Budget of Zilla Parishad Dharashiv for 2025-26 (own income heads, the 20% / 10% / 5% / 20% heads and the works paid from own income). 10% of Zilla Parishad cess income for women and child welfare: Women and Child Welfare page of Zilla Parishad Sangli. A Panchayat Samiti cess budget for 2025-26 in Thane district shows the same 20% / 10% / 5% heads. The steps describe usual Zilla Parishad practice. Amounts and works differ in every Zilla Parishad.',
     checkedOn: '2026-12-04',
   },
 ];
