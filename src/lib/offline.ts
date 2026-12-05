@@ -397,7 +397,7 @@ function applyEdits(row: Record<string, unknown>, officeId: string, resource: st
   for (const e of entries) {
     if (e.uid !== uid || e.kind !== 'edit') continue;
     if (rewritePath(e.path) !== tail && e.path !== tail) continue;
-    out = { ...out, ...rewriteBody(e.body), _queued: true };
+    out = { ...out, ...rewriteBody(e.body), _queued: true, ...(e.error ? { _error: e.error } : {}) };
   }
   return out;
 }
@@ -527,13 +527,14 @@ async function run(): Promise<number> {
       e.error = d.error || `Not accepted (${res.status})`;
       e.status = res.status;
       await put(e).catch(() => {});
+      changed.add(e.kind === 'file' ? '' : e.resource); // lists show it as not accepted
     }
   } finally {
     syncing = false;
     emit();
   }
+  for (const r of changed) if (r) notifyChanged(r);
   if (sent) {
-    for (const r of changed) if (r) notifyChanged(r);
     window.dispatchEvent(new CustomEvent(UPLOADED_EVENT, { detail: { count: sent } }));
     // Entries added while this run was going: send them too.
     if (entries.some((e) => e.uid === me && !e.error && !needs(e).length)) schedule(300);
@@ -575,6 +576,7 @@ export async function discard(id: string) {
   const e = entries.find((x) => x.id === id);
   if (!e) return;
   await drop(id);
+  if (e.kind !== 'file') notifyChanged(e.resource);
   if (e.tempId && !ids.has(e.tempId)) {
     for (const d of entries.filter((x) => x.uid === e.uid && tokensIn(x.path + JSON.stringify(x.body ?? {})).includes(e.tempId!))) await discard(d.id);
   }
