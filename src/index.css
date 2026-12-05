@@ -46,6 +46,8 @@ body { @apply text-slate-800 antialiased; background: #f4f6fa; font-feature-sett
 @utility max-h-screen-kb { max-height: calc(100dvh - var(--kb) - var(--safe-t) - 0.75rem); }
 /* While the keyboard is open the bottom bar gets out of the way. */
 html[data-kb] .hide-on-kb { display: none; }
+/* Just after a dialog, side panel or sheet opens or closes, a second quick tap is ignored (set in layers.ts). */
+html[data-shield] body { pointer-events: none; }
 /* On phones a grid box never grows wider than its column because of something long inside it (a wide preview, a long name):
    the content wraps, is cut short or scrolls inside its own box, and the page does not slide sideways. Any min-w-* class still wins. */
 @layer base {

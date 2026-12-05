@@ -221,7 +221,7 @@ export function savePins(officeId: string, pins: string[] | null) {
   const s = read();
   const u = (s[officeId] ??= {});
   if (pins) u.pins = [...new Set(pins)].slice(0, MAX_SHORTCUTS); else delete u.pins;
-  setPref(KEY, tidy(s));
+  try { setPref(KEY, tidy(s)); } catch { /* storage full or switched off: the list stays as it was */ }
   window.dispatchEvent(new Event(PINS_EVENT));
 }
 

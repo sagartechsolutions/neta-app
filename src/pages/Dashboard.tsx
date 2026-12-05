@@ -4,8 +4,8 @@ import {
   AlarmClock, ArrowDown, ArrowLeftRight, ArrowRight, ArrowUp, Cake, CalendarDays, Flag, Heart, HardHat, IndianRupee, ListChecks, Megaphone, MessageCircle,
   Pencil, Plus, UsersRound, AlertTriangle, Check, X,
 } from 'lucide-react';
-import { stageLabel } from '../projects/stages';
-import { Chip, ErrorNote, Modal, Spinner, Stat } from '../components/ui';
+import { STAGE, stageLabel } from '../projects/stages';
+import { Chip, ErrorNote, Modal, Spinner, Stat, toast } from '../components/ui';
 import { ShortcutTile } from '../components/CreateSheet';
 import { api, inr, label } from '../lib/api';
 import { useOffice, useSession } from '../lib/session';
@@ -83,6 +83,7 @@ const TX = {
   checkReply: T('check for their reply', 'उत्तर आले का पाहा', 'जवाब आया या नहीं देखें'),
   markDone: T('Mark as done', 'झाले म्हणून नोंदवा', 'हो गया दर्ज करें'),
   no: T('No.', 'क्र.', 'क्र.'),
+  rti: T('RTI', 'आरटीआय', 'आरटीआई'),
   // Shortcut editor
   edTitle: T('Your shortcuts', 'तुमचे शॉर्टकट', 'आपके शॉर्टकट'),
   edIntro: T(
@@ -124,6 +125,15 @@ const WORDS: Record<string, L3> = {
   citizen: T('Citizen', 'नागरिक', 'नागरिक'), karyakarta: T('Karyakarta', 'कार्यकर्ता', 'कार्यकर्ता'),
   new: T('New', 'नवीन', 'नई'), in_progress: T('In progress', 'काम सुरू', 'काम जारी'), with_department: T('With department', 'विभागाकडे', 'विभाग के पास'),
   urgent: T('Urgent', 'तातडीचे', 'बहुत ज़रूरी'), high: T('High', 'महत्त्वाचे', 'ज़रूरी'), normal: T('Normal', 'साधारण', 'सामान्य'), low: T('Low', 'कमी', 'कम'),
+  // states of works saved before projects had stages
+  proposed: T('Proposed', 'प्रस्तावित', 'प्रस्तावित'), sanctioned: T('Sanctioned', 'मंजूर', 'मंजूर'), tendered: T('Tendered', 'निविदा निघाली', 'निविदा जारी'),
+};
+// What is due next on an RTI application (the server sends a code and an English note).
+const RTI_NEXT: Record<string, L3> = {
+  reply: T('Reply due from the Information Officer', 'जन माहिती अधिकाऱ्याकडून उत्तराची मुदत', 'जन सूचना अधिकारी से जवाब की तारीख'),
+  first_appeal: T('Last date for the first appeal', 'प्रथम अपिलाची शेवटची तारीख', 'पहली अपील की आख़िरी तारीख'),
+  faa_decision: T('First appeal decision due', 'प्रथम अपिलाच्या निर्णयाची मुदत', 'पहली अपील पर फ़ैसले की तारीख'),
+  second_appeal: T('Last date for the second appeal', 'द्वितीय अपिलाची शेवटची तारीख', 'दूसरी अपील की आख़िरी तारीख'),
 };
 const word = (v: unknown, L: Lang) => WORDS[String(v ?? '')]?.[L] ?? label(v);
 const LOCALE: Record<Lang, string> = { en: 'en-IN', mr: 'mr-IN-u-nu-latn', hi: 'hi-IN-u-nu-latn' };
@@ -394,7 +404,7 @@ type Follow = {
   reminders: { id: string; title: string; due_date: string; link_resource: string | null; link_id: string | null; link_title: string | null }[];
   projects: { id: string; ref_no: string; title: string; status: string; next_followup: string; department: string | null }[];
   letters: { id: string; ref_no: string | null; subject: string; followup_date: string; department: string | null }[];
-  rti: { id: string; ref_no: string; subject: string; next: { note: string; due: string } }[];
+  rti: { id: string; ref_no: string; subject: string; next: { what?: string; note: string; due: string } }[];
   today: string;
 };
 
@@ -410,9 +420,9 @@ function FollowUps() {
   const route = (r: Follow['reminders'][number]) => (r.link_resource === 'works' ? `projects/${r.link_id}` : r.link_resource === 'rti' ? `rti?open=${r.link_id}` : r.link_resource === 'documents' ? `documents?open=${r.link_id}` : `tasks?open=${r.id}`);
   const items = [
     ...f.reminders.map((r) => ({ key: 't' + r.id, to: route(r), title: r.title, sub: r.link_title ?? TX.reminder[L], due: r.due_date, tone: 'bg-amber-100 text-amber-800', tag: TX.reminder[L], done: r.id })),
-    ...f.projects.map((p) => ({ key: 'p' + p.id, to: `projects/${p.id}`, title: p.title, sub: [p.ref_no, stageLabel(p.status, L), p.department].filter(Boolean).join(' · '), due: p.next_followup, tone: 'bg-brand-100 text-brand-800', tag: TX.project[L], done: null })),
+    ...f.projects.map((p) => ({ key: 'p' + p.id, to: `projects/${p.id}`, title: p.title, sub: [p.ref_no, STAGE[p.status] ? stageLabel(p.status, L) : word(p.status, L), p.department].filter(Boolean).join(' · '), due: p.next_followup, tone: 'bg-brand-100 text-brand-800', tag: TX.project[L], done: null })),
     ...f.letters.map((l) => ({ key: 'l' + l.id, to: `letters/${l.id}`, title: l.subject, sub: [l.ref_no ? `${TX.no[L]} ${l.ref_no}` : null, l.department, TX.checkReply[L]].filter(Boolean).join(' · '), due: l.followup_date, tone: 'bg-violet-100 text-violet-800', tag: TX.letter[L], done: null })),
-    ...f.rti.map((r) => ({ key: 'r' + r.id, to: `rti?open=${r.id}`, title: r.subject, sub: `${r.ref_no} · ${r.next.note}`, due: r.next.due, tone: 'bg-orange-100 text-orange-800', tag: 'RTI', done: null })),
+    ...f.rti.map((r) => ({ key: 'r' + r.id, to: `rti?open=${r.id}`, title: r.subject, sub: `${r.ref_no} · ${RTI_NEXT[r.next.what ?? '']?.[L] ?? r.next.note}`, due: r.next.due, tone: 'bg-orange-100 text-orange-800', tag: TX.rti[L], done: null })),
   ].sort((a, b) => (a.due < b.due ? -1 : 1));
   if (!items.length) return null;
   return (
@@ -430,7 +440,7 @@ function FollowUps() {
               <div className="truncate text-xs text-slate-500">{i.sub}</div>
             </Link>
             <span className={`shrink-0 text-xs ${i.due < f.today ? 'font-medium text-red-600' : 'text-slate-500'}`}>{i.due === f.today ? TX.today[L] : dayMonth(i.due, L)}</span>
-            {i.done && <button className="btn-ghost btn-sm shrink-0 px-2" title={TX.markDone[L]} aria-label={TX.markDone[L]} onClick={async () => { await api.patch(`${base}/r/tasks/${i.done}`, { done: 1 }); load(); }}><Check size={15} /></button>}
+            {i.done && <button className="btn-ghost btn-sm shrink-0 px-2" title={TX.markDone[L]} aria-label={TX.markDone[L]} onClick={async () => { try { await api.patch(`${base}/r/tasks/${i.done}`, { done: 1 }); } catch (e) { toast((e as Error).message, 'error'); } load(); }}><Check size={15} /></button>}
           </li>
         ))}
       </ul>
