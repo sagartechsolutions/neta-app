@@ -54,7 +54,7 @@ export const SECTOR_HEALTH: FundScheme[] = [
       T(
         'Follow up with the State Public Health Department so that it goes into the State plan sent to the Ministry.',
         'केंद्राकडे जाणाऱ्या राज्य आराखड्यात ती बाब यावी यासाठी राज्य सार्वजनिक आरोग्य विभागाकडे पाठपुरावा करा.',
-        'केंद्र को जाने वाली राज्य योजना में वह बात आए, इसके लिए राज्य सार्वजनिक स्वास्थ्य विभाग से पीछा करें.',
+        'केंद्र को जाने वाली राज्य योजना में वह बात आए, इसके लिए राज्य सार्वजनिक स्वास्थ्य विभाग से लगातार संपर्क रखें.',
       ),
       T(
         'After the Ministry approves it, the health department carries out the work. If it is not approved, try the district plan or the MLA or MP fund.',

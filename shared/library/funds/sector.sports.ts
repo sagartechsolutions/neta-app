@@ -34,7 +34,7 @@ export const SECTOR_SPORTS: FundScheme[] = [
     whoRecommends: T(
       'The institution that owns the land (Gram Panchayat, municipal body, school, college) applies to the District Sports Officer. A representative can help prepare and follow up the proposal.',
       'जागा मालकीची असलेली संस्था (ग्रामपंचायत, नगरपरिषद, शाळा, महाविद्यालय) जिल्हा क्रीडा अधिकारी यांच्याकडे अर्ज करते. लोकप्रतिनिधी प्रस्ताव तयार करण्यास व पाठपुरावा करण्यास मदत करू शकतात.',
-      'ज़मीन की मालिक संस्था (ग्राम पंचायत, नगर निकाय, स्कूल, कॉलेज) जिला खेल अधिकारी को आवेदन करती है. जनप्रतिनिधि प्रस्ताव तैयार करने और पीछा करने में मदद कर सकते हैं.',
+      'ज़मीन की मालिक संस्था (ग्राम पंचायत, नगर निकाय, स्कूल, कॉलेज) जिला खेल अधिकारी को आवेदन करती है. जनप्रतिनिधि प्रस्ताव तैयार करने और उसकी पैरवी करने में मदद कर सकते हैं.',
     ),
     sanctionedBy: T(
       'The District Collector gives administrative approval. The District Sports Officer checks the site, gives technical approval and releases the grant.',
@@ -116,7 +116,7 @@ export const SECTOR_SPORTS: FundScheme[] = [
     whoRecommends: T(
       'The institution that owns the land (Gram Panchayat, municipal body, Zilla Parishad, school, college) applies to the District Sports Officer. A representative can help prepare and follow up the proposal.',
       'जागा मालकीची असलेली संस्था (ग्रामपंचायत, नगरपरिषद, जिल्हा परिषद, शाळा, महाविद्यालय) जिल्हा क्रीडा अधिकारी यांच्याकडे अर्ज करते. लोकप्रतिनिधी प्रस्ताव तयार करण्यास व पाठपुरावा करण्यास मदत करू शकतात.',
-      'ज़मीन की मालिक संस्था (ग्राम पंचायत, नगर निकाय, जिला परिषद, स्कूल, कॉलेज) जिला खेल अधिकारी को आवेदन करती है. जनप्रतिनिधि प्रस्ताव तैयार करने और पीछा करने में मदद कर सकते हैं.',
+      'ज़मीन की मालिक संस्था (ग्राम पंचायत, नगर निकाय, जिला परिषद, स्कूल, कॉलेज) जिला खेल अधिकारी को आवेदन करती है. जनप्रतिनिधि प्रस्ताव तैयार करने और उसकी पैरवी करने में मदद कर सकते हैं.',
     ),
     sanctionedBy: T(
       'The District Collector gives administrative approval. The District Sports Officer checks the proposal, gives technical approval, makes the priority list and releases the grant.',

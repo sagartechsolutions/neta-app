@@ -33,7 +33,7 @@ export const SECTOR_ENVIRONMENT: FundScheme[] = [
     whoRecommends: T(
       'The implementing body (Forest Department division, municipal body, educational institution or other agency) prepares the proposal with the municipal body. Corporators and the mayor or council president can push the municipal body to identify land and propose it.',
       'अंमलबजावणी करणारी संस्था (वन विभाग, नगरपालिका, शैक्षणिक संस्था किंवा इतर यंत्रणा) नगरपालिकेसोबत प्रस्ताव तयार करते. नगरसेवक व महापौर किंवा नगराध्यक्ष जागा निश्चित करून प्रस्ताव पाठविण्यासाठी पाठपुरावा करू शकतात.',
-      'कार्यान्वयन संस्था (वन विभाग, नगर निकाय, शैक्षणिक संस्था या अन्य एजेंसी) नगर निकाय के साथ प्रस्ताव बनाती है. पार्षद और महापौर या नगर अध्यक्ष ज़मीन तय कर प्रस्ताव भेजने के लिए पीछा कर सकते हैं.',
+      'कार्यान्वयन संस्था (वन विभाग, नगर निकाय, शैक्षणिक संस्था या अन्य एजेंसी) नगर निकाय के साथ प्रस्ताव बनाती है. पार्षद और महापौर या नगर अध्यक्ष ज़मीन तय कर प्रस्ताव भेजने के लिए नगर निकाय से पैरवी कर सकते हैं.',
     ),
     sanctionedBy: T(
       'The State Forest Department checks the proposal and sends it to the National Afforestation and Eco-Development Board of the Ministry. Money is released by the National CAMPA Authority, 70 percent first and 30 percent later.',
@@ -74,7 +74,7 @@ export const SECTOR_ENVIRONMENT: FundScheme[] = [
       T('If the municipal body implements it: its resolution for the project', 'नगरपालिका अंमलबजावणी करणार असल्यास: प्रकल्पाबाबत तिचा ठराव', 'यदि नगर निकाय कार्यान्वयन करे: परियोजना के बारे में उसका प्रस्ताव'),
     ],
     sourceUrl: 'https://nationalcampa.nic.in/dashboard/GuidelinesPDF/6696472e95f81.pdf',
-    sourceNote: 'Nagar Van Yojana guidelines of the Ministry of Environment, Forest and Climate Change on the National CAMPA website (₹ 4 lakh per hectare, ₹ 2 crore ceiling, process), and Lok Sabha Unstarred Question 936 of 10 February 2025 (scheme in operation up to 2026-27; 9 projects approved in Maharashtra).',
+    sourceNote: 'Nagar Van Yojana guidelines of the Ministry of Environment, Forest and Climate Change on the National CAMPA website (₹ 4 lakh per hectare, ₹ 2 crore ceiling, process), and Lok Sabha Unstarred Question 936 of 10 February 2025 (scheme in operation up to 2026-27; 9 projects approved in Maharashtra). The guideline itself gives the period 2020-21 to 2024-25.',
     checkedOn: '2026-12-04',
   },
 ];
