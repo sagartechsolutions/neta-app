@@ -236,9 +236,10 @@ export function SchemeFinderPage() {
     return (ai?.answer?.picks ?? []).flatMap((p) => {
       const f = byId.get(p.id);
       if (!f) return [];
-      const own = !!level && f.ownFundOf.includes(level);
+      const owners = f.ownFundOf ?? [];
+      const own = !!level && owners.includes(level);
       const why = p.why ? [{ en: p.why, mr: p.why, hi: p.why }] : [];
-      return [{ fund: f, score: 0, works: [], reasons: why, own, ...(!own && f.ownFundOf[0] ? { via: f.ownFundOf[0] } : {}) } as FundHit];
+      return [{ fund: f, score: 0, works: [], reasons: why, own, ...(!own && owners[0] ? { via: owners[0] } : {}) } as FundHit];
     });
   }, [ai, lib.funds, level]);
 
@@ -460,7 +461,8 @@ function FundCard({ hit, L, work, ai, onLetter }: { hit: FundHit; L: Lang; work:
   async function copy() {
     try { await navigator.clipboard.writeText(share()); toast(W.copied[L]); } catch { toast(W.copyFail[L], 'error'); }
   }
-  const short = f.short?.[L] && !f.name[L].includes(f.short[L]) ? f.short[L] : '';
+  const name = f.name?.[L] ?? f.name?.en ?? '';
+  const short = f.short?.[L] && !name.includes(f.short[L]) ? f.short[L] : '';
   return (
     <div className={`card overflow-hidden ${hit.own ? 'ring-1 ring-emerald-200' : ''}`}>
       <button type="button" className="block w-full p-3 text-left sm:p-4" onClick={() => setOpen(!open)} aria-expanded={open}>
@@ -472,8 +474,8 @@ function FundCard({ hit, L, work, ai, onLetter }: { hit: FundHit; L: Lang; work:
         </div>
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
-            <h3 className="font-semibold leading-snug text-slate-900">{f.name[L]}{short && <span className="font-normal text-slate-500"> ({short})</span>}</h3>
-            <p className="mt-0.5 line-clamp-2 text-sm text-slate-600">{f.about[L]}</p>
+            <h3 className="font-semibold leading-snug text-slate-900">{name}{short && <span className="font-normal text-slate-500"> ({short})</span>}</h3>
+            <p className="mt-0.5 line-clamp-2 text-sm text-slate-600">{f.about?.[L]}</p>
           </div>
           <ChevronRight size={18} className={`mt-0.5 shrink-0 text-slate-400 transition ${open ? 'rotate-90' : ''}`} />
         </div>
@@ -491,13 +493,13 @@ function FundCard({ hit, L, work, ai, onLetter }: { hit: FundHit; L: Lang; work:
       {open && (
         <div className="space-y-3 border-t border-slate-100 bg-slate-50/50 p-3 text-sm sm:p-4">
           <dl className="grid gap-2 sm:grid-cols-2">
-            <Row k={W.rec[L]} v={f.whoRecommends[L]} />
-            <Row k={W.ok[L]} v={f.sanctionedBy[L]} />
-            <Row k={W.dept[L]} v={f.department[L]} />
+            {f.whoRecommends?.[L] && <Row k={W.rec[L]} v={f.whoRecommends[L]} />}
+            {f.sanctionedBy?.[L] && <Row k={W.ok[L]} v={f.sanctionedBy[L]} />}
+            {f.department?.[L] && <Row k={W.dept[L]} v={f.department[L]} />}
             {f.limit?.[L] && <Row k={W.limit[L]} v={f.limit[L]} />}
             {f.notFor?.[L] && <Row k={W.notFor[L]} v={f.notFor[L]} warn />}
           </dl>
-          {f.steps.length > 0 && (
+          {f.steps?.length > 0 && (
             <div>
               <div className="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-500">{W.steps[L]}</div>
               <ol className="space-y-1.5">
@@ -507,7 +509,7 @@ function FundCard({ hit, L, work, ai, onLetter }: { hit: FundHit; L: Lang; work:
               </ol>
             </div>
           )}
-          {f.papers.length > 0 && (
+          {f.papers?.length > 0 && (
             <div>
               <div className="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-500">{W.papers[L]}</div>
               <ul className="space-y-0.5">

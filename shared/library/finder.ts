@@ -649,7 +649,7 @@ const joinL3 = (parts: L3[], sep = ', '): L3 => ({ en: parts.map((p) => p.en).jo
 const KIND_RANK: Record<FundScheme['kind'], number> = { local_body_fund: 30, own_fund: 28, district_plan: 26, state_scheme: 16, central_scheme: 10 };
 /** For an office above the local bodies (MLA, MP, minister...), a Gram Panchayat's or a municipal body's own fund comes after the district plan. */
 const rankOf = (f: FundScheme, level?: Level) =>
-  f.kind === 'local_body_fund' && level && !LEVEL_AREA[level] && !f.ownFundOf.includes(level) ? 22 : KIND_RANK[f.kind];
+  f.kind === 'local_body_fund' && level && !LEVEL_AREA[level] && !(f.ownFundOf ?? []).includes(level) ? 22 : KIND_RANK[f.kind];
 
 /** The main entry: what was understood, the funds that fit (best first), schemes for a person, and whether it fell back to the general routes. */
 export function findSchemes(input: FinderInput, data: FinderData = {}): FinderResult {
@@ -702,12 +702,15 @@ export function findSchemes(input: FinderInput, data: FinderData = {}): FinderRe
   let general = !understood.length && !named.size && !citizen.length;
   const hits: FundHit[] = [];
   const collect = (general: boolean) => funds.forEach((f, fi) => {
+    // An entry added by hand that lacks its lists is left out rather than breaking the page
+    if (!f?.name || !Array.isArray(f.works) || !Array.isArray(f.area)) return;
     const isNamed = named.has(fi);
     if (area && !f.area.includes(area) && !isNamed) return;
     const only = (f.community ?? []).filter((c) => c !== 'general');
     // A locality fund is dropped when the person chose another kind of locality ("General" included)
     if (only.length && (comm ? !only.includes(comm) : community === 'general')) return;
-    const own = !!level && f.ownFundOf.includes(level);
+    const owners = f.ownFundOf ?? [];
+    const own = !!level && owners.includes(level);
     const matched = f.works.map((id) => WORK_TYPE[id]).filter((w): w is WorkType => !!w && rel.has(w.id));
     let score = 0;
     const reasons: L3[] = [];
@@ -736,8 +739,8 @@ export function findSchemes(input: FinderInput, data: FinderData = {}): FinderRe
     if (own) {
       hit.score += 1000;
       reasons.push(T('This is your own fund: your letter starts it', 'हा तुमचा स्वतःचा निधी आहे: तुमच्या पत्राने काम सुरू होते', 'यह आपकी अपनी निधि है: आपके पत्र से काम शुरू होता है'));
-    } else if (f.ownFundOf.length) {
-      const via = f.ownFundOf[0];
+    } else if (owners.length) {
+      const via = owners[0];
       const n = LEVEL_NAMES[via];
       hit.via = via;
       if (n) reasons.push(T(`Ask your ${n.en} to recommend it`, `तुमच्या ${n.mrTo} शिफारस करायला सांगा`, `अपने ${n.hi} से सिफारिश करने को कहें`));
@@ -787,15 +790,18 @@ export function fundShareText(f: FundScheme, L: Lang, opts: { work?: string; rea
     steps: T('Steps', 'काय करायचे (पायऱ्या)', 'क्या करना है (चरण)'), papers: T('Papers needed', 'लागणारी कागदपत्रे', 'ज़रूरी कागज़ात'),
     src: T('Official source', 'अधिकृत माहिती', 'आधिकारिक जानकारी'), checked: T('Checked on', 'माहिती तपासली', 'जानकारी जाँची गई'),
   };
-  const short = f.short?.[L] && !f.name[L].includes(f.short[L]) ? ` (${f.short[L]})` : '';
-  const lines: string[] = [`*${f.name[L]}*${short}`];
+  const name = f.name?.[L] ?? '';
+  const short = f.short?.[L] && !name.includes(f.short[L]) ? ` (${f.short[L]})` : '';
+  const lines: string[] = [`*${name}*${short}`];
   if (opts.work?.trim()) lines.push(`${h.work[L]}: ${opts.work.trim()}`);
-  lines.push(f.about[L], '');
-  lines.push(`${h.dept[L]}: ${f.department[L]}`, `${h.rec[L]}: ${f.whoRecommends[L]}`, `${h.ok[L]}: ${f.sanctionedBy[L]}`);
+  lines.push(f.about?.[L] ?? '', '');
+  if (f.department?.[L]) lines.push(`${h.dept[L]}: ${f.department[L]}`);
+  if (f.whoRecommends?.[L]) lines.push(`${h.rec[L]}: ${f.whoRecommends[L]}`);
+  if (f.sanctionedBy?.[L]) lines.push(`${h.ok[L]}: ${f.sanctionedBy[L]}`);
   if (f.limit?.[L]) lines.push(`${h.limit[L]}: ${f.limit[L]}`);
   if (f.notFor?.[L]) lines.push(`${h.not[L]}: ${f.notFor[L]}`);
-  if (f.steps.length) lines.push('', `${h.steps[L]}:`, ...f.steps.map((s, i) => `${i + 1}. ${s[L]}`));
-  if (f.papers.length) lines.push('', `${h.papers[L]}:`, ...f.papers.map((p) => `• ${p[L]}`));
+  if (f.steps?.length) lines.push('', `${h.steps[L]}:`, ...f.steps.map((s, i) => `${i + 1}. ${s[L]}`));
+  if (f.papers?.length) lines.push('', `${h.papers[L]}:`, ...f.papers.map((p) => `• ${p[L]}`));
   lines.push('', `${h.src[L]}: ${f.sourceUrl}`, `${h.checked[L]}: ${dmy(f.checkedOn)}`, '', FINDER_CAUTION[L]);
   return lines.join('\n').replace(/\n{3,}/g, '\n\n').trim();
 }
