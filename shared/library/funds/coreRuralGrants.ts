@@ -24,9 +24,9 @@ export const CORE_RURAL_GRANTS: FundScheme[] = [
       'जनप्रतिनिधियों के सुझाव पर गाँव के भीतर सड़क, नाली और अन्य मूलभूत सुविधाओं के काम लेने के लिए राज्य सरकार की निधि. कामों का चयन और मंज़ूरी सरकार के स्तर पर (मंत्रालय) होती है. कामों के नाम और रकम वाला प्रशासनिक स्वीकृति आदेश जिला परिषद को भेजा जाता है.',
     ),
     notFor: T(
-      'The work must be on land owned by the Gram Panchayat. A road must be entered in the Gram Panchayat road register (Form 26). If the cost goes above the sanctioned amount, the Gram Panchayat has to bear the extra. Upkeep after completion is the Gram Panchayat\'s job.',
-      'काम ग्रामपंचायतीच्या मालकीच्या जागेवरच घेता येते. रस्ता ग्रामपंचायतीच्या रस्ते नोंदवहीत (नमुना 26) नोंदलेला असावा. खर्च मंजूर रकमेपेक्षा वाढल्यास जादा खर्च ग्रामपंचायतीला करावा लागतो. काम पूर्ण झाल्यावर देखभाल ग्रामपंचायतीची जबाबदारी असते.',
-      'काम ग्राम पंचायत की अपनी ज़मीन पर ही लिया जा सकता है. सड़क ग्राम पंचायत के सड़क रजिस्टर (नमूना 26) में दर्ज होनी चाहिए. खर्च मंज़ूर रकम से बढ़े तो अतिरिक्त खर्च ग्राम पंचायत को उठाना पड़ता है. काम पूरा होने पर रखरखाव ग्राम पंचायत की ज़िम्मेदारी है.',
+      'The work must be on land owned by the Gram Panchayat. A road must be entered in the Gram Panchayat road register (Form 26). If the cost goes above the sanctioned amount, the Gram Panchayat has to bear the extra. Upkeep after completion is the Gram Panchayat\'s job. News reports of February and July 2026 say that, under a Rural Development Department order, such works now get priority only in villages that have an approved cremation or burial ground. Check this with the Zilla Parishad.',
+      'काम ग्रामपंचायतीच्या मालकीच्या जागेवरच घेता येते. रस्ता ग्रामपंचायतीच्या रस्ते नोंदवहीत (नमुना 26) नोंदलेला असावा. खर्च मंजूर रकमेपेक्षा वाढल्यास जादा खर्च ग्रामपंचायतीला करावा लागतो. काम पूर्ण झाल्यावर देखभाल ग्रामपंचायतीची जबाबदारी असते. फेब्रुवारी व जुलै 2026 च्या वृत्तांनुसार ग्रामविकास विभागाच्या आदेशामुळे आता मान्यताप्राप्त स्मशानभूमी किंवा दफनभूमी असलेल्या गावांतील कामांनाच प्राधान्य मिळते. याची जिल्हा परिषदेकडे खात्री करावी.',
+      'काम ग्राम पंचायत की अपनी ज़मीन पर ही लिया जा सकता है. सड़क ग्राम पंचायत के सड़क रजिस्टर (नमूना 26) में दर्ज होनी चाहिए. खर्च मंज़ूर रकम से बढ़े तो अतिरिक्त खर्च ग्राम पंचायत को उठाना पड़ता है. काम पूरा होने पर रखरखाव ग्राम पंचायत की ज़िम्मेदारी है. फरवरी और जुलाई 2026 की खबरों के अनुसार ग्राम विकास विभाग के आदेश से अब मान्य श्मशान या कब्रिस्तान वाले गाँवों के कामों को ही प्राथमिकता मिलती है. इसकी पुष्टि जिला परिषद से कर लें.',
     ),
     ownFundOf: [],
     whoRecommends: T(
@@ -74,7 +74,7 @@ export const CORE_RURAL_GRANTS: FundScheme[] = [
       T('Site map', 'स्थळदर्शक नकाशा', 'स्थल नक्शा'),
     ],
     sourceUrl: 'https://cdnbbsr.s3waas.gov.in/s387fc87983167155bc333219c2abf239f/uploads/2025/06/202506051214149722.pdf',
-    sourceNote: 'District scheme note "2515-1238 works suggested by people\'s representatives" on a Maharashtra district website, and the Gram Panchayat Department page of Zilla Parishad Thane (conditions, 6 months, upkeep by the Gram Panchayat). The base Government Resolution could not be opened, so no money ceiling is given here.',
+    sourceNote: 'District scheme note "2515-1238 works suggested by people\'s representatives" on a Maharashtra district website, and the Gram Panchayat Department page of Zilla Parishad Thane (conditions, 6 months, extra cost and upkeep by the Gram Panchayat). The base Government Resolution could not be opened, so no money ceiling is given here. Priority only for villages with an approved cremation or burial ground: PTI report of 25 February 2026 (Rural Development Minister\'s reply in the Assembly on a GR of 23 February 2026) and Free Press Journal of 20 July 2026; the GR itself was not opened.',
     checkedOn: '2026-12-04',
   },
   {

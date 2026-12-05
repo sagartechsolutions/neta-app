@@ -8,18 +8,18 @@ export const CORE_RURAL_GRANTS_2: FundScheme[] = [
     name: T(
       'Special grant to large Gram Panchayats for civic amenities (Nagari Suvidha)',
       'मोठ्या ग्रामपंचायतींना नागरी सुविधांसाठी विशेष अनुदान (नागरी सुविधा)',
-      'बड़ी ग्राम पंचायतों को नागरी सुविधाओं के लिए विशेष अनुदान (नागरी सुविधा)',
+      'बड़ी ग्राम पंचायतों को नागरिक सुविधाओं के लिए विशेष अनुदान (नागरी सुविधा)',
     ),
     short: T('Nagari Suvidha', 'नागरी सुविधा', 'नागरी सुविधा'),
     kind: 'district_plan',
     scope: 'maharashtra',
     department: T('Rural Development Department, under the District Annual Plan', 'ग्रामविकास विभाग, जिल्हा वार्षिक योजनेअंतर्गत', 'ग्राम विकास विभाग, जिला वार्षिक योजना के अंतर्गत'),
     area: ['rural'],
-    works: ['market_shed', 'street_light', 'garden_park', 'library_study', 'internal_road', 'drainage', 'public_toilet'],
+    works: ['market_shed', 'street_light', 'garden_park', 'library_study', 'internal_road', 'drainage'],
     about: T(
-      'A district plan grant for Gram Panchayats with a population above 5,000, so that big villages get town-like amenities in a planned way: market place development, public lighting, gardens and parks, study centres (abhyasika), village roads, underground drains for waste water and public toilets.',
-      '5,000 पेक्षा जास्त लोकसंख्येच्या ग्रामपंचायतींसाठी जिल्हा वार्षिक योजनेतून मिळणारे अनुदान. मोठ्या गावांचा नियोजनबद्ध विकास करून नागरी सुविधा देणे हा उद्देश आहे: बाजारपेठ विकास, सार्वजनिक दिवाबत्ती, बागबगीचे व उद्याने, अभ्यास केंद्र (अभ्यासिका), गावांतर्गत रस्ते, सांडपाण्यासाठी भूमिगत गटारे आणि सार्वजनिक शौचालये.',
-      '5,000 से अधिक आबादी वाली ग्राम पंचायतों के लिए जिला वार्षिक योजना से मिलने वाला अनुदान. बड़े गाँवों का नियोजित विकास कर नागरी सुविधाएँ देना इसका उद्देश्य है: बाज़ार विकास, सार्वजनिक प्रकाश व्यवस्था, बाग-बगीचे और उद्यान, अध्ययन केंद्र (अभ्यासिका), गाँव की सड़कें, गंदे पानी के लिए भूमिगत नालियाँ और सार्वजनिक शौचालय.',
+      'A district plan grant for Gram Panchayats with a population above 5,000, so that big villages get town-like amenities in a planned way: market place development, public lighting, gardens and parks, study centres (abhyasika), village roads and underground drains for waste water.',
+      '5,000 पेक्षा जास्त लोकसंख्येच्या ग्रामपंचायतींसाठी जिल्हा वार्षिक योजनेतून मिळणारे अनुदान. मोठ्या गावांचा नियोजनबद्ध विकास करून नागरी सुविधा देणे हा उद्देश आहे: बाजारपेठ विकास, सार्वजनिक दिवाबत्ती, बागबगीचे व उद्याने, अभ्यास केंद्र (अभ्यासिका), गावांतर्गत रस्ते आणि सांडपाण्यासाठी भूमिगत गटारे.',
+      '5,000 से अधिक आबादी वाली ग्राम पंचायतों के लिए जिला वार्षिक योजना से मिलने वाला अनुदान. बड़े गाँवों का नियोजित विकास कर शहर जैसी नागरिक सुविधाएँ देना इसका उद्देश्य है: बाज़ार विकास, सार्वजनिक प्रकाश व्यवस्था, बाग-बगीचे और उद्यान, अध्ययन केंद्र (अभ्यासिका), गाँव की सड़कें और गंदे पानी के लिए भूमिगत नालियाँ.',
     ),
     notFor: T(
       'Only for Gram Panchayats with a population above 5,000. The site must belong to the Gram Panchayat. The same work must not be sanctioned under any other scheme. The Gram Panchayat must undertake to maintain the asset.',
@@ -68,7 +68,7 @@ export const CORE_RURAL_GRANTS_2: FundScheme[] = [
       T('Recommendation of the Block Development Officer', 'गटविकास अधिकाऱ्यांची शिफारस', 'खंड विकास अधिकारी की सिफारिश'),
     ],
     sourceUrl: 'https://www.zpsatara.gov.in/?p=6809',
-    sourceNote: 'Village Panchayat Department page of Zilla Parishad Satara (grant to large Gram Panchayats for civic facilities, Government Resolution dated 16.9.2010, population above 5,000). Works, approval by the CEO and papers cross-checked with the Gram Panchayat Department page of Zilla Parishad Thane. The scheme is also listed under District Annual Plan GRs on plan.maharashtra.gov.in.',
+    sourceNote: 'Village Panchayat Department page of Zilla Parishad Satara (grant to large Gram Panchayats for civic facilities, Government Resolution dated 16.9.2010, population above 5,000). Works (6 items: market, public lighting, gardens and parks, study centre, village roads, underground drains), approval by the CEO and papers cross-checked with the Gram Panchayat Department page of Zilla Parishad Thane, which gives the GR date as 26 September 2010. The scheme is also listed under District Annual Plan GRs on plan.maharashtra.gov.in.',
     checkedOn: '2026-12-04',
   },
   {

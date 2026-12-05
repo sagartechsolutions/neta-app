@@ -5,3 +5,7 @@ Done (checked against sources, fixes committed):
 - district_annual_plan_general: kept; DPC "approves the draft plan and sends it to the State" (Act s.10(d)).
 - district_plan_innovative: removed lake_river (A-1 item "लेक वाचवा" is Save the Girl Child, not a lake); added religious places to not-allowed; told users the rules are from the 2014 GR.
 - Hindi terms: प्रशासनिक स्वीकृति, तकनीकी स्वीकृति, प्राक्कलन, कार्यादेश in all files.
+- hill_area_development: kept; e-Samarth GR claim removed (GR not found); added 77 full + 101 sub group talukas in 28 districts, ₹25 lakh per work, district committee recommends works (Performance Budget 2025-26).
+- rdd_2515_people_rep_works: kept; added caution on Feb 2026 order giving priority only to villages with an approved cremation/burial ground (PTI + FPJ news; GR not opened).
+- jansuvidha_special_grant: kept as is (district note + ZP Thane agree; ceilings from district note with caveat).
+- nagari_suvidha_large_gp: removed public_toilet (not in the 6-item list on ZP Thane page); noted Thane's 26 Sept 2010 date.
