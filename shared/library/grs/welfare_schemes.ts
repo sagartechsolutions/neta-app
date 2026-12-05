@@ -1,0 +1,59 @@
+// Welfare schemes for a person or family that offices are asked about every day.
+// Every entry was checked against the source named in `verifiedFrom`.
+import { T, type LibGr } from '../types';
+
+export const GRS_WELFARE_SCHEMES: LibGr[] = [
+  {
+    id: 'ladki_bahin_gr_2024',
+    doc_type: 'gr',
+    topic: 'women_child',
+    department: T('Women and Child Development Department', 'महिला व बाल विकास विभाग', 'महिला एवं बाल विकास विभाग'),
+    title: T(
+      'Mukhyamantri Majhi Ladki Bahin scheme: ₹ 1,500 a month to women',
+      '"मुख्यमंत्री माझी लाडकी बहीण" योजना',
+      '"मुख्यमंत्री माझी लाडकी बहीण" (मुख्यमंत्री मेरी लाड़ली बहन) योजना',
+    ),
+    gr_no: 'मबाहव-2024/प्र.क्र.96/काया-2',
+    gr_date: '2024-06-28',
+    unique_code: '202406281814018230',
+    summary: T(
+      '₹ 1,500 a month by DBT to the Aadhaar-linked bank account of a woman of Maharashtra aged 21 to 65 (married, widowed, divorced, deserted, destitute, or one unmarried woman per family). Family income up to ₹ 2.5 lakh a year. Not for families with an income tax payer, a government employee or pensioner, a former or present MP or MLA, or a four-wheeler (tractor excepted). Holders of yellow and orange ration cards need no income certificate.',
+      'महाराष्ट्रातील 21 ते 65 वयोगटातील विवाहित, विधवा, घटस्फोटित, परित्यक्ता, निराधार महिला, तसेच कुटुंबातील एक अविवाहित महिला यांना दरमहा ₹ 1,500 आधार संलग्न बँक खात्यात थेट लाभ हस्तांतरणाने (DBT). कुटुंबाचे वार्षिक उत्पन्न ₹ 2.5 लाखांपर्यंत असावे. कुटुंबात आयकरदाता, शासकीय कर्मचारी किंवा निवृत्तीवेतनधारक, आजी किंवा माजी खासदार, आमदार असल्यास, किंवा ट्रॅक्टर वगळता चारचाकी वाहन असल्यास लाभ नाही. पिवळे व केशरी शिधापत्रिकाधारकांना उत्पन्नाचा दाखला लागत नाही.',
+      'महाराष्ट्र की 21 से 65 वर्ष की विवाहित, विधवा, तलाकशुदा, परित्यक्ता, निराधार महिला, और परिवार की एक अविवाहित महिला को हर महीने ₹ 1,500 आधार से जुड़े बैंक खाते में डीबीटी से. परिवार की वार्षिक आय ₹ 2.5 लाख तक हो. परिवार में आयकरदाता, सरकारी कर्मचारी या पेंशनधारक, वर्तमान या पूर्व सांसद, विधायक हो, या ट्रैक्टर छोड़कर चार पहिया वाहन हो तो लाभ नहीं. पीले और केसरी राशन कार्ड धारकों को आय प्रमाणपत्र नहीं चाहिए.',
+    ),
+    url: 'https://zpjalgaon.gov.in/wp-content/uploads/2020/07/28-6-2024.pdf',
+    verifiedFrom:
+      'GR of 28 June 2024 and amending GR of 3 July 2024 (code 202407031335114330) opened on the Jalgaon Zilla Parishad website. e-KYC order: Business Standard, 19 September 2025. Amount still ₹ 1,500 in 2026: GoodReturns (9 March 2026) and SarkariYojana (November 2026) reports agree.',
+    checkedOn: '2026-12-04',
+    amendedNote: T(
+      'GR of 3 July 2024 raised the upper age from 60 to 65, removed the 5 acre land condition, allowed a 15 year old ration card, voter card, school leaving or birth certificate in place of a domicile certificate, and exempted yellow and orange ration card holders from the income certificate. A GR of September 2025 made e-KYC compulsory for every beneficiary. The announced rise to ₹ 2,100 had not been decided as of the 2026 reports.',
+      'दिनांक 3 जुलै 2024 च्या शासन निर्णयाने वयोमर्यादा 60 वरून 65 वर्षे केली, 5 एकर जमिनीची अट वगळली, अधिवास प्रमाणपत्राऐवजी 15 वर्षांपूर्वीचे शिधापत्रिका, मतदार ओळखपत्र, शाळा सोडल्याचा दाखला किंवा जन्म दाखला चालेल असे ठरवले, आणि पिवळे व केशरी शिधापत्रिकाधारकांना उत्पन्नाच्या दाखल्यातून सूट दिली. सप्टेंबर 2025 च्या शासन निर्णयाने सर्व लाभार्थ्यांना ई-केवायसी बंधनकारक केले. ₹ 2,100 करण्याबाबत 2026 च्या बातम्यांपर्यंत निर्णय झालेला नव्हता.',
+      'दिनांक 3 जुलाई 2024 के शासन निर्णय ने आयु सीमा 60 से 65 वर्ष की, 5 एकड़ जमीन की शर्त हटाई, अधिवास प्रमाणपत्र के बदले 15 वर्ष पुराना राशन कार्ड, मतदाता पहचान पत्र, स्कूल छोड़ने का प्रमाणपत्र या जन्म प्रमाणपत्र मान्य किया, और पीले व केसरी राशन कार्ड धारकों को आय प्रमाणपत्र से छूट दी. सितंबर 2025 के शासन निर्णय से सभी लाभार्थियों के लिए ई-केवाईसी अनिवार्य हुआ. ₹ 2,100 करने पर 2026 की खबरों तक निर्णय नहीं हुआ था.',
+    ),
+  },
+  {
+    id: 'sanjay_gandhi_shravan_bal',
+    doc_type: 'scheme_guideline',
+    topic: 'pension_support',
+    department: T('Social Justice and Special Assistance Department', 'सामाजिक न्याय व विशेष सहाय्य विभाग', 'सामाजिक न्याय और विशेष सहायता विभाग'),
+    title: T(
+      'Sanjay Gandhi Niradhar Anudan scheme and Shravan Bal Seva State Pension scheme',
+      'संजय गांधी निराधार अनुदान योजना व श्रावणबाळ सेवा राज्य निवृत्तीवेतन योजना',
+      'संजय गांधी निराधार अनुदान योजना और श्रावणबाळ सेवा राज्य निवृत्तिवेतन योजना',
+    ),
+    summary: T(
+      'Sanjay Gandhi Niradhar: for persons below 65 who are disabled, terminally ill, destitute, widowed, divorced, deserted, orphaned or transgender, family income up to ₹ 21,000 a year (₹ 50,000 for disabled persons). Shravan Bal: for persons aged 65 and above with income below ₹ 21,000. Both pay ₹ 1,500 a month by DBT. Disabled beneficiaries of Sanjay Gandhi Niradhar get ₹ 2,500 a month from October 2025. The Collector and Tahsil offices handle these schemes.',
+      'संजय गांधी निराधार: 65 वर्षांखालील दिव्यांग, दुर्धर आजारग्रस्त, निराधार पुरुष व महिला, विधवा, घटस्फोटित, परित्यक्ता, अनाथ व तृतीयपंथी व्यक्तींसाठी, कुटुंबाचे वार्षिक उत्पन्न ₹ 21,000 पर्यंत (दिव्यांगांसाठी ₹ 50,000). श्रावणबाळ: 65 वर्षे व त्यावरील, उत्पन्न ₹ 21,000 पेक्षा कमी असलेल्यांसाठी. दोन्ही योजनांत दरमहा ₹ 1,500 थेट बँक खात्यात (DBT). संजय गांधी निराधार योजनेतील दिव्यांग लाभार्थ्यांना ऑक्टोबर 2025 पासून दरमहा ₹ 2,500. या योजनांचे काम जिल्हाधिकारी व तहसील कार्यालयामार्फत होते.',
+      'संजय गांधी निराधार: 65 वर्ष से कम आयु के दिव्यांग, असाध्य रोगी, निराधार पुरुष व महिला, विधवा, तलाकशुदा, परित्यक्ता, अनाथ और तृतीयपंथी व्यक्तियों के लिए, परिवार की वार्षिक आय ₹ 21,000 तक (दिव्यांगों के लिए ₹ 50,000). श्रावणबाळ: 65 वर्ष और उससे अधिक, आय ₹ 21,000 से कम वालों के लिए. दोनों योजनाओं में हर महीने ₹ 1,500 सीधे बैंक खाते में (DBT). संजय गांधी निराधार योजना के दिव्यांग लाभार्थियों को अक्टूबर 2025 से हर महीने ₹ 2,500. इन योजनाओं का काम जिलाधिकारी और तहसील कार्यालय के माध्यम से होता है.',
+    ),
+    url: 'https://thane.nic.in/en/sanjay-ghandhi-niradhar-yojana/',
+    verifiedFrom:
+      'Thane district scheme page opened (₹ 1,500, ₹ 2,500 for disabled from October 2025, income and age limits). Gadchiroli district page (gadchiroli.gov.in/sanjay-gandhi-yojana) opened: same ₹ 1,500 and ₹ 21,000, cites GRs of 20 August 2019, 5 July 2023 and 27 March 2026. GR numbers of 2019 and 2023 read in the DBT GR of 19 December 2024 (code 202412191743316822) on a district file store. ₹ 2,500 Cabinet decision: Free Press Journal, 4 September 2025.',
+    checkedOn: '2026-12-04',
+    amendedNote: T(
+      'Main GRs cited by district offices: 20 August 2019 (नवसयो-2018/प्र.क्र.62/नवसयो), 5 July 2023 on the amount of assistance (नवसयो-2022/प्र.क्र.120/नवसयो), and a GR of 27 March 2026. Payment moved to the DBT portal from October 2024. The State Cabinet decided on 3 September 2025 to raise the amount for disabled beneficiaries to ₹ 2,500.',
+      'जिल्हा कार्यालयांनी नमूद केलेले मुख्य शासन निर्णय: दिनांक 20 ऑगस्ट 2019 (नवसयो-2018/प्र.क्र.62/नवसयो), अर्थसहाय्याबाबत दिनांक 5 जुलै 2023 (नवसयो-2022/प्र.क्र.120/नवसयो) आणि दिनांक 27 मार्च 2026 चा शासन निर्णय. ऑक्टोबर 2024 पासून रक्कम DBT पोर्टलद्वारे दिली जाते. दिव्यांग लाभार्थ्यांची रक्कम ₹ 2,500 करण्याचा निर्णय मंत्रिमंडळाने 3 सप्टेंबर 2025 रोजी घेतला.',
+      'जिला कार्यालयों द्वारा बताए गए मुख्य शासन निर्णय: दिनांक 20 अगस्त 2019 (नवसयो-2018/प्र.क्र.62/नवसयो), सहायता राशि पर दिनांक 5 जुलाई 2023 (नवसयो-2022/प्र.क्र.120/नवसयो) और दिनांक 27 मार्च 2026 का शासन निर्णय. अक्टूबर 2024 से राशि DBT पोर्टल से दी जाती है. दिव्यांग लाभार्थियों की राशि ₹ 2,500 करने का निर्णय मंत्रिमंडल ने 3 सितंबर 2025 को लिया.',
+    ),
+  },
+];

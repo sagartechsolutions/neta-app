@@ -20,6 +20,13 @@ File: shared/library/grs.welfare.ts imports group files in shared/library/grs/.
   - maratha_demands_kunbi_gr_2025: mahapolice PDF 882c14ec...pdf (GAD 2 Sep 2025); Hyderabad Gazetteer GR content from ThePrint + FPJ only
   - sebc_reservation_act_2024: sndt.ac.in PDF; LiveLaw 10 Nov 2026 (HC full bench hearing, no stay)
 
+- welfare_schemes.ts (verified):
+  - ladki_bahin_gr_2024: zpjalgaon 28-6-2024.pdf + 03-07-2024.pdf; e-KYC Sep 2025 (Business Standard); ₹1,500 still in 2026 (GoodReturns, SarkariYojana)
+  - sanjay_gandhi_shravan_bal: thane.nic.in page + gadchiroli page; divyang ₹2,500 from Oct 2025 (FPJ)
+
+## Note
+WebSearch budget ran out in session 2 (only WebFetch of already-seen URLs possible after that).
+
 ## Tip
 gr.maharashtra.gov.in PDF opens at /Site/Upload/Government%20Resolutions/Marathi/<code>.pdf once you know the code from a copy elsewhere.
 
