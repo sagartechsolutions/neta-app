@@ -11,8 +11,17 @@ File: shared/library/grs.welfare.ts imports group files in shared/library/grs/.
   - lokshahi_din: palghar.gov.in/?p=23978.
   - aaple_sarkar_grievance_portal: parbhani.gov.in grievance page (GR 24 Aug 2016, no number).
 
-## Leads
-- GAD circular 2 May 2025 (code 202505021209207907) RTS services to Aaple Sarkar: found on sus.ac.in PDF.
+  - rts_services_on_aaple_sarkar_2025: gr.maharashtra.gov.in 202505021209207907.pdf
+- welfare_certificates.ts (all verified):
+  - caste_certificate_act_2000: India Code PDF 19293; BARTI page; 2026 amendment bill on mls.org.in (passed 9/10 July 2026, commencement by notification)
+  - non_creamy_layer_limit_2017: gr.maharashtra.gov.in 201712161510425022.pdf (₹8 lakh); Hitavada May 2026 (still 8 lakh, 15 lakh only recommended)
+  - ews_reservation_gr_2019: gr.maharashtra.gov.in 201902121415021407.pdf
+  - kunbi_records_shinde_committee_gr_2023: mahapolice PDF 742d70e9...pdf (31 Oct + 3 Nov 2023 GRs)
+  - maratha_demands_kunbi_gr_2025: mahapolice PDF 882c14ec...pdf (GAD 2 Sep 2025); Hyderabad Gazetteer GR content from ThePrint + FPJ only
+  - sebc_reservation_act_2024: sndt.ac.in PDF; LiveLaw 10 Nov 2026 (HC full bench hearing, no stay)
+
+## Tip
+gr.maharashtra.gov.in PDF opens at /Site/Upload/Government%20Resolutions/Marathi/<code>.pdf once you know the code from a copy elsewhere.
 
 ## Next
-certificates (caste validity 2000 Act/2012 Rules, NCL, EWS, Kunbi, SEBC 2024), welfare schemes, local bodies, Acts.
+welfare schemes (Ladki Bahin, Sanjay Gandhi/Shravan Bal, MJPJAY, CM relief fund, crop insurance/Namo, Lek Ladki, girls free education, Vayoshri, Annapurna, ration), local bodies (sarpanch honorarium, gram sabha, Acts on India Code).

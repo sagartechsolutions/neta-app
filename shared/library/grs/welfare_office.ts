@@ -141,4 +141,26 @@ export const GRS_WELFARE_OFFICE: LibGr[] = [
       'Service page of the Parbhani district website opened. It gives the 21 working days limit and cites the Government Resolution dated 24 August 2016, without its number. The GR PDF itself was not opened.',
     checkedOn: '2026-12-04',
   },
+  {
+    id: 'rts_services_on_aaple_sarkar_2025',
+    doc_type: 'circular',
+    topic: 'office_procedure',
+    department: GAD,
+    title: T(
+      'All services notified under the Right to Public Services Act to be given online on the Aaple Sarkar portal',
+      'महाराष्ट्र लोकसेवा हक्क अधिनियम, 2015 अंतर्गत अधिसूचित सर्व सेवा "आपले सरकार" पोर्टलवर ऑनलाइन उपलब्ध करून देण्याबाबत',
+      'महाराष्ट्र लोक सेवा अधिकार अधिनियम, 2015 के तहत अधिसूचित सभी सेवाएं "आपले सरकार" पोर्टल पर ऑनलाइन उपलब्ध कराने के बारे में',
+    ),
+    gr_no: 'GAD/56/2025-GAD - Lokshahi Din',
+    gr_date: '2025-05-02',
+    unique_code: '202505021209207907',
+    summary: T(
+      'Every department, local body, board and university must notify its services under the 2015 Act and give them online on the Aaple Sarkar portal, with deadlines up to 15 September 2025. A head of office who misses the deadline can be charged ₹ 1,000 per service per day from salary. Useful when a service is still given only on paper.',
+      'सर्व विभाग, स्थानिक स्वराज्य संस्था, मंडळे व विद्यापीठांनी आपल्या सेवा 2015 च्या अधिनियमाखाली अधिसूचित करून "आपले सरकार" पोर्टलवर ऑनलाइन द्याव्यात. यासाठी 15 सप्टेंबर 2025 पर्यंतच्या मुदती दिल्या आहेत. मुदत न पाळणाऱ्या कार्यालय प्रमुखाच्या वेतनातून प्रति सेवा प्रति दिवस ₹ 1,000 वसूल होऊ शकतात. एखादी सेवा अजून फक्त कागदावर दिली जात असेल तर याचा आधार घ्यावा.',
+      'सभी विभाग, स्थानीय निकाय, मंडल और विश्वविद्यालय अपनी सेवाएं 2015 के अधिनियम के तहत अधिसूचित करें और "आपले सरकार" पोर्टल पर ऑनलाइन दें. इसके लिए 15 सितंबर 2025 तक की समय सीमा दी गई है. समय सीमा न मानने वाले कार्यालय प्रमुख के वेतन से प्रति सेवा प्रति दिन ₹ 1,000 वसूल हो सकते हैं. कोई सेवा अब भी केवल कागज पर दी जा रही हो तो इसका आधार लें.',
+    ),
+    url: 'https://gr.maharashtra.gov.in/Site/Upload/Government%20Resolutions/Marathi/202505021209207907.pdf',
+    verifiedFrom: 'Circular PDF opened on gr.maharashtra.gov.in; number, date, code, deadlines and the ₹ 1,000 a day charge read there. Same copy also on sus.ac.in.',
+    checkedOn: '2026-12-04',
+  },
 ];
