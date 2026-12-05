@@ -4,6 +4,7 @@
 // The funds below are a TEST FIXTURE: realistic in shape, but not the real list and never shipped with the app.
 import { T, type AreaType, type Community, type FundKind, type FundScheme, type L3, type Level } from '../shared/library/types';
 import { WORK_TYPES } from '../shared/library/workTypes';
+import { FUND_SCHEMES } from '../shared/library/fundSchemes';
 import { findSchemes, fundShareText, sharedForms, understand, type FinderInput, type FinderResult } from '../shared/library/finder';
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -565,6 +566,10 @@ const CASES: Case[] = [
   ['tanda development', 'tanda_amenities'],
   ['banjara tanda', 'tanda_amenities'],
   ['धनगर वाड्यात रस्ता', 'internal_road|tanda_amenities', 'tanda_amenities internal_road'],
+  // a plain work word next to a locality word is still the work
+  ['आदिवासी पाड्यात पाणी', 'drinking_water', 'tribal_amenities'],
+  ['दलित वस्तीत पाणी', 'drinking_water', 'sc_vasti_amenities'],
+  ['tandyavar pani', 'drinking_water|tanda_amenities', 'drinking_water tanda_amenities'],
   ['अल्पसंख्याक बहुल भागात सुविधा', 'minority_amenities'],
   ['मुस्लिम वस्तीत मूलभूत सुविधा', 'minority_amenities'],
   ['ईदगाह मैदान', 'minority_amenities'],
@@ -769,6 +774,12 @@ function main() {
     ok(`${level}: every own fund that allows the work is marked`, own.every((id) => hit(r, id)?.own === true));
     ok(`${level}: own fund says so in its reasons`, r.funds[0]?.reasons.some((x) => /your own fund/i.test(x.en) && x.mr.length > 5 && x.hi.length > 5) === true);
   }
+  {
+    const r = run('गावात सिमेंट रस्ता', { level: 'mla' });
+    ok('MLA: the district plan before a Gram Panchayat\'s own fund', pos(r, 'fx_dpdc_general') >= 0 && pos(r, 'fx_dpdc_general') < pos(r, 'fx_gp_own'), fids(r).join(' '));
+    const s = run('गावात सिमेंट रस्ता', { level: 'sarpanch' });
+    ok('Sarpanch: own Gram Panchayat fund still first', s.funds[0]?.fund.id === 'fx_gp_own' || s.funds[0]?.fund.id === 'fx_15fc');
+  }
   for (const level of ['minister', 'party_office_bearer', 'other'] as Level[]) {
     const r = run('गावात सिमेंट रस्ता', { level });
     ok(`${level}: no own fund, still an answer`, r.funds.length > 3 && r.funds.every((h) => !h.own));
@@ -930,6 +941,47 @@ function main() {
     const each = (performance.now() - t0) / (3 * texts.length);
     console.log(`  speed: ${each.toFixed(2)} ms for one request`);
     ok('one request takes under 5 ms here', each < 5, each.toFixed(2) + ' ms');
+  }
+
+  // 12. The real list that ships with the app (the fixture above only tunes the ranking)
+  {
+    const levels: Level[] = ['sarpanch', 'gram_panchayat_member', 'panchayat_samiti', 'zilla_parishad', 'corporator', 'mayor', 'mla', 'mlc', 'mp', 'minister', 'party_office_bearer', 'other'];
+    const real = (text: string, o: Partial<FinderInput> = {}): FinderResult => findSchemes({ text, ...o });
+    ok('real list: ids are unique', new Set(FUND_SCHEMES.map((f) => f.id)).size === FUND_SCHEMES.length);
+    for (const f of FUND_SCHEMES) {
+      ok(`real ${f.id}: every work id exists`, f.works.every((w) => known.has(w)), f.works.filter((w) => !known.has(w)).join(' '));
+      ok(`real ${f.id}: every owner is a known level`, f.ownFundOf.every((l) => levels.includes(l)));
+      const t = fundShareText(f, 'mr');
+      ok(`real ${f.id}: share text is whole`, !t.includes('undefined') && t.length > 80);
+    }
+    const hasOwn = (l: Level) => FUND_SCHEMES.some((f) => f.ownFundOf.includes(l));
+    for (const level of levels) {
+      const g = real('xyz abc', { level });
+      ok(`real, ${level}: the usual routes when nothing is understood`, g.general && g.funds.length >= 3 && g.funds.every((h) => h.fund.kind !== 'state_scheme' && h.fund.kind !== 'central_scheme'), fids(g).join(' '));
+      if (hasOwn(level)) ok(`real, ${level}: own fund first in the usual routes`, g.funds[0]?.own === true && ownFirst(g), fids(g).slice(0, 3).join(' '));
+      // Every kind of work, picked by hand, gets an answer
+      const empty = WORK_TYPES.filter((w) => !real('', { level, works: [w.id] }).funds.length).map((w) => w.id);
+      ok(`real, ${level}: every kind of work picked by hand gets an answer`, empty.length === 0, empty.join(' '));
+    }
+    for (const [level, text, own] of [
+      ['sarpanch', 'गावात सिमेंट रस्ता करायचा आहे', ['gram_nidhi_own_fund', 'finance_commission_16_rural']],
+      ['zilla_parishad', 'शाळा खोली बांधकाम', ['zp_ps_own_fund_cess']],
+      ['corporator', 'ward madhe gutter', ['finance_commission_ulb']],
+      ['mla', 'गाँव में सामुदायिक भवन', ['mla_lad']],
+      ['mlc', 'public library', ['mla_lad']],
+      ['mp', 'community hall in village', ['mplads']],
+    ] as [Level, string, string[]][]) {
+      const r = real(text, { level });
+      ok(`real, ${level}: own fund first for "${text}"`, own.includes(r.funds[0]?.fund.id) && r.funds[0].own && ownFirst(r), fids(r).slice(0, 4).join(' '));
+    }
+    // A kind of work no fund allows here: the usual routes, with a mark so the screen can say why
+    const orphan = WORK_TYPES.find((w) => !FUND_SCHEMES.some((f) => f.works.includes(w.id)));
+    if (orphan) {
+      const r = real('', { level: 'corporator', works: [orphan.id] });
+      ok(`real: "${orphan.id}" (no fund lists it) falls back to the usual routes and says so`, r.general && r.noMatch === true && r.funds.length > 0 && wids(r)[0] === orphan.id);
+    }
+    ok('real: a request that is understood is not marked "no fund"', real('गावात सिमेंट रस्ता', { level: 'sarpanch' }).noMatch === undefined);
+    ok('real: words that are not a work are not marked "no fund"', real('xyz abc', { level: 'sarpanch' }).noMatch === undefined);
   }
 
   const shared = sharedForms();
