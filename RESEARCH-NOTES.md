@@ -47,6 +47,7 @@ Started 2026-12-05 by researcher 2. Found an untracked colleague draft `shared/l
   - pwd_road_safety_audit_2019: English circular s35dec707.../2025/03/202503101167485657.pdf (no., date, code)
   - jalyukt_shivar_third_party_2025: SWCD GR s301a0683.../2025/01/202508291908378350.pdf (date 22-08-2025; no. garbled -> left out)
   - minority_rural_amenities_2015: ZP scheme note s387fc879.../2025/06/202506051480496444.pdf (GR 22.09.2015 cited; no amounts)
+  - urban_challenge_fund_guidelines: mohua.gov.in/static/uploads/2026/04/7950afb9....pdf + PIB PRID 2227986 (14 Feb 2026). Maha GR July 2026 only in press.
   - Session 4 dead ends: protocol GAD Nov 2025 circular still not found (mahapolice / mbmc hits were other GAD circulars). Sports gym grant GR not found. Thakkar Bappa not found. Nagarotthan revised GR cited as नगरो-2023/प्र.क्र.389/नवि-33 dt 22.02.2024 in NMC resolution (nmcnagpur.gov.in 129) only; official copy not yet found.
   - Pilgrimage PDF on plan list page 4 (.../20250812200000094.pdf) gave server error.
 
