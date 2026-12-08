@@ -9,7 +9,7 @@ import { runAi, runVisionOcr, checkAiQuota, logAiUse, AI_TASKS, type AiTask, typ
 import { type C, type Vars, HttpError, bad, body, str, needRes, needDo, mayResC, mayDoC, needStepup, istToday, logActivity, nextNumber, sqlNow } from './http';
 import { smsMode, otpChannels, sendOtp, checkOtp, phone10, validMobile } from './otp';
 import { registerAdmin, isAdminEmail } from './admin';
-import { registerProjects } from './projects';
+import { registerProjects, worksAddHook, worksEditHook, worksListFilter } from './projects';
 import { registerExtra, issueNumber } from './extra';
 import { registerFinder } from './finder';
 import { registerLibrary } from './library';
@@ -736,6 +736,7 @@ app.get('/o/:officeId/r/:resource', async (c) => {
   if (d.table === 'works' && c.req.query('open') === '1') where.push("status NOT IN ('completed','handed_over','done','cancelled')");
   if (d.table === 'works' && c.req.query('closed') === '1') where.push("status IN ('completed','handed_over','done')");
   if (d.table === 'works' && c.req.query('due') === '1') { where.push("status NOT IN ('completed','handed_over','done','cancelled') AND next_followup IS NOT NULL AND next_followup <= ?"); params.push(istToday()); }
+  if (d.table === 'works') worksListFilter(c, where, params); // work feature: stages=a,b
   if (d.table === 'rti_applications' && c.req.query('open') === '1') where.push("status NOT IN ('closed')");
   if (d.table === 'tasks' && c.req.query('linked') === '1') where.push("link_resource IS NOT NULL AND link_resource <> ''");
   const limit = Math.min(Math.max(Number(c.req.query('limit') || 100), 1), 2000);
@@ -785,6 +786,7 @@ app.post('/o/:officeId/r/:resource', async (c) => {
     data.ref_no = 'PRJ-' + String(await nextNumber(c.env.DB, officeId, 'project', 'all')).padStart(4, '0');
     data.kind = data.kind || 'work';
     data.status = data.status || (data.kind === 'work' ? 'proposal' : 'raised');
+    worksAddHook(data); // work feature: the stage must fit the kind
     data.stage_changed_at = new Date().toISOString().replace('T', ' ').slice(0, 19);
   }
   if (d.table === 'rti_applications') {
@@ -843,10 +845,7 @@ app.patch('/o/:officeId/r/:resource/:id', async (c) => {
       if (!data.cancel_reason) throw bad('Please give the reason for cancelling');
     } else delete data.cancel_reason;
   }
-  if (d.table === 'works' && data.status !== undefined) {
-    const cur = await c.env.DB.prepare('SELECT status FROM works WHERE id = ? AND office_id = ?').bind(c.req.param('id'), c.get('office').id).first<{ status: string }>();
-    if (cur && cur.status !== data.status) data.stage_changed_at = new Date().toISOString().replace('T', ' ').slice(0, 19);
-  }
+  if (d.table === 'works') await worksEditHook(c, data); // work feature: stage checked against the kind; a new stage restarts its day count
   if (d.table === 'project_updates' && data.project_id) delete data.project_id;
   const keys = Object.keys(data);
   if (!keys.length) return c.json({ ok: true });

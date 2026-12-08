@@ -2,14 +2,15 @@ import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { AlertTriangle, CalendarClock, ChevronRight, CircleCheckBig, HardHat, Hourglass, IndianRupee } from 'lucide-react';
 import { RecordPage } from '../components/RecordPage';
-import { Stat, Tabs } from '../components/ui';
-import { api, inr } from '../lib/api';
+import { Stat, Tabs, toast } from '../components/ui';
+import { api, inr, type Row } from '../lib/api';
 import { useOffice, useSession } from '../lib/session';
 import { useMembers } from '../lib/members';
 import { useDepartments } from '../lib/departments';
 import { daysBetween, todayIso } from '../lib/format';
-import { CLOSED, KINDS, SIDE_STAGES, SUBJECT_STAGES, WORK_STAGES, fyList, isClosed, stageLabel } from './stages';
-import { StageChip, fundName, uiLang, useFunds } from './common';
+import { CLOSED, KINDS, MARK_NO_REPLY, STUCK, SUBJECT_STAGES, WORK_STAGES, fyList, isClosed, noReplyDays, stageAs, stageGroup, stageLabel } from './stages';
+import { NoReplyChip, StageChip, fundName, uiLang, useFunds } from './common';
+import { moveStage, stageError } from './stageApi';
 import { dateIn } from './dates';
 import { ProjectForm } from './ProjectForm';
 import { T } from '../../shared/library/types';
@@ -20,7 +21,7 @@ type Stats = { stages: { k: string; kind: string; n: number; est: number; sanc: 
 
 export function ProjectsPage() {
   const nav = useNavigate();
-  const { base } = useOffice();
+  const { base, mayRes } = useOffice();
   const { lang, t } = useSession();
   const L = uiLang(lang);
   const tr = (en: string, mr: string, hi: string) => T(en, mr, hi)[L];
@@ -34,12 +35,25 @@ export function ProjectsPage() {
   const members = useMembers();
   const [stats, setStats] = useState<Stats | null>(null);
   const [adding, setAdding] = useState(false);
-  useEffect(() => { api.get<Stats>(`${base}/projects/stats`).then(setStats).catch(() => {}); }, [base]);
+  // Subjects marked "No reply yet" from this list (the list itself is not loaded again).
+  const [marked, setMarked] = useState<Record<string, string>>({});
+  const [statsAt, setStatsAt] = useState(0);
+  useEffect(() => { api.get<Stats>(`${base}/projects/stats`).then(setStats).catch(() => {}); }, [base, statsAt]);
+  const writable = mayRes('works', 'write');
+  async function markNoReply(r: Row) {
+    try {
+      await moveStage(base, r.id, 'no_reply', stageLabel('no_reply', L));
+      setMarked((m) => ({ ...m, [r.id]: 'no_reply' }));
+      setStatsAt((n) => n + 1);
+      toast(`${tr('Stage', 'टप्पा', 'चरण')}: ${stageLabel('no_reply', L)}`);
+    } catch (e) { toast(stageError(e, L), 'error'); }
+  }
 
   const query = useMemo(() => {
     const q: Record<string, string> = {};
     if (fund) q.fund_id = fund;
-    if (stage) { q.status = stage; return q; }
+    // "Raised" also finds subjects saved as "With department" by an older app version.
+    if (stage) { if (stageGroup(stage).length > 1) q.stages = stageGroup(stage).join(','); else q.status = stage; return q; }
     if (tab === 'active') q.open = '1';
     if (tab === 'due') q.due = '1';
     if (tab === 'works') { q.kind = 'work'; q.open = '1'; }
@@ -50,7 +64,7 @@ export function ProjectsPage() {
 
   const by = useMemo(() => {
     const m: Record<string, number> = {};
-    for (const s of stats?.stages ?? []) m[s.k] = (m[s.k] ?? 0) + s.n;
+    for (const s of stats?.stages ?? []) m[stageAs(s.k)] = (m[stageAs(s.k)] ?? 0) + s.n;
     return m;
   }, [stats]);
   const sum = (f: (s: Stats['stages'][number]) => boolean, k: 'n' | 'sanc' | 'est') => (stats?.stages ?? []).filter(f).reduce((a, s) => a + Number(s[k] || 0), 0);
@@ -97,9 +111,10 @@ export function ProjectsPage() {
           <div className="pt-1 text-xs font-semibold uppercase tracking-wide text-slate-500">{tr('Follow-up subjects', 'पाठपुरावा विषय', 'अनुवर्तन विषय')}</div>
           {strip(SUBJECT_STAGES)}
         </>)}
-        {(by.stalled || by.cancelled) ? <div className="flex gap-2 pt-1">{SIDE_STAGES.filter((s) => by[s]).map((s) => (
-          <button key={s} onClick={() => setParam('stage', stage === s ? null : s)} className={`chip min-h-10 cursor-pointer px-3 ${stage === s ? 'bg-brand-600 text-white' : s === 'stalled' ? 'bg-red-50 text-red-700' : 'bg-slate-100 text-slate-600'}`}>
-            {s === 'stalled' && <AlertTriangle size={12} />} {stageLabel(s, L)}: {by[s]}
+        {/* Stuck ones together (No reply yet, Need to escalate, Escalated, Stalled), then Cancelled; only those with projects. */}
+        {[...STUCK, 'cancelled'].some((s) => by[s] || stage === s) ? <div className="flex flex-wrap gap-2 pt-1">{[...STUCK, 'cancelled'].filter((s) => by[s] || stage === s).map((s) => (
+          <button key={s} onClick={() => setParam('stage', stage === s ? null : s)} className={`chip min-h-10 cursor-pointer px-3 ${stage === s ? 'bg-brand-600 text-white' : STUCK.includes(s) ? 'bg-red-50 text-red-700' : 'bg-slate-100 text-slate-600'}`}>
+            {STUCK.includes(s) && <AlertTriangle size={12} />} {stageLabel(s, L)}: {by[s] ?? 0}
           </button>
         ))}</div> : null}
       </div>
@@ -139,17 +154,27 @@ export function ProjectsPage() {
           { key: 'next_followup', label: tr('Next follow-up', 'पुढील पाठपुरावा', 'अगला अनुवर्तन'), type: 'date' }, { key: 'completed_date', label: tr('Completed on', 'पूर्ण झाले', 'पूरा हुआ'), type: 'date' },
         ]}
         columns={[
-          { key: 'title', label: tr('Project', 'प्रकल्प', 'परियोजना'), text: (r) => `${r.ref_no ?? ''} ${r.title}`, render: (r) => (
-            <div>
-              <div className="font-medium text-slate-900">{String(r.title)}</div>
-              <div className="text-xs text-slate-500">
-                <span className="font-mono">{String(r.ref_no ?? '')}</span>
-                {r.kind === 'subject' ? <span className="ml-1 rounded bg-sky-50 px-1 text-sky-700">{KINDS[1].t[L]}</span> : null}
-                {[r.village_ward || r.location, r.department].filter(Boolean).map((x) => ` · ${x}`).join('')}
+          { key: 'title', label: tr('Project', 'प्रकल्प', 'परियोजना'), text: (r) => `${r.ref_no ?? ''} ${r.title}`, render: (r) => {
+            const nr = marked[r.id] ? null : noReplyDays(r, today);
+            return (
+              <div>
+                <div className="font-medium text-slate-900">{String(r.title)}</div>
+                <div className="text-xs text-slate-500">
+                  <span className="font-mono">{String(r.ref_no ?? '')}</span>
+                  {r.kind === 'subject' ? <span className="ml-1 rounded bg-sky-50 px-1 text-sky-700">{KINDS[1].t[L]}</span> : null}
+                  {[r.village_ward || r.location, r.department].filter(Boolean).map((x) => ` · ${x}`).join('')}
+                </div>
+                {/* A subject raised 15+ days ago with no reply: a hint, and one tap to record it. */}
+                {nr !== null && (
+                  <div className="mt-1.5 flex flex-wrap items-center gap-2">
+                    <NoReplyChip days={nr} lang={L} />
+                    {writable && <button type="button" className="btn-outline btn-sm" onClick={(e) => { e.stopPropagation(); markNoReply(r); }}>{MARK_NO_REPLY[L]}</button>}
+                  </div>
+                )}
               </div>
-            </div>
-          ) },
-          { key: 'status', label: tr('Stage', 'टप्पा', 'चरण'), text: (r) => stageLabel(r.status, L), render: (r) => <StageChip stage={r.status} lang={L} /> },
+            );
+          } },
+          { key: 'status', label: tr('Stage', 'टप्पा', 'चरण'), text: (r) => stageLabel(marked[r.id] ?? r.status, L, r.kind), render: (r) => <StageChip stage={marked[r.id] ?? r.status} lang={L} kind={r.kind} /> },
           { key: 'sanctioned_amount', label: tr('Amount', 'रक्कम', 'राशि'), className: 'whitespace-nowrap text-right', text: (r) => (r.sanctioned_amount ? inr(r.sanctioned_amount) : r.estimated_cost ? `${inr(r.estimated_cost)} ${tr('est.', 'अंदाजित', 'अनुमानित')}` : ''), render: (r) => (
             r.sanctioned_amount ? <span>{inr(r.sanctioned_amount)}</span> : r.estimated_cost ? <span className="text-slate-500">{inr(r.estimated_cost)} <span className="text-[11px]">{tr('est.', 'अंदाजित', 'अनुमानित')}</span></span> : null
           ) },
@@ -158,9 +183,9 @@ export function ProjectsPage() {
             const late = String(r.next_followup) <= today;
             return <span className={late ? 'font-medium text-red-600' : 'text-slate-700'}>{late && String(r.next_followup) < today ? `${tr('Overdue', 'मुदत उलटली', 'समय निकला')} · ` : String(r.next_followup) === today ? `${tr('Today', 'आज', 'आज')} · ` : ''}{dt(r.next_followup)}</span>;
           } },
-          { key: 'stage_changed_at', label: tr('In this stage', 'या टप्प्यात', 'इस चरण में'), text: (r) => (r.stage_changed_at ? `${Math.max(0, daysBetween(String(r.stage_changed_at), today))} ${tr('days', 'दिवस', 'दिन')}` : ''), render: (r) => {
+          { key: 'stage_changed_at', label: tr('In this stage', 'या टप्प्यात', 'इस चरण में'), text: (r) => (r.stage_changed_at ? `${Math.max(0, daysBetween(marked[r.id] ? today : String(r.stage_changed_at), today))} ${tr('days', 'दिवस', 'दिन')}` : ''), render: (r) => {
             if (isClosed(r.status)) return r.completed_date ? <span className="inline-flex items-center gap-1 text-xs text-emerald-700"><CircleCheckBig size={12} /> {dt(r.completed_date)}</span> : null;
-            const d = Math.max(0, daysBetween(String(r.stage_changed_at || r.created_at), today));
+            const d = Math.max(0, daysBetween(marked[r.id] ? today : String(r.stage_changed_at || r.created_at), today));
             return <span className={d > 60 ? 'font-medium text-amber-700' : 'text-slate-500'}>{d} {tr('d', 'दि.', 'दि.')}</span>;
           } },
         ]}

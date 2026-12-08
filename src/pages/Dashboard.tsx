@@ -4,7 +4,7 @@ import {
   AlarmClock, ArrowDown, ArrowLeftRight, ArrowRight, ArrowUp, Cake, CalendarDays, Flag, Heart, HardHat, ListChecks, Megaphone, MessageCircle,
   Pencil, Plus, UsersRound, AlertTriangle, Check, X,
 } from 'lucide-react';
-import { STAGE, stageLabel } from '../projects/stages';
+import { CLOSED, STAGE, STUCK, stageLabel } from '../projects/stages';
 import { Chip, ErrorNote, Modal, Spinner, Stat, toast } from '../components/ui';
 import { ShortcutTile } from '../components/CreateSheet';
 import { api, inr, label } from '../lib/api';
@@ -160,7 +160,8 @@ export function Dashboard() {
   const shortcuts = useShortcuts(office.id, who, office.level);
   const run = useRunShortcut();
   const n = (st: string[]) => s?.issues.filter((i) => st.includes(i.status)).reduce((a, i) => a + i.n, 0) ?? 0;
-  const works = s?.works.reduce((a, w) => ({ n: a.n + w.n, sanc: a.sanc + (w.sanctioned || 0), done: a.done + (['completed', 'handed_over', 'done'].includes(w.status) ? w.n : 0) }), { n: 0, sanc: 0, done: 0 });
+  // Projects by stage: active (not completed, done or cancelled), of which stuck (No reply yet, Need to escalate, Escalated, Stalled), and completed.
+  const works = s?.works.reduce((a, w) => ({ active: a.active + (CLOSED.includes(w.status) ? 0 : w.n), stuck: a.stuck + (STUCK.includes(w.status) ? w.n : 0), sanc: a.sanc + (w.sanctioned || 0), done: a.done + (['completed', 'handed_over', 'done'].includes(w.status) ? w.n : 0) }), { active: 0, stuck: 0, sanc: 0, done: 0 });
   const hour = new Date().getHours();
   const greet = L === 'mr' ? 'नमस्कार' : L === 'hi' ? 'नमस्कार' : hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
   const leaderSign = lhFor(profile, office, L).name || office.leader_name;
@@ -228,8 +229,8 @@ export function Dashboard() {
               hint={s.darbarWaiting ? T(`${s.darbarWaiting} waiting now`, `${s.darbarWaiting} जण प्रतीक्षेत`, `${s.darbarWaiting} लोग प्रतीक्षा में`)[L] : TX.noneWaiting[L]} onClick={() => nav(`${base}/darbar`)} />
             {may('documents') && <Stat icon={<ArrowLeftRight size={18} />} tone="amber" label={TX.lettersToReply[L]} value={s.pendingReplies} hint={TX.lettersHint[L]} onClick={() => nav(`${base}/documents`)} />}
             <Stat icon={<ListChecks size={18} />} tone="violet" label={TX.pendingTasks[L]} value={s.openTasks} onClick={() => nav(`${base}/tasks`)} />
-            <Stat icon={<HardHat size={18} />} tone="green" label={TX.projects[L]} value={(works?.n ?? 0) - (works?.done ?? 0)}
-              hint={T(`active · ${works?.done ?? 0} completed · ${inr(works?.sanc)} sanctioned`, `सुरू · ${works?.done ?? 0} पूर्ण · ${inr(works?.sanc)} मंजूर`, `चालू · ${works?.done ?? 0} पूरे · ${inr(works?.sanc)} मंजूर`)[L]} onClick={() => nav(`${base}/projects`)} />
+            <Stat icon={<HardHat size={18} />} tone="green" label={TX.projects[L]} value={works?.active ?? 0}
+              hint={<>{T('active', 'सुरू', 'चालू')[L]}{works?.stuck ? <span className="font-medium text-red-600"> · {T(`${works.stuck} stuck`, `${works.stuck} अडलेले`, `${works.stuck} अटके`)[L]}</span> : null} · {T(`${works?.done ?? 0} completed · ${inr(works?.sanc)} sanctioned`, `${works?.done ?? 0} पूर्ण · ${inr(works?.sanc)} मंजूर`, `${works?.done ?? 0} पूरे · ${inr(works?.sanc)} मंजूर`)[L]}</>} onClick={() => nav(`${base}/projects`)} />
           </div>
 
           <FollowUps />

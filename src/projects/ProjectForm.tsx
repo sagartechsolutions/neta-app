@@ -8,8 +8,9 @@ import { useMembers } from '../lib/members';
 import { useDepartments } from '../lib/departments';
 import { todayIso } from '../lib/format';
 import { addDays } from '../../shared/rti';
-import { FUND_TYPE, FUND_TYPES, KINDS, SIDE_STAGES, fyList, fyOf, stageLabel, stagesFor, type Kind } from './stages';
+import { FUND_TYPE, FUND_TYPES, GROUP_WORDS, KINDS, fyList, fyOf, sideStagesFor, stageLabel, stagePicker, stagesFor, type Kind } from './stages';
 import { fundName, uiLang, useFunds } from './common';
+import { stageError } from './stageApi';
 import { T } from '../../shared/library/types';
 import { PRIORITY_W, word } from '../lib/words';
 
@@ -61,8 +62,10 @@ export function ProjectForm({ row, onClose, onSaved, initial }: { row: Row | nul
       if (p.fund_id) p.fund_source = funds.find((f) => f.id === p.fund_id)?.name ?? p.fund_source;
       if (row) { await api.patch(`${base}/r/works/${row.id}`, p); onSaved(row.id); }
       else { const r = await api.post<{ id: string }>(`${base}/r/works`, p); onSaved(r.id); }
-    } catch (err) { setError((err as Error).message); } finally { setBusy(false); }
+    } catch (err) { setError(stageError(err, L)); } finally { setBusy(false); }
   }
+  // The stage list of this kind, steps first and then "If stuck". An old saved stage shows only while it is the current one.
+  const picker = stagePicker(kind, row && row.kind === d.kind ? row.status : null);
 
   const In = ({ k, l, type = 'text', full, hint, list, ph }: { k: string; l: string; type?: string; full?: boolean; hint?: string; list?: string[]; ph?: string }) => (
     <div className={full ? 'sm:col-span-2' : ''}>
@@ -81,7 +84,7 @@ export function ProjectForm({ row, onClose, onSaved, initial }: { row: Row | nul
         <ErrorNote error={error} />
         <div className="grid grid-cols-2 gap-2">
           {KINDS.map((k) => (
-            <button type="button" key={k.k} onClick={() => setD((x) => ({ ...x, kind: k.k, status: stagesFor(k.k).includes(String(x.status)) || SIDE_STAGES.includes(x.status as never) ? x.status : stagesFor(k.k)[0] }))}
+            <button type="button" key={k.k} onClick={() => setD((x) => ({ ...x, kind: k.k, status: row && row.kind === k.k ? row.status : [...stagesFor(k.k), ...sideStagesFor(k.k)].includes(String(x.status)) ? x.status : stagesFor(k.k)[0] }))}
               className={`rounded-xl border p-3 text-left transition ${kind === k.k ? 'border-brand-500 bg-brand-50 ring-1 ring-brand-500' : 'border-slate-200 hover:border-slate-300'}`}>
               <div className="text-sm font-semibold text-slate-900">{k.t[L]}</div>
               <div className="mt-0.5 text-xs text-slate-500">{k.hint[L]}</div>
@@ -99,9 +102,8 @@ export function ProjectForm({ row, onClose, onSaved, initial }: { row: Row | nul
           <div>
             <label className="label">{tr('Stage now', 'सध्याचा टप्पा', 'अभी का चरण')}</label>
             <select className="input" value={v('status')} onChange={(e) => set('status', e.target.value)}>
-              {/* A project saved before stages existed keeps its old state until a new stage is chosen. */}
-              {v('status') && ![...stagesFor(kind), ...SIDE_STAGES].includes(v('status')) && <option value={v('status')}>{stageLabel(v('status'), L)}</option>}
-              {[...stagesFor(kind), ...SIDE_STAGES].map((s) => <option key={s} value={s}>{stageLabel(s, L)}</option>)}
+              <optgroup label={GROUP_WORDS.steps[L]}>{picker.steps.map((s) => <option key={s} value={s}>{stageLabel(s, L, kind)}</option>)}</optgroup>
+              <optgroup label={GROUP_WORDS.stuck[L]}>{picker.stuck.map((s) => <option key={s} value={s}>{stageLabel(s, L, kind)}</option>)}</optgroup>
             </select>
           </div>
           {In({ k: "next_followup", l: tr('Next follow-up', 'पुढील पाठपुरावा', 'अगला अनुवर्तन'), type: "date" })}

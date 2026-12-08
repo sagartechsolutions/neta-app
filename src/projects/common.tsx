@@ -2,13 +2,18 @@ import { useEffect, useState } from 'react';
 import { api, type Row } from '../lib/api';
 import { useOffice } from '../lib/session';
 import type { Lang } from '../lib/format';
-import { STAGE, stageLabel } from './stages';
+import { noReplyText, stageLabel, stageTone } from './stages';
 
 export const uiLang = (l: string): Lang => (l === 'mr' || l === 'hi' ? l : 'en');
 
-export function StageChip({ stage, lang }: { stage: unknown; lang: Lang }) {
+export function StageChip({ stage, lang, kind }: { stage: unknown; lang: Lang; kind?: unknown }) {
   if (!stage) return null;
-  return <span className={`chip ${STAGE[String(stage)]?.tone ?? 'bg-slate-100 text-slate-700'}`}>{stageLabel(stage, lang)}</span>;
+  return <span className={`chip ${stageTone(stage)}`}>{stageLabel(stage, lang, kind)}</span>;
+}
+
+/** The "No reply · 32 days" hint on a follow-up subject still at Raised (see noReplyDays). */
+export function NoReplyChip({ days, lang }: { days: number | null; lang: Lang }) {
+  return days === null ? null : <span className="chip bg-orange-50 text-orange-800 ring-1 ring-orange-200">{noReplyText(days, lang)}</span>;
 }
 
 let fundCache: { base: string; p: Promise<Row[]> } | null = null;

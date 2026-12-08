@@ -2,10 +2,62 @@
 import type { Hono } from 'hono';
 import type { Env } from './lib';
 import { newId } from './lib';
-import { type Vars, HttpError, bad, body, str, needRes, mayResC, istToday, logActivity } from './http';
+import { type C, type Vars, HttpError, bad, body, str, needRes, mayResC, istToday, sqlNow, logActivity } from './http';
+import { OPTIONS } from './resources';
 import { rtiNext } from '../shared/rti';
 
 export const CLOSED_STAGES = ['completed', 'handed_over', 'done', 'cancelled'];
+
+// ---------- Stages a project may be moved to (the same lists as src/projects/stages.ts) ----------
+// Development works keep their ten steps plus Stalled and Cancelled. Follow-up subjects have four steps and four
+// "if stuck" stages. Any other saved value is an old one: it may stay as it is, but no project is moved to it.
+const STAGES_OF = {
+  work: ['proposal', 'recommended', 'estimate', 'technical_sanction', 'admin_approval', 'tender', 'work_order', 'in_progress', 'completed', 'handed_over', 'stalled', 'cancelled'],
+  subject: ['raised', 'reply_received', 'under_process', 'done', 'no_reply', 'to_escalate', 'escalated', 'cancelled'],
+};
+// Values an older app version still sends when it adds a project (also from entries saved on a phone without network).
+// They are stored as sent, never rewritten, and shown with today's words (With department shows as Raised).
+const OLD_ON_ADD = { work: ['proposed', 'sanctioned', 'tendered'], subject: ['with_department', 'stalled'] };
+const kindOf = (k: unknown): 'work' | 'subject' => (k === 'subject' ? 'subject' : 'work');
+const isIsoDate = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s)) && new Date(s).toISOString().slice(0, 10) === s;
+
+/**
+ * Throws a 400 (code `bad_stage`) unless `stage` may be set on a project of this kind: one of the kind's stages, or the
+ * value the project already has (same kind). A new project may also take a value an older app version sends.
+ */
+export function checkStage(kind: unknown, stage: unknown, current: { kind?: unknown; status?: unknown } | null, adding = false) {
+  const k = kindOf(kind), s = String(stage ?? '');
+  if (STAGES_OF[k].includes(s) || (adding && OLD_ON_ADD[k].includes(s))) return;
+  if (current && kindOf(current.kind) === k && String(current.status ?? '') === s) return;
+  throw new HttpError(400, k === 'subject'
+    ? 'This stage is not one of the stages of a follow-up subject. Please choose a stage from the list.'
+    : 'This stage is not one of the stages of a development work. Please choose a stage from the list.', 'bad_stage');
+}
+
+/** Generic POST /r/works: the stage must fit the kind. */
+export const worksAddHook = (data: Record<string, unknown>) => checkStage(data.kind, data.status, null, true);
+
+/**
+ * Generic PATCH /r/works/:id: a new stage or kind is checked like the stage route, and a new stage starts the
+ * "days in this stage" count again.
+ */
+export async function worksEditHook(c: C, data: Record<string, unknown>) {
+  if (data.status === undefined && data.kind === undefined) return;
+  const cur = await c.env.DB.prepare('SELECT kind, status FROM works WHERE id = ? AND office_id = ?').bind(c.req.param('id'), c.get('office').id).first<{ kind: string | null; status: string | null }>();
+  if (!cur) return; // the update itself answers 404
+  checkStage(data.kind !== undefined ? data.kind : cur.kind, data.status !== undefined ? data.status : cur.status, cur);
+  if (data.status !== undefined && cur.status !== data.status) data.stage_changed_at = sqlNow();
+}
+
+/** Generic list of works: `stages=a,b` finds projects at any of these stages (known stage values only). */
+export function worksListFilter(c: C, where: string[], params: unknown[]) {
+  const q = c.req.query('stages');
+  if (q === undefined || q === '') return;
+  const list = [...new Set(q.split(',').map((x) => x.trim()).filter(Boolean))].slice(0, 30);
+  if (!list.length || list.some((x) => !OPTIONS.works.status.includes(x))) throw new HttpError(400, 'Unknown stage in the filter.', 'bad_option');
+  where.push(`status IN (${list.map(() => '?').join(',')})`);
+  params.push(...list);
+}
 const ACTIVE = `status NOT IN ('completed','handed_over','done','cancelled')`;
 const norm = (s: unknown) => String(s ?? '').trim().toLowerCase();
 
@@ -71,16 +123,23 @@ export function registerProjects(app: Hono<{ Bindings: Env; Variables: Vars }>) 
     const o = c.get('office').id, id = c.req.param('id');
     const b = await body(c);
     const stage = str(b.stage, 40);
-    if (!stage) throw bad('Stage is required');
+    if (!stage) throw new HttpError(400, 'Please choose a stage.', 'bad_stage');
     const note = str(b.note, 4000) || 'Stage changed';
-    const date = str(b.date, 10) || istToday();
-    const p = await c.env.DB.prepare('SELECT status FROM works WHERE id = ? AND office_id = ?').bind(id, o).first<{ status: string }>();
+    const today = istToday();
+    const date = b.date === undefined || b.date === null || b.date === '' ? today : String(b.date);
+    if (!isIsoDate(date)) throw new HttpError(400, 'The date is not right. Please pick the date again.', 'bad_date');
+    const p = await c.env.DB.prepare('SELECT kind, status FROM works WHERE id = ? AND office_id = ?').bind(id, o).first<{ kind: string | null; status: string | null }>();
     if (!p) throw new HttpError(404, 'Project not found');
-    const extra: string[] = [];
-    if (CLOSED_STAGES.includes(stage)) extra.push(`completed_date = COALESCE(completed_date, '${date}')`);
-    if (stage === 'completed' || stage === 'handed_over' || stage === 'done') extra.push('progress = 100');
+    checkStage(p.kind, stage, p);
+    // Every value is bound, never written into the SQL text. A stage given an earlier date counts its days from that date;
+    // the same stage again (to add a note) keeps its count.
+    const sets = ['status = ?', "updated_at = datetime('now')"];
+    const vals: unknown[] = [stage];
+    if (stage !== p.status) { sets.push('stage_changed_at = ?'); vals.push(date < today ? `${date} 00:00:00` : sqlNow()); }
+    if (CLOSED_STAGES.includes(stage)) { sets.push('completed_date = COALESCE(completed_date, ?)'); vals.push(date); }
+    if (stage === 'completed' || stage === 'handed_over' || stage === 'done') sets.push('progress = 100');
     await c.env.DB.batch([
-      c.env.DB.prepare(`UPDATE works SET status = ?, stage_changed_at = datetime('now'), updated_at = datetime('now')${extra.length ? ', ' + extra.join(', ') : ''} WHERE id = ? AND office_id = ?`).bind(stage, id, o),
+      c.env.DB.prepare(`UPDATE works SET ${sets.join(', ')} WHERE id = ? AND office_id = ?`).bind(...vals, id, o),
       c.env.DB.prepare('INSERT INTO project_updates (id, office_id, project_id, update_date, kind, note, stage, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
         .bind(newId(), o, id, date, 'stage', note, stage, c.get('user').id),
     ]);
