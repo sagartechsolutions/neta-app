@@ -417,7 +417,8 @@ function VoiceAddSheet({ kind, onClose }: { kind: VoiceKind; onClose: () => void
           </div>
           {listenable ? (
             <div className="flex flex-col items-center gap-3 py-2 text-center">
-              <MicButton key={`${round}-${lang}`} lang={lang} big size={34} autoStart
+              {/* Listens at once only where the phone writes out speech itself; a recording for the server (an AI request) waits for a tap on the mic. */}
+              <MicButton key={`${round}-${lang}`} lang={lang} big size={34} autoStart={canRecognise()}
                 onText={(t, interim) => { setHeard(t); setMicErr(null); if (!interim) understand(t); }}
                 onState={setMicState} onError={(_e, msg) => setMicErr(msg)} />
               <p className={`min-h-5 text-sm font-medium ${micState === 'listening' ? 'text-red-600' : 'text-slate-600'}`} aria-live="polite">
