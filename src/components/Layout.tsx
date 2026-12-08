@@ -87,6 +87,9 @@ const TX = {
   home: T('Go to home screen', 'मुख्यपानावर जा', 'होम पर जाएँ'),
 };
 
+/** Is this address the page already open? Choosing it from a menu then only closes the menu, so no Back is spent on the same page. */
+const openNow = (to: string) => { const [p, q = ''] = to.split('?'); return p.replace(/\/+$/, '') === location.pathname.replace(/\/+$/, '') && (q ? `?${q}` : '') === location.search; };
+
 // The four places in the phone bottom bar, two on each side of the "+".
 const BAR_LEFT = ['', 'issues'], BAR_RIGHT = ['darbar'];
 const navItem = (to: string) => NAV.flatMap((g) => g.items).find((i) => i.to === to)!;
@@ -164,7 +167,7 @@ export function Layout() {
   const wide = /\/letters\/(new|[\w-]{8,})/.test(loc.pathname);
   const userName = me?.user?.full_name ?? '';
   // A link chosen from the phone menu takes the place of the menu's own history step, so Back goes to the page before.
-  const go = (to: string) => { setOpen(false); nav(to, { replace: backStepOnTop() }); };
+  const go = (to: string) => { setOpen(false); if (!openNow(to)) nav(to, { replace: backStepOnTop() }); };
   const switcher = (button: (o: () => void) => ReactNode) => (
     <Menu align="left" button={button}>
       {(close) => active.map((o) => (
@@ -413,7 +416,7 @@ function SearchPalette({ base, lang: L, onClose, nav: items, quick, t }: {
     ...groups.flatMap((g) => g.items.map((i) => ({ path: `${base}/${ROUTE[g.key]?.(i.id) ?? g.key}`, title: i.title, sub: i.sub, group: groupName(g) }))),
   ];
   // The search box added a history step (so Back closes it); the place we go to takes that step's place.
-  const go = (p: string) => { navigate(p, { replace: backStepOnTop() }); onClose(); };
+  const go = (p: string) => { if (!openNow(p)) navigate(p, { replace: backStepOnTop() }); onClose(); };
   return (
     <div className="no-print anim-fade pb-kb fixed inset-0 z-modal flex items-start justify-center bg-slate-900/50 px-3 pt-[max(0.75rem,var(--safe-t))] backdrop-blur-[2px] sm:pt-[10vh]" onMouseDown={onClose}>
       <div className="flex max-h-[calc(100dvh-var(--kb)-var(--safe-t)-1.5rem)] w-full max-w-xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl sm:max-h-[calc(80dvh-var(--kb))]" onMouseDown={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label={TX.search[L]}>

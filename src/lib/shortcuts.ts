@@ -218,11 +218,20 @@ export function screenIdOf(rest: string): string | null {
   const to = parts[0] === 'm' && parts[1] ? `m/${parts[1]}` : parts[0];
   return NAV.some((g) => g.items.some((i) => i.to === to)) ? `s:${to}` : null;
 }
-/** May this role open the screen at this address (the part after `/o/<office>/`)? Places that are not in the menu are open to everyone. */
-export function canOpen(rest: string, role: Role, level: string) {
+/**
+ * Screens the menu shows to fewer roles than the server serves them to (worker: /pending answers every role with what
+ * it may read; Messages reads citizens; the complaint link reads /info). They still open from a link or a typed address.
+ */
+const OPEN_BY_LINK = new Set(['pending', 'messages', 'citizen-link']);
+/**
+ * May this role open the screen at this address (the part after `/o/<office>/`)? It follows what the server lets the role
+ * read, so a screen is never closed to someone who can use it. Places that are not in the menu are open to everyone.
+ * The office level only trims the menu (a level-based screen still opens by link, the server does not check levels).
+ */
+export function canOpen(rest: string, role: Role, _level?: string) {
   const id = screenIdOf(rest.split('?')[0]);
   const item = id ? NAV.flatMap((g) => g.items).find((i) => `s:${i.to}` === id) : null;
-  return !item || allowed(item, role, level);
+  return !item || OPEN_BY_LINK.has(item.to) || !item.roles || item.roles.includes(role);
 }
 function readUse(officeId: string): { pins: string[] | null; n: Record<string, number> } {
   const u = read()[officeId] ?? {};
