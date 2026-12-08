@@ -97,6 +97,7 @@ const RES: Record<string, L3> = {
   funds: T('Fund', 'निधी', 'निधि'),
   files: T('Photo or file', 'फोटो / फाइल', 'फ़ोटो / फ़ाइल'),
   attachments: T('Photo or file', 'फोटो / फाइल', 'फ़ोटो / फ़ाइल'),
+  team: T('Team member', 'टीम सदस्य', 'टीम सदस्य'),
 };
 export const resourceName = (r: string, l: Lang) => (RES[r] ?? T('Entry', 'नोंद', 'प्रविष्टि'))[l];
 
@@ -263,7 +264,11 @@ function refreshSaved() {
   for (const r of staleLists) notifyChanged(r);
   staleLists.clear();
 }
+let meSaved = false;
+/** Was the last answer of /auth/me the copy saved on this phone (not the server's)? */
+export const meWasSaved = () => meSaved;
 export function sawData(path: string, saved: string | null) {
+  if (path === '/auth/me') meSaved = !!saved;
   const list = path.match(/^\/o\/[^/]+\/r\/([\w-]+)(?:\?|$)/);
   if (saved && list) staleLists.add(list[1]);
   const v = saved ? Number(saved) || Date.now() : null;
@@ -274,10 +279,12 @@ export function sawData(path: string, saved: string | null) {
 }
 
 // ---------- Who is signed in ----------
-const UID_KEY = 'neta:uid', OFFICE_KEY = 'neta:office';
+const UID_KEY = 'neta:uid', OFFICE_KEY = 'neta:office', STAMP_KEY = 'neta:stamps';
 /** Called with every answer of /auth/me. A different person on this phone: forget the saved screens and files first. */
 export async function sawUser(id: string | null, userLang?: string | null) {
   if (userLang && localStorage.getItem(ME_LANG) !== userLang) localStorage.setItem(ME_LANG, userLang);
+  // The server says nobody is signed in (log-in ended, for example on being taken out of an office): what was saved is wiped.
+  if (!id && !meSaved && localStorage.getItem(UID_KEY)) { await signedOut(); return; }
   if (id) {
     const before = localStorage.getItem(UID_KEY);
     if (before && before !== id) { forgetPlaces(); await wipeSaved(); }
@@ -303,6 +310,7 @@ export async function signedIn() { await wipeSaved(); }
 function forgetPlaces() {
   localStorage.removeItem(OFFICE_KEY);
   for (const k of Object.keys(localStorage)) if (k.startsWith('neta:warm:')) localStorage.removeItem(k);
+  localStorage.removeItem(STAMP_KEY);
   warmed.clear();
   // What this window kept for the person (the assistant's conversation, a letter being filled in) is theirs alone.
   try { sessionStorage.clear(); } catch { /* nothing kept */ }
@@ -322,6 +330,35 @@ export async function wipeSaved() {
     // Also directly, in case the service worker is not running (same cache names as public/sw.js).
     if ('caches' in window) await Promise.all([caches.delete('neta-api-v1'), caches.delete('neta-files-v1')]);
   } catch { /* nothing saved */ }
+}
+
+/** Wipes the screens and files saved on this phone for one office (taken out of it, or what the person may see changed). */
+export async function wipeOffice(officeId: string) {
+  localStorage.removeItem('neta:warm:' + officeId);
+  warmed.delete(officeId);
+  if (localStorage.getItem(OFFICE_KEY) === officeId) localStorage.removeItem(OFFICE_KEY);
+  try {
+    if (!('caches' in window)) return;
+    const mine = (u: string) => new URL(u).pathname.startsWith(`/api/o/${officeId}/`);
+    for (const name of ['neta-api-v1', 'neta-files-v1']) {
+      const c = await caches.open(name);
+      await Promise.all((await c.keys()).filter((r) => mine(r.url)).map((r) => c.delete(r)));
+    }
+  } catch { /* nothing saved */ }
+}
+/**
+ * Called with a fresh answer of /auth/me. Each office has a stamp that changes when this person's role, access or staff type
+ * there changes: then (and when the office is gone from the list) that office's saved screens are wiped. Returns the offices wiped.
+ */
+export async function checkStamps(offices: { id: string; active: number; access_stamp?: string }[]): Promise<string[]> {
+  let before: Record<string, string> = {};
+  try { before = JSON.parse(localStorage.getItem(STAMP_KEY) || '{}') || {}; } catch { /* start again */ }
+  const now: Record<string, string> = {};
+  for (const o of offices) if (o.active && o.access_stamp) now[o.id] = o.access_stamp;
+  const gone = Object.keys(before).filter((id) => before[id] !== now[id]);
+  for (const id of gone) await wipeOffice(id);
+  localStorage.setItem(STAMP_KEY, JSON.stringify(now));
+  return gone;
 }
 
 /** The office last used, for the home-screen shortcuts ("New issue" opens that office's issues). */
