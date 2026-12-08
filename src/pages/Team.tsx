@@ -132,12 +132,12 @@ export function TeamPage() {
                       </select>
                     ) : <span className="chip bg-slate-100 text-slate-700">{roleName(m.role)}</span>}
                   </div>
-                  <div className="text-sm sm:pl-0 pl-14">
+                  <div className={`text-sm sm:pl-0 pl-14 ${!editable && !m.area ? 'hidden sm:block' : ''}`}>
                     {editable
                       ? <input className="input w-full" defaultValue={String(m.area ?? '')} placeholder={tr('e.g. Ward 4', 'उदा. प्रभाग 4', 'जैसे वार्ड 4')} aria-label={tr('Area', 'भाग', 'क्षेत्र')} onBlur={(e) => e.target.value !== String(m.area ?? '') && update(id, { area: e.target.value }, tr('Saved', 'जतन केले', 'सहेजा गया'))} />
                       : <span className="text-slate-600">{String(m.area ?? '')}</span>}
                   </div>
-                  <div className="text-right">{editable && can(['leader']) && <button className="btn-danger btn-sm" onClick={() => remove(id, tr('Remove this person from the office? They will lose access immediately.', 'या व्यक्तीला कार्यालयातून काढायचे? त्यांचा प्रवेश लगेच बंद होईल.', 'इस व्यक्ति को कार्यालय से हटाएँ? उनका प्रवेश तुरंत बंद होगा.'))}>{tr('Remove', 'काढा', 'हटाएँ')}</button>}</div>
+                  <div className={`text-right ${editable && can(['leader']) ? '' : 'hidden sm:block'}`}>{editable && can(['leader']) && <button className="btn-danger btn-sm" onClick={() => remove(id, tr('Remove this person from the office? They will lose access immediately.', 'या व्यक्तीला कार्यालयातून काढायचे? त्यांचा प्रवेश लगेच बंद होईल.', 'इस व्यक्ति को कार्यालय से हटाएँ? उनका प्रवेश तुरंत बंद होगा.'))}>{tr('Remove', 'काढा', 'हटाएँ')}</button>}</div>
                 </div>
               );
             })}
