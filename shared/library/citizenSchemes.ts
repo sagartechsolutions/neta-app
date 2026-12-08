@@ -52,6 +52,7 @@ export const DOCS: Record<string, L3> = {
   bpl: T('Extract showing the family in the BPL list', 'दारिद्र्यरेषेखालील (बीपीएल) यादीतील नावाचा उतारा', 'बीपीएल सूची में नाम का उद्धरण'),
   e_peek: T('e-Pik Pahani crop entry for the season', 'हंगामाची ई-पीक पाहणी नोंद', 'मौसम की ई-पीक पाहणी (फसल) प्रविष्टि'),
   address: T('Address proof (electricity bill, rent agreement or similar)', 'पत्त्याचा पुरावा (वीज बिल, भाडेकरार इ.)', 'पते का प्रमाण (बिजली बिल, किराया अनुबंध आदि)'),
+  electricity_bill: T('Latest electricity bill (consumer number)', 'अलीकडील वीज बिल (ग्राहक क्रमांक)', 'हाल का बिजली बिल (उपभोक्ता क्रमांक)'),
   rc_removal: T('Proof that names were removed from any old ration card', 'जुन्या शिधापत्रिकेतून नाव कमी केल्याचा दाखला (असल्यास)', 'पुराने राशन कार्ड से नाम हटाने का प्रमाण (यदि हो)'),
 };
 

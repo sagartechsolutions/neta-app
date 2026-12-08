@@ -57,6 +57,8 @@ Validator for doc keys / keywords: see scratchpad vcheck.ts (not committed); `np
 - women.ts: st_mahila_sanman added (Navbharat + FPJ: 50%; girls free pass Ahilyabai Holkar up to Class 12)
 - Left out: Mukhyamantri Vayoshri (Rs 3,000; age cut-off 31 Dec 2023, no 2026 confirmation of new applications; nashik.gov.in/?p=30842, cdnbbsr status note Apr 2025)
 - Lead: "Punyashlok Ahilyadevi Holkar karjmafi yojana 2026" (crop loan waiver) -> verify.
+- farmers.ts: ahilyadevi_karjmukti added (newsonair.gov.in/mr 10 Aug 2026 official name + Scroll 3 Jun 2026 + Navbharat Jul/Aug 2026 + FPJ 31 Aug 2026; GR not opened)
+- housing.ts: pm_surya_ghar added (New India Samachar Feb 2026 page35 + PIB pdf 13 Mar 2025; loan rate left out; new DOCS key electricity_bill)
 
 ## Next
 Swadhar / minority scholarship if an official page opens; then disability (UDID), youth (Yuva Karya Prashikshan), more farmers / women / health (JSSK/JSY zpsatara pages).
