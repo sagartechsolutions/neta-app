@@ -41,6 +41,8 @@ Started 2026-12-05 by researcher 2. Found an untracked colleague draft `shared/l
 
 - Session 4 (2026-12-08), new file grs/worksMore.ts (export GRS_WORKS_MORE, wired in grs.works.ts):
   - infra_unique_id_2025: plan site list "विभागाचे इतर शासन निर्णय" page 4 -> PDF .../2025/08/202508121165645106.pdf (scan except ID format table; no gr_no/date). Content cross-checked on newsonair.gov.in (3 Jan 2025 Marathi, 10 Jun 2025 English).
+  - nagarotthan_mahabhiyan_2024: UDD scheme page urban.maharashtra.gov.in/scheme/नगरोत्थान-महाभियान (date 22 Feb 2024, works) + NMC resolution 129 of 12-02-2025 (no. नगरो-2023/प्र.क्र.389, desk garbled -> no gr_no)
+  - vaishishtyapurna_namo_udyan_2025: UDD PDF s3524e7c.../2025/09/202509221710805325.pdf (date, code, conditions; desk garbled -> no gr_no). Base GRs 17-11-2017 and 30-09-2020 cited.
   - Session 4 dead ends: protocol GAD Nov 2025 circular still not found (mahapolice / mbmc hits were other GAD circulars). Sports gym grant GR not found. Thakkar Bappa not found. Nagarotthan revised GR cited as नगरो-2023/प्र.क्र.389/नवि-33 dt 22.02.2024 in NMC resolution (nmcnagpur.gov.in 129) only; official copy not yet found.
   - Pilgrimage PDF on plan list page 4 (.../20250812200000094.pdf) gave server error.
 
