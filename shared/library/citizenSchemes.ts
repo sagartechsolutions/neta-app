@@ -1,5 +1,6 @@
 // A short guide to common government schemes: who they are for, documents usually asked, and where to apply.
-// Rules and limits change, so the screen always points to the official site. Amounts are left out on purpose.
+// Rules and limits change, so the screen always points to the official site. An amount is given only where it was checked on an official page
+// (or two reliable sources); each entry in ./schemes/ has a source comment with the date it was checked.
 import { T, type L3, type Lang } from './types';
 import { FARMERS } from './schemes/farmers';
 import { HOUSING } from './schemes/housing';
