@@ -33,6 +33,8 @@ File: shared/library/grs.welfare.ts imports group files in shared/library/grs/.
 - welfare_localbody.ts: sarpanch_honorarium_gr_2019: gr.maharashtra.gov.in 201907301542549220.pdf; 2024 doubling (23 Sep 2024 cabinet) Deshdoot, Mahabharti, majhigrampanchayat. 2024 GR not found (searched much; Ekmat says a 13 Feb 2025 GR VPM 2024/102 released funds).
 - welfare_schemes.ts: lek_ladki_gr_2023: zpsatara.gov.in/?p=8588 (GR no/date), icds.gov.in/mr/node/624.
 - welfare_schemes.ts: girls_free_higher_education_gr_2024: gr.maharashtra 202407191857335408.pdf (19 Jul 2024 circular citing 8 Jul 2024 GR); dhepune FAQ-Scholarship.pdf; Hitavada.
+- welfare_schemes.ts: namo_shetkari_mahasanman_gr_2023: gr.maharashtra 202306151745513101.pdf; Lokmat Times 18 Mar 2026 (still 6,000); UNI 25 Feb 2025 (9,000 announced); Ladki Bahin 500 rule BS + Lokmat 15 Apr 2025.
+- LEFT OUT crop insurance: current GR 3 Jul 2026 (बैठक-2026/प्र.क्र.122/का.11 ए/ई-1667003) seen only on private GR sites + Nashik Calling news; krishi.maharashtra.gov.in unreachable (robots). No official copy.
 
 ## Note
 WebSearch budget ran out in session 2 (only WebFetch of already-seen URLs possible after that).

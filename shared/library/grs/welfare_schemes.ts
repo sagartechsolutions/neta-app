@@ -133,4 +133,36 @@ export const GRS_WELFARE_SCHEMES: LibGr[] = [
       'मार्गदर्शक प्रश्नोत्तरों की शर्तें: एक परिवार के अधिकतम दो बच्चे, पूर्णकालिक पाठ्यक्रम, कम से कम 50 प्रतिशत उपस्थिति, निजी स्ववित्तपोषित विश्वविद्यालय और प्रबंधन कोटा प्रवेश को लाभ नहीं. जून 2025 में मंत्री ने इन पाठ्यक्रमों के लिए छात्राओं से कोई शुल्क न लेने का निर्देश महाविद्यालयों को फिर दिया (आकाशवाणी समाचार, 22 जून 2025).',
     ),
   },
+  {
+    id: 'namo_shetkari_mahasanman_gr_2023',
+    doc_type: 'gr',
+    topic: 'agriculture',
+    department: T(
+      'Agriculture, Animal Husbandry, Dairy Development and Fisheries Department',
+      'कृषि, पशुसंवर्धन, दुग्धव्यवसाय विकास व मत्स्यव्यवसाय विभाग',
+      'कृषि, पशुपालन, दुग्ध व्यवसाय विकास और मत्स्य व्यवसाय विभाग',
+    ),
+    title: T(
+      'Namo Shetkari Mahasanman Nidhi: State top-up of ₹ 6,000 a year to PM-Kisan farmers',
+      '"नमो शेतकरी महासन्मान निधी" योजना राबविण्यास मान्यता',
+      '"नमो शेतकरी महासन्मान निधि" योजना लागू करने की मंजूरी',
+    ),
+    gr_no: 'किसनि-2023/प्र.क्र.42/11-अ',
+    gr_date: '2023-06-15',
+    unique_code: '202306151745513101',
+    summary: T(
+      'Every farmer of Maharashtra who gets PM-Kisan money also gets ₹ 6,000 a year from the State, in 3 instalments of ₹ 2,000 (April to July, August to November, December to March), straight into the bank account. Eligibility follows the PM-Kisan rules: a farmer dropped from PM-Kisan is dropped here too. With PM-Kisan the farmer gets ₹ 12,000 a year.',
+      'पीएम किसान योजनेचा लाभ मिळणाऱ्या महाराष्ट्रातील प्रत्येक शेतकऱ्याला राज्य शासनाकडून वर्षाला ₹ 6,000, ₹ 2,000 च्या 3 हप्त्यांत (एप्रिल ते जुलै, ऑगस्ट ते नोव्हेंबर, डिसेंबर ते मार्च) थेट बँक खात्यात. पात्रता पीएम किसानच्या निकषांनुसार: पीएम किसानमधून अपात्र ठरलेला शेतकरी यातूनही अपात्र. पीएम किसानसह शेतकऱ्याला वर्षाला ₹ 12,000 मिळतात.',
+      'पीएम किसान योजना का लाभ पाने वाले महाराष्ट्र के हर किसान को राज्य शासन से साल में ₹ 6,000, ₹ 2,000 की 3 किस्तों में (अप्रैल से जुलाई, अगस्त से नवंबर, दिसंबर से मार्च) सीधे बैंक खाते में. पात्रता पीएम किसान के नियमों के अनुसार: पीएम किसान से अपात्र किसान इसमें भी अपात्र. पीएम किसान मिलाकर किसान को साल में ₹ 12,000 मिलते हैं.',
+    ),
+    url: 'https://gr.maharashtra.gov.in/Site/Upload/Government%20Resolutions/Marathi/202306151745513101.pdf',
+    verifiedFrom:
+      'GR PDF opened on gr.maharashtra.gov.in (number, date, ₹ 6,000 in 3 instalments, PM-Kisan link). Number and code also on two GR listing websites. Still ₹ 6,000 in March 2026: Lokmat Times, 18 March 2026 (8th instalment, about 90 lakh farmers). ₹ 9,000 announcement: UNI, 25 February 2025. Ladki Bahin ₹ 500 rule: Business Standard and Lokmat Times, 15 April 2025.',
+    checkedOn: '2026-12-04',
+    amendedNote: T(
+      'On 25 February 2025 the Chief Minister announced that the amount would rise to ₹ 9,000 a year, but reports of March 2026 still give ₹ 6,000 a year. Do not promise ₹ 9,000 until a GR is issued. A woman farmer who gets this money receives only ₹ 500 a month under Ladki Bahin, so that her total help stays within ₹ 1,500 a month (decided in April 2025).',
+      'दिनांक 25 फेब्रुवारी 2025 रोजी मुख्यमंत्र्यांनी ही रक्कम वर्षाला ₹ 9,000 करण्याची घोषणा केली, पण मार्च 2026 च्या बातम्यांतही रक्कम वर्षाला ₹ 6,000 च आहे. शासन निर्णय निघेपर्यंत ₹ 9,000 चे आश्वासन देऊ नये. हा लाभ घेणाऱ्या महिला शेतकऱ्याला लाडकी बहीण योजनेतून दरमहा फक्त ₹ 500 मिळतात, जेणेकरून एकूण मदत दरमहा ₹ 1,500 च्या आत राहील (एप्रिल 2025 मधील निर्णय).',
+      'दिनांक 25 फरवरी 2025 को मुख्यमंत्री ने यह राशि साल में ₹ 9,000 करने की घोषणा की, लेकिन मार्च 2026 की खबरों में भी राशि साल में ₹ 6,000 ही है. शासन निर्णय आने तक ₹ 9,000 का वादा न करें. यह लाभ पाने वाली महिला किसान को लाडकी बहीण योजना से हर महीने केवल ₹ 500 मिलते हैं, ताकि कुल सहायता हर महीने ₹ 1,500 के भीतर रहे (अप्रैल 2025 का निर्णय).',
+    ),
+  },
 ];
