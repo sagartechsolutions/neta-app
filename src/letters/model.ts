@@ -157,6 +157,11 @@ export function parseDoc(row: Record<string, unknown>, office: OfficeRef, profil
 }
 
 export function docToRow(d: LetterDoc) {
+  // Round 5 fields at their defaults (what parseDoc gives a letter without them) are not stored, so saving an old
+  // letter keeps its stored data as before.
+  const data: Partial<LetterDoc> = { ...d };
+  if (!data.refs?.length) delete data.refs;
+  if (!data.reference_auto) delete data.reference_auto;
   return {
     lang: d.lang,
     addressed_to: d.to.split('\n').map((s) => s.trim()).filter(Boolean).join(', ').slice(0, 900),
@@ -167,7 +172,7 @@ export function docToRow(d: LetterDoc) {
     issue_id: d.issue_id ?? null,
     project_id: d.project_id ?? null,
     department: d.department || null,
-    data: d,
+    data,
   };
 }
 

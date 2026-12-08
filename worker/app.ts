@@ -690,7 +690,9 @@ app.delete('/tijori/entries/:id', async (c) => {
 
 // ---------- Generic office records ----------
 function def(c: C) {
-  const d = RESOURCES[c.req.param('resource') ?? ''];
+  // Own names only: 'constructor', 'toString' and the like are unknown record types too.
+  const name = c.req.param('resource') ?? '';
+  const d = Object.hasOwn(RESOURCES, name) ? RESOURCES[name] : undefined;
   if (!d) throw new HttpError(404, 'Unknown record type');
   return d;
 }
