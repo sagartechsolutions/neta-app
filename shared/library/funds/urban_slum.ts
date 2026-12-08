@@ -70,7 +70,7 @@ export const URBAN_SLUM: FundScheme[] = [
       T('For MLA fund works: certificate of the body that will maintain the asset', 'आमदार निधीतील कामांसाठी: मालमत्तेची देखभाल करणाऱ्या संस्थेचे प्रमाणपत्र', 'विधायक निधि के कामों के लिए: संपत्ति का रखरखाव करने वाली संस्था का प्रमाणपत्र'),
     ],
     sourceUrl: 'https://mhada.gov.in/en/msib-board/activities',
-    sourceNote: 'MHADA pages of the Mumbai Slum Improvement Board: "Activities" and "Administrative Approval MSIB (Activities)" (mhada.gov.in/en/node/345), last updated 8 December 2026 (works, area Mumbai City and Suburbs, funds from MLA / MLC / MP funds, DPDC and State special grant, approval by the Collector or by the MHADA Vice President). 5 months for MLA / MLC / MP fund works: MSIB citizen charter dated 2 April 2026 (mhada.gov.in). Housing Department citizen charter of 15 December 2022 names the Brihanmumbai slum improvement programme run with the Board. Maintenance certificate for MLA fund works: Planning Department GR of 12 July 2016 (see mla_lad).',
+    sourceNote: 'MHADA pages of the Mumbai Slum Improvement Board: "Activities" and "Administrative Approval MSIB (Activities)" (mhada.gov.in/en/node/345), opened on 8 December 2026 (works, area Mumbai City and Suburbs, funds from MLA / MLC / MP funds, DPDC and State special grant, approval by the Collector or by the MHADA Vice President). 5 months for MLA / MLC / MP fund works: MSIB citizen charter dated 2 April 2026 (mhada.gov.in). Housing Department citizen charter of 15 December 2022 names the Brihanmumbai slum improvement programme run with the Board. Maintenance certificate for MLA fund works: Planning Department GR of 12 July 2016 (see mla_lad).',
     checkedOn: '2026-12-08',
   },
 ];
