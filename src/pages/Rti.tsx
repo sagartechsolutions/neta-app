@@ -161,7 +161,7 @@ export function RtiPage() {
       <Tabs value={tab} onChange={setTab} items={[{ k: 'open', l: tr('Open', 'चालू', 'खुले') }, { k: 'closed', l: tr('Closed', 'बंद', 'बंद') }, { k: 'all', l: tr('All', 'सर्व', 'सभी') }]} />
       <RecordPage
         key={tab}
-        resource="rti" title={tr('RTI applications', 'माहितीचा अधिकार अर्ज', 'सूचना का अधिकार आवेदन')} singular={T('RTI application', 'माहिती अधिकार अर्ज', 'RTI आवेदन')} icon={<ScrollText size={22} />}
+        resource="rti" title={tr('RTI applications', 'माहितीचा अधिकार अर्ज', 'सूचना का अधिकार आवेदन')} singular={T('Application', 'माहिती अधिकार अर्ज', 'RTI आवेदन')} icon={<ScrollText size={22} />}
         subtitle={tr(
           'Right to Information applications and appeals. The reply and appeal deadlines are worked out for you; the letters are ready in Marathi, Hindi and English.',
           'माहितीच्या अधिकाराचे अर्ज व अपिले. उत्तराच्या व अपिलाच्या मुदती आपोआप मोजल्या जातात; पत्रे मराठी, हिंदी व इंग्रजीत तयार आहेत.',

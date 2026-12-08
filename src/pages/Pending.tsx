@@ -80,7 +80,7 @@ const W = {
   done: T('Done', 'झाले', 'हो गया'),
 };
 /** "1 past date", "1 तारीख उलटली". */
-const pastN = (n: number, L: Lang) => T(`${n} past date`, `${n} मुदत उलटलेले`, `${n} की तारीख निकली`)[L];
+const pastN = (n: number, L: Lang) => T(`${n} past date`, `मुदत उलटलेले: ${n}`, `तारीख निकली: ${n}`)[L];
 // The next step of an RTI application, from the code the server sends.
 const RTI_STEP: Record<string, L3> = {
   reply: T('reply', 'उत्तर', 'जवाब'), first_appeal: T('first appeal', 'प्रथम अपील', 'पहली अपील'), faa_decision: T('appeal decision', 'अपिलाचा निर्णय', 'अपील का फ़ैसला'),
@@ -89,7 +89,7 @@ const RTI_STEP: Record<string, L3> = {
 /** "Due 6 Dec 2026" when late, otherwise "By 6 Dec 2026". */
 const dueText = (due: string, late: boolean, L: Lang) => {
   const d = dateL(due, L);
-  return late ? T(`Due ${d}`, `मुदत ${d}`, `तारीख ${d}`)[L] : T(`By ${d}`, `${d} पर्यंत`, `${d} तक`)[L];
+  return late ? T(`Due ${d}`, `मुदत ${d}`, `नियत तिथि ${d}`)[L] : T(`By ${d}`, `${d} पर्यंत`, `${d} तक`)[L];
 };
 
 export function usePending(department?: string) {
