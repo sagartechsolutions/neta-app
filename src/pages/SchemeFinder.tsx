@@ -363,7 +363,7 @@ export function SchemeFinderPage() {
             </Note>
           )}
 
-          {res.citizen.length > 0 && <CitizenList L={L} hits={res.citizen.map((c) => c.scheme)} onGuide={() => nav(`${base}/scheme-guide${text.trim() ? `?q=${encodeURIComponent(text.trim())}` : ''}`)} />}
+          {res.citizen.length > 0 && <CitizenList L={L} hits={res.citizen.map((c) => c.scheme)} onGuide={() => nav(`${base}/scheme-guide?q=${encodeURIComponent(res.citizen[0].scheme.name[L])}`)} />}
 
           {(funds.length > 0 || !res.citizen.length) && (
             <h2 className="px-1 pt-1 text-base font-semibold text-slate-900">{res.general ? W.usual[L] : W.funds[L]} {funds.length > 0 && <span className="text-sm font-normal text-slate-500">({funds.length})</span>}</h2>

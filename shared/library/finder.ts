@@ -294,7 +294,9 @@ class Lexicon {
   private forms = new Map<string, number[]>();
   private near = new Map<string, number[]>();
   private n: number;
-  constructor(n: number) { this.n = Math.max(n, 2); }
+  /** When set, a word typed exactly as a keyword spells it ("छतावर", "parivar") is not read as a place mark. */
+  private keepEnds: boolean;
+  constructor(n: number, keepEnds = false) { this.n = Math.max(n, 2); this.keepEnds = keepEnds; }
 
   private tok(s: string, target: number): number {
     let id = this.ids.get(s);
@@ -369,6 +371,8 @@ class Lexicon {
     const hits = q.map((t) => this.lookup(t, true));
     const out: Match[] = [];
     const LOC = 0.4, PUR = 0.85;
+    // A place mark that is part of the keyword itself ("छतावर सोलर") is not a place mark
+    const locAt = (k: number, tid: number) => q[k].loc && !(this.keepEnds && this.forms.get(q[k].s)?.includes(tid));
     for (let i = 0; i < q.length; i++) {
       for (const [tid, q0] of hits[i]) {
         for (const ei of this.starts[tid]) {
@@ -387,8 +391,8 @@ class Lexicon {
           if (!ok) continue;
           // A place word in the middle of a phrase ("शाळेजवळ शौचालय" is not a school toilet) breaks it.
           const last = idx[idx.length - 1];
-          if (idx.some((k) => k !== last && q[k].loc && !q[k].bases.some((b) => ROAD_TO.has(b)))) continue;
-          const loc = q[last].loc || !!q[i].locB;
+          if (idx.some((k, p) => k !== last && locAt(k, e.toks[p]) && !q[k].bases.some((b) => ROAD_TO.has(b)))) continue;
+          const loc = locAt(last, e.toks[e.toks.length - 1]) || !!q[i].locB;
           const pur = !!(q[last].pur || q[i].purB);
           out.push({ target: e.target, w: e.w * qual * (gaps ? 0.9 : 1) * (loc ? LOC : 1) * (pur ? PUR : 1), idx, loc });
         }
@@ -413,7 +417,7 @@ class Lexicon {
  * Adds up what was found for each target. Matches of one target may not use the same word twice, and a match that sits
  * inside a longer phrase of another target counts for little ("पाणी" inside "पाण्याची टाकी", "school" inside "school toilet").
  */
-function tally(matches: Match[], n: number, insideOnly?: boolean[]): number[] {
+function tally(matches: Match[], n: number, insideOnly?: boolean[], fair?: boolean): number[] {
   const by: Match[][] = Array.from({ length: n }, () => []);
   for (const m of matches) by[m.target].push(m);
   const chosen: Match[] = [];
@@ -431,7 +435,9 @@ function tally(matches: Match[], n: number, insideOnly?: boolean[]): number[] {
   // `insideOnly` (when asked for) marks the targets found only inside a longer phrase of another target
   const free = new Set<number>();
   for (const m of chosen) {
-    const inside = chosen.some((o) => o.target !== m.target && !o.loc && o.idx.length > m.idx.length && m.idx.every((i) => o.idx.includes(i)));
+    // `fair` (schemes for a person): not when the target itself has a phrase over the same words ("घरकुल योजना" for every housing scheme)
+    const inside = chosen.some((o) => o.target !== m.target && !o.loc && o.idx.length > m.idx.length && m.idx.every((i) => o.idx.includes(i))
+      && !(fair && by[m.target].some((x) => o.idx.every((i) => x.idx.includes(i)))));
     score[m.target] += inside ? m.w * 0.25 : m.w;
     if (!inside) free.add(m.target);
   }
@@ -489,12 +495,16 @@ const CAT_WORDS: Record<string, string> = {
   farmers: 'शेतकरी|शेतकऱ्यांसाठी योजना|शेती अनुदान|किसान|farmer|farmers|shetkari|kisan|कृषी अनुदान|subsidy for farmers',
   housing: 'घरकुल|घरकुल योजना|आवास योजना|बेघर|पक्के घर|gharkul|awas yojana|avas yojna|housing scheme|house for poor|pakka ghar|घर नाही|मकान नहीं|आवास|beghar|homeless',
   health: 'मोफत उपचार|उपचार|ऑपरेशन|शस्त्रक्रिया|आरोग्य कार्ड|आरोग्य योजना|वैद्यकीय मदत|इलाज|मुफ्त इलाज|free treatment|treatment|operation|surgery|health card|medical help|upchar|ilaj|hospital bill|कॅशलेस उपचार|cashless',
-  women: 'महिला योजना|महिलांसाठी योजना|महिला|मुलगी|मुलींसाठी योजना|women scheme|scheme for women|girl child|mahila yojana|महिला योजना|बेटी|लड़की',
+  women: 'महिला योजना|महिलांसाठी योजना|महिला|मुलगी|मुलींसाठी योजना|women scheme|scheme for women|girl child|mahila yojana|महिला योजना|बेटी|लड़की|mulgi|muli|mahila',
   pension: 'पेन्शन|निवृत्तिवेतन|निवृत्ती वेतन|अनुदान योजना|पेंशन|pension|penshan|monthly pension|दरमहा मदत|मासिक मदत',
   insurance: 'विमा|विमा योजना|बीमा|बीमा योजना|insurance|vima|bima',
   students: 'शिष्यवृत्ती|विद्यार्थी|विद्यार्थ्यांसाठी योजना|छात्रवृत्ति|scholarship|student|students|shishyavrutti|chhatravritti|fee concession|फी सवलत|शैक्षणिक मदत',
   business: 'कर्ज|व्यवसायासाठी कर्ज|स्वयंरोजगार|रोजगार|लोन|ऋण|स्वरोजगार|loan|business loan|self employment|karj|rojgar|swayamrojgar|धंद्यासाठी कर्ज|व्यवसाय',
   workers: 'कामगार|कामगार योजना|मजूर|श्रमिक|मजदूर|worker|workers|labour|labourer|kamgar|majdur|majur|shramik',
+  disability: 'दिव्यांग योजना|अपंग योजना|विकलांग योजना|divyang yojana|apang yojana|disability scheme|scheme for disabled|दिव्यांगांसाठी योजना|अपंगांसाठी योजना',
+  seniors: 'ज्येष्ठ नागरिक|वरिष्ठ नागरिक|senior citizen|jeshtha nagrik|jyeshtha nagrik|बुजुर्ग|buzurg',
+  youth: 'युवक|युवा|बेरोजगार|नोकरी|नौकरी|कौशल्य प्रशिक्षण|skill training|yuva|yuvak|berojgar|naukri|unemployed youth',
+  documents: 'रेशन|राशन|ration|rashan|reshan|शिधापत्रिका|shidhapatrika',
 };
 const SCHEME_WORDS: Record<string, string> = {
   pm_kisan: 'पीएम किसान|किसान सन्मान|किसान सम्मान|सन्मान निधी|pm kisan|kisan samman|kisan sanman|शेतकरी सन्मान|सहा हजार|किसान निधी|pmkisan',
@@ -519,33 +529,69 @@ const SCHEME_WORDS: Record<string, string> = {
   vishwakarma: 'विश्वकर्मा|पीएम विश्वकर्मा|कारागीर|कारीगर|सुतार|लोहार|कुंभार|चांभार|शिंपी|नाभिक|सोनार|vishwakarma|pm vishwakarma|artisan|artisans|karagir|karigar|carpenter|blacksmith|potter|tailor|barber|toolkit|अवजारे संच',
   bocw: 'बांधकाम कामगार|बांधकाम कामगार नोंदणी|इमारत बांधकाम कामगार|गवंडी|मिस्त्री|बिगारी|निर्माण श्रमिक|भवन निर्माण श्रमिक|मजदूर कार्ड|construction worker|construction workers|bandhkam kamgar|bocw|labour card|mason|kamgar nondani|कामगार कार्ड|कामगार नोंदणी',
 };
-const NAME_STOP = new Set(words('योजना yojana yojna scheme schemes pm प्रधानमंत्री पीएम pradhan mantri मुख्यमंत्री mukhyamantri cm chief minister state राज्य maharashtra महाराष्ट्र sarkar government सरकार national राष्ट्रीय mission मिशन abhiyan अभियान programme program कार्यक्रम etc इ आदि seva सेवा support income help helps aid assistance madat मदत सहायता sahayata सहाय्य please kripya कृपया'));
+const NAME_STOP = new Set(words('योजना yojana yojna scheme schemes pm प्रधानमंत्री पीएम pradhan mantri मुख्यमंत्री mukhyamantri cm chief minister state राज्य maharashtra महाराष्ट्र sarkar government सरकार national राष्ट्रीय mission मिशन abhiyan अभियान programme program कार्यक्रम etc इ आदि seva सेवा support income help helps aid assistance madat मदत सहायता sahayata सहाय्य please kripya कृपया family परिवार कुटुंब parivar kutumb benefit लाभ labh विकसित viksit developed भारत bharat india इंडिया विकास vikas development निधी निधि nidhi fund गरीब garib poor डॉ dr भारतरत्न bharatratna पुण्यश्लोक punyashlok राजर्षी rajarshi छत्रपती chhatrapati क्रांतिज्योती krantijyoti पंडित pandit महाराज maharaj श्री shri मोफत मुफ्त free mofat muft अनुदान anudan'));
 const WHO_STOP = new Set(words(`family families people persons person eligible within income limit limits age aged years year account accounts bank holder holders get gets monthly help money listed list above below their they them from into
 through other others also must make made card advance treatment loans loan cover low cost yearly paid auto debit linked based opened parent child girl women woman house houses living poor adult adults small higher timely repayment
 कुटुंब कुटुंबे कुटुंबांना पात्र उत्पन्न मर्यादेतील मर्यादा वय वर्षे वर्षांखालील खाते खात्यात बँक मदत रक्कम थेट इतर व्यक्ती असलेली असलेले असलेल्या नसलेली नसलेल्या घेणारे करणारे महाराष्ट्रातील देशात कोठेही यादीतील यादीनुसार
-परिवार परिवारों पात्र आय सीमा भीतर आयु वर्ष खाता खाते बैंक सहायता राशि सीधे अन्य वाले वाली वालों हेतु करने द्वारा`));
+परिवार परिवारों पात्र आय सीमा भीतर आयु वर्ष खाता खाते बैंक सहायता राशि सीधे अन्य वाले वाली वालों हेतु करने द्वारा
+children boys boy son sons daughter daughters मुले मुलांना मुलांची मुलांचे मुलगा मुलगी मुली मुलींना बच्चे बच्चों बच्चा लड़की लड़कियों लड़के खर्च costs cost parents parent पालक आई वडील माता पिता`));
 
-type CitLex = { lx: Lexicon; n: number };
+/**
+ * Words that only say who: kinds of people, and the names of leaders that schemes, places and statues are named after
+ * ("संजय गांधी नगरात रस्ता", "महात्मा फुले उद्यान"). With a public work in the other words they bring no scheme for a person.
+ */
+const PEOPLE = `शेतकरी शेतकऱ्यांना शेतकरी बांधव किसान farmer farmers shetkari kisan महिला महिलांना स्त्री women woman mahila मुलगी मुली मुलींना girl girls बेटी लड़की
+विद्यार्थी students student vidyarthi छात्र मुले मुलांना बच्चे children कामगार मजूर मजदूर श्रमिक worker workers labour kamgar majur majdur
+ज्येष्ठ नागरिक वृद्ध बुजुर्ग senior citizen citizens दिव्यांग अपंग विकलांग divyang apang disabled handicapped युवक युवा तरुण youth yuva
+लोक लोकांना नागरिक ग्रामस्थ people villagers समाज samaj धनगर dhangar मराठा maratha
+संजय गांधी इंदिरा राजीव महात्मा फुले ज्योतिराव सावित्रीबाई बाबासाहेब आंबेडकर शाहू अहिल्यादेवी अहिल्याबाई होळकर गोपीनाथ मुंडे बिरसा मुंडा पंजाबराव
+देशमुख यशवंतराव चव्हाण अण्णासाहेब पाटील दीनदयाळ दीनदयाल उपाध्याय वसंतराव नाईक अटल मोदी शबरी रमाई श्रावणबाळ शिवाजी
+sanjay gandhi indira rajiv mahatma phule jyotirao savitribai babasaheb ambedkar shahu ahilyadevi ahilyabai holkar gopinath munde birsa munda panjabrao
+deshmukh yashwantrao chavan annasaheb patil deendayal upadhyay vasantrao naik atal modi shabari ramai shravanbal shivaji`;
+let peopleLex: Lexicon | null = null;
+function people(): Lexicon {
+  if (peopleLex) return peopleLex;
+  const lx = new Lexicon(1);
+  for (const w of words(PEOPLE)) if (!STOP.has(w)) lx.add(0, w);
+  // and the words for a kind of locality ("दलित", "आदिवासी", "banjara")
+  for (const [target, , list] of HINTS) if (target >= 2) for (const k of list.split('|')) for (const w of words(k)) if (!STOP.has(w)) lx.add(0, w);
+  return (peopleLex = lx.done());
+}
+
+type CitLex = { lx: Lexicon; n: number; comms: Set<Community>[] };
 const citCache = new WeakMap<Scheme[], CitLex>();
 function citizens(list: Scheme[]): CitLex {
   const c = citCache.get(list);
   if (c) return c;
-  const lx = new Lexicon(list.length);
+  const lx = new Lexicon(list.length, true);
   const W = works(), H = hints();
+  // An everyday word alone ("घर" in "घरातील कमावता माणूस") counts for less than a clear word
+  const weak = (k: string) => { const ws = words(k).filter((x) => !STOP.has(x)); return ws.length === 1 && WEAK.has(ws[0]) ? 0.6 : 1; };
   const plain = (w: string) => w.length >= 4 && !/^\d+$/.test(w) && !NAME_STOP.has(w) && !STOP.has(w) && !W.has(w) && !H.has(w);
+  // The kinds of locality a scheme is made for, read from its own words ("sc gharkul", "आदिवासी शेतकरी", "(SC, ST, OBC...)")
+  const comms = list.map((s) => {
+    const out = new Set<Community>();
+    for (const k of [...(s.keywords ?? []), s.name?.en ?? '', s.name?.mr ?? '', s.name?.hi ?? '']) {
+      const sc = tally(H.match(analyse(k)), 7);
+      HINT_COMM.forEach((c, j) => { if (sc[2 + j] >= 2) out.add(c); });
+    }
+    return out;
+  });
   list.forEach((s, i) => {
-    for (const k of s.keywords ?? []) lx.add(i, k, 1.4);
-    for (const k of (SCHEME_WORDS[s.id] ?? '').split('|')) lx.add(i, k, 1.4);
-    for (const k of (CAT_WORDS[s.cat] ?? '').split('|')) lx.add(i, k, 1);
+    for (const k of s.keywords ?? []) lx.add(i, k, 1.4 * weak(k));
+    for (const k of (SCHEME_WORDS[s.id] ?? '').split('|')) lx.add(i, k, 1.4 * weak(k));
+    for (const k of (CAT_WORDS[s.cat] ?? '').split('|')) lx.add(i, k, weak(k));
     for (const L of ['en', 'mr', 'hi'] as const) {
-      const nm = words(s.name?.[L] ?? '').filter((w) => !NAME_STOP.has(w) && !STOP.has(w));
+      const nm = words(s.name?.[L] ?? '').filter((w) => !NAME_STOP.has(w) && !STOP.has(w) && !LOC_BEFORE.has(w) && !LOC_AFTER.has(w) && !PUR_BEFORE.has(w) && !PUR_AFTER.has(w));
       if (nm.length >= 2 && nm.length <= 6) lx.add(i, nm.join(' '), 1.2);
-      for (let k = 0; k + 1 < nm.length; k++) lx.add(i, nm[k] + ' ' + nm[k + 1], 1);
+      // pairs of name words ("Class 9 to 12" gives no pair "12"; "VB-G RAM G" gives no pair "g ram" that reads as "gram")
+      const pairable = (w: string) => w.length >= 2 && !/^\d+$/.test(w);
+      for (let k = 0; k + 1 < nm.length; k++) if (pairable(nm[k]) && pairable(nm[k + 1])) lx.add(i, nm[k] + ' ' + nm[k + 1], 1);
       for (const w of nm) if (plain(w)) lx.add(i, w, 0.9);
       for (const w of words(s.who?.[L] ?? '')) if (plain(w) && !WHO_STOP.has(w)) lx.add(i, w, 0.4);
     }
   });
-  const out = { lx: lx.done(), n: list.length };
+  const out = { lx: lx.done(), n: list.length, comms };
   citCache.set(list, out);
   return out;
 }
@@ -572,6 +618,9 @@ function fundNames(list: FundScheme[]): Lexicon {
 
 export type Understood = { work: WorkType; score: number };
 
+/** Kinds of work that are help for a person or a family (a house, a patient): their words are the person's words too. */
+const PERSON_WORKS = new Set(['housing', 'medical_help']);
+
 /** Kinds of work that only say what kind of locality it is ("दलित वस्ती", "तांडा"): the actual work, when named, goes first. */
 const UMBRELLA = new Set(['sc_vasti_amenities', 'tribal_amenities', 'tanda_amenities', 'minority_amenities']);
 
@@ -587,6 +636,8 @@ function understandTokens(q: QTok[]): Understood[] {
   const ref = all.find((x) => !UMBRELLA.has(x.work.id) && !x.inside)?.score ?? all[0].score;
   const floor = Math.max(1, Math.min(ref * 0.5, 4.5));
   const keep = all.filter((x) => x.score >= floor);
+  // Only faint matches ("died in accident": a weak word after a place mark): nothing understood (this used to throw)
+  if (!keep.length) return [];
   // "दलित वस्तीत रस्ता": the road is the work, the locality says where
   const i = UMBRELLA.has(keep[0].work.id) ? keep.findIndex((x) => !UMBRELLA.has(x.work.id)) : -1;
   if (i > 0) keep.unshift(...keep.splice(i, 1));
@@ -688,14 +739,41 @@ export function findSchemes(input: FinderInput, data: FinderData = {}): FinderRe
   // Schemes for a person or a family
   const citizen: CitizenHit[] = [];
   if (q.length && schemes.length) {
-    const { lx, n } = citizens(schemes);
-    const s = tally(lx.match(q), n);
+    const { lx, n, comms } = citizens(schemes);
+    // A word that is only part of a longer public work ("रुग्णालय" in "जिल्हा रुग्णालय इमारत", "अंगणवाडी" in "अंगणवाडी इमारत")
+    // is about the work, not about a person: it counts for little here.
+    const wm = works().match(q).filter((m) => !m.loc && m.idx.length > 1 && !PERSON_WORKS.has(WORK_TYPES[m.target].id));
+    // When the words ask for a public work, words that only say for whom it is ("शेतकऱ्यांसाठी शेत रस्ता", "महिलांसाठी शौचालय")
+    // do not bring schemes for a person.
+    // (Only when the other words name a public work: "ज्येष्ठ नागरिकांसाठी योजना" and "सौर पंपासाठी अर्ज" ask for help for a person.)
+    const workElse = new Map<string, boolean>();
+    const isWork = (ts: QTok[]) => understandTokens(ts).some((u) => !PERSON_WORKS.has(u.work.id) && !UMBRELLA.has(u.work.id));
+    const forWork = (m: Match) => {
+      const ts = m.idx.map((i) => q[i]);
+      const only = (m.idx.length === 1 && WEAK.has(ts[0].s)) || ts.every((t) => people().has(t.s))
+        || !!(q[m.idx[m.idx.length - 1]].pur || q[m.idx[0]].purB) || isWork(ts);
+      if (!only) return false;
+      const key = m.idx.join(' ');
+      let v = workElse.get(key);
+      if (v === undefined) {
+        const rest = q.filter((t, i) => !m.idx.includes(i) && !t.pur && !t.purB && !people().has(t.s));
+        v = !!rest.length && isWork(rest);
+        workElse.set(key, v);
+      }
+      return v;
+    };
+    const cm = lx.match(q).filter((m) => !forWork(m))
+      .map((m) => (wm.some((o) => o.idx.length > m.idx.length && m.idx.every((i) => o.idx.includes(i))) ? { ...m, w: m.w * 0.25 } : m));
+    const s = tally(cm, n, undefined, true);
     const all = s.map((score, i) => {
       const sch = schemes[i];
       // "घरकुल" in a village points to the rural scheme first, in a city to the urban one
       const side = /\b(urban)\b/i.test(sch.name.en) ? 'urban' : /\b(gramin|rural)\b/i.test(sch.name.en) ? 'rural' : undefined;
-      return { scheme: sch, score: area && side && side !== area ? score * 0.5 : score };
-    }).filter((x) => x.score >= 2.2).sort((a, b) => b.score - a.score);
+      const base = area && side && side !== area ? score * 0.5 : score;
+      // "दलित कुटुंबाला घरकुल": among the schemes that fit the words, the one made for that kind of locality comes first,
+      // and one made only for another kind comes later ("आदिवासी विद्यार्थ्यांना वसतिगृह" is not Swadhar, which is for SC students)
+      return { scheme: sch, base, score: !comm || !comms[i].size ? base : comms[i].has(comm) ? base * 1.5 : base * 0.6 };
+    }).filter((x) => x.base >= 2.2).sort((a, b) => b.score - a.score).map(({ scheme, score }) => ({ scheme, score }));
     if (all.length) citizen.push(...all.filter((x) => x.score >= all[0].score * 0.55).slice(0, 4));
   }
 

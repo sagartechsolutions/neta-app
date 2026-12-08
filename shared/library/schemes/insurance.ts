@@ -21,5 +21,5 @@ export const INSURANCE: Scheme[] = [
       'बँक किंवा पोस्ट खाते असलेल्या 18 ते 70 वयोगटातील व्यक्तींना वर्षाला फक्त ₹ 20 हप्त्यात अपघात विमा: अपघाती मृत्यू किंवा पूर्ण अपंगत्वास ₹ 2 लाख, अंशतः अपंगत्वास ₹ 1 लाख. एकाच खात्यातून नोंदणी करता येते.',
       'बैंक या डाकघर खाते वाले 18 से 70 आयु के लोगों को साल में केवल ₹ 20 प्रीमियम पर दुर्घटना बीमा: दुर्घटना में मृत्यु या पूर्ण दिव्यांगता पर ₹ 2 लाख, आंशिक दिव्यांगता पर ₹ 1 लाख. केवल एक खाते से नामांकन.'),
     docs: ['aadhaar', 'bank', 'mobile'], where: T('Bank or post office where the account is, or the Jan Suraksha portal', 'खाते असलेली बँक किंवा पोस्ट ऑफिस, किंवा जन सुरक्षा पोर्टल', 'खाते वाला बैंक या डाकघर, या जन सुरक्षा पोर्टल'), url: 'https://www.pib.gov.in/PressReleasePage.aspx?PRID=2259251',
-    keywords: [...INSURANCE_WORDS, 'pmsby', 'suraksha bima', 'सुरक्षा विमा', 'सुरक्षा बीमा', 'accident insurance', 'अपघात विमा', 'दुर्घटना बीमा', 'apghat vima', 'durghatna bima', '20 rupaye vima', '20 रुपये', '12 rupaye'] },
+    keywords: [...INSURANCE_WORDS, 'pmsby', 'suraksha bima', 'सुरक्षा विमा', 'सुरक्षा बीमा', 'accident insurance', 'अपघात विमा', 'दुर्घटना बीमा', 'apghat vima', 'durghatna bima', '20 rupaye vima', '20 रुपये', '12 rupaye', 'died in accident', 'accident death', 'accidental death', 'अपघाती मृत्यू', 'अपघातात मृत्यू', 'apghati mrutyu', 'दुर्घटना में मौत', 'दुर्घटना में मृत्यु'] },
 ];
