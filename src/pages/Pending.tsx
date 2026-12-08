@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { BellRing, Building2, CalendarPlus, Check, ClipboardList, FileInput, Flag, HardHat, Mail, MoreHorizontal, Printer, ScrollText, Send } from 'lucide-react';
+import { BellRing, Building2, CalendarPlus, Check, ClipboardList, FileInput, Flag, HardHat, Hourglass, Mail, MoreHorizontal, Printer, ScrollText, Send } from 'lucide-react';
 import { Empty, ErrorNote, Menu, MenuItem, PageHeader, Segmented, Spinner, Stat, printContent, toast } from '../components/ui';
 import { api } from '../lib/api';
 import { useOffice, useSession } from '../lib/session';
@@ -9,7 +9,9 @@ import { useDepartments } from '../lib/departments';
 import { todayIso, waLink, type Lang } from '../lib/format';
 import { ReportHeader } from '../letters/Sheet';
 import { addDays } from '../../shared/rti';
-import { prefillLetter, uiLang } from '../projects/common';
+import { NoReplyChip, prefillLetter, uiLang } from '../projects/common';
+import { moveStage, stageError } from '../projects/stageApi';
+import { MARK_NO_REPLY, NO_REPLY_AFTER, stageAs, stageLabel } from '../projects/stages';
 import { T, type L3 } from '../../shared/library/types';
 import { dateL, daysL, rtiNoteL, stageL } from './screenWords';
 
@@ -78,6 +80,7 @@ const W = {
   markReplied: T('Mark replied', 'उत्तर दिले म्हणून नोंदवा', 'जवाब दिया दर्ज करें'),
   markDone: T('Mark done', 'झाले म्हणून नोंदवा', 'पूरा हुआ दर्ज करें'),
   done: T('Done', 'झाले', 'हो गया'),
+  stage: T('Stage', 'टप्पा', 'चरण'),
 };
 /** "1 past date", "1 तारीख उलटली". */
 const pastN = (n: number, L: Lang) => T(`${n} past date`, `मुदत उलटलेले: ${n}`, `तारीख निकली: ${n}`)[L];
@@ -168,6 +171,12 @@ export function PendingList({ items, onChange, showDept = true }: { items: Pendi
     if (!call) { nav(`${base}/${i.route}`); return; }
     try { await call; toast(W.done[L]); onChange(); } catch (e) { toast((e as Error).message, 'error'); }
   }
+  // A follow-up subject raised 15+ days ago with no reply: one tap records "No reply yet".
+  // Counted like the days shown on the right (from the day it was raised, by the server's date).
+  const noReplyOf = (i: PendingItem) => (i.kind === 'project' && i.extra?.kind === 'subject' && stageAs(i.extra?.stage) === 'raised' && i.age >= NO_REPLY_AFTER ? i.age : null);
+  async function markNoReply(i: PendingItem) {
+    try { await moveStage(base, i.id, 'no_reply', stageLabel('no_reply', L)); toast(`${W.stage[L]}: ${stageLabel('no_reply', L)}`); onChange(); } catch (e) { toast(stageError(e, L), 'error'); }
+  }
   function remind(i: PendingItem) {
     prefillLetter({ earlier_ref: i.ref ?? '', earlier_date: i.kind === 'paper' ? i.extra?.doc_date : i.kind === 'letter' ? i.extra?.letter_date : i.since, earlier_subject: i.title },
       i.department ? { to: i.kind === 'paper' ? String(i.extra?.from_to ?? i.department) : i.department, to_auto: false } : undefined);
@@ -189,6 +198,7 @@ export function PendingList({ items, onChange, showDept = true }: { items: Pendi
                 <span className="hidden sm:inline">{K.t[L]}</span>
                 {i.ref ? <span className="font-mono">{i.ref}</span> : null}
                 {subOf(i, L) ? <span>{subOf(i, L)}</span> : null}
+                <NoReplyChip days={noReplyOf(i)} lang={L} />
                 {showDept && i.department ? <span className="inline-flex items-center gap-1"><Building2 size={11} />{i.department}</span> : null}
               </div>
             </div>
@@ -201,6 +211,7 @@ export function PendingList({ items, onChange, showDept = true }: { items: Pendi
                 {(close) => (<>
                   {i.kind === 'paper' && <MenuItem icon={<Mail size={15} />} onClick={() => { close(); nav(`${base}/letters/new?tpl=reply_ack&doc=${i.id}&lang=${letterLang}`); }}>{W.writeReply[L]}</MenuItem>}
                   {['letter', 'project', 'issue'].includes(i.kind) && <MenuItem icon={<Send size={15} />} onClick={() => { close(); remind(i); }}>{W.writeReminder[L]}</MenuItem>}
+                  {noReplyOf(i) !== null && <MenuItem icon={<Hourglass size={15} />} onClick={() => { close(); markNoReply(i); }}>{MARK_NO_REPLY[L]}</MenuItem>}
                   {i.kind === 'rti' && <MenuItem icon={<ScrollText size={15} />} onClick={() => { close(); nav(`${base}/${i.route}`); }}>{W.openRti[L]}{RTI_STEP[String(i.extra?.next ?? '')] ? ` (${RTI_STEP[String(i.extra?.next)][L]})` : ''}</MenuItem>}
                   {i.kind !== 'rti' && <MenuItem icon={<CalendarPlus size={15} />} onClick={() => { close(); later(i, 7); }}>{W.after7[L]}</MenuItem>}
                   {i.kind !== 'rti' && <MenuItem icon={<CalendarPlus size={15} />} onClick={() => { close(); later(i, 15); }}>{W.after15[L]}</MenuItem>}

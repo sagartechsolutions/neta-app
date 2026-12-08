@@ -1,5 +1,5 @@
 // Project kinds and stages, in three languages, with the letters that usually go out at each stage.
-import type { Lang } from '../lib/format';
+import { daysBetween, type Lang } from '../lib/format';
 
 type L3 = Record<Lang, string>;
 const T = (en: string, mr: string, hi: string): L3 => ({ en, mr, hi });
@@ -10,10 +10,17 @@ export const KINDS: { k: Kind; t: L3; hint: L3 }[] = [
   { k: 'subject', t: T('Follow-up subject', 'पाठपुरावा विषय', 'अनुवर्ती विषय'), hint: T('A demand or problem you are pursuing with a department', 'विभागाकडे पाठपुरावा करायचा प्रश्न किंवा मागणी', 'विभाग से आगे बढ़ाया जाने वाला प्रश्न या मांग') },
 ];
 
+// The stages a person can pick, by kind (the server checks the same lists: worker/projects.ts). Steps come in order;
+// the "if stuck" ones are kept apart in every picker.
 export const WORK_STAGES = ['proposal', 'recommended', 'estimate', 'technical_sanction', 'admin_approval', 'tender', 'work_order', 'in_progress', 'completed', 'handed_over'] as const;
-export const SUBJECT_STAGES = ['raised', 'with_department', 'under_process', 'reply_received', 'done'] as const;
-export const SIDE_STAGES = ['stalled', 'cancelled'] as const;
+export const WORK_SIDE = ['stalled', 'cancelled'] as const;
+export const SUBJECT_STAGES = ['raised', 'reply_received', 'under_process', 'done'] as const;
+export const SUBJECT_STUCK = ['no_reply', 'to_escalate', 'escalated', 'cancelled'] as const;
+/** Stages that mean "stuck, push it". They are counted and filtered together. */
+export const STUCK = ['no_reply', 'to_escalate', 'escalated', 'stalled'];
 export const CLOSED = ['completed', 'handed_over', 'done', 'cancelled'];
+/** Values saved by older app versions and the stage they show and count as. The saved value is never changed. */
+export const OLD_STAGE: Record<string, string> = { with_department: 'raised' };
 
 export const STAGE: Record<string, { t: L3; tone: string }> = {
   proposal: { t: T('Proposal', 'प्रस्ताव', 'प्रस्ताव'), tone: 'bg-slate-100 text-slate-700' },
@@ -26,11 +33,13 @@ export const STAGE: Record<string, { t: L3; tone: string }> = {
   in_progress: { t: T('Work in progress', 'काम सुरू', 'कार्य प्रगति पर'), tone: 'bg-amber-100 text-amber-800' },
   completed: { t: T('Completed', 'काम पूर्ण', 'कार्य पूर्ण'), tone: 'bg-emerald-100 text-emerald-800' },
   handed_over: { t: T('Inaugurated / handed over', 'लोकार्पण / हस्तांतरण', 'लोकार्पण / हस्तांतरण'), tone: 'bg-emerald-100 text-emerald-800' },
-  raised: { t: T('Raised', 'मांडला', 'उठाया'), tone: 'bg-slate-100 text-slate-700' },
-  with_department: { t: T('With department', 'विभागाकडे', 'विभाग के पास'), tone: 'bg-sky-100 text-sky-800' },
+  raised: { t: T('Raised with department', 'विभागाकडे मांडला', 'विभाग के सामने उठाया'), tone: 'bg-slate-100 text-slate-700' },
+  reply_received: { t: T('Reply received', 'उत्तर मिळाले', 'जवाब मिला'), tone: 'bg-indigo-100 text-indigo-800' },
   under_process: { t: T('Action under way', 'कार्यवाही सुरू', 'कार्यवाही जारी'), tone: 'bg-amber-100 text-amber-800' },
-  reply_received: { t: T('Reply received', 'उत्तर मिळाले', 'उत्तर मिला'), tone: 'bg-indigo-100 text-indigo-800' },
   done: { t: T('Done', 'पूर्ण', 'पूर्ण'), tone: 'bg-emerald-100 text-emerald-800' },
+  no_reply: { t: T('No reply yet', 'उत्तर आले नाही', 'जवाब नहीं आया'), tone: 'bg-orange-100 text-orange-800' },
+  to_escalate: { t: T('Need to escalate', 'वरिष्ठांकडे पाठवायचे', 'वरिष्ठ को भेजना है'), tone: 'bg-red-100 text-red-700' },
+  escalated: { t: T('Escalated', 'वरिष्ठांकडे पाठवले', 'वरिष्ठ को भेजा'), tone: 'bg-rose-100 text-rose-800' },
   stalled: { t: T('Stalled', 'रखडले', 'रुका हुआ'), tone: 'bg-red-100 text-red-700' },
   cancelled: { t: T('Cancelled', 'रद्द', 'रद्द'), tone: 'bg-slate-200 text-slate-600' },
   // Words for states saved before projects had stages (only shown, never offered).
@@ -38,10 +47,57 @@ export const STAGE: Record<string, { t: L3; tone: string }> = {
   sanctioned: { t: T('Sanctioned', 'मंजूर', 'स्वीकृत'), tone: 'bg-indigo-100 text-indigo-800' },
   tendered: { t: T('Tendered', 'निविदा निघाली', 'निविदा जारी'), tone: 'bg-indigo-100 text-indigo-800' },
 };
+// An old value shows with the words of the stage it counts as (screens that look a code up in STAGE find it too).
+for (const [o, s] of Object.entries(OLD_STAGE)) STAGE[o] = STAGE[s];
 
+// A follow-up subject that is given up is "Dropped"; a development work is "Cancelled".
+const SUBJECT_WORD: Record<string, L3> = { cancelled: T('Dropped', 'रद्द', 'रद्द') };
+
+/** The steps of this kind, in order. */
 export const stagesFor = (kind: unknown): readonly string[] => (kind === 'subject' ? SUBJECT_STAGES : WORK_STAGES);
-export const stageLabel = (s: unknown, lang: Lang = 'en') => STAGE[String(s)]?.t[lang] ?? String(s ?? '').replace(/_/g, ' ');
+/** The "if stuck" stages of this kind. */
+export const sideStagesFor = (kind: unknown): readonly string[] => (kind === 'subject' ? SUBJECT_STUCK : WORK_SIDE);
+/** The stage an old saved value shows and counts as (With department counts as Raised); any other value as it is. */
+export const stageAs = (s: unknown) => OLD_STAGE[String(s ?? '')] ?? String(s ?? '');
+/** The saved values that count as this stage, for filters ("Raised" also finds the old "With department"). */
+export const stageGroup = (s: string) => [s, ...Object.keys(OLD_STAGE).filter((o) => OLD_STAGE[o] === s)];
+export const stageLabel = (s: unknown, lang: Lang = 'en', kind?: unknown) => {
+  const k = stageAs(s);
+  return (kind === 'subject' ? SUBJECT_WORD[k]?.[lang] : undefined) ?? STAGE[k]?.t[lang] ?? String(s ?? '').replace(/_/g, ' ');
+};
+export const stageTone = (s: unknown) => STAGE[stageAs(s)]?.tone ?? 'bg-slate-100 text-slate-700';
 export const isClosed = (s: unknown) => CLOSED.includes(String(s));
+
+/**
+ * The two groups a stage picker shows, for a project of this kind whose stage is now `current`. An old saved value is
+ * offered only while it is the current one: With department takes the place of Raised (same words); any other old value
+ * is added at the end of its group (Stalled on a subject to "If stuck", Proposed on a work to the steps).
+ */
+export function stagePicker(kind: unknown, current: unknown) {
+  const cur = String(current ?? '');
+  const swap = (list: readonly string[]) => list.map((s) => (cur && OLD_STAGE[cur] === s ? cur : s));
+  const steps = swap(stagesFor(kind)), stuck = swap(sideStagesFor(kind));
+  if (cur && !steps.includes(cur) && !stuck.includes(cur)) (STUCK.includes(cur) ? stuck : steps).push(cur);
+  return { steps, stuck };
+}
+export const GROUP_WORDS = { steps: T('Steps', 'टप्पे', 'चरण'), stuck: T('If stuck', 'अडले असल्यास', 'अटका हो तो') };
+
+/** After this many days at "Raised with department" a follow-up subject shows the "No reply" hint. */
+export const NO_REPLY_AFTER = 15;
+/**
+ * Days a follow-up subject has waited at "Raised with department" with no reply, or null when there is no hint to show
+ * (another stage, a development work, or fewer than 15 days). Counted from the day it was raised: `stage_changed_at`,
+ * which is the day the subject was added or the date given when it was moved to Raised.
+ */
+export function noReplyDays(r: Record<string, unknown>, today: string): number | null {
+  if (r.kind !== 'subject' || stageAs(r.status) !== 'raised') return null;
+  const from = String(r.stage_changed_at || r.created_at || '').slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(from)) return null;
+  const n = daysBetween(from, today);
+  return n >= NO_REPLY_AFTER ? n : null;
+}
+export const noReplyText = (n: number, lang: Lang) => T(`No reply · ${n} days`, `उत्तर नाही · ${n} दिवस`, `जवाब नहीं · ${n} दिन`)[lang];
+export const MARK_NO_REPLY = T('Mark as No reply yet', '"उत्तर आले नाही" असे नोंदवा', '"जवाब नहीं आया" दर्ज करें');
 
 /** Letters that usually go out at each stage, best first. */
 export const STAGE_LETTERS: Record<string, string[]> = {
@@ -58,6 +114,9 @@ export const STAGE_LETTERS: Record<string, string[]> = {
   stalled: ['work_delay', 'reminder', 'meeting_request'],
   raised: ['forward_complaint', 'meeting_request'],
   with_department: ['reminder', 'meeting_request'],
+  no_reply: ['reminder', 'meeting_request'],
+  to_escalate: ['meeting_request', 'reminder'],
+  escalated: ['reminder'],
   under_process: ['reminder'],
   reply_received: ['action_taken', 'thank_you'],
   done: ['action_taken', 'thank_you'],
@@ -108,6 +167,6 @@ export const UPDATE_KIND: Record<string, L3> = {
   meeting: T('Meeting', 'बैठक', 'बैठक'),
   site_visit: T('Site visit', 'स्थळ पाहणी', 'स्थल निरीक्षण'),
   letter_sent: T('Letter sent', 'पत्र पाठवले', 'पत्र भेजा'),
-  reply_received: T('Reply received', 'उत्तर मिळाले', 'उत्तर मिला'),
+  reply_received: T('Reply received', 'उत्तर मिळाले', 'जवाब मिला'),
   stage: T('Stage changed', 'टप्पा बदलला', 'चरण बदला'),
 };

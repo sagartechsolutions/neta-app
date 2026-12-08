@@ -264,6 +264,7 @@ const GENDER = ['female', 'male', 'other'];
 const ISSUE_STATUS = ['new', 'in_progress', 'with_department', 'resolved', 'closed', 'rejected'];
 const PROJECT_STAGES = ['proposal', 'recommended', 'estimate', 'technical_sanction', 'admin_approval', 'tender', 'work_order', 'in_progress',
   'completed', 'handed_over', 'raised', 'with_department', 'under_process', 'reply_received', 'done', 'stalled', 'cancelled',
+  'no_reply', 'to_escalate', 'escalated', // follow-up subjects "if stuck"; which stages fit which kind: worker/projects.ts checkStage
   'proposed', 'sanctioned', 'tendered']; // the last three: the works page before projects had stages
 const BLOOD = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
 export const OPTIONS: Record<string, Record<string, readonly string[]>> = {

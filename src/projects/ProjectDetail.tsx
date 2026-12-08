@@ -21,10 +21,11 @@ import { ReportHeader } from '../letters/Sheet';
 import { TEMPLATES, CATEGORIES } from '../letters/templates';
 import { docFields } from '../pages/Records';
 import { addDays, rtiNext } from '../../shared/rti';
-import { CLOSED, KINDS, SIDE_STAGES, STAGE_LETTERS, UPDATE_KIND, isClosed, projectShareText, stageLabel, stagesFor } from './stages';
+import { CLOSED, GROUP_WORDS, KINDS, MARK_NO_REPLY, STAGE_LETTERS, STUCK, UPDATE_KIND, isClosed, noReplyDays, projectShareText, stageAs, stageLabel, stagePicker, stagesFor } from './stages';
 import { T, type L3 } from '../../shared/library/types';
 import { DOC_W, LETTER_W, PRIORITY_W, RTI_W, word } from '../lib/words';
-import { StageChip, fundName, mailto, prefillLetter, uiLang, useFunds } from './common';
+import { NoReplyChip, StageChip, fundName, mailto, prefillLetter, uiLang, useFunds } from './common';
+import { moveStage, stageError } from './stageApi';
 import { dateIn } from './dates';
 import { ProjectForm } from './ProjectForm';
 
@@ -53,6 +54,19 @@ const PHOTO_PLACES = {
   inauguration: { t: T('Bhoomipujan / inauguration photos', 'भूमिपूजन / लोकार्पण फोटो', 'भूमिपूजन / लोकार्पण फोटो'), hint: T('Ground-breaking at the start, inauguration at the end.', 'सुरुवातीचे भूमिपूजन, शेवटी लोकार्पण.', 'शुरुआत में भूमिपूजन, अंत में लोकार्पण.') },
 } as const;
 type Place = keyof typeof PHOTO_PLACES;
+// What to do while a project is stuck, shown under the stage.
+const STUCK_HINT: Record<string, L3> = {
+  stalled: T('Write a delay letter or ask for a meeting to restart it.', 'विलंबाचे पत्र लिहा किंवा काम पुन्हा सुरू करण्यासाठी बैठक मागा.', 'देरी का पत्र लिखें या काम फिर शुरू करने के लिए बैठक माँगें.'),
+  no_reply: T('Send a reminder letter or call the officer.', 'स्मरणपत्र पाठवा किंवा अधिकाऱ्यांना फोन करा.', 'स्मरण पत्र भेजें या अधिकारी को फोन करें.'),
+  to_escalate: T('Write to the senior officer about it.', 'याबाबत वरिष्ठ अधिकाऱ्यांना पत्र लिहा.', 'इस बारे में वरिष्ठ अधिकारी को पत्र लिखें.'),
+  escalated: T('Wait for their reply. Send a reminder if it does not come.', 'त्यांच्या उत्तराची वाट पाहा. उत्तर न आल्यास स्मरणपत्र पाठवा.', 'उनके जवाब की प्रतीक्षा करें. जवाब न आए तो स्मरण पत्र भेजें.'),
+};
+/** The last step a stuck project had reached, from its stage history (newest first); a stuck subject was at least raised. */
+const lastStep = (updates: Row[], stages: readonly string[], kind: string, status: string) => {
+  for (const u of updates) if (u.kind === 'stage') { const i = stages.indexOf(stageAs(u.stage)); if (i >= 0) return i; }
+  return kind === 'subject' && STUCK.includes(status) ? 0 : -1;
+};
+
 const placesFor = (status: string): Place[] =>
   status === 'handed_over' ? ['inauguration', 'completion'] : status === 'completed' ? ['completion', 'status'] : ['in_progress', 'stalled'].includes(status) ? ['status', 'inauguration'] : status === 'work_order' ? ['inauguration'] : [];
 
@@ -72,6 +86,7 @@ export function ProjectDetail() {
   const [tab, setTab] = useState<DTab>('timeline');
   const [editing, setEditing] = useState(false);
   const [stageTo, setStageTo] = useState<string | null>(null);
+  const [marking, setMarking] = useState(false);
   const [money, setMoney] = useState(false);
   const [addPaper, setAddPaper] = useState<null | 'inward' | 'outward'>(null);
   const [linking, setLinking] = useState<null | 'documents' | 'letters' | 'rti' | 'grs'>(null);
@@ -108,14 +123,22 @@ export function ProjectDetail() {
   const work = kind === 'work';
   const stages = stagesFor(kind);
   const status = String(p.status || stages[0]);
-  const idx = stages.indexOf(status);
+  const idx = stages.indexOf(stageAs(status));
+  // Stuck (or at an old value): the steps still show how far it had got.
+  const reached = idx >= 0 ? idx : lastStep(data.updates, stages, kind, status);
   const closed = isClosed(status);
   const next = idx >= 0 && idx < stages.length - 1 ? stages[idx + 1] : null;
   const today = todayIso();
+  const noReply = noReplyDays(p, today);
+  async function markNoReply() {
+    setMarking(true);
+    try { await moveStage(base, p.id, 'no_reply', stageLabel('no_reply', L)); await load(); toast(`${tr('Stage', 'टप्पा', 'चरण')}: ${stageLabel('no_reply', L)}`); }
+    catch (e) { toast(stageError(e, L), 'error'); } finally { setMarking(false); }
+  }
   const late = !!(!closed && p.next_followup && String(p.next_followup) <= today);
   const inStage = Math.max(0, daysBetween(String(p.stage_changed_at || p.created_at), today));
   const stageDates: Record<string, string> = {};
-  for (const u of [...data.updates].reverse()) if (u.kind === 'stage' && u.stage) stageDates[String(u.stage)] = String(u.update_date || u.created_at).slice(0, 10);
+  for (const u of [...data.updates].reverse()) if (u.kind === 'stage' && u.stage) stageDates[stageAs(u.stage)] = String(u.update_date || u.created_at).slice(0, 10);
   const fundTxt = data.fund ? fundName(data.fund) : String(p.fund_source ?? '');
   const amountTxt = p.sanctioned_amount ? Number(p.sanctioned_amount).toLocaleString('en-IN') : undefined;
   const share = (l: Lang) => projectShareText(l, { title: String(p.title), location: String(p.village_ward || p.location || ''), stage: status, leader: lhFor(profile, office, l).name || office.leader_name, amount: amountTxt });
@@ -132,9 +155,9 @@ export function ProjectDetail() {
     tr('Respected Sir / Madam,', 'आदरणीय महोदय / महोदया,', 'आदरणीय महोदय / महोदया,'), '',
     `${tr('Subject', 'विषय', 'विषय')}: ${p.title}${p.village_ward ? `, ${p.village_ward}` : ''}`,
     `${tr('Our ref.', 'आमचा संदर्भ', 'हमारा संदर्भ')}: ${p.ref_no}${p.sanction_no ? ` · ${tr('Sanction no.', 'मंजुरी क्र.', 'स्वीकृति क्र.')} ${p.sanction_no}` : ''}`, '',
-    T(`This is regarding the above ${work ? 'work' : 'subject'}, presently at the stage "${stageLabel(status, 'en')}". Kindly let us know the present position and the expected date of the next step.`,
-      `वरील ${work ? 'काम' : 'विषय'} सध्या "${stageLabel(status, 'mr')}" या टप्प्यावर आहे. कृपया सद्यस्थिती व पुढील टप्प्याची अपेक्षित तारीख कळवावी.`,
-      `उपरोक्त ${work ? 'कार्य' : 'विषय'} अभी "${stageLabel(status, 'hi')}" चरण पर है. कृपया वर्तमान स्थिति और अगले चरण की अपेक्षित तारीख बताएँ.`)[L], '',
+    T(`This is regarding the above ${work ? 'work' : 'subject'}, presently at the stage "${stageLabel(status, 'en', kind)}". Kindly let us know the present position and the expected date of the next step.`,
+      `वरील ${work ? 'काम' : 'विषय'} सध्या "${stageLabel(status, 'mr', kind)}" या टप्प्यावर आहे. कृपया सद्यस्थिती व पुढील टप्प्याची अपेक्षित तारीख कळवावी.`,
+      `उपरोक्त ${work ? 'कार्य' : 'विषय'} अभी "${stageLabel(status, 'hi', kind)}" चरण पर है. कृपया वर्तमान स्थिति और अगले चरण की अपेक्षित तारीख बताएँ.`)[L], '',
     tr('Regards,', 'आपला,', 'सादर,'), T(`Office of ${sender}`, `${sender} यांचे कार्यालय`, `${sender} का कार्यालय`)[L], profile.phone || office.phone || '',
   ].join('\n');
   const officerWa = T(`Namaskar. Regarding "${p.title}" (${p.ref_no}). `, `नमस्कार. "${p.title}" (${p.ref_no}) याबाबत. `, `नमस्कार. "${p.title}" (${p.ref_no}) के बारे में. `)[L];
@@ -160,7 +183,7 @@ export function ProjectDetail() {
     const since = fmtDate(p.stage_changed_at || p.created_at);
     const rows: [string, unknown][] = [
       [tr('Project no.', 'प्रकल्प क्र.', 'परियोजना क्र.'), p.ref_no], [tr('Type', 'प्रकार', 'प्रकार'), KINDS.find((k) => k.k === kind)!.t[L]],
-      [tr('Stage', 'टप्पा', 'चरण'), T(`${stageLabel(status, 'en')} (since ${since})`, `${stageLabel(status, 'mr')} (${since} पासून)`, `${stageLabel(status, 'hi')} (${since} से)`)[L]],
+      [tr('Stage', 'टप्पा', 'चरण'), T(`${stageLabel(status, 'en', kind)} (since ${since})`, `${stageLabel(status, 'mr', kind)} (${since} पासून)`, `${stageLabel(status, 'hi', kind)} (${since} से)`)[L]],
       [tr('Department', 'विभाग', 'विभाग'), p.department], [tr('Village / ward', 'गाव / प्रभाग', 'गाँव / वार्ड'), p.village_ward], [tr('Place', 'ठिकाण', 'स्थान'), p.location],
       [tr('Fund / scheme', 'निधी / योजना', 'निधि / योजना'), fundTxt], [tr('Financial year', 'आर्थिक वर्ष', 'वित्तीय वर्ष'), p.financial_year],
       [tr('Estimated cost', 'अंदाजित खर्च', 'अनुमानित लागत'), p.estimated_cost ? inr(p.estimated_cost) : ''], [tr('Sanctioned', 'मंजूर', 'स्वीकृत'), p.sanctioned_amount ? inr(p.sanctioned_amount) : ''],
@@ -200,7 +223,8 @@ export function ProjectDetail() {
         <div className="min-w-0">
           <div className="mb-1 flex flex-wrap items-center gap-2 text-sm">
             <span className="font-mono text-slate-500">{String(p.ref_no ?? '')}</span>
-            <StageChip stage={status} lang={L} />
+            <StageChip stage={status} lang={L} kind={kind} />
+            <NoReplyChip days={noReply} lang={L} />
             {kind === 'subject' && <span className="chip bg-sky-50 text-sky-700">{KINDS[1].t[L]}</span>}
             {['high', 'urgent'].includes(String(p.priority)) && <Chip value={p.priority} text={word(PRIORITY_W, p.priority, L)} />}
             {late && <span className="chip bg-red-100 text-red-700">{tr('Follow-up due', 'पाठपुरावा बाकी', 'अनुवर्तन बाकी')}</span>}
@@ -238,14 +262,14 @@ export function ProjectDetail() {
 
       {/* Stage by stage */}
       <div className="card mb-4 p-4">
-        {SIDE_STAGES.includes(status as never) && (
-          <div className={`mb-3 flex items-center gap-2 rounded-lg px-3 py-2 text-sm ${status === 'stalled' ? 'bg-red-50 text-red-800' : 'bg-slate-100 text-slate-700'}`}>
-            <AlertTriangle size={16} /> {T(`${stageLabel(status, L)} since ${fmtDate(p.stage_changed_at)}.`, `${fmtDate(p.stage_changed_at)} पासून ${stageLabel(status, L)}.`, `${fmtDate(p.stage_changed_at)} से ${stageLabel(status, L)}.`)[L]} {status === 'stalled' ? tr('Write a delay letter or ask for a meeting to restart it.', 'विलंबाचे पत्र लिहा किंवा काम पुन्हा सुरू करण्यासाठी बैठक मागा.', 'देरी का पत्र लिखें या काम फिर शुरू करने के लिए बैठक माँगें.') : ''}
+        {(STUCK.includes(status) || status === 'cancelled') && (
+          <div className={`mb-3 flex items-start gap-2 rounded-lg px-3 py-2 text-sm ${status !== 'cancelled' ? 'bg-red-50 text-red-800' : 'bg-slate-100 text-slate-700'}`}>
+            <AlertTriangle size={16} className="mt-0.5 shrink-0" /> <span>{T(`${stageLabel(status, L, kind)} since ${fmtDate(p.stage_changed_at)}.`, `${fmtDate(p.stage_changed_at)} पासून ${stageLabel(status, L, kind)}.`, `${fmtDate(p.stage_changed_at)} से ${stageLabel(status, L, kind)}.`)[L]} {STUCK_HINT[status]?.[L] ?? ''}</span>
           </div>
         )}
         <ol ref={stepRef} className="no-scrollbar flex items-start gap-0 overflow-x-auto pb-1">
           {stages.map((s, i) => {
-            const done = idx > i || (closed && status !== 'cancelled' && idx === -1);
+            const done = idx >= 0 ? idx > i : i <= reached;
             const cur = idx === i;
             return (
               <li key={s} data-cur={cur ? 1 : undefined} className="flex min-w-[92px] flex-1 flex-col items-center text-center">
@@ -264,6 +288,13 @@ export function ProjectDetail() {
             );
           })}
         </ol>
+        {noReply !== null && (
+          <div className="mt-3 flex flex-wrap items-center gap-2 rounded-lg bg-orange-50 px-3 py-2 text-sm text-orange-900">
+            <AlertTriangle size={16} className="shrink-0" />
+            <span className="min-w-0 flex-1">{T(`Raised ${noReply} days ago. No reply has come yet.`, `${noReply} दिवसांपूर्वी मांडला. अजून उत्तर आलेले नाही.`, `${noReply} दिन पहले उठाया. अभी तक जवाब नहीं आया.`)[L]}</span>
+            {writable && <button className="btn-outline btn-sm" disabled={marking} onClick={markNoReply}>{MARK_NO_REPLY[L]}</button>}
+          </div>
+        )}
         {!closed && (
           <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3 text-sm">
             <span className="text-slate-500">{tr('In this stage for', 'या टप्प्यात', 'इस चरण में')} <b className={inStage > 60 ? 'text-amber-700' : 'text-slate-800'}>{inStage} {tr('days', 'दिवस', 'दिन')}</b>.</span>
@@ -404,7 +435,7 @@ export function ProjectDetail() {
                     <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
                       <span>{fmtDate(x.date)}</span>
                       <span className="font-medium text-slate-600">{kindName(x.kind, L)}</span>
-                      {x.stage ? <StageChip stage={x.stage} lang={L} /> : null}
+                      {x.stage ? <StageChip stage={x.stage} lang={L} kind={kind} /> : null}
                     </div>
                     {x.to ? (
                       <button className="text-left text-slate-800 hover:text-brand-700" onClick={() => nav(`${base}/${x.to}`)}>{x.title} <ExternalLink size={11} className="inline text-slate-400" /></button>
@@ -546,7 +577,7 @@ export function ProjectDetail() {
 
       {editing && <ProjectForm row={p} onClose={() => setEditing(false)} onSaved={() => { setEditing(false); load(); toast(tr('Saved', 'जतन केले', 'सहेजा गया')); }} />}
       {stageTo && <StageModal project={p} initial={stageTo} onClose={() => setStageTo(null)} onDone={(s) => {
-        setStageTo(null); load(); toast(`${tr('Stage', 'टप्पा', 'चरण')}: ${stageLabel(s, L)}`);
+        setStageTo(null); load(); toast(`${tr('Stage', 'टप्पा', 'चरण')}: ${stageLabel(s, L, kind)}`);
       }} />}
       {money && <MoneyModal project={p} onClose={() => setMoney(false)} onDone={() => { setMoney(false); load(); }} />}
       {addPaper && (
@@ -637,7 +668,9 @@ function StageModal({ project, initial, onClose, onDone }: { project: Row; initi
   const funds = useFunds();
   const tr = (en: string, mr: string, hi: string) => T(en, mr, hi)[L];
   const kind = project.kind === 'subject' ? 'subject' : 'work';
-  const [stage, setStage] = useState(initial);
+  // Steps, then "If stuck". An old saved stage is offered only while it is the current one (With department as Raised).
+  const picker = stagePicker(kind, project.status);
+  const [stage, setStage] = useState(stageAs(initial) === stageAs(project.status) ? String(project.status) : initial);
   const [date, setDate] = useState(todayIso());
   const [note, setNote] = useState('');
   const [x, setX] = useState<Record<string, string>>({});
@@ -665,11 +698,15 @@ function StageModal({ project, initial, onClose, onDone }: { project: Row; initi
     work_order: [field('work_order_no', tr('Work order no.', 'कार्यारंभ आदेश क्रमांक', 'कार्यादेश क्रमांक')), field('work_order_date', tr('Work order date', 'कार्यारंभ आदेश दिनांक', 'कार्यादेश दिनांक'), 'date'), field('contractor', tr('Contractor / agency', 'ठेकेदार / संस्था', 'ठेकेदार / एजेंसी'))],
     in_progress: [field('start_date', tr('Work started on', 'काम सुरू झाले', 'कार्य शुरू हुआ'), 'date'), field('end_date', tr('Target completion', 'पूर्ण होण्याची लक्ष्य तारीख', 'पूरा होने की लक्ष्य तिथि'), 'date'), field('progress', tr('Progress %', 'प्रगती %', 'प्रगति %'), 'number')],
     completed: [field('spent_amount', tr('Total spent (₹)', 'एकूण खर्च (₹)', 'कुल खर्च (₹)'), 'number')],
-    with_department: [field('department', tr('Department', 'विभाग', 'विभाग')), field('officer_name', tr('Officer handling it', 'हाताळणारे अधिकारी', 'देखने वाले अधिकारी'))],
+    raised: [field('department', tr('Department', 'विभाग', 'विभाग')), field('officer_name', tr('Officer handling it', 'हाताळणारे अधिकारी', 'देखने वाले अधिकारी'))],
   };
+  extra.with_department = extra.raised;
   const placeholder: Record<string, string> = {
     stalled: tr('Why is it stuck? e.g. Land dispute, funds not released', 'का अडले? उदा. जमिनीचा वाद, निधी मिळाला नाही', 'क्यों रुका? जैसे ज़मीन विवाद, निधि जारी नहीं हुई'),
     cancelled: tr('Why was it dropped?', 'का रद्द झाले?', 'क्यों रद्द हुआ?'),
+    no_reply: tr('e.g. Letter given on 2 December, no reply yet', 'उदा. 2 डिसेंबरला पत्र दिले, अजून उत्तर नाही', 'जैसे 2 दिसंबर को पत्र दिया, अभी तक जवाब नहीं'),
+    to_escalate: tr('To whom should it go? e.g. Collector', 'कोणाकडे पाठवायचे? उदा. जिल्हाधिकारी', 'किसके पास भेजना है? जैसे कलेक्टर'),
+    escalated: tr('Sent to whom? e.g. Collector, Nashik', 'कोणाकडे पाठवले? उदा. जिल्हाधिकारी, नाशिक', 'किसको भेजा? जैसे कलेक्टर, नासिक'),
     reply_received: tr('What did the department reply?', 'विभागाने काय उत्तर दिले?', 'विभाग ने क्या जवाब दिया?'),
     completed: tr('e.g. Work completed and checked on site', 'उदा. काम पूर्ण झाले व जागेवर तपासले', 'जैसे कार्य पूरा हुआ और साइट पर जाँचा गया'),
   };
@@ -684,23 +721,28 @@ function StageModal({ project, initial, onClose, onDone }: { project: Row; initi
       const follow = !closed && remind ? addDays(todayIso(), remind) : null;
       patch.next_followup = follow;
       await api.patch(`${base}/r/works/${project.id}`, patch);
-      await api.post(`${base}/projects/${project.id}/stage`, { stage, date, note: note.trim() || stageLabel(stage, L) });
+      await moveStage(base, project.id, stage, note.trim() || stageLabel(stage, L, kind), date);
       onDone(stage);
-    } catch (err) { setError((err as Error).message); } finally { setBusy(false); }
+    } catch (err) { setError(stageError(err, L)); } finally { setBusy(false); }
   }
   return (
     <Modal title={tr('Change stage', 'टप्पा बदला', 'चरण बदलें')} onClose={onClose}
       footer={<div className="flex justify-end gap-2"><button type="button" className="btn-ghost" onClick={onClose}>{tr('Cancel', 'रद्द करा', 'रद्द करें')}</button><button className="btn-primary" form="stage-form" disabled={busy}>{busy ? tr('Saving…', 'जतन होत आहे…', 'सहेज रहे हैं…') : tr('Save stage', 'टप्पा जतन करा', 'चरण सहेजें')}</button></div>}>
       <form id="stage-form" onSubmit={save} className="space-y-3">
         <ErrorNote error={error} />
-        <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
-          {[...stagesFor(kind), ...SIDE_STAGES].map((s) => (
-            <button type="button" key={s} onClick={() => setStage(s)}
-              className={`min-h-10 rounded-lg border px-2 py-1.5 text-left text-xs font-medium ${stage === s ? 'border-brand-500 bg-brand-50 text-brand-800 ring-1 ring-brand-500' : s === project.status ? 'border-slate-300 bg-slate-50 text-slate-600' : 'border-slate-200 text-slate-700 hover:border-slate-300'}`}>
-              {stageLabel(s, L)}{s === project.status ? ` (${tr('now', 'सध्या', 'अभी')})` : ''}
-            </button>
-          ))}
-        </div>
+        {([['steps', picker.steps], ['stuck', picker.stuck]] as const).map(([g, list]) => (
+          <div key={g}>
+            <div className={`mb-1 text-[11px] font-semibold uppercase tracking-wide ${g === 'stuck' ? 'text-red-700' : 'text-slate-500'}`}>{GROUP_WORDS[g][L]}</div>
+            <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
+              {list.map((s) => (
+                <button type="button" key={s} onClick={() => setStage(s)} aria-pressed={stage === s}
+                  className={`min-h-10 rounded-lg border px-2 py-1.5 text-left text-xs font-medium ${stage === s ? 'border-brand-500 bg-brand-50 text-brand-800 ring-1 ring-brand-500' : s === project.status ? 'border-slate-300 bg-slate-50 text-slate-600' : 'border-slate-200 text-slate-700 hover:border-slate-300'}`}>
+                  {stageLabel(s, L, kind)}{s === project.status ? ` (${tr('now', 'सध्या', 'अभी')})` : ''}
+                </button>
+              ))}
+            </div>
+          </div>
+        ))}
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div><label className="label">{tr('Date', 'दिनांक', 'दिनांक')}</label><input type="date" className="input" value={date} onChange={(e) => setDate(e.target.value)} /></div>
           {extra[stage]}
