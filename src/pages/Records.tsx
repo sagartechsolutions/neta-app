@@ -495,6 +495,8 @@ function MonthCalendar({ onAdd }: { onAdd: () => void }) {
     api.get<{ items: Row[] }>(`${base}/r/events?from=${from}&to=${to}&limit=500`).then((r) => setRows(r.items)).catch(() => setRows([]));
   }, [base, month, days]);
   useEffect(() => { load(); }, [load]);
+  // voice feature: an event saved by "Speak to add" (or uploaded later) shows at once ('neta:changed' is CHANGED_EVENT in lib/api)
+  useEffect(() => { const h = (e: Event) => { if ((e as CustomEvent<{ resource?: string }>).detail?.resource === 'events') load(); }; window.addEventListener('neta:changed', h); return () => window.removeEventListener('neta:changed', h); }, [load]);
   const shift = (d: number) => { const dt = new Date(Date.UTC(y, m - 1 + d, 1)); setMonth(dt.toISOString().slice(0, 7)); };
   const byDay = (d: number) => (rows ?? []).filter((r) => new Date(String(r.starts_at)).getDate() === d && new Date(String(r.starts_at)).getMonth() === m - 1);
   const t0 = today();
@@ -507,7 +509,7 @@ function MonthCalendar({ onAdd }: { onAdd: () => void }) {
           <button className="btn-ghost px-2" onClick={() => shift(1)} aria-label={tr('Next month', 'पुढील महिना', 'अगला महीना')}><ChevronRight size={18} /></button>
           <button className="btn-ghost btn-sm" onClick={() => setMonth(t0.slice(0, 7))}>{tr('Today', 'आज', 'आज')}</button>
         </div>
-        {can(['leader', 'pa', 'staff']) && <button className="btn-primary" onClick={onAdd}>{tr('Add event', 'कार्यक्रम जोडा', 'कार्यक्रम जोड़ें')}</button>}
+        {can(['leader', 'pa', 'staff']) && <div className="flex flex-wrap gap-2"><VoiceAddButton kind="event" /><button className="btn-primary" onClick={onAdd}>{tr('Add event', 'कार्यक्रम जोडा', 'कार्यक्रम जोड़ें')}</button></div>}
       </div>
       <div className="card overflow-hidden">
         <div className="grid grid-cols-7 border-b border-slate-200 bg-slate-50 text-center text-[11px] font-semibold uppercase tracking-wide text-slate-500">

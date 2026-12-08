@@ -13,12 +13,14 @@ import { useMembers } from '../lib/members';
 import { setPref } from '../lib/prefs';
 import { EVENT_W, PRIORITY_W, word } from '../lib/words';
 import {
-  canRecognise, canRecord, canSpeak, listen, pickVoice, speak, speakingNow, speechText, stopSpeaking, useSpeaking, useVoices, voicePrefs,
+  canRecognise, canRecord, canSpeak, listen, pickVoice, speak, speakingNow, speechText, stopSpeaking, useMicCheck, useSpeaking, useVoices, voicePrefs,
   type ListenError, type ListenHandle, type ListenState,
 } from '../lib/speech';
 import { EVENT_TYPES, matchMember, parseVoice, type DayPart, type EventType, type VoiceItemKind, type VoiceParse } from '../../shared/voiceParse';
 import { T, type L3 } from '../../shared/library/types';
 import { Modal, Segmented, toast } from './ui';
+import { QueuedMark } from './Offline';
+import { backStepOnTop } from '../lib/layers';
 
 const useL = (): Lang => { const { lang } = useSession(); return lang === 'mr' || lang === 'hi' ? lang : 'en'; };
 const LANG_NAME: Record<Lang, string> = { mr: 'मराठी', hi: 'हिंदी', en: 'English' };
@@ -62,6 +64,7 @@ export function MicButton({ lang, onText, className, size = 18, title, big, auto
   const office = useContext(OfficeContext) as { base?: string } | null;
   const base = office?.base;
   const L = useL();
+  useMicCheck();
   const [state, setState] = useState<ListenState>('idle');
   const h = useRef<ListenHandle | null>(null);
   const cbs = useRef({ onText, onError, onState });
@@ -190,6 +193,7 @@ const V = {
   close: T('Close', 'बंद करा', 'बंद करें'),
   noEventRole: T('Your role can add tasks only. Ask the office to add events.', 'तुमच्या भूमिकेत फक्त कामे जोडता येतात. कार्यक्रम जोडण्यासाठी कार्यालयाला सांगा.', 'आपकी भूमिका में केवल कार्य जोड़े जा सकते हैं. कार्यक्रम जोड़ने के लिए कार्यालय से कहें.'),
   failed: T('Could not save. Please try again.', 'जतन झाले नाही. कृपया पुन्हा प्रयत्न करा.', 'सहेजा नहीं जा सका. कृपया फिर से कोशिश करें.'),
+  noRight: T('Your role cannot add this. Ask the office to add it.', 'तुमच्या भूमिकेत हे जोडता येत नाही. कार्यालयाला जोडायला सांगा.', 'आपकी भूमिका में यह जोड़ा नहीं जा सकता. कार्यालय से जोड़ने को कहें.'),
 };
 const EXAMPLES: Record<Lang, string[]> = {
   mr: ['उद्या सकाळी १० वाजता तहसील कार्यालयात पाणीपुरवठा बैठक', 'सोमवारी रमेशला सांगा पाणी टँकरची व्यवस्था करायची', 'येत्या रविवारी संध्याकाळी ५ वाजता शिवाजी चौक येथे सभा'],
@@ -199,13 +203,16 @@ const EXAMPLES: Record<Lang, string[]> = {
 const PRIORITY_OPTS = ['normal', 'high', 'urgent'] as const;
 type Priority = (typeof PRIORITY_OPTS)[number];
 const KIND_ICON: Record<VoiceItemKind, typeof ListChecks> = { task: ListChecks, event: CalendarDays, meeting: UsersRound };
+const DAY_PART: Record<DayPart, L3> = {
+  morning: T('In the morning', 'सकाळी', 'सुबह'), afternoon: T('In the afternoon', 'दुपारी', 'दोपहर में'), evening: T('In the evening', 'संध्याकाळी', 'शाम को'), night: T('At night', 'रात्री', 'रात में'),
+};
 const TIME_CHIPS: Record<DayPart | 'any', string[]> = {
   morning: ['09:00', '10:00', '11:00'], afternoon: ['12:00', '14:00', '15:00'], evening: ['17:00', '18:00', '19:00'], night: ['20:00', '21:00'], any: ['10:00', '12:00', '16:00', '18:00'],
 };
 const ampm = (t: string, L: Lang) => {
   const [h, m] = t.split(':').map(Number);
   if (L === 'en') return `${((h + 11) % 12) + 1}:${String(m).padStart(2, '0')} ${h < 12 ? 'am' : 'pm'}`;
-  const part = h < 12 ? T('', 'सकाळी', 'सुबह') : h < 16 ? T('', 'दुपारी', 'दोपहर') : h < 20 ? T('', 'संध्याकाळी', 'शाम') : T('', 'रात्री', 'रात');
+  const part = h < 4 ? T('', 'रात्री', 'रात') : h < 12 ? T('', 'सकाळी', 'सुबह') : h < 16 ? T('', 'दुपारी', 'दोपहर') : h < 20 ? T('', 'संध्याकाळी', 'शाम') : T('', 'रात्री', 'रात');
   return `${part[L]} ${((h + 11) % 12) + 1}:${String(m).padStart(2, '0')}`;
 };
 
@@ -213,13 +220,18 @@ type Draft = {
   kind: VoiceItemKind; eventType: EventType; title: string; date: string; time: string; place: string; person: string;
   /** null: not picked by the person yet (follows the name heard). */
   assignee: string | null; priority: Priority; notes: string; approx: boolean; dayPart: DayPart | null; text: string;
+  /** The person heard was told to do the work ("tell Ramesh to..."), not someone to call or meet. */
+  asg: boolean;
 };
+/** The team member to give the work to: only someone told to do it ("रमेशला सांगा", "assign to"), never the person to call or meet. */
+const doerOf = (person: string | null | undefined, asg: boolean, members: Row[]) => (asg ? matchMember(person, members, (m) => String(m.full_name ?? '')) : null);
 function toDraft(p: VoiceParse, members: Row[], L: Lang, allowEvents: boolean): Draft {
-  const member = matchMember(p.person, members, (m) => String(m.full_name ?? ''));
+  const member = doerOf(p.person, p.assignee, members);
   const kind: VoiceItemKind = allowEvents ? p.kind : 'task';
   const extra: string[] = [];
   if (kind === 'task') {
     if (p.time) extra.push(`${V.time[L]}: ${ampm(p.time, L)}`);
+    else if (p.dayPart) extra.push(`${V.time[L]}: ${DAY_PART[p.dayPart][L]}`);
     if (p.place) extra.push(`${V.place[L]}: ${p.place}`);
     if (p.person && !member && !p.title.includes(p.person)) extra.push(`${V.personSaid[L]}: ${p.person}`);
   }
@@ -228,7 +240,7 @@ function toDraft(p: VoiceParse, members: Row[], L: Lang, allowEvents: boolean): 
     kind, eventType: p.kind === 'meeting' ? 'meeting' : p.eventType === 'meeting' ? 'program' : p.eventType,
     title: p.title, date: p.date ?? '', time: p.time ?? '', place: p.place ?? '', person: p.person ?? '',
     assignee: member ? String(member.user_id) : null, priority: p.priority ?? 'normal', notes: extra.join('\n'),
-    approx: p.dateApprox, dayPart: p.dayPart, text: p.text,
+    approx: p.dateApprox, dayPart: p.dayPart, text: p.text, asg: p.assignee,
   };
 }
 /** Fields the app needs before it can save. */
@@ -295,6 +307,8 @@ function VoiceAddSheet({ kind, onClose }: { kind: VoiceKind; onClose: () => void
   const [err, setErr] = useState<string | null>(null);
   const [saved, setSaved] = useState<{ resource: 'tasks' | 'events'; queued: boolean; summary: string } | null>(null);
   const [tried, setTried] = useState(false);
+  const saving = useRef(false); // a quick second tap on Save must not save twice
+  useMicCheck();
   const listenable = canRecognise() || canRecord();
   const scope = kind === 'event' ? 'event' : kind === 'task' ? 'task' : 'any';
 
@@ -307,7 +321,7 @@ function VoiceAddSheet({ kind, onClose }: { kind: VoiceKind; onClose: () => void
     setStep('check');
   };
   // Until the person picks someone, "assign to" follows the name heard (team members load a moment later).
-  const auto = d && d.assignee === null ? matchMember(d.person, members, (x) => String(x.full_name ?? '')) : null;
+  const auto = d && d.assignee === null ? doerOf(d.person, d.asg, members) : null;
   const assignee = d ? d.assignee ?? (auto ? String(auto.user_id) : '') : '';
 
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => setD((x) => (x ? { ...x, [k]: v } : x));
@@ -329,6 +343,7 @@ function VoiceAddSheet({ kind, onClose }: { kind: VoiceKind; onClose: () => void
           eventType: p.found.includes('kind') ? nx.eventType : x.eventType,
           title: p.title || x.title, date: p.date || x.date, time: p.time || x.time, place: p.place || x.place, person: p.person || x.person,
           assignee: x.assignee, priority: p.priority ?? x.priority, approx: p.date ? false : x.approx, dayPart: p.dayPart ?? x.dayPart,
+          asg: p.person ? p.assignee : x.asg,
         };
       });
       setAiNote({ text: V.improved[L], tone: 'ok' });
@@ -339,9 +354,10 @@ function VoiceAddSheet({ kind, onClose }: { kind: VoiceKind; onClose: () => void
   }
 
   async function save() {
-    if (!d) return;
+    if (!d || saving.current) return;
     setTried(true);
     if (missing.length) return;
+    saving.current = true;
     setBusy('save'); setErr(null);
     stopSpeaking();
     try {
@@ -364,8 +380,9 @@ function VoiceAddSheet({ kind, onClose }: { kind: VoiceKind; onClose: () => void
       setSaved({ resource, queued, summary: summaryOf({ ...d, assignee }, L, members) });
       setStep('saved');
     } catch (e) {
-      setErr((e as Error).message || V.failed[L]);
-    } finally { setBusy(null); }
+      const a = e as ApiError;
+      setErr(a.code === 'offline' || a.code === 'waiting' ? a.message : a.status === 403 ? V.noRight[L] : V.failed[L]);
+    } finally { setBusy(null); saving.current = false; }
   }
 
   const title = (kind === 'task' ? V.titleTask : kind === 'event' ? V.titleEvent : V.titleAny)[L];
@@ -383,7 +400,12 @@ function VoiceAddSheet({ kind, onClose }: { kind: VoiceKind; onClose: () => void
   ) : step === 'saved' ? (
     <div className="flex flex-wrap gap-2">
       <button type="button" className="btn-primary min-h-11 flex-1 sm:flex-none" onClick={speakAgain}><Plus size={18} /> {V.another[L]}</button>
-      <button type="button" className="btn-outline min-h-11" onClick={() => { onClose(); nav(`${base}/${saved?.resource === 'tasks' ? 'tasks' : 'events'}`); }}>
+      <button type="button" className="btn-outline min-h-11" onClick={() => {
+        // The list takes the place of this sheet's Back step; on that list already, closing is enough (it has reloaded).
+        const to = `${base}/${saved?.resource === 'tasks' ? 'tasks' : 'events'}`;
+        if (window.location.pathname !== to) nav(to, { replace: backStepOnTop() });
+        onClose();
+      }}>
         {saved?.resource === 'tasks' ? <ListChecks size={16} /> : <CalendarDays size={16} />} {(saved?.resource === 'tasks' ? V.openTasks : V.openCal)[L]}
       </button>
       <button type="button" className="btn-ghost min-h-11" onClick={onClose}>{V.close[L]}</button>
@@ -401,7 +423,8 @@ function VoiceAddSheet({ kind, onClose }: { kind: VoiceKind; onClose: () => void
           </div>
           {listenable ? (
             <div className="flex flex-col items-center gap-3 py-2 text-center">
-              <MicButton key={`${round}-${lang}`} lang={lang} big size={34} autoStart
+              {/* Listens at once only where the phone writes out speech itself; a recording for the server (an AI request) waits for a tap on the mic. */}
+              <MicButton key={`${round}-${lang}`} lang={lang} big size={34} autoStart={canRecognise()}
                 onText={(t, interim) => { setHeard(t); setMicErr(null); if (!interim) understand(t); }}
                 onState={setMicState} onError={(_e, msg) => setMicErr(msg)} />
               <p className={`min-h-5 text-sm font-medium ${micState === 'listening' ? 'text-red-600' : 'text-slate-600'}`} aria-live="polite">
@@ -434,7 +457,7 @@ function VoiceAddSheet({ kind, onClose }: { kind: VoiceKind; onClose: () => void
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
                 <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">{V.heard[L]}</div>
-                <p className="break-words text-sm text-slate-800">"{d.text}"</p>
+                <p className="line-clamp-4 break-words text-sm text-slate-800" title={d.text}>"{d.text}"</p>
               </div>
               <SpeakButton text={summaryOf({ ...d, assignee }, lang, members)} lang={lang} label={V.readBack[L]} className="btn-ghost btn-sm shrink-0 text-brand-700" />
             </div>
@@ -537,6 +560,7 @@ function VoiceAddSheet({ kind, onClose }: { kind: VoiceKind; onClose: () => void
         <div className="flex flex-col items-center gap-3 py-4 text-center" data-voice-step="saved">
           <CheckCircle2 size={44} className="text-emerald-600" />
           <div className="text-lg font-semibold text-slate-900">{saved.queued ? V.savedPhone[L] : (saved.resource === 'tasks' ? V.savedTask : V.savedEvent)[L]}</div>
+          {saved.queued && <QueuedMark row={{ id: 'voice', _queued: true }} />}
           <p className="max-w-sm text-sm text-slate-600">{saved.summary}</p>
         </div>
       )}
@@ -559,7 +583,7 @@ function Field({ label, need, L, id, children }: { label: string; need?: boolean
 // ---------- Settings ----------
 const S = {
   title: T('Voice', 'आवाज', 'आवाज़'),
-  about: T('Speak instead of typing in the assistant and in "Speak to add", and hear answers read aloud. This setting is kept on this phone.', 'सहाय्यकात आणि "बोलून जोडा" मध्ये टाईप करण्याऐवजी बोला, आणि उत्तरे वाचून ऐका. ही सेटिंग या फोनवर ठेवली जाते.', 'सहायक में और "बोलकर जोड़ें" में टाइप करने की जगह बोलें, और जवाब पढ़कर सुनें. यह सेटिंग इस फ़ोन पर रहती है.'),
+  about: T('Speak instead of typing in the assistant and in "Speak to add", and hear answers read aloud.', 'सहाय्यकात आणि "बोलून जोडा" मध्ये टाईप करण्याऐवजी बोला, आणि उत्तरे वाचून ऐका.', 'सहायक में और "बोलकर जोड़ें" में टाइप करने की जगह बोलें, और जवाब पढ़कर सुनें.'),
   read: T('Read answers aloud', 'उत्तरे मोठ्याने वाचा', 'जवाब पढ़कर सुनाएँ'),
   readHint: T('The assistant reads each new answer by itself. Tap Stop to end it.', 'सहाय्यक प्रत्येक नवीन उत्तर आपोआप वाचतो. थांबवण्यासाठी "थांबा" दाबा.', 'सहायक हर नया जवाब अपने आप पढ़ता है. रोकने के लिए "रोकें" दबाएँ.'),
   speed: T('Speaking speed', 'वाचण्याचा वेग', 'पढ़ने की गति'),
@@ -574,7 +598,7 @@ const S = {
   noVoice: T('No voice for this language on this phone, so answers are not read aloud. On Android you can add one in Settings › Text-to-speech.', 'या फोनवर या भाषेचा आवाज नाही, म्हणून उत्तरे वाचली जाणार नाहीत. Android वर सेटिंग › Text-to-speech मध्ये जोडता येतो.', 'इस फ़ोन पर इस भाषा की आवाज़ नहीं है, इसलिए जवाब पढ़े नहीं जाएँगे. Android पर सेटिंग › Text-to-speech में जोड़ सकते हैं.'),
   heardTest: T('Heard', 'ऐकले', 'सुना'),
   sample: { mr: 'नमस्कार. उद्या सकाळी दहा वाजता तहसील कार्यालयात बैठक आहे.', hi: 'नमस्ते. कल सुबह दस बजे तहसील कार्यालय में बैठक है.', en: 'Hello. The meeting at the tehsil office is tomorrow at ten in the morning.' } as L3,
-  saved: T('Saved on this phone', 'या फोनवर जतन केले', 'इस फ़ोन पर सहेजा गया'),
+  saved: T('Saved', 'जतन केले', 'सहेजा गया'),
 };
 const RATES = [{ k: '0.8', v: 0.8 }, { k: '1', v: 1 }, { k: '1.2', v: 1.2 }];
 
@@ -582,6 +606,7 @@ const RATES = [{ k: '0.8', v: 0.8 }, { k: '1', v: 1 }, { k: '1.2', v: 1.2 }];
 export function VoiceSettingsCard() {
   const L = useL();
   useVoices();
+  useMicCheck();
   const office = useContext(OfficeContext) as { base?: string } | null;
   const [p, setP] = useState(voicePrefs);
   const [heard, setHeard] = useState<Partial<Record<Lang, string>>>({});

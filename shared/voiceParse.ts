@@ -83,6 +83,9 @@ const NUM: Record<string, number> = {
 const NUMW = alt(Object.keys(NUM).map(n));
 const numOf = (x: string | undefined) => (x === undefined ? NaN : /^\d+$/.test(x) ? Number(x) : NUM[x] ?? NUM[n(x)] ?? NaN);
 const HOUR = `(?:\\d{1,2}|(?:${NUMW})(?![${W}]))`;
+/** An hour, also with the Marathi "at" endings attached: दहाला, सातच्या (सुमारास). */
+const HOURX = `(?:\\d{1,2}|(?:${NUMW})(?=ला|च्या|(?![${W}])))`;
+const AT_END = '(?:\\s*ला|च्या\\s+(?:सुमारास|दरम्यान)|\\s+च्या\\s+(?:सुमारास|दरम्यान))';
 
 // ---------- Dates ----------
 const pad = (x: number) => String(x).padStart(2, '0');
@@ -167,6 +170,7 @@ const PLACE_NOUNS: [string, string][] = [
   ['दवाखाना', 'दवाखान्यात'], ['स्टेशन', 'स्टेशनवर|स्टेशनला'], ['निवासस्थान', 'निवासस्थानी'], ['घरी', 'घरी'], ['लॉन्स', 'लॉन्सवर|लॉन्समध्ये'],
   ['हॉटेल', 'हॉटेलमध्ये|हॉटेलला'], ['कॉलेज', 'कॉलेजमध्ये'], ['महाविद्यालय', 'महाविद्यालयात'], ['तहसील', 'तहसीलमध्ये'], ['कचेरी', 'कचेरीत'],
   ['विश्रामगृह', 'विश्रामगृहात'], ['मंडप', 'मंडपात'], ['बंगला', 'बंगल्यावर'], ['सभामंडप', 'सभामंडपात'],
+  ['नगरपालिका', 'नगरपालिकेत|नगरपालिकेमध्ये'], ['महानगरपालिका', 'महानगरपालिकेत|महानगरपालिकेमध्ये'], ['नगरपरिषद', 'नगरपरिषदेत|नगरपरिषदेमध्ये'],
 ];
 const PLACE_FORMS = alt(PLACE_NOUNS.flatMap(([, f]) => f.split('|')).map(n));
 const PLACE_WORD = new RegExp(`^(?:${PLACE_FORMS})$`, 'u');
@@ -193,6 +197,7 @@ const POSTPOS = /(?:साठी|बद्दल|विषयी|बाबत|�
 const ROLE_STEMS: Record<string, string> = {
   'जिल्हाधिकार्य': 'जिल्हाधिकारी', 'अधिकार्य': 'अधिकारी', 'अभियंत्य': 'अभियंता', 'मंत्र्य': 'मंत्री', 'कर्मचार्य': 'कर्मचारी', 'शिक्षक': 'शिक्षक',
   'साहेब': 'साहेब', 'आयुक्त': 'आयुक्त', 'तहसीलदार': 'तहसीलदार', 'ग्रामसेवक': 'ग्रामसेवक', 'सरपंच': 'सरपंच', 'आमदार': 'आमदार', 'खासदार': 'खासदार',
+  'दाद': 'दादा', 'काक': 'काका', 'माम': 'मामा', 'नान': 'नाना', 'आब': 'आबा', 'अण्ण': 'अण्णा', 'आप्प': 'आप्पा', 'बाब': 'बाबा', 'पाटल': 'पाटील',
   'नगरसेवक': 'नगरसेवक', 'सचिव': 'सचिव', 'ठेकेदार': 'ठेकेदार', 'कंत्राटदार': 'कंत्राटदार', 'डॉक्टर': 'डॉक्टर', 'पत्रकार': 'पत्रकार', 'ताई': 'ताई', 'भाऊ': 'भाऊ', 'दादा': 'दादा',
 };
 
@@ -215,7 +220,7 @@ const NUKTA: Record<string, string> = { 'क': '\u0958', 'ख': '\u0959', 'ग':
 const PLAIN: Record<string, string> = Object.fromEntries(Object.entries(NUKTA).map(([a, b]) => [b, a]));
 
 /** Words before position `at` that may belong to a place or name: up to `max`, stopping at a removed part, a stop word or a kind word. */
-function wordsBefore(w: Work, at: number, max: number, opts: { allowPostpos?: boolean; person?: boolean } = {}): number {
+function wordsBefore(w: Work, at: number, max: number, opts: { allowPostpos?: boolean; person?: boolean; genitive?: boolean } = {}): number {
   let i = at, start = at, count = 0;
   while (count < max) {
     let j = i;
@@ -225,7 +230,7 @@ function wordsBefore(w: Work, at: number, max: number, opts: { allowPostpos?: bo
     while (k > 0 && w.low[k - 1] !== ' ') k--;
     const word = w.low.slice(k, j).replace(/[,.;:!?]+$/u, '');
     if (!word || /[,.;:!?]$/.test(w.low.slice(k, j)) || STOP.has(word) || KIND_ANY.test(word) || /^\d/.test(word)) break;
-    if (!opts.allowPostpos && POSTPOS.test(word) && !/^(?:यांच्या|यांचे|यांची)$/u.test(word) && !LA_NOUN.test(word)) break;
+    if (!opts.allowPostpos && POSTPOS.test(word) && !/^(?:यांच्या|यांचे|यांची)$/u.test(word) && !LA_NOUN.test(word) && !(opts.genitive && /च्या$/u.test(word))) break;
     if (opts.person && PLACE_WORD.test(word)) break;
     start = k; i = k; count++;
   }
@@ -300,13 +305,14 @@ export function parseVoice(text: string, opts: ParseOpts): VoiceParse {
   };
   const year = (x: string | undefined) => (x ? (x.length === 2 ? 2000 + Number(x) : Number(x)) : undefined);
   // 12/12, 12-12-2026, 05.01.2027
-  let h = first(R(`(?<d>\\d{1,2})[/-](?<m>\\d{1,2})(?:[/-](?<y>\\d{4}|\\d{2}))?|(?<d2>\\d{1,2})\\.(?<m2>\\d{1,2})\\.(?<y2>\\d{4}|\\d{2})`), w.low);
+  const DATE_WORD = '(?:(?:दिनांक|दि\\.|तारीख|date|dated)\\s*:?\\s*)?';
+  let h = first(R(`${DATE_WORD}(?<d>\\d{1,2})[/-](?<m>\\d{1,2})(?:[/-](?<y>\\d{4}|\\d{2}))?|(?<d2>\\d{1,2})\\.(?<m2>\\d{1,2})\\.(?<y2>\\d{4}|\\d{2})`), w.low);
   // "7/12" is the land record (सातबारा), not a date
   if (h && /^\s*(?:उतारा|उतार|utara|extract|चा|ची|चे|च्या|वर|वरील)/u.test(w.low.slice(h.end)) && w.low.slice(h.start, h.end) === '7/12') h = null;
   if (h) { const g = h.g; const d = Number(g.d ?? g.d2), m = Number(g.m ?? g.m2); if (m >= 1 && m <= 12) setDate(dayMonth(d, m, year(g.y ?? g.y2)), h); }
   // 5 डिसेंबर, ५ डिसेंबरला, 5th December 2026, December 5
   if (!date) {
-    h = first(R(`(?<d>\\d{1,2}|${NUMW})(?:st|nd|rd|th)?\\s*(?:of\\s+)?(?<mo>${MONTHW})${MR_END}(?:\\s*,?\\s*(?<y>20\\d\\d))?(?:\\s+(?:रोजी|ला|को|ko))?`), w.low)
+    h = first(R(`${DATE_WORD}(?<d>\\d{1,2}|${NUMW})(?:st|nd|rd|th)?\\s*(?:of\\s+)?(?<mo>${MONTHW})${MR_END}(?:\\s*,?\\s*(?<y>20\\d\\d))?(?:\\s+(?:रोजी|ला|को|ko))?`), w.low)
       ?? first(R(`(?:on\\s+)?(?<mo>${MONTHW})\\s+(?<d>\\d{1,2})(?:st|nd|rd|th)?(?:\\s*,?\\s*(?<y>20\\d\\d))?`), w.low);
     if (h) { const m = MONTH_OF.get(h.g.mo ?? ''); const d = numOf(h.g.d); if (m && d) setDate(dayMonth(d, m, year(h.g.y)), h); }
   }
@@ -326,7 +332,7 @@ export function parseVoice(text: string, opts: ParseOpts): VoiceParse {
   // येत्या सोमवारी, next Friday, अगले मंगलवार को, पुढच्या आठवड्यात गुरुवारी
   if (!date) {
     const nw = first(R(NEXT_WEEK), w.low);
-    h = first(R(`(?:(?<mod>${WD_MOD})\\s+)?(?<wd>${WDW})(?:ी|ला|च्या|ीच|ीला|i|la)?(?:\\s+(?:को|ko|रोजी))?`), w.low)
+    h = first(R(`(?:(?<mod>${WD_MOD})\\s+)?(?<wd>${WDW})(?:ी|ला|च्या|ीच|ीला|i|la)?(?:\\s+(?:को|ko|रोजी|दिवशी|के\\s+दिन))?`), w.low)
       ?? first(R(`(?<mod>next|this|on|coming)\\s+(?<wd>sun|mon|tues|tue|wed|thurs|thur|thu|fri|sat)\\.?`), w.low);
     if (h) {
       const wd = WD_OF.get(h.g.wd ?? '') ?? -1, t = dow(today);
@@ -358,7 +364,7 @@ export function parseVoice(text: string, opts: ParseOpts): VoiceParse {
   const pre = `(?:(?<p1>${PODW})\\s+)?(?:(?:ठीक|बरोबर|exactly|ठीक\\s+समय\\s+पर)\\s+)?`, post = `(?:\\s+sharp)?(?:\\s+(?<p2>${PODW}))?`;
   const T: [string, (g: Record<string, string | undefined>) => [number, number] | null][] = [
     [`${pre}(?<h>${HOUR})\\s*(?:वाजून|बजकर|vajun|bajkar)\\s*(?<m>\\d{1,2})\\s*(?:मिनिटांनी|मिनिटे|मिनिट|मिनट|minutes?|min)?${post}`, (g) => [numOf(g.h), Number(g.m)]],
-    [`${pre}(?<f>${FRAC})\\s*(?<h>${HOUR})(?:\\s*(?:${MARK}))?(?:ला)?${post}`, (g) => {
+    [`${pre}(?<f>${FRAC})\\s*(?<h>${HOURX})(?:\\s*(?:${MARK})|${AT_END})?(?:ला)?${post}`, (g) => {
       const hh = numOf(g.h), f = (g.f ?? '').replace(/\s+/g, ' ');
       if (/^(?:सव्वा|सवा|sawa|savva|sava|quarter past)/.test(f)) return [hh, 15];
       if (/^(?:पावणे|पौने|pavne|paune|paavne|quarter to)/.test(f)) return [hh === 1 ? 12 : hh - 1, 45];
@@ -368,6 +374,11 @@ export function parseVoice(text: string, opts: ParseOpts): VoiceParse {
     [`${pre}(?:at\\s+|@\\s*)?(?<h>\\d{1,2})(?::(?<m>\\d{2})|\\.(?<m2>\\d{2})(?![.\\d]))(?:\\s*(?<mk>${MARK}))?${post}`, (g) => [Number(g.h), Number(g.m ?? g.m2)]],
     [`${pre}(?:at\\s+|@\\s*)?(?<h>${HOUR})\\s*(?<mk>${MARK})${post}`, (g) => [numOf(g.h), 0]],
     [`(?:at|@)\\s*(?<h>\\d{1,2})(?!\\s*(?:st|nd|rd|th|[/\\-]|\\d))${post}`, (g) => [Number(g.h), 0]],
+    // दहाला, ११ ला, सातच्या सुमारास: an hour of the clock (1 to 12); "एक" alone only after सकाळी / दुपारी...
+    [`${pre}(?<h>${HOURX})${AT_END}${post}`, (g) => {
+      const hh = numOf(g.h);
+      return hh >= 1 && hh <= 12 && (g.p1 || g.p2 || !/^(?:एक|एका|ek|one)$/.test(g.h ?? '')) ? [hh, 0] : null;
+    }],
     [`(?<p1>${PODW})\\s+(?<h>\\d{1,2}|(?:${NUMW})(?![${W}]))`, (g) => (/^(?:एक|एका|ek|one)$/.test(g.h ?? '') ? null : [numOf(g.h), 0])],
   ];
   for (const [body, fn] of T) {
@@ -395,6 +406,8 @@ export function parseVoice(text: string, opts: ParseOpts): VoiceParse {
     time = `${pad(hh)}:${pad(mm)}`;
     dayPart = part;
     cut(w, hit.start, hit.end);
+    const tail = first(R(`^\\s*(?:(?:ते|से|to|till|until|-)\\s*(?:${HOURX})(?:\\s*(?:${MARK})|${AT_END})?|के\\s+बाद|नंतर|च्या\\s+नंतर|onwards)`), w.low.slice(hit.end));
+    if (tail) cut(w, hit.end, hit.end + tail.end);
     break;
   }
   if (!time) {
@@ -436,14 +449,17 @@ export function parseVoice(text: string, opts: ParseOpts): VoiceParse {
   }
   // Attached endings: पाटील साहेबांना, तहसीलदारांशी, जिल्हाधिकाऱ्यांसोबत
   if (!person) {
-    for (const at of scan(R('(?<stem>[\\p{L}\\p{M}]+?)(?<end>ांना|ांशी|ांसोबत|ांबरोबर|ांच्याशी|ांच्यासोबत|ांकडे|ांची(?=\\s+(?:भेट|मुलाखत)))'), w.low)) {
+    for (const at of scan(R('(?<stem>[\\p{L}\\p{M}]+?)(?<end>ांना|ांशी|ांसोबत|ांबरोबर|ांच्याशी|ांच्यासोबत|ांकडे|ांची(?=\\s+(?:भेट|मुलाखत))|(?<=[ईीऊूेो])(?:ंना|ंशी|ंसोबत|ंबरोबर|ंच्याशी|ंच्यासोबत|ंकडे|ंची(?=\\s+(?:भेट|मुलाखत))))'), w.low)) {
       const stemLow = at.g.stem ?? '';
       if (stemLow.length < 2 || PRONOUN.test(stemLow) || GROUP.test(stemLow)) continue;
       const a = wordsBefore(w, at.start, 2, { person: true });
       const raw = S(at.start, at.start + stemLow.length);
       const stem = ROLE_STEMS[stemLow] ?? (/्य$/.test(stemLow) ? raw.replace(/्य$/, 'ी').replace(/ऱी$/, 'री') : raw);
-      const asg = /कडे/.test(at.g.end ?? '') && /^\s*(?:सोपव|द्या|दे)/u.test(w.low.slice(at.end));
-      if (setPerson((a < at.start ? S(a, at.start) : '') + stem, asg)) break;
+      const after = w.low.slice(at.end);
+      const tell = /ना$/.test(at.g.end ?? '') && /^\s*(?:सांग|सोपव)/u.test(after);
+      const asg = tell || (/कडे/.test(at.g.end ?? '') && /^\s*(?:सोपव|द्या|दे)/u.test(after));
+      const vEnd = at.end + (tell ? (after.match(/^\s*[^\s,.]*/u)?.[0].length ?? 0) : 0);
+      if (setPerson((a < at.start ? S(a, at.start) : '') + stem, asg, tell ? [a, vEnd] : undefined)) break;
     }
   }
   // रमेशला सांगा, कलेक्टरला फोन करा, रमेश को बोलो, Ramesh la sanga
@@ -479,7 +495,7 @@ export function parseVoice(text: string, opts: ParseOpts): VoiceParse {
   // कार्यालयात, शाळेत, हॉलमध्ये, with up to two words before: तहसील कार्यालयात
   if (!place && (ph = first(R(`(?<f>${PLACE_FORMS})`), w.low))) {
     const home = placeBase(w.low.slice(ph.start, ph.end)) === 'घरी';
-    const a = wordsBefore(w, ph.start, 2, { allowPostpos: home });
+    const a = wordsBefore(w, ph.start, 2, { allowPostpos: home, genitive: true });
     const before = a < ph.start ? S(a, ph.start) : '';
     place = clean(`${before}${before && !/\s$/.test(before) ? ' ' : ''}${placeBase(w.low.slice(ph.start, ph.end))}`);
     placeCut = [a, ph.end];

@@ -4,7 +4,7 @@ import { Copy, FileText, Languages, Loader2, Megaphone, MessageSquareReply, Note
 import { api, ApiError } from '../lib/api';
 import { useOffice, useSession } from '../lib/session';
 import type { Lang } from '../lib/format';
-import { useBackClose, useEscape } from '../lib/layers';
+import { backStepOnTop, useBackClose, useEscape } from '../lib/layers';
 import { stopSpeaking, useSpeaking, voicePrefs } from '../lib/speech';
 import { T, type L3 } from '../../shared/library/types';
 import { toast } from './ui';
@@ -89,6 +89,8 @@ export function AssistantPanel({ onClose, task: task0 }: { onClose: () => void; 
   useBackClose(onClose);
   useEffect(() => () => stopSpeaking(), []);
   const starter = STARTERS.find((s) => s.task === task);
+  // A page opened from the panel takes the place of the panel's Back step, so one Back returns to where the person was.
+  const go = (to: string) => { nav(to, { replace: backStepOnTop() }); onClose(); };
 
   // Voice: the words heard are added after what was already typed, and can be corrected before sending.
   const onVoice = (heard: string, interim: boolean) => {
@@ -121,8 +123,7 @@ export function AssistantPanel({ onClose, task: task0 }: { onClose: () => void; 
     try {
       const r = await api.post<{ id: string }>(`${base}/r/letters`, { subject, body: text, lang, status: 'draft' });
       toast(X3.savedLetter[L]);
-      onClose();
-      nav(`${base}/letters/${r.id}`);
+      go(`${base}/letters/${r.id}`);
     } catch (e) { toast((e as Error).message, 'error'); }
   }
   const readAloud = voicePrefs().read;
@@ -166,7 +167,7 @@ export function AssistantPanel({ onClose, task: task0 }: { onClose: () => void; 
                   </button>
                 ))}
               </div>
-              <p className="mt-4 text-xs text-slate-500">{X3.formats[L]} <button className="font-medium text-brand-700 hover:underline" onClick={() => { onClose(); nav(`${base}/letters/new`); }}>{X3.openFormats[L]}</button></p>
+              <p className="mt-4 text-xs text-slate-500">{X3.formats[L]} <button className="font-medium text-brand-700 hover:underline" onClick={() => go(`${base}/letters/new`)}>{X3.openFormats[L]}</button></p>
             </div>
           )}
           {turns.map((t, i) => (

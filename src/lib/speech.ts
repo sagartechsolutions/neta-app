@@ -19,6 +19,7 @@ type Recognition = {
   onresult: ((e: RecEvent) => void) | null;
   onerror: ((e: { error: string }) => void) | null;
   onend: (() => void) | null;
+  onstart?: (() => void) | null;
 };
 type RecCtor = new () => Recognition;
 const recCtor = (): RecCtor | null => {
@@ -26,10 +27,35 @@ const recCtor = (): RecCtor | null => {
   const w = window as unknown as { SpeechRecognition?: RecCtor; webkitSpeechRecognition?: RecCtor };
   return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null;
 };
+// A browser can have the speech parts and still no microphone (a computer without one, test browsers): then the mic is
+// not shown. Browsers say which kinds of devices they have even before the person is asked for permission.
+let noMic = false;
+const MIC_EVENT = 'neta:mic';
+function checkMic() {
+  const md = typeof navigator !== 'undefined' ? navigator.mediaDevices : undefined;
+  if (!md?.enumerateDevices) return;
+  md.enumerateDevices().then((list) => {
+    const none = !list.some((d) => d.kind === 'audioinput');
+    if (none !== noMic) { noMic = none; window.dispatchEvent(new Event(MIC_EVENT)); }
+  }).catch(() => { /* unknown: keep the mic */ });
+}
+if (typeof window !== 'undefined') {
+  checkMic();
+  try { navigator.mediaDevices?.addEventListener?.('devicechange', checkMic); } catch { /* old browsers */ }
+}
+/** Re-renders when it becomes known whether this device has a microphone. */
+export function useMicCheck() {
+  const [, set] = useState(0);
+  useEffect(() => {
+    const h = () => set((n) => n + 1);
+    window.addEventListener(MIC_EVENT, h);
+    return () => window.removeEventListener(MIC_EVENT, h);
+  }, []);
+}
 /** The browser can write out speech itself (words appear while speaking). */
-export const canRecognise = () => !!recCtor();
+export const canRecognise = () => !!recCtor() && !noMic;
 /** The phone can record a clip for the server to write out. */
-export const canRecord = () => typeof window !== 'undefined' && typeof MediaRecorder !== 'undefined' && !!navigator.mediaDevices?.getUserMedia;
+export const canRecord = () => typeof window !== 'undefined' && typeof MediaRecorder !== 'undefined' && !!navigator.mediaDevices?.getUserMedia && !noMic;
 
 /** Can this device listen at all (browser recognition, or recording for the server)? */
 export function canListen(): boolean { return canRecognise() || canRecord(); }
@@ -57,7 +83,7 @@ let current: ListenHandle | null = null;
 export function listen(o: ListenOpts): ListenHandle | null {
   current?.cancel();
   current = null;
-  const h = recCtor() ? viaBrowser(o) : canRecord() && o.base ? viaServer(o) : null;
+  const h = canRecognise() ? viaBrowser(o) : canRecord() && o.base ? viaServer(o) : null;
   current = h;
   return h;
 }
@@ -71,9 +97,19 @@ function viaBrowser(o: ListenOpts): ListenHandle {
   r.continuous = false; // stops by itself after a pause
   r.maxAlternatives = 1;
   let text = '', failed = false, cancelled = false, ended = false;
+  // Some browsers have recognition that never starts and never fails: give up after a while instead of listening forever.
+  let started = false;
+  const watch = window.setTimeout(() => {
+    if (started || ended || cancelled) return;
+    failed = true;
+    o.onError?.('nothing');
+    try { r.abort(); } catch { /* already stopped */ }
+    finish();
+  }, 10000);
   const finish = () => {
     if (ended) return;
     ended = true;
+    window.clearTimeout(watch);
     if (current === handle) current = null;
     if (!cancelled) {
       if (text) o.onText(text, false);
@@ -82,6 +118,7 @@ function viaBrowser(o: ListenOpts): ListenHandle {
     o.onState?.('idle');
   };
   r.onresult = (e) => {
+    started = true;
     let s = '';
     for (let i = 0; i < e.results.length; i++) s += (s && !/\s$/.test(s) ? ' ' : '') + (e.results[i][0]?.transcript ?? '');
     text = s.replace(/\s+/g, ' ').trim();
@@ -97,6 +134,7 @@ function viaBrowser(o: ListenOpts): ListenHandle {
     if (!cancelled) o.onError?.(map[e.error] ?? 'nothing');
   };
   r.onend = finish;
+  r.onstart = () => { started = true; };
   const handle: ListenHandle = {
     stop: () => { try { r.stop(); } catch { finish(); } },
     cancel: () => { cancelled = true; try { r.abort(); } catch { /* already stopped */ } finish(); },
