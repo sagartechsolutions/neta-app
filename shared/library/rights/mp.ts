@@ -32,9 +32,9 @@ export const RIGHTS_MP: RightsDoc = {
           'न्यूनतम आयु: लोकसभा के लिए 25 वर्ष और राज्यसभा के लिए 30 वर्ष. आपका भारत का नागरिक होना ज़रूरी है. (अनुच्छेद 84)',
         ),
         T(
-          'The Lok Sabha lasts five years from its first meeting, unless dissolved earlier. The Rajya Sabha is never dissolved; one-third of its members retire every second year, and each member is elected for six years. (Article 83)',
-          'लोकसभेचा कार्यकाल पहिल्या बैठकीपासून पाच वर्षे असतो, त्याआधी विसर्जित झाली नाही तर. राज्यसभा कधीही विसर्जित होत नाही; दर दुसऱ्या वर्षी एक-तृतीयांश सदस्य निवृत्त होतात आणि प्रत्येक सदस्य सहा वर्षांसाठी निवडला जातो. (अनुच्छेद 83)',
-          'लोकसभा का कार्यकाल पहली बैठक से पाँच वर्ष होता है, यदि पहले भंग न हो. राज्यसभा कभी भंग नहीं होती; हर दूसरे वर्ष एक-तिहाई सदस्य सेवानिवृत्त होते हैं और हर सदस्य छह वर्ष के लिए चुना जाता है. (अनुच्छेद 83)',
+          'The Lok Sabha lasts five years from the date fixed for its first meeting, unless dissolved earlier. The Rajya Sabha is never dissolved. One-third of its members retire every second year, and each member is elected for six years. (Article 83)',
+          'लोकसभा आधी विसर्जित झाली नाही तर तिचा कार्यकाल पहिल्या बैठकीसाठी ठरलेल्या दिनांकापासून पाच वर्षे असतो. राज्यसभा कधीही विसर्जित होत नाही. दर दुसऱ्या वर्षी एक-तृतीयांश सदस्य निवृत्त होतात आणि प्रत्येक सदस्य सहा वर्षांसाठी निवडला जातो. (अनुच्छेद 83)',
+          'लोकसभा पहले भंग न हो तो उसका कार्यकाल पहली बैठक के लिए तय तारीख से पाँच वर्ष होता है. राज्यसभा कभी भंग नहीं होती. हर दूसरे वर्ष एक-तिहाई सदस्य सेवानिवृत्त होते हैं और हर सदस्य छह वर्ष के लिए चुना जाता है. (अनुच्छेद 83)',
         ),
         T(
           'Before taking your seat you take the oath or affirmation before the President or a person appointed by the President. (Article 99)',
@@ -113,7 +113,7 @@ export const RIGHTS_MP: RightsDoc = {
         ),
         T(
           'Private members\' Bills: give one month\'s notice for leave to introduce, unless the presiding officer allows a shorter time (Lok Sabha Rule 65, Rajya Sabha Rule 62).',
-          'अशासकीय विधेयक: मांडण्याच्या परवानगीसाठी एक महिना आधी सूचना द्यावी, पीठासीन अधिकाऱ्यांनी कमी वेळ मान्य केला नसेल तर (लोकसभा नियम 65, राज्यसभा नियम 62).',
+          'अशासकीय विधेयक: ते मांडण्याच्या परवानगीसाठी एक महिना आधी सूचना द्यावी. पीठासीन अधिकाऱ्यांनी कमी मुदतीस परवानगी दिल्यास त्यापेक्षा कमी वेळही चालतो (लोकसभा नियम 65, राज्यसभा नियम 62).',
           'गैर-सरकारी विधेयक: पेश करने की अनुमति के लिए एक महीने पहले सूचना दें, जब तक पीठासीन अधिकारी कम समय की अनुमति न दें (लोकसभा नियम 65, राज्यसभा नियम 62).',
         ),
         T(
@@ -138,8 +138,8 @@ export const RIGHTS_MP: RightsDoc = {
         ),
         T(
           'Every year at least 15% of your amount must go to works in areas with Scheduled Caste population and at least 7.5% to areas with Scheduled Tribe population. (MPLADS Guidelines 2023, para 5.4.1)',
-          'दरवर्षी आपल्या रकमेपैकी किमान 15% कामे अनुसूचित जातींची वस्ती असलेल्या भागात आणि किमान 7.5% कामे अनुसूचित जमातींची वस्ती असलेल्या भागात सुचवावी लागतात. (MPLADS मार्गदर्शक सूचना 2023, परिच्छेद 5.4.1)',
-          'हर साल आपकी राशि में से कम से कम 15% काम अनुसूचित जाति आबादी वाले क्षेत्रों में और कम से कम 7.5% अनुसूचित जनजाति आबादी वाले क्षेत्रों में सुझाने होते हैं. (MPLADS दिशानिर्देश 2023, अनुच्छेद 5.4.1)',
+          'दरवर्षी आपल्या वार्षिक रकमेपैकी किमान 15% रकमेची कामे अनुसूचित जातींची वस्ती असलेल्या भागात आणि किमान 7.5% रकमेची कामे अनुसूचित जमातींची वस्ती असलेल्या भागात सुचवावी लागतात. (MPLADS मार्गदर्शक सूचना 2023, परिच्छेद 5.4.1)',
+          'हर साल आपकी वार्षिक राशि में से कम से कम 15% राशि के काम अनुसूचित जाति आबादी वाले क्षेत्रों में और कम से कम 7.5% राशि के काम अनुसूचित जनजाति आबादी वाले क्षेत्रों में सुझाने होते हैं. (MPLADS दिशानिर्देश 2023, अनुच्छेद 5.4.1)',
         ),
         T(
           'Recommendations for new works are given only on the eSAKSHI portal. The District Authority must sanction or reject within 45 days of getting your recommendation.',
@@ -292,9 +292,9 @@ export const RIGHTS_MP: RightsDoc = {
           'पूर्व सदस्यों को ₹ 31,000 प्रति माह पेंशन मिलती है, और पाँच वर्ष से अधिक हर वर्ष की सेवा के लिए ₹ 2,500 प्रति माह अधिक (उसी अधिसूचना के अनुसार).',
         ),
         T(
-          'These amounts are linked to the Cost Inflation Index and are revised from time to time. For the current figures and other allowances, ask the Lok Sabha or Rajya Sabha Secretariat.',
-          'या रकमा खर्च महागाई निर्देशांकाशी जोडलेल्या असून वेळोवेळी सुधारल्या जातात. चालू आकडे व इतर भत्त्यांसाठी लोकसभा किंवा राज्यसभा सचिवालयाकडे विचारणा करा.',
-          'ये राशियाँ लागत मुद्रास्फीति सूचकांक से जुड़ी हैं और समय-समय पर संशोधित होती हैं. वर्तमान आँकड़ों और अन्य भत्तों के लिए लोकसभा या राज्यसभा सचिवालय से पूछें.',
+          'The Act links these amounts to the Cost Inflation Index and revises them every five years, counted from 1 April 2023. For the current figures and other allowances, ask the Lok Sabha or Rajya Sabha Secretariat. (Sections 3 and 8A)',
+          'अधिनियमानुसार या रकमा खर्च महागाई निर्देशांकाशी (Cost Inflation Index) जोडलेल्या असून 1 एप्रिल 2023 पासून दर पाच वर्षांनी सुधारल्या जातात. चालू आकडे व इतर भत्त्यांसाठी लोकसभा किंवा राज्यसभा सचिवालयाकडे विचारणा करा. (कलम 3 व 8अ)',
+          'अधिनियम के अनुसार ये राशियाँ लागत मुद्रास्फीति सूचकांक से जुड़ी हैं और 1 अप्रैल 2023 से हर पाँच वर्ष में संशोधित होती हैं. वर्तमान आँकड़ों और अन्य भत्तों के लिए लोकसभा या राज्यसभा सचिवालय से पूछें. (धारा 3 और 8क)',
         ),
       ],
     },
@@ -352,6 +352,8 @@ export const RIGHTS_MP: RightsDoc = {
     { label: 'Election Commission of India: Atlas 2024, candidate expenditure limits (Maharashtra Lok Sabha ₹ 95 lakh)', url: 'https://www.eci.gov.in/EBooks/atlas-2024/files/basic-html/page129.html' },
     { label: 'Chief Electoral Officer Delhi: election expenditure monitoring (Sections 77, 78, 10A)', url: 'https://ceodelhi.gov.in/PDFFolders/TrgMaterial/Expenditure_Monitoring.pdf' },
     { label: 'Representation of the People Act 1951 (India Code) (Sections 8, 9A)', url: 'https://www.indiacode.nic.in/bitstream/123456789/2096/1/Rp1951.pdf' },
+    { label: 'Ministry of Parliamentary Affairs: Salary, Allowances and Pension of Members of Parliament Act 1954, as amended up to 2022 (five-yearly revision from 1 April 2023, Sections 3 and 8A)', url: 'https://www.mpa.gov.in/sites/default/files/Updated%20version%20of%20MSA%20Act%20and%20rules%20made%20thereunder.pdf' },
+    { label: 'Rajya Sabha Secretariat: General Information for Members 2024 (asset declaration within 90 days of oath)', url: 'https://sansad.in/uploads/General_Information_2024_d12b6ff58c.pdf' },
     { label: 'All India Radio News, 24 March 2025: MPs\' salary, daily allowance and pension revised from 1 April 2023', url: 'https://www.newsonair.gov.in/centre-notifies-hike-in-salary-allowance-pension-for-mps' },
     { label: 'Ministry of Parliamentary Affairs notification G.S.R. 188(E), 21 March 2025 (copy on staffnews.in)', url: 'https://www.staffnews.in/wp-content/uploads/2025/03/MP-Salary-Pension-261888.pdf' },
   ],
