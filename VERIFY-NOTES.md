@@ -8,3 +8,4 @@ Entries checked (done):
 - women.ts: ladki_bahin, lek_ladki, pmmvy, ujjwala, sukanya (age and deposit limits added from PIB 21 Jan 2026, url to PIB), st_mahila_sanman (NCMC card for women deferred to 1 Jan 2027), umed_shg
 - pension.ts: sgnay, shravanbal, indira_gandhi_pensions (amounts added from Gadchiroli page), nfbs (accident or natural death, not "any cause"), apy, bal_sangopan (single parent / CWC softened)
 - insurance.ts: pmjjby, pmsby (kept)
+- students.ts: post_matric, girls_free_higher_education, shahu_fee_reimbursement, punjabrao_hostel_allowance, swadhar ("more in bigger cities" softened), pm_vidyalaxmi, nmmss (Class 7 marks)
