@@ -119,17 +119,27 @@ const allowed = (i: { roles?: Role[]; levels?: string[] }, role: Role, level: st
 export const visibleNav = (role: Role, level: string) => NAV.map((g) => ({ group: g.group, items: g.items.filter((i) => allowed(i, role, level)) })).filter((g) => g.items.length);
 export const visibleCreate = (role: Role) => CREATE.filter((a) => !a.roles || a.roles.includes(role));
 
+/**
+ * Screens that an add action already opens (Scan a paper, Which scheme?): shortcut lists show such a place once, as the
+ * add action, and the screen's own id (from older pins and visit counts) counts for it.
+ */
+function sameAs(role: Role): Record<string, string> {
+  const screens = new Set(NAV.flatMap((g) => g.items.map((i) => `s:${i.to}`)));
+  return Object.fromEntries(visibleCreate(role).map((a) => [`s:${a.to}`, `c:${a.id}`]).filter(([sid]) => screens.has(sid)));
+}
+
 /** The name of a screen in three languages: the short one when there is one. */
 export const navName = (i: NavItem, short = true): L3 => (short && i.short) || { en: i.label, mr: translate('mr', i.label), hi: translate('hi', i.label) };
 
 /** Everything this person may put in their shortcuts. */
 export function allShortcuts(role: Role, level: string): Shortcut[] {
   const name = (i: NavItem) => navName(i);
+  const twin = sameAs(role);
   return [
     ...visibleCreate(role).map((a): Shortcut => ({ id: `c:${a.id}`, kind: 'create', to: a.to, label: a.label, icon: a.icon, tone: a.tone, fresh: a.fresh, group: 'Add new' })),
     { id: 'a:whatsapp', kind: 'ai', ai: 'whatsapp', label: T('WhatsApp message', 'WhatsApp संदेश', 'WhatsApp संदेश'), icon: MessageCircle, tone: 'from-green-400 to-emerald-600', group: 'Add new' },
     { id: 'a:ai', kind: 'ai', ai: '', label: T('Ask AI', 'AI ला विचारा', 'AI से पूछें'), icon: Sparkles, tone: 'from-fuchsia-500 via-pink-500 to-orange-400', group: 'Add new' },
-    ...visibleNav(role, level).flatMap((g) => g.items.filter((i) => i.to !== '').map((i): Shortcut => ({ id: `s:${i.to}`, kind: 'screen', to: i.to, label: name(i), icon: i.icon, tone: GROUP_TONE[g.group] ?? GROUP_TONE.Tools, group: g.group }))),
+    ...visibleNav(role, level).flatMap((g) => g.items.filter((i) => i.to !== '' && !twin[`s:${i.to}`]).map((i): Shortcut => ({ id: `s:${i.to}`, kind: 'screen', to: i.to, label: name(i), icon: i.icon, tone: GROUP_TONE[g.group] ?? GROUP_TONE.Tools, group: g.group }))),
   ];
 }
 
@@ -235,6 +245,11 @@ export function savePins(officeId: string, pins: string[] | null) {
 export function pickShortcuts(all: Shortcut[], role: Role, use: { pins: string[] | null; n: Record<string, number> }, max = MAX_SHORTCUTS): Shortcut[] {
   const byId = new Map(all.map((s) => [s.id, s]));
   const defaults = [...(DEFAULTS[role] ?? []), ...COMMON];
+  // A screen that is the same place as an add action counts as that add action.
+  const twin = sameAs(role);
+  const n: Record<string, number> = {};
+  for (const [id, c] of Object.entries(use.n)) n[twin[id] ?? id] = (n[twin[id] ?? id] ?? 0) + c;
+  use = { pins: use.pins ? [...new Set(use.pins.map((id) => twin[id] ?? id))] : null, n };
   const used = Object.entries(use.n).filter(([id, c]) => c >= USED_FROM && byId.has(id)).sort((a, b) => b[1] - a[1] || defaults.indexOf(a[0]) - defaults.indexOf(b[0])).map(([id]) => id);
   const out: Shortcut[] = [];
   for (const id of [...(use.pins ?? []), ...used, ...defaults]) {

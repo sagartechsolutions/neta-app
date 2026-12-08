@@ -3,6 +3,10 @@ import { createPortal } from 'react-dom';
 import { AlertTriangle, CheckCircle2, Inbox, Loader2, X } from 'lucide-react';
 import { useBackClose, useEscape } from '../lib/layers';
 
+// The app language as last chosen on this phone, for the few words this file shows by itself (screen readers read them).
+const uiLang = (): 'en' | 'mr' | 'hi' => { try { const l = localStorage.getItem('lang'); return l === 'mr' || l === 'hi' ? l : 'en'; } catch { return 'en'; } };
+const CLOSE = { en: 'Close', mr: 'बंद करा', hi: 'बंद करें' };
+
 export function Modal({ title, onClose, children, wide, size, footer }: {
   title: ReactNode; onClose: () => void; children: ReactNode; wide?: boolean; size?: 'md' | 'lg' | 'xl' | 'full'; footer?: ReactNode;
 }) {
@@ -19,7 +23,7 @@ export function Modal({ title, onClose, children, wide, size, footer }: {
       >
         <div className="flex shrink-0 items-center justify-between gap-3 border-b border-slate-100 py-2 pl-4 pr-2 sm:pl-5 sm:pr-3">
           <h2 className="line-clamp-2 min-w-0 break-words text-base font-semibold leading-snug text-slate-900">{title}</h2>
-          <button className="btn-ghost h-10 w-10 shrink-0 p-0" onClick={onClose} aria-label="Close"><X size={18} /></button>
+          <button className="btn-ghost h-10 w-10 shrink-0 p-0" onClick={onClose} aria-label={CLOSE[uiLang()]} title={CLOSE[uiLang()]}><X size={18} /></button>
         </div>
         <div className={`min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 sm:p-5 ${footer ? '' : 'pb-[max(1rem,var(--safe-b))]'}`}>{children}</div>
         {footer && <div className="shrink-0 border-t border-slate-100 bg-slate-50/70 px-4 pb-[max(0.75rem,var(--safe-b))] pt-3 sm:px-5">{footer}</div>}
@@ -43,7 +47,7 @@ export function Drawer({ title, subtitle, onClose, children, actions, width = 'm
             <h2 className="break-words text-lg font-semibold leading-snug text-slate-900">{title}</h2>
             {subtitle && <div className="mt-0.5 break-words text-sm text-slate-500">{subtitle}</div>}
           </div>
-          <button className="btn-ghost h-10 w-10 shrink-0 p-0" onClick={onClose} aria-label="Close"><X size={18} /></button>
+          <button className="btn-ghost h-10 w-10 shrink-0 p-0" onClick={onClose} aria-label={CLOSE[uiLang()]} title={CLOSE[uiLang()]}><X size={18} /></button>
         </div>
         {actions && <div className="flex shrink-0 flex-wrap gap-2 border-b border-slate-100 bg-slate-50/70 px-4 py-2.5 sm:px-5">{actions}</div>}
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-[max(1.25rem,var(--safe-b))] pt-4 sm:px-5 sm:pt-5">{children}</div>
@@ -170,8 +174,6 @@ export function Stat({ label, value, hint, icon, tone, onClick }: {
   );
 }
 
-// The app language as last chosen on this phone, for the few texts this file shows by itself.
-const uiLang = (): 'en' | 'mr' | 'hi' => { try { const l = localStorage.getItem('lang'); return l === 'mr' || l === 'hi' ? l : 'en'; } catch { return 'en'; } };
 const LOADING = { en: 'Loading…', mr: 'उघडत आहे…', hi: 'खुल रहा है…' };
 
 export function Spinner({ label }: { label?: string }) {
@@ -221,6 +223,9 @@ export function Menu({ button, children, align = 'right' }: { button: (open: () 
   const ref = useRef<HTMLDivElement>(null);
   const pop = useRef<HTMLDivElement>(null);
   const [at, setAt] = useState<CSSProperties | null>(null);
+  // The phone's Back button closes an open menu (like a dialog) instead of leaving the page. An item that opens
+  // another page leaves the menu's history step behind; Back steps over it (see lib/layers).
+  useBackClose(() => setOpen(false), open);
   useEffect(() => {
     if (!open) return;
     const h = (e: MouseEvent | TouchEvent) => { const t = e.target as Node; if (!ref.current?.contains(t) && !pop.current?.contains(t)) setOpen(false); };
