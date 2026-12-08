@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { api } from './api';
 import { T, type L3, type Lang } from '../../shared/library/types';
-import type { GeoArea, GeoFigKey, GeoIndex, GeoPlacesFile } from '../../shared/geoTypes';
+import type { GeoArea, GeoFigKey, GeoIndex, GeoKind, GeoPlacesFile } from '../../shared/geoTypes';
 import { ROOT_CODE, type PlaceFigures, type PlaceKind, type PlaceRow, type RootFigure } from '../../shared/positions';
 
 export type Place = {
@@ -60,21 +60,24 @@ export function rates(f: PlaceFigures): { literacy_rate?: number; sex_ratio?: nu
   return out;
 }
 
+const NONE: Place[] = [];
 /** The places of one post, grouped by taluka, with the area's own row and the added-up figures. */
 export function useAreaPlaces(base: string, postId: string | null) {
-  const [places, setPlaces] = useState<Place[] | null>(null);
-  const [error, setError] = useState<unknown>(null);
   const [n, setN] = useState(0);
   const reload = useCallback(() => setN((x) => x + 1), []);
+  // What was read, and for which office and post (a reload keeps showing the list until the new one comes).
+  const [got, setGot] = useState<{ of: string; places: Place[]; error: unknown } | null>(null);
+  const of = `${base}|${postId}`;
   useEffect(() => {
-    if (!postId) { setPlaces([]); return; }
+    if (!postId) return;
     let live = true;
-    setError(null);
     api.get<{ places: Place[] }>(`${base}/areas?post=${encodeURIComponent(postId)}`)
-      .then((r) => { if (live) setPlaces(r.places); })
-      .catch((e) => { if (live) { setError(e); setPlaces((p) => p ?? []); } });
+      .then((r) => { if (live) setGot({ of, places: r.places, error: null }); })
+      .catch((e) => { if (live) setGot((g) => ({ of, places: g?.of === of ? g.places : [], error: e })); });
     return () => { live = false; };
-  }, [base, postId, n]);
+  }, [base, postId, of, n]);
+  const places = !postId ? NONE : got?.of === of ? got.places : null;
+  const error = got?.of === of ? got.error : null;
   const derived = useMemo(() => {
     const list = places ?? [];
     const root = list.find((p) => p.code === ROOT_CODE) ?? null;
@@ -146,6 +149,44 @@ export function loadGeoIndex(): Promise<GeoIndex | null> {
 /** A ready-list name in a language (Hindi uses Marathi when it has none). */
 export const geoName = (n: { en: string; mr?: string; hi?: string }, L: Lang) => (L === 'en' ? n.en : L === 'hi' ? n.hi || n.mr || n.en : n.mr || n.en);
 
+// ---------- Searching the ready list (the area picker and the area page) ----------
+const GW = {
+  district: T('district', 'जिल्हा', 'जिला'),
+  taluka: T('taluka', 'तालुका', 'तहसील'),
+  lokSabha: T('Lok Sabha', 'लोकसभा', 'लोकसभा'),
+};
+
+/** How a ready-list row reads in the picker: "198 शिरूर (पुणे जिल्हा)". */
+export function geoLabel(a: GeoArea, byId: Map<string, GeoArea>, L: Lang): string {
+  const dist = typeof a.d === 'string' ? byId.get(a.d) : undefined;
+  const dn = dist ? `${geoName(dist.n, L)} ${GW.district[L]}` : '';
+  if (a.k === 'ac') return `${a.no} ${geoName(a.n, L)}${dn ? ` (${dn})` : ''}`;
+  if (a.k === 'pc') return `${a.no} ${geoName(a.n, L)} (${GW.lokSabha[L]})`;
+  if (a.k === 'district') return `${geoName(a.n, L)} ${GW.district[L]}`;
+  if (a.k === 'taluka') return `${geoName(a.n, L)} ${GW.taluka[L]}${dist ? ` (${geoName(dist.n, L)})` : ''}`;
+  return geoName(a.n, L);
+}
+
+const normGeo = (s: string) => s.toLowerCase().normalize('NFC').replace(/[\s.()-]+/g, '');
+
+/** Ready-list rows of these kinds that match what was typed (name in any language, other names, or number). */
+export function searchGeo(index: GeoIndex, kinds: GeoKind[], q: string, max = 8): GeoArea[] {
+  const s = normGeo(q);
+  if (!s) return [];
+  const hits: [number, GeoArea][] = [];
+  for (const a of index.areas) {
+    if (!kinds.includes(a.k)) continue;
+    const names = [a.n.en, a.n.mr, a.n.hi ?? '', ...(a.alt ?? [])].map(normGeo);
+    let score = -1;
+    if (a.no !== undefined && String(a.no) === s) score = 0;
+    else if (names.some((n) => n === s)) score = 1;
+    else if (names.some((n) => n.startsWith(s))) score = 2;
+    else if (s.length >= 2 && names.some((n) => n.includes(s))) score = 3;
+    if (score >= 0) hits.push([score, a]);
+  }
+  return hits.sort((x, y) => x[0] - y[0] || (x[1].no ?? 0) - (y[1].no ?? 0)).slice(0, max).map((h) => h[1]);
+}
+
 export type GeoPlan = { rows: PlaceRow[]; partTalukas: GeoArea[]; wholeTalukas: GeoArea[] };
 /**
  * The places to add for a constituency or district from the ready list: the area itself, its talukas (MP: its assembly
@@ -193,6 +234,18 @@ export async function planFromGeo(index: GeoIndex, areaId: string, L: Lang): Pro
     for (const v of f.places) rows.push({ code: v.c, parent: whole[i].id, kind: v.k, name: v.n.mr || v.n.en, name_en: v.n.en, figures: v.f ?? null, fig_year: f.fy, fig_source: f.fs });
   });
   return { rows, partTalukas: part, wholeTalukas: whole };
+}
+
+/**
+ * Adds a constituency's places and figures from the ready list to a post (onboarding, a new post). Returns the plan
+ * (null when the ready list cannot be had); the area page offers the same again later if this fails.
+ */
+export async function addReadyPlaces(base: string, postId: string, areaCode: string, L: Lang, replace = false): Promise<GeoPlan | null> {
+  const index = await loadGeoIndex();
+  const plan = index && await planFromGeo(index, areaCode, L);
+  if (!plan) return null;
+  await sendPlaces(base, postId, plan.rows, replace);
+  return plan;
 }
 
 /** Sends places in parts of at most 3000 (the server's limit for one call); `replace` only with the first part. */

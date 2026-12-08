@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Check, MapPin } from 'lucide-react';
 import type { GeoArea, GeoIndex, GeoKind, GeoNames } from '../../shared/geoTypes';
 import { T, type Lang } from '../../shared/library/types';
-import { geoName, loadGeoIndex } from '../lib/area';
+import { geoLabel, geoName, loadGeoIndex, searchGeo } from '../lib/area';
 import { useSession } from '../lib/session';
 
 /** What the picker gives back: the text as shown, and when picked from the ready list its id, names and district. */
@@ -14,41 +14,7 @@ export type AreaPick = { text: string; code?: string; names?: GeoNames; district
 const W = {
   notFound: T('Not in the ready list? Just type the name.', 'तयार यादीत नाही? नाव लिहा.', 'तैयार सूची में नहीं? नाम लिखें.'),
   picked: T('From the ready list', 'तयार यादीतून', 'तैयार सूची से'),
-  district: T('district', 'जिल्हा', 'जिला'),
-  taluka: T('taluka', 'तालुका', 'तहसील'),
-  lokSabha: T('Lok Sabha', 'लोकसभा', 'लोकसभा'),
 };
-
-/** How a ready-list row reads in the picker: "198 शिरूर (पुणे जिल्हा)". */
-export function geoLabel(a: GeoArea, byId: Map<string, GeoArea>, L: Lang): string {
-  const dist = typeof a.d === 'string' ? byId.get(a.d) : undefined;
-  const dn = dist ? `${geoName(dist.n, L)} ${W.district[L]}` : '';
-  if (a.k === 'ac') return `${a.no} ${geoName(a.n, L)}${dn ? ` (${dn})` : ''}`;
-  if (a.k === 'pc') return `${a.no} ${geoName(a.n, L)} (${W.lokSabha[L]})`;
-  if (a.k === 'district') return `${geoName(a.n, L)} ${W.district[L]}`;
-  if (a.k === 'taluka') return `${geoName(a.n, L)} ${W.taluka[L]}${dist ? ` (${geoName(dist.n, L)})` : ''}`;
-  return geoName(a.n, L);
-}
-
-const norm = (s: string) => s.toLowerCase().normalize('NFC').replace(/[\s.()-]+/g, '');
-
-/** Ready-list rows of these kinds that match what was typed (name in any language, other names, or number). */
-export function searchGeo(index: GeoIndex, kinds: GeoKind[], q: string, max = 8): GeoArea[] {
-  const s = norm(q);
-  if (!s) return [];
-  const hits: [number, GeoArea][] = [];
-  for (const a of index.areas) {
-    if (!kinds.includes(a.k)) continue;
-    const names = [a.n.en, a.n.mr, a.n.hi ?? '', ...(a.alt ?? [])].map(norm);
-    let score = -1;
-    if (a.no !== undefined && String(a.no) === s) score = 0;
-    else if (names.some((n) => n === s)) score = 1;
-    else if (names.some((n) => n.startsWith(s))) score = 2;
-    else if (s.length >= 2 && names.some((n) => n.includes(s))) score = 3;
-    if (score >= 0) hits.push([score, a]);
-  }
-  return hits.sort((x, y) => x[0] - y[0] || (x[1].no ?? 0) - (y[1].no ?? 0)).slice(0, max).map((h) => h[1]);
-}
 
 export function AreaPicker({ kinds, value, onChange, placeholder, code, id }: {
   /** Kinds of place to offer from the ready list, for example ['ac'] for an MLA. */

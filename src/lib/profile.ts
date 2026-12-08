@@ -97,6 +97,26 @@ export function letterPostIds(office: OfficeRef, profile?: OfficeProfile | null)
 }
 export const rememberLetterPosts = (officeId: string, ids: string[]) => { try { localStorage.setItem(LAST_POSTS + officeId, JSON.stringify(ids)); } catch { /* private mode */ } };
 
+/** What of a letter says which posts it is written as and how it prints. */
+type LetterPosts = { post_ids?: string[]; show_letterhead: boolean; lang: Lang };
+
+/**
+ * The letter as its PDF and WhatsApp copy shows it. On printed paper with "Add the letterhead to PDF and WhatsApp copies",
+ * the letterhead the app makes for the paper's post (the other posts stay in the signature lines). `bottomMm`: the paper's
+ * space at the bottom, for letters printed without the letterhead. `pdf: false` (Word files, printed on the paper): the
+ * letter as it prints. Old letters: unchanged.
+ */
+export function copyDoc<D extends LetterPosts>(d: D, profile: OfficeProfile, pdf = true): { d: D; bottomMm?: number } {
+  if (!d.post_ids?.length) return { d };
+  const paper = paperOf(profile, d.post_ids[0]);
+  if (pdf && !d.show_letterhead && paper.printed && paper.pdf_lh !== false) return { d: { ...d, show_letterhead: true, post_ids: d.post_ids.slice(0, 1) } };
+  return { d, bottomMm: d.show_letterhead ? undefined : paper.bottom_mm };
+}
+
+/** The logos of the posts a letter is written as (to put inside PDF and Word files). */
+export const postLogoKeys = (d: LetterPosts, office: PostOfficeRef, profile: OfficeProfile): string[] =>
+  d.post_ids?.length ? postLines(office, profile, d.lang, d.post_ids).map((x) => x.logo_key).filter((k): k is string => !!k) : [];
+
 /**
  * The name of the leader's area (constituency, ward or village) in a language, for headings like "Works in <area>":
  * the main post's area as picked from the ready list, else as typed, else the office's constituency, or ''.

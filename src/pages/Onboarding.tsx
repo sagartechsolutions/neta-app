@@ -7,7 +7,7 @@ import { stateName } from '../lib/profile';
 import { ErrorNote, toast } from '../components/ui';
 import { PartyPicker } from '../components/Avatar';
 import { AreaPicker, type AreaPick } from '../components/AreaPicker';
-import { loadGeoIndex, planFromGeo, sendPlaces, placeError } from '../lib/area';
+import { addReadyPlaces as addReadyPlacesTo, placeError } from '../lib/area';
 import { APP_NAME, STATES } from '../config';
 import { T, type Lang } from '../../shared/library/types';
 import { AREA_KIND, NEEDS_WORDS, POST_KINDS, type PostKind } from '../../shared/positions';
@@ -67,11 +67,8 @@ export function Onboarding() {
 
   async function addReadyPlaces(officeId: string, areaCode: string, areaText: string) {
     try {
-      const index = await loadGeoIndex();
-      const plan = index && await planFromGeo(index, areaCode, L);
-      if (!plan) return;
-      await sendPlaces(`/o/${officeId}`, 'p0', plan.rows, true);
-      toast(`${areaText}: ${(plan.partTalukas.length ? OW.addedPart : OW.added)[L]}`);
+      const plan = await addReadyPlacesTo(`/o/${officeId}`, 'p0', areaCode, L, true);
+      if (plan) toast(`${areaText}: ${(plan.partTalukas.length ? OW.addedPart : OW.added)[L]}`);
     } catch { /* the area page offers it again */ }
   }
 

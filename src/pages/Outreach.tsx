@@ -4,7 +4,7 @@ import { ErrorNote, PageHeader, Segmented, Spinner, Stat, printContent } from '.
 import { ApiError, api, inr, label, type Row } from '../lib/api';
 import { useOffice, useSession } from '../lib/session';
 import { useBrand } from '../lib/brand';
-import { levelTitle, lhFor } from '../lib/profile';
+import { levelTitle, lhFor, mainPosition } from '../lib/profile';
 import { GREETINGS, fillGreeting } from '../lib/greetings';
 import { downloadText, toCsv, type Lang } from '../lib/format';
 import { ReportHeader } from '../letters/Sheet';
@@ -14,8 +14,8 @@ import { ISSUE_CAT_W, ISSUE_STATUS_W, word } from '../lib/words';
 import { dateL, stageL } from './screenWords';
 
 const uiLang = (l: string): Lang => (l === 'mr' || l === 'hi' ? l : 'en');
-/** The leader's post ("आमदार, विधानसभा") in the person's language. */
-const levelL = (v: unknown, L: Lang) => levelTitle(String(v ?? ''), L) || label(v);
+/** The leader's post ("आमदार, विधानसभा") in the person's language: the main post's own words when it has them. */
+const levelL = (v: unknown, L: Lang, words?: unknown) => { const w = words && typeof words === 'object' ? words as Partial<Record<Lang, string>> : null; return w?.[L] || w?.mr || w?.en || w?.hi || levelTitle(String(v ?? ''), L) || label(v); };
 const GROUP_W: Record<string, L3> = {
   personal: T('Personal', 'वैयक्तिक', 'व्यक्तिगत'), festival: T('Festivals', 'सण', 'त्योहार'),
   national: T('National days', 'राष्ट्रीय दिवस', 'राष्ट्रीय दिवस'), office: T('Office notices', 'कार्यालयीन सूचना', 'कार्यालय की सूचनाएँ'),
@@ -143,6 +143,7 @@ type Report = {
 
 export function ReportsPage() {
   const { base } = useOffice();
+  const { office: me, profile } = useBrand();
   const { t, lang: ui } = useSession();
   const L = uiLang(ui);
   const tr = (en: string, mr: string, hi: string) => T(en, mr, hi)[L];
@@ -185,7 +186,7 @@ export function ReportsPage() {
       {!r ? <Spinner /> : (
         <div className="space-y-4">
           <div className="card p-4">
-            <div className="text-lg font-semibold">{r.office.leader_name} · {levelL(r.office.level, L)}</div>
+            <div className="text-lg font-semibold">{r.office.leader_name} · {levelL(r.office.level, L, mainPosition(me, profile).title)}</div>
             <div className="text-sm text-slate-500">{[r.office.constituency, r.office.district, r.office.state].filter(Boolean).join(', ')} · {periodL(r.from, r.to, L)}</div>
           </div>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -419,7 +420,7 @@ export function PublicPortal({ code }: { code: string }) {
           <>
             <div className="mb-4 text-center">
               <h1 className="text-xl font-semibold">{office.leader_name}</h1>
-              <p className="text-sm text-slate-600">{levelL(office.level, L)} · {[office.constituency, office.district].filter(Boolean).join(', ')}</p>
+              <p className="text-sm text-slate-600">{levelL(office.level, L, office.post_title)} · {[office.constituency, office.district].filter(Boolean).join(', ')}</p>
               <p className="mt-2 text-sm">{PW.yourProblem[L]}</p>
             </div>
             <div className="mb-3 flex justify-center">

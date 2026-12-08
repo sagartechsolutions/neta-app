@@ -9,10 +9,9 @@ import { useOffice, useSession } from '../lib/session';
 import { useBrand } from '../lib/brand';
 import { areaLine, livePosts, mainPosition, postTitle } from '../lib/profile';
 import {
-  FIG_W, KIND_W, SOURCE_W, geoName, loadGeoFile, loadGeoIndex, num, parsePasted, placeError, placeName, planFromGeo, rates, sendPlaces,
+  FIG_W, KIND_W, SOURCE_W, geoLabel, geoName, loadGeoFile, searchGeo, loadGeoIndex, num, parsePasted, placeError, placeName, planFromGeo, rates, sendPlaces,
   useAreaPlaces, type Place, type PlaceGroup,
 } from '../lib/area';
-import { searchGeo, geoLabel } from '../components/AreaPicker';
 import { ErrorNote, Menu, MenuItem, Modal, PageHeader, Spinner, toast } from '../components/ui';
 import { T, type L3, type Lang } from '../../shared/library/types';
 import type { GeoArea, GeoIndex, GeoPlacesFile } from '../../shared/geoTypes';
@@ -491,11 +490,19 @@ function TickModal({ base, post, root, places, taluka, index, L, onClose, onDone
   const geoId = isPlace ? taluka.code.split('@')[0] : taluka.id;
   const geo = index?.areas.find((a) => a.id === geoId);
   const code = isPlace ? taluka.code : taluka.id;
-  const [file, setFile] = useState<GeoPlacesFile | null | undefined>(undefined);
+  const [got, setGot] = useState<{ path: string; file: GeoPlacesFile | null } | null>(null);
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [q, setQ] = useState('');
   const [busy, setBusy] = useState(false);
-  useEffect(() => { if (geo?.file) loadGeoFile(geo.file).then(setFile); else setFile(null); }, [geo?.file]);
+  useEffect(() => {
+    if (!geo?.file) return;
+    let live = true;
+    const path = geo.file;
+    loadGeoFile(path).then((f) => { if (live) setGot({ path, file: f }); });
+    return () => { live = false; };
+  }, [geo?.file]);
+  // undefined while the taluka's file is read; null when there is none.
+  const file = !geo?.file ? null : got?.path === geo.file ? got.file : undefined;
   const have = useMemo(() => new Set(places.filter((p) => p.parent === code).map((p) => p.code)), [places, code]);
   const s = norm(q);
   const list = (file?.places ?? []).filter((v) => !s || norm(v.n.en).includes(s) || norm(v.n.mr ?? '').includes(s));
