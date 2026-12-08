@@ -12,8 +12,9 @@ const STATE_POP = 112374333 // Census 2011 Maharashtra, 11,23,74,333
 const COUNT = ['population', 'households', 'male', 'female', 'age_0_6', 'sc', 'st', 'literates']
 const FIG = [...COUNT, 'literacy_rate', 'sex_ratio']
 const KEYS = {
-  index: ['v', 'state', 'updated', 'level', 'sources', 'areas'],
+  index: ['v', 'state', 'updated', 'level', 'sources', 'defaults', 'areas'],
   source: ['en', 'mr', 'url', 'urls', 'read_on'],
+  defaults: ['mr_src', 'fy', 'fs', 'src'], // a row without one of these keys takes the value of its kind here
   district: ['id', 'k', 'n', 'alt', 'mr_src', 'f', 'fy', 'fs', 'src'],
   taluka: ['id', 'k', 'd', 'n', 'mr_src', 'f', 'fy', 'fs', 'src', 'file'],
   pc: ['id', 'k', 'no', 'n', 'mr_src', 'res', 'd', 'src'],
@@ -76,9 +77,15 @@ for (const [id, s] of Object.entries(SRC)) {
   ok(s.en && /[ऀ-ॿ]/.test(s.mr || '') && /^\d{4}-\d{2}-\d{2}$/.test(s.read_on || ''), `sources.${id}: en, mr or read_on missing`)
   for (const u of [s.url, ...(s.urls || [])]) ok(/^https?:\/\/([a-z0-9-]+\.)*(gov\.in|nic\.in)(\/|$)/.test(u || ''), `sources.${id}: "${u}" is not an official (gov.in / nic.in) address`)
 }
-count(b) && pass(`top level and ${Object.keys(SRC).length} sources (official addresses only)`)
+const DEF = idx.defaults || {}
+for (const [k, d] of Object.entries(DEF)) {
+  ok(['district', 'taluka', 'pc', 'ac'].includes(k) && d && typeof d === 'object' && !Array.isArray(d), `defaults.${k}: not a kind of row`)
+  checkKeys(d || {}, KEYS.defaults, `defaults.${k}`)
+}
+count(b) && pass(`top level, ${Object.keys(SRC).length} sources (official addresses only), defaults of ${Object.keys(DEF).length} kinds`)
 
-const areas = idx.areas
+// Every row with the defaults of its kind filled in (what a reader sees); the checks below run on these.
+const areas = idx.areas.map((r) => ({ ...(DEF[r.k] || {}), ...r }))
 const byId = new Map()
 b = failures
 for (const r of areas) { ok(!byId.has(r.id), `id ${r.id} twice`); byId.set(r.id, r) }
@@ -97,7 +104,7 @@ for (const r of areas) {
   ok(Array.isArray(r.src) && r.src.length > 0 && r.src.every((s) => SRC[s]), `${where}: src must name sources of the index`)
   if (r.k === 'district' || r.k === 'taluka') {
     checkFigures(r.f, where)
-    ok(r.fy === '2011' && r.fs === 'census2011' && r.src.includes('census2011'), `${where}: fy / fs must be 2011 / census2011`)
+    ok(r.fy === '2011' && r.fs === 'census2011' && (r.src || []).includes('census2011'), `${where}: fy / fs must be 2011 / census2011`)
   } else ok(r.f === undefined && r.fy === undefined && r.fs === undefined, `${where}: AC and PC rows carry no figures`)
   if (r.alt !== undefined) ok(Array.isArray(r.alt) && r.alt.every((x) => typeof x === 'string' && x), `${where}: alt must be a list of names`)
 }

@@ -11,13 +11,13 @@ Usage:  python3 -I scripts/geo/build_v1.py <raw dir> public/geo/mh
 The small tables a person read from the PDFs are in scripts/geo/hand/ (each row names its source).
 
 Writes <out>/index.json (districts, talukas, PCs, ACs, figures) and <out>/t/<taluka id>.json (every village and town of the
-taluka), then prints a report. Exit code 1 if any check fails; nothing is written in that case.
+taluka), then prints a report. Exit code 1 if any check fails (the size limits included); nothing is written in that case.
 
 The input files are untrusted data: the xlsx files are only read as tables (openpyxl, values only) and the PDFs only as text
 (`pdftotext -layout`, called without a shell). Run Python with -I and keep this script outside the data folder.
 """
 import csv, hashlib, json, os, re, shutil, subprocess, sys, unicodedata
-from collections import defaultdict, OrderedDict
+from collections import Counter, defaultdict, OrderedDict
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 HAND = os.path.join(HERE, 'hand')
@@ -27,15 +27,12 @@ PCA_COLS = {'population': 'TOT_P', 'households': 'No_HH', 'male': 'TOT_M', 'fema
             'sc': 'P_SC', 'st': 'P_ST', 'literates': 'P_LIT'}
 ID_COLS = ['State', 'District', 'Subdistt', 'Town/Village', 'Ward', 'EB', 'Level', 'Name', 'TRU']
 INDEX_MAX, TALUKA_MAX = 200_000, 400_000
-problems, notes, warnings = [], [], []
+DEFAULT_KEYS = ('mr_src', 'fy', 'fs', 'src')  # keys that go once per kind into `defaults` (see main)
+problems, notes = [], []
 
 
 def fail(msg):
     problems.append(msg)
-
-
-def warn(msg):
-    warnings.append(msg)
 
 
 def note(msg):
@@ -503,6 +500,23 @@ def main(raw, out):
         if not a['subs']:
             fail(f'AC {no}: no taluka read from the Order')
 
+    # Where the Order's city wards of 2001 are, in Census 2011, villages of another taluka (Pune): ac_taluka_fix.csv.
+    for r in read_csv('ac_taluka_fix.csv'):
+        a, sd = order_acs.get(int(r['ac'])), r['c11_subdistrict']
+        sub = dists.get(a['c11'], {}).get('subs', {}).get(sd) if a else None
+        if not sub or key(sub['name']) != key(r['census_name']) or r['action'] not in ('add', 'remove') or not r['src'] or not r['why']:
+            fail(f'ac_taluka_fix.csv: row for AC {r["ac"]} {r["census_name"]} does not match the Census or misses action, src, why')
+            continue
+        have = dict(a['subs'])
+        if r['action'] == 'remove' and sd in have:
+            a['subs'] = [(x, p) for x, p in a['subs'] if x != sd]
+        elif r['action'] == 'add' and sd not in have:
+            a['subs'].append((sd, 1 if r['part'] == '1' else 0))
+        else:
+            fail(f'ac_taluka_fix.csv: AC {r["ac"]} {r["action"]} {r["census_name"]} no longer fits the Order ({a["subs"]})')
+            continue
+        note(f'AC {r["ac"]}: {r["action"]} {r["census_name"]}{" (part)" if r["part"] == "1" else ""} by ac_taluka_fix.csv')
+
     # Thane 2011 talukas go to Palghar when a Palghar AC (CEO list) covers them, wholly or in part.
     palghar_sd = set()
     for no, a in order_acs.items():
@@ -607,6 +621,25 @@ def main(raw, out):
             places.append({'c': c, 'k': p['k'], 'p': tid, 'n': {'en': p['name']}, 'f': figures(p['c'])})
         tfiles[tid] = {'v': 1, 'state': 'MH', 'id': tid, 'fy': '2011', 'fs': 'census2011', 'src': ['census2011'], 'places': places}
 
+    # ---------------------------------------------------------------- row defaults
+    # mr_src, fy, fs and src repeat on almost every row. Each kind's most common value goes once into `defaults`; a row keeps
+    # the key only when its value differs. A reader fills a row in as {...defaults[row.k], ...row} (REVIEW 6.3 size limit).
+    defaults = OrderedDict()
+    for kind in ('district', 'taluka', 'pc', 'ac'):
+        rows, dk = [r for r in areas if r['k'] == kind], OrderedDict()
+        for f in DEFAULT_KEYS:
+            vals = [json.dumps(r[f]) for r in rows if f in r]
+            if not vals:
+                continue
+            if len(vals) != len(rows):
+                fail(f'{kind} rows: {f} on some rows only, so it cannot have a default')
+            dk[f] = json.loads(Counter(vals).most_common(1)[0][0])
+        for r in rows:
+            for f, v in dk.items():
+                if r.get(f) == v:
+                    del r[f]
+        defaults[kind] = dk
+
     # ---------------------------------------------------------------- sources block and index
     read_on = lambda names_: max(srcs[x]['at'][:10] for x in names_ if x in srcs)
     pca_files = [f'PCA_TV_27{dd:02d}.xlsx' for dd in range(1, 36)]
@@ -627,7 +660,7 @@ def main(raw, out):
                     'read_on': read_on(['CEO_MH_ACs.pdf', 'CEO_MH_PCs.pdf'])}),
     ])
     index = OrderedDict([('v', 1), ('state', 'MH'), ('updated', max(s['read_on'] for s in sources.values())), ('level', 'talukas'),
-                         ('sources', sources), ('areas', areas)])
+                         ('sources', sources), ('defaults', defaults), ('areas', areas)])
 
     # ---------------------------------------------------------------- totals and sizes
     dpop = sum(r['f']['population'] for r in areas if r['k'] == 'district')
@@ -635,8 +668,8 @@ def main(raw, out):
         fail(f'districts add up to {dpop}, not {STATE_POP}')
     dump = lambda o: json.dumps(o, ensure_ascii=False, separators=(',', ':')) + '\n'
     idx = dump(index).encode()
-    if len(idx) > INDEX_MAX:  # a limit of the file contract: check-geo.mjs fails on it, the build still writes the files
-        warn(f'index.json is {len(idx)} bytes, over the {INDEX_MAX} of the contract')
+    if len(idx) > INDEX_MAX:
+        fail(f'index.json is {len(idx)} bytes, over the {INDEX_MAX} of the contract')
     tdata = {tid: dump(o).encode() for tid, o in tfiles.items()}
     for tid, b in tdata.items():
         if len(b) > TALUKA_MAX:
@@ -659,8 +692,6 @@ def main(raw, out):
         print('note:', n)
     for p in problems:
         print('PROBLEM:', p)
-    for w in warnings:
-        print('WARNING:', w)
     if problems:
         print(f'{len(problems)} problems; nothing written')
         return 1
