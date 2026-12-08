@@ -422,7 +422,7 @@ export function RecordPage(p: RecordPageProps) {
         </>
       )}
 
-      {wa && <WhatsAppShare title={wa.title ?? RX.waTitle[L]} phone={wa.phone} messages={wa.messages} onClose={() => setWa(null)} />}
+      {wa && <WhatsAppShare title={wa.title ?? RX.waTitle[L]} phone={wa.phone} messages={wa.messages} defaultLang={L} onClose={() => setWa(null)} />}
       {viewing && (
         <Drawer
           title={String(viewing.name || viewing.title || viewing.subject || viewing.full_name || viewing.description || viewing[p.columns[0].key] || one).slice(0, 120)}
