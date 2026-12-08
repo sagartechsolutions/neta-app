@@ -6,5 +6,6 @@ import { GRS_PLAN_RURAL } from './grs/planRural';
 import { GRS_EXECUTION } from './grs/execution';
 import { GRS_SCHEMES } from './grs/schemes';
 import { GRS_DISTRICT_PLAN } from './grs/districtPlan';
+import { GRS_WORKS_MORE } from './grs/worksMore';
 
-export const GRS_WORKS: LibGr[] = [...GRS_MLA_MP, ...GRS_PLAN_RURAL, ...GRS_EXECUTION, ...GRS_SCHEMES, ...GRS_DISTRICT_PLAN];
+export const GRS_WORKS: LibGr[] = [...GRS_MLA_MP, ...GRS_PLAN_RURAL, ...GRS_EXECUTION, ...GRS_SCHEMES, ...GRS_DISTRICT_PLAN, ...GRS_WORKS_MORE];

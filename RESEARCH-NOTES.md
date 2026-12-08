@@ -39,6 +39,11 @@ Started 2026-12-05 by researcher 2. Found an untracked colleague draft `shared/l
   - 2515 base GR: not found (only ZP Kolhapur page, no GR no.) -> left out
   - Rural pilgrimage: only release GRs (site-wise), base guideline scanned -> left out
 
+- Session 4 (2026-12-08), new file grs/worksMore.ts (export GRS_WORKS_MORE, wired in grs.works.ts):
+  - infra_unique_id_2025: plan site list "विभागाचे इतर शासन निर्णय" page 4 -> PDF .../2025/08/202508121165645106.pdf (scan except ID format table; no gr_no/date). Content cross-checked on newsonair.gov.in (3 Jan 2025 Marathi, 10 Jun 2025 English).
+  - Session 4 dead ends: protocol GAD Nov 2025 circular still not found (mahapolice / mbmc hits were other GAD circulars). Sports gym grant GR not found. Thakkar Bappa not found. Nagarotthan revised GR cited as नगरो-2023/प्र.क्र.389/नवि-33 dt 22.02.2024 in NMC resolution (nmcnagpur.gov.in 129) only; official copy not yet found.
+  - Pilgrimage PDF on plan list page 4 (.../20250812200000094.pdf) gave server error.
+
 ## Dead ends
 - plan site DAP GR PDFs (procedure, AA procedure, guiding principles) are scans: no text.
 - gr.maharashtra.gov.in search is postback + captcha: unusable. Use WebSearch -> cdnbbsr PDFs.
