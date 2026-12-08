@@ -90,12 +90,13 @@ function NotActive({ L }: { L: Lang }) {
 export function KaryakartasPage() {
   const { lang } = useSession();
   const L: Lang = lang === 'mr' || lang === 'hi' ? lang : 'en';
-  const { base } = useOffice();
+  const { base, can } = useOffice();
   const { profile, office } = useBrand();
   const leader = lhFor(profile, office, L).name || office.leader_name || '';
   // All entries, only for the filter choices and typing suggestions (village, booth, wing). Without network there are none: typing still works.
   const [all, setAll] = useState<Row[]>([]);
-  const loadAll = useCallback(() => { api.get<{ items: Row[] }>(`${base}/r/karyakartas?limit=2000`).then((r) => setAll(r.items)).catch(() => {}); }, [base]);
+  const mayRead = can(['leader', 'pa', 'staff']);
+  const loadAll = useCallback(() => { if (mayRead) api.get<{ items: Row[] }>(`${base}/r/karyakartas?limit=2000`).then((r) => setAll(r.items)).catch(() => {}); }, [base, mayRead]);
   useEffect(() => { loadAll(); }, [loadAll]);
   const villages = useMemo(() => distinct(all, 'village_ward'), [all]);
   const booths = useMemo(() => distinct(all, 'booth_no'), [all]);
