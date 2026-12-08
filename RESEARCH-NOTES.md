@@ -19,5 +19,17 @@ Same scheme: head 2515-1238, RDD, "मा. लोकप्रतिनिधी�
 - MBMC budget rev. 2024-25 / 2025-26 (file-7872.pdf above): separate heads for Mayor's, Deputy Mayor's, Standing Committee Chair's, Opposition Leader's and group leaders' discretionary funds (महापौर स्वेच्छा निधी etc.), small token amounts; OCR garbled so figures uncertain.
 - BMC: FPJ 9 May 2026 "Mayor's Development Fund" ₹206.5 crore, made by reallocating money from departments, given to corporators on Mayor's recommendation, cleared by General Body (news only).
 
+## Gap 1: slum_improvement (DONE when committed)
+- New entry `mumbai_slum_improvement_board` in funds/urban_slum.ts. Verified on mhada.gov.in/en/msib-board/activities and
+  mhada.gov.in/en/node/345 (Collector gives AA for DPDC and MLA/MP fund works; MHADA VP for State special grant; Mumbai only),
+  MSIB citizen charter 02-04-2026 (5 months), Housing Dept citizen charter 15-12-2022 (Brihanmumbai slum improvement programme).
+- Added `slum_improvement` to `mla_lad` (coreLegislators.ts): GR 12 July 2016 clause 3.30.2 (balwadi / gym on private land in
+  गलिच्छ वस्ती, MC and A class councils) and 3.30.3 (special repair of samaj mandir in slum / Dalit vasti, ₹15 lakh per work).
+- Checked, NOT allowed by own text: MPLADS 2023 (no "slum"; unauthorised colony not allowed), Nagarotthan page ("social amenities"
+  undefined), corporator fund (MCGM page), 16th FC ULB, Vaishishtyapurna, DAP (general).
+- Exists by name but guideline not found (left out): "लोकशाहीर अण्णाभाऊ साठे नागरी (दलित) वस्ती सुधारणा" and
+  "नागरी दलितेत्तर वस्ती सुधारणा" (Kolhapur MC and Satara council official pages list them; UDD desk NAVI-4 handles
+  "नागरी दलितवस्ती सुधारणा"; news: Jalgaon esakal 7 Nov 2026, Sangli Pudhari 5 Dec 2026, Nagpur NMC budget resolutions 2023).
+
 ## Next
-- Gap 1 slum_improvement
+- Final checks, report. Delete this file in last commit.

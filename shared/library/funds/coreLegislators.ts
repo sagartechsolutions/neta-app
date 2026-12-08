@@ -14,7 +14,7 @@ export const CORE_LEGISLATORS: FundScheme[] = [
     works: [
       'internal_road', 'bridge_culvert', 'drainage', 'street_light', 'drinking_water', 'water_tank', 'public_toilet', 'community_hall',
       'bus_shelter', 'crematorium', 'school_building', 'library_study', 'gym', 'ambulance_equipment', 'solar_project',
-      'bandhara', 'divyang_senior',
+      'bandhara', 'divyang_senior', 'slum_improvement',
     ],
     about: T(
       'Every member of the Legislative Assembly and the Legislative Council can suggest public works of local need. The work must create a lasting asset of the Government or a local body. The District Collector approves it and gets it done through a government agency.',
@@ -77,7 +77,7 @@ export const CORE_LEGISLATORS: FundScheme[] = [
       T('No-objection of the local body where the work is in its area', 'काम स्थानिक स्वराज्य संस्थेच्या हद्दीत असल्यास तिचे ना-हरकत प्रमाणपत्र', 'काम स्थानीय निकाय के क्षेत्र में हो तो उसका अनापत्ति प्रमाणपत्र'),
     ],
     sourceUrl: 'https://cdnbbsr.s3waas.gov.in/s3b427426b8acd2c2e53827970f2c2f526/uploads/2025/09/202509141446719410.pdf',
-    sourceNote: 'Planning Department GR No. स्थानिका-0616/प्र.क्र.96/का.1482 dated 12 July 2016 (comprehensive guidelines; clause 3.16: works not in Annexure 2 are allowed). ₹ 5 crore per member from 2022-23: Planning Department Performance Budget 2025-26 and the planning note of the Divisional Commissioner, Pune. e-Samarth portal: news reports of January 2026 only. The item-wise list in Annexure 2 could not be read from the scanned pages, so street light, water tank, bus shelter, drinking water and culvert are listed as public-utility works not named in the GR text.',
+    sourceNote: 'Planning Department GR No. स्थानिका-0616/प्र.क्र.96/का.1482 dated 12 July 2016 (comprehensive guidelines; clause 3.16: works not in Annexure 2 are allowed). ₹ 5 crore per member from 2022-23: Planning Department Performance Budget 2025-26 and the planning note of the Divisional Commissioner, Pune. e-Samarth portal: news reports of January 2026 only. The item-wise list in Annexure 2 could not be read from the scanned pages, so street light, water tank, bus shelter, drinking water and culvert are listed as public-utility works not named in the GR text. Works in slums: clause 3.30 of the same GR (special repair works in municipal corporation and A class council areas): 3.30.2 allows a public balwadi or gymnasium on private land in a slum (गलिच्छ वस्ती), and 3.30.3 allows special repair of samaj mandirs in slum and Dalit localities, up to ₹ 15 lakh a work (re-read on 2026-12-08).',
     checkedOn: '2026-12-04',
   },
   {

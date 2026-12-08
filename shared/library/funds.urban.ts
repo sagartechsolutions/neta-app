@@ -3,5 +3,6 @@
 import type { FundScheme } from './types';
 import { URBAN_STATE } from './funds/urban_state';
 import { URBAN_CENTRAL } from './funds/urban_central';
+import { URBAN_SLUM } from './funds/urban_slum';
 
-export const FUNDS_URBAN: FundScheme[] = [...URBAN_STATE, ...URBAN_CENTRAL];
+export const FUNDS_URBAN: FundScheme[] = [...URBAN_STATE, ...URBAN_CENTRAL, ...URBAN_SLUM];
