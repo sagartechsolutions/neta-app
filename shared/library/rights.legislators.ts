@@ -2,5 +2,6 @@
 import type { RightsDoc } from './types';
 import { RIGHTS_MLA } from './rights/mla';
 import { RIGHTS_MLC } from './rights/mlc';
+import { RIGHTS_MP } from './rights/mp';
 
-export const RIGHTS_LEGISLATORS: RightsDoc[] = [RIGHTS_MLA, RIGHTS_MLC];
+export const RIGHTS_LEGISLATORS: RightsDoc[] = [RIGHTS_MLA, RIGHTS_MLC, RIGHTS_MP];

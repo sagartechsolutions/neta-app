@@ -20,7 +20,13 @@
   Council rules verified: 92, 93, 97, 101, 101-A, 260 (10-COUNCIL monsoon 2025), 102 non-official resolutions (karyavali-council 2023).
   Rule 259 last-week motion NOT verified (09-COUNCIL 2026 would not open) -> removed. Art 182 Chairman added.
   Performance Budget 2025-26: "funds allocated to Council members based on their term in the financial year".
-- [ ] mp  - [ ] minister
+- [x] mp DONE and verified (shared/library/rights/mp.ts). All sources in `sources` opened this session.
+  Key: LS rules 17th ed May 2024 (33,36,37,54,55,56,65,193,197,198,222,242,243,306-312B,331C,377); RS rules 9th ed (58,60,62,176,180,180A-E,187,188);
+  MPLADS Rs 5 cr, continued 2026-27..2030-31 (LS USQ 484, 22.07.2026); guidelines 2023 para 5.4.1 (15% SC, 7.5% ST), 5.2 banned works, 45 days, eSAKSHI;
+  out-of-area cap conflicting (25 lakh in 2023 text vs 50 lakh in later answers) -> left amount out. DISHA guidelines (Assam PNRD copy).
+  Salary GSR 188(E) 21.3.2025 w.e.f. 1.4.2023: 1,24,000 / DA 2,500 / pension 31,000 / +2,500 (staffnews copy + newsonair agree).
+  ECI Atlas 2024: Maharashtra PC limit 95 lakh, AC 40 lakh. LS bulletin 13.8.2024: s.75A 90 days Form I.
+- [ ] minister
 - Council: 78 = 30 MLAs + 22 local bodies + 7 graduates + 7 teachers + 12 nominated (MoSPI table + ThePrint). Art 171, 172(2), 197, 198 on constitutionofindia.net.
   MLA LAD GR cl. 2.3: MLCs elected by MLAs or nominated -> whole state; local body/graduate/teacher MLCs -> their constituency; cl 2.4.2 nodal district.
 - Minister: Art 164(1),(1A),(1B),(2),(3) Tripura Raj Bhavan page https://rajbhavan.tripura.gov.in/role ; 164(4),(5) Haryana Lok Bhavan; Art 177 constitutionofindia.net.
