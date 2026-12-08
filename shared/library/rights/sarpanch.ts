@@ -45,6 +45,11 @@ export const SARPANCH: RightsDoc = {
           'राखीव सरपंच पदावर केवळ जात वैधता प्रमाणपत्राच्या अर्जाच्या आधारे निवडून आल्यास, निवडून आल्याचे घोषित झाल्यापासून सहा महिन्यांत वैधता प्रमाणपत्र सादर करावे लागते. नाहीतर निवड सुरुवातीपासून रद्द समजली जाते. (कलम 30-1A, 2025 ची सुधारणा)',
           'आरक्षित सरपंच पद पर केवल जाति वैधता प्रमाणपत्र के आवेदन के आधार पर चुने जाने पर, निर्वाचित घोषित होने से छह महीने में वैधता प्रमाणपत्र देना होता है, वरना चुनाव शुरू से रद्द माना जाता है। (धारा 30-1A, 2025 का संशोधन)',
         ),
+        T(
+          'For those elected in elections held from 9 February 2026 up to the August 2026 Ordinance, this time is twelve months. Check with the election officer which rule applies to you. (Section 30-1A, Ordinance X of 2026)',
+          '9 फेब्रुवारी 2026 पासून ऑगस्ट 2026 च्या अध्यादेशापर्यंत झालेल्या निवडणुकांत निवडून आलेल्यांसाठी ही मुदत बारा महिने आहे. तुम्हाला कोणता नियम लागू आहे ते निवडणूक अधिकाऱ्यांकडून तपासून घ्या. (कलम 30-1A, अध्यादेश क्र. 10, 2026)',
+          '9 फरवरी 2026 से अगस्त 2026 के अध्यादेश तक हुए चुनावों में चुने गए लोगों के लिए यह समय-सीमा बारह महीने है। आप पर कौन सा नियम लागू है, चुनाव अधिकारी से जाँच लें। (धारा 30-1A, अध्यादेश क्र. 10, 2026)',
+        ),
       ],
     },
     {
@@ -101,9 +106,9 @@ export const SARPANCH: RightsDoc = {
           'आप स्वयं विशेष बैठक बुला सकते हैं। कम से कम आधे सदस्य लिखित माँग करें तो आठ दिन के भीतर विशेष बैठक बुलानी होती है। (बैठक नियम 5)',
         ),
         T(
-          'The quorum is half of all members, counting the Sarpanch and Upa-Sarpanch. (Meetings Rules rule 9)',
-          'गणपूर्तीसाठी सरपंच व उपसरपंचासह एकूण सदस्यांपैकी निम्मे सदस्य उपस्थित असावे लागतात. (सभा नियम 9)',
-          'कोरम के लिए सरपंच और उपसरपंच सहित कुल सदस्यों में से आधे सदस्य उपस्थित होने चाहिए। (बैठक नियम 9)',
+          'A meeting can do business only when the quorum fixed by the meeting rules is present. Check the quorum before any vote. (Meetings Rules rule 9)',
+          'सभा नियमांनी ठरवलेली गणपूर्ती असेल तरच सभेचे कामकाज चालू शकते. कोणत्याही मतदानापूर्वी गणपूर्ती आहे का ते तपासा. (सभा नियम 9)',
+          'बैठक नियमों में तय कोरम पूरा होने पर ही बैठक का कामकाज हो सकता है। किसी भी मतदान से पहले कोरम की जाँच करें। (बैठक नियम 9)',
         ),
         T(
           'If three or more members ask for an item, you must put it on the agenda of the next meeting. No money matter can be decided unless it was on the circulated agenda. (Section 38)',
@@ -111,9 +116,9 @@ export const SARPANCH: RightsDoc = {
           'तीन या अधिक सदस्य कोई विषय माँगें तो उसे अगली बैठक के एजेंडा में लेना होता है। जो वित्तीय विषय भेजे गए एजेंडा में नहीं है, उस पर बैठक में निर्णय नहीं हो सकता। (धारा 38)',
         ),
         T(
-          'The minutes are written in a bound book with how members voted, signed by the person presiding and read at the next meeting. A copy goes to the Panchayat Samiti within seven days, and any member may inspect the book. (Meetings Rules rule 40)',
-          'सभेचे इतिवृत्त बांधीव वहीत, सदस्यांनी कसे मतदान केले यासह, लिहिले जाते. त्यावर अध्यक्षांची सही होते आणि पुढील सभेत ते वाचून कायम केले जाते. सात दिवसांत त्याची प्रत पंचायत समितीकडे जाते आणि कोणताही सदस्य ती वही पाहू शकतो. (सभा नियम 40)',
-          'बैठक का कार्यवृत्त बँधी हुई पुस्तिका में, सदस्यों ने कैसे मतदान किया सहित, लिखा जाता है। अध्यक्ष उस पर हस्ताक्षर करता है और अगली बैठक में पढ़कर पुष्टि होती है। सात दिन में उसकी प्रति पंचायत समिति को जाती है और कोई भी सदस्य पुस्तिका देख सकता है। (बैठक नियम 40)',
+          'The minutes are written in a bound book with how members voted, signed by the person presiding and read at the next meeting. A copy is sent to the Panchayat Samiti, and any member may inspect the book. (Meetings Rules rule 40)',
+          'सभेचे इतिवृत्त बांधीव वहीत, सदस्यांनी कसे मतदान केले यासह, लिहिले जाते. त्यावर अध्यक्षांची सही होते आणि पुढील सभेत ते वाचून कायम केले जाते. त्याची प्रत पंचायत समितीकडे पाठवली जाते आणि कोणताही सदस्य ती वही पाहू शकतो. (सभा नियम 40)',
+          'बैठक का कार्यवृत्त बँधी हुई पुस्तिका में, सदस्यों ने कैसे मतदान किया सहित, लिखा जाता है। अध्यक्ष उस पर हस्ताक्षर करता है और अगली बैठक में पढ़कर पुष्टि होती है। उसकी प्रति पंचायत समिति को भेजी जाती है और कोई भी सदस्य पुस्तिका देख सकता है। (बैठक नियम 40)',
         ),
         T(
           'If you fail to call the monthly meetings without sufficient cause, you can be disqualified as Sarpanch. The Collector decides whether the cause was sufficient. (Section 36)',
@@ -221,9 +226,9 @@ export const SARPANCH: RightsDoc = {
           'चुनाव खर्च का हिसाब राज्य निर्वाचन आयोग द्वारा तय समय और तरीके से जमा करें। (धारा 14B)',
         ),
         T(
-          'If you hold a reserved post, submit the caste validity certificate within six months of being declared elected, if you had not given it with the nomination. (Section 30-1A)',
-          'राखीव पदावर निवडून आल्यास आणि नामनिर्देशनासोबत वैधता प्रमाणपत्र दिले नसल्यास, निवडून आल्याचे घोषित झाल्यापासून सहा महिन्यांत जात वैधता प्रमाणपत्र सादर करा. (कलम 30-1A)',
-          'आरक्षित पद पर चुने जाने पर, यदि नामांकन के साथ वैधता प्रमाणपत्र नहीं दिया था, तो निर्वाचित घोषित होने से छह महीने में जाति वैधता प्रमाणपत्र जमा करें। (धारा 30-1A)',
+          'If you hold a reserved post and did not give the caste validity certificate with the nomination, submit it within six months of being declared elected (twelve months if elected from 9 February 2026 up to the August 2026 Ordinance). (Section 30-1A)',
+          'राखीव पदावर निवडून आल्यास आणि नामनिर्देशनासोबत वैधता प्रमाणपत्र दिले नसल्यास, निवडून आल्याचे घोषित झाल्यापासून सहा महिन्यांत जात वैधता प्रमाणपत्र सादर करा (9 फेब्रुवारी 2026 पासून ऑगस्ट 2026 च्या अध्यादेशापर्यंत निवडून आलेल्यांसाठी बारा महिने). (कलम 30-1A)',
+          'आरक्षित पद पर चुने जाने पर, यदि नामांकन के साथ वैधता प्रमाणपत्र नहीं दिया था, तो निर्वाचित घोषित होने से छह महीने में जाति वैधता प्रमाणपत्र जमा करें (9 फरवरी 2026 से अगस्त 2026 के अध्यादेश तक चुने गए लोगों के लिए बारह महीने)। (धारा 30-1A)',
         ),
         T(
           'Pay every tax or fee you owe to the Gram Panchayat or Zilla Parishad within three months of the bill. Unpaid dues are a ground for disqualification. (Section 14(1)(h))',
@@ -346,7 +351,11 @@ export const SARPANCH: RightsDoc = {
     { label: 'Bombay High Court, WP 11964 of 2022, judgment of 6 April 2023 quoting section 39', url: 'https://www.verdictum.in/pdf_upload/ordjudwatermark-1493947.pdf' },
     { label: 'L.C. Bill XIII of 2025 (caste validity certificate within six months), as published', url: 'https://prsindia.org/files/bills_acts/bills_states/maharashtra/2025/LCBill13of2025MH.pdf' },
     { label: 'L.A. Bill LXXIX of 2025 (Village Panchayats amendment on tax rules, section 124 and 176)', url: 'https://prsindia.org/files/bills_acts/bills_states/maharashtra/2025/Bill79of2025MH.pdf' },
+    { label: 'Mah. Ordinance X of 2026 (twelve months for caste validity for elections from 9 February 2026, sections 10-1A and 30-1A)', url: 'https://prsindia.org/files/bills_acts/bills_states/maharashtra/2026/Ord10of2026MH.pdf' },
     { label: 'Bombay Village Panchayats (Meetings) Rules, 1959 (text, unofficial copy)', url: 'https://www.courtkutchehry.com/bare-acts/bombay-village-panchayats-meetings-rules-1959' },
+    { label: 'Bombay High Court Full Bench, Viswas Pandurang Mokal v. Group Gram Panchayat Shihu, 21 April 2011, quoting Meetings Rules rule 5(1)', url: 'https://future.indiankanoon.org/doc/1765286/' },
+    { label: 'Bombay High Court, WP 6548 of 2017, judgment of 2 July 2018 on Meetings Rules rules 4 and 5(2) notice periods', url: 'https://future.indiankanoon.org/doc/189955396/' },
+    { label: 'Bombay High Court, WP 13141 of 2017, judgment of 19 November 2018 quoting the section 36 proviso (Sarpanch disqualified for not calling meetings)', url: 'https://future.indiankanoon.org/doc/170224880/' },
     { label: 'Constitution (Seventy-third Amendment) Act, 1992: Part IX and Eleventh Schedule (district website copy)', url: 'https://cdnbbsr.s3waas.gov.in/s31c6a0198177bfcc9bd93f6aab94aad3c/uploads/2022/05/2022051985.pdf' },
   ],
   checkedOn: '2026-12-04',
