@@ -14,5 +14,15 @@
 - messages: menu L/P/S; server citizens read is all roles. Guard locks associate/accountant out of a screen that works.
 - citizen-link: menu L/P; server GET /info is all roles (only turning on/off needs L/P). Guard locks staff/associate/accountant.
 
+## Walk results (390 px, guard as merged)
+- No API 4xx and no console errors on any open screen, any role, any level.
+- Wrongly closed (server serves them): m/assembly for every role at sarpanch/corporator/party_office_bearer;
+  pending (associate); messages (associate, accountant); citizen-link (staff, associate, accountant).
+- Every other closed screen matches a server 403.
+
+## Back (leader, phone): all pass (account menu items, language menu, Menu in Drawer, Pending row menu, "+" sheet,
+  side menu, switcher in side menu, project letter menu). Tap on bottom bar with a menu open only closes the menu.
+
 ## Status
-- (nothing fixed yet)
+- FIXED in shortcuts.ts canOpen: ignores levels; pending/messages/citizen-link open by link for every role.
+- Next: rebuild, re-walk the mismatches, Back as staff/associate, Marathi screenshot of kind page, checks.
