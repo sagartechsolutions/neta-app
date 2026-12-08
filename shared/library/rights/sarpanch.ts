@@ -350,7 +350,7 @@ export const SARPANCH: RightsDoc = {
     { label: 'Bombay High Court, WP 9981 of 2024, judgment of 3 January 2025 quoting section 35 as in force', url: 'https://www.verdictum.in/app-lite/pdf_upload/maha-village-panchayatwatermark-1680309.pdf' },
     { label: 'Bombay High Court, WP 11964 of 2022, judgment of 6 April 2023 quoting section 39', url: 'https://www.verdictum.in/pdf_upload/ordjudwatermark-1493947.pdf' },
     { label: 'L.C. Bill XIII of 2025 (caste validity certificate within six months), as published', url: 'https://prsindia.org/files/bills_acts/bills_states/maharashtra/2025/LCBill13of2025MH.pdf' },
-    { label: 'L.A. Bill LXXIX of 2025 (Village Panchayats amendment on tax rules, section 124 and 176)', url: 'https://prsindia.org/files/bills_acts/bills_states/maharashtra/2025/Bill79of2025MH.pdf' },
+    { label: 'L.A. Bill LXXIX of 2025 (Village Panchayats amendment on laying the tax rules made under section 124, section 176)', url: 'https://prsindia.org/files/bills_acts/bills_states/maharashtra/2025/Bill79of2025MH.pdf' },
     { label: 'Mah. Ordinance X of 2026 (twelve months for caste validity for elections from 9 February 2026, sections 10-1A and 30-1A)', url: 'https://prsindia.org/files/bills_acts/bills_states/maharashtra/2026/Ord10of2026MH.pdf' },
     { label: 'Bombay Village Panchayats (Meetings) Rules, 1959 (text, unofficial copy)', url: 'https://www.courtkutchehry.com/bare-acts/bombay-village-panchayats-meetings-rules-1959' },
     { label: 'Bombay High Court Full Bench, Viswas Pandurang Mokal v. Group Gram Panchayat Shihu, 21 April 2011, quoting Meetings Rules rule 5(1)', url: 'https://future.indiankanoon.org/doc/1765286/' },

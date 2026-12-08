@@ -122,9 +122,9 @@ export const PANCHAYAT_SAMITI: RightsDoc = {
           'अधिनियम में पंचायत समिति स्तर पर सरपंचों की समिति का प्रावधान है। (धारा 77A)',
         ),
         T(
-          'A copy of the minutes of every Gram Panchayat meeting comes to the Panchayat Samiti within seven days. Use it to know the problems of the villages in your gan. (Village Panchayats Meetings Rules, rule 40)',
-          'प्रत्येक ग्रामपंचायत सभेच्या इतिवृत्ताची प्रत सात दिवसांत पंचायत समितीकडे येते. तुमच्या गणातील गावांच्या अडचणी समजून घेण्यासाठी तिचा उपयोग करा. (ग्रामपंचायत सभा नियम, नियम 40)',
-          'हर ग्राम पंचायत बैठक के कार्यवृत्त की प्रति सात दिन में पंचायत समिति के पास आती है। अपने गण के गाँवों की समस्याएँ जानने के लिए इसका उपयोग करें। (ग्राम पंचायत बैठक नियम, नियम 40)',
+          'A copy of the minutes of every Gram Panchayat meeting is sent to the Panchayat Samiti. Use it to know the problems of the villages in your gan. (Village Panchayats Meetings Rules, rule 40)',
+          'प्रत्येक ग्रामपंचायत सभेच्या इतिवृत्ताची प्रत पंचायत समितीकडे पाठवली जाते. तुमच्या गणातील गावांच्या अडचणी समजून घेण्यासाठी तिचा उपयोग करा. (ग्रामपंचायत सभा नियम, नियम 40)',
+          'हर ग्राम पंचायत बैठक के कार्यवृत्त की प्रति पंचायत समिति को भेजी जाती है। अपने गण के गाँवों की समस्याएँ जानने के लिए इसका उपयोग करें। (ग्राम पंचायत बैठक नियम, नियम 40)',
         ),
       ],
     },
@@ -207,9 +207,9 @@ export const PANCHAYAT_SAMITI: RightsDoc = {
           'जिला परिषद सदस्यों के लिए धारा 16 की अयोग्यताएँ पंचायत समिति सदस्यों पर भी लागू होती हैं। कार्यकाल के दौरान अयोग्य हुए सदस्य की सदस्यता चली जाती है। (धारा 16, 58 और 62)',
         ),
         T(
-          'Main grounds: more than two children (with a saving for those who had them before the 2000 amendment, if the number does not grow); no toilet certificate; a share in a Zilla Parishad work or contract; Zilla Parishad or panchayat tax not paid within six months of the demand. (Section 16)',
-          'अपात्रतेची मुख्य कारणे: दोनपेक्षा जास्त अपत्ये (2000 च्या सुधारणेपूर्वी ती असलेल्यांना, संख्या न वाढल्यास सूट आहे); शौचालय वापराचे प्रमाणपत्र न देणे; जिल्हा परिषदेच्या कामात किंवा कंत्राटात हिस्सा असणे; जिल्हा परिषद किंवा पंचायतीचा कर मागणीपासून सहा महिन्यांत न भरणे. (कलम 16)',
-          'अयोग्यता के मुख्य कारण: दो से अधिक संतान (2000 के संशोधन से पहले संतान वालों को, संख्या न बढ़े तो छूट); शौचालय उपयोग का प्रमाणपत्र न देना; जिला परिषद के कार्य या ठेके में हिस्सा होना; जिला परिषद या पंचायत का कर माँग से छह महीने में न भरना। (धारा 16)',
+          'Main grounds: more than two children (subject to the dates in the law); no toilet certificate; a share in a Zilla Parishad work or contract; Zilla Parishad or panchayat tax not paid within six months of the demand. (Section 16)',
+          'अपात्रतेची मुख्य कारणे: दोनपेक्षा जास्त अपत्ये (कायद्यातील तारखांच्या अधीन); शौचालय वापराचे प्रमाणपत्र न देणे; जिल्हा परिषदेच्या कामात किंवा कंत्राटात हिस्सा असणे; जिल्हा परिषद किंवा पंचायतीचा कर मागणीपासून सहा महिन्यांत न भरणे. (कलम 16)',
+          'अयोग्यता के मुख्य कारण: दो से अधिक संतान (कानून में दी गई तारीखों के अधीन); शौचालय उपयोग का प्रमाणपत्र न देना; जिला परिषद के कार्य या ठेके में हिस्सा होना; जिला परिषद या पंचायत का कर माँग से छह महीने में न भरना। (धारा 16)',
         ),
         T(
           'The State Election Commission also has power to disqualify a member. (Section 62A)',

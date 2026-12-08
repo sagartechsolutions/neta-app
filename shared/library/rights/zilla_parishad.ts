@@ -257,9 +257,9 @@ export const ZILLA_PARISHAD: RightsDoc = {
           'कदाचार के लिए सदस्य को हटाया जा सकता है। इस तरह हटाया गया व्यक्ति पाँच वर्ष, या सरकार द्वारा अधिसूचित कम अवधि तक, चुनाव नहीं लड़ सकता। (धारा 16(1)(d) और 39)',
         ),
         T(
-          'A Councillor who becomes disqualified during the term loses the seat. Main grounds: more than two children (with a saving for those who had them before the 2000 amendment, if the number does not grow); no toilet certificate; a share in a Zilla Parishad work or contract; tax or fee to a panchayat or the Zilla Parishad not paid within six months of the demand; an office of profit under the Government, the Zilla Parishad or a panchayat. (Sections 16 and 40)',
-          'कार्यकाळात अपात्र ठरलेल्या सदस्याचे सदस्यत्व जाते. मुख्य कारणे: दोनपेक्षा जास्त अपत्ये (2000 च्या सुधारणेपूर्वी ती असलेल्यांना, संख्या न वाढल्यास सूट आहे); शौचालय वापराचे प्रमाणपत्र न देणे; जिल्हा परिषदेच्या कामात किंवा कंत्राटात हिस्सा; पंचायत किंवा जिल्हा परिषदेचा कर किंवा शुल्क मागणीपासून सहा महिन्यांत न भरणे; शासन, जिल्हा परिषद किंवा पंचायतीखाली लाभाचे पद. (कलम 16 व 40)',
-          'कार्यकाल के दौरान अयोग्य हुए सदस्य की सदस्यता चली जाती है। मुख्य कारण: दो से अधिक संतान (2000 के संशोधन से पहले संतान वालों को, संख्या न बढ़े तो छूट); शौचालय उपयोग का प्रमाणपत्र न देना; जिला परिषद के कार्य या ठेके में हिस्सा; पंचायत या जिला परिषद का कर या शुल्क माँग से छह महीने में न भरना; सरकार, जिला परिषद या पंचायत के अधीन लाभ का पद। (धारा 16 और 40)',
+          'A Councillor who becomes disqualified during the term loses the seat. Main grounds: more than two children (subject to the dates in the law); no toilet certificate; a share in a Zilla Parishad work or contract; tax or fee to a panchayat or the Zilla Parishad not paid within six months of the demand; an office of profit under the Government, the Zilla Parishad or a panchayat. (Sections 16 and 40)',
+          'कार्यकाळात अपात्र ठरलेल्या सदस्याचे सदस्यत्व जाते. मुख्य कारणे: दोनपेक्षा जास्त अपत्ये (कायद्यातील तारखांच्या अधीन); शौचालय वापराचे प्रमाणपत्र न देणे; जिल्हा परिषदेच्या कामात किंवा कंत्राटात हिस्सा; पंचायत किंवा जिल्हा परिषदेचा कर किंवा शुल्क मागणीपासून सहा महिन्यांत न भरणे; शासन, जिल्हा परिषद किंवा पंचायतीखाली लाभाचे पद. (कलम 16 व 40)',
+          'कार्यकाल के दौरान अयोग्य हुए सदस्य की सदस्यता चली जाती है। मुख्य कारण: दो से अधिक संतान (कानून में दी गई तारीखों के अधीन); शौचालय उपयोग का प्रमाणपत्र न देना; जिला परिषद के कार्य या ठेके में हिस्सा; पंचायत या जिला परिषद का कर या शुल्क माँग से छह महीने में न भरना; सरकार, जिला परिषद या पंचायत के अधीन लाभ का पद। (धारा 16 और 40)',
         ),
         T(
           'If you do not file your election expenses account in time without good reason, the State Election Commission can disqualify you for five years. (Section 15B)',
@@ -278,7 +278,7 @@ export const ZILLA_PARISHAD: RightsDoc = {
       points: [
         T(
           'The President gets an honorarium, other facilities and a sumptuary allowance, at the rates fixed under the Act. (Sections 46, 46A and 46B)',
-          'अध्यक्षांना अधिनियमानुसार ठरवलेल्या दराने मानधन, इतर सुविधा व आतिथ्य भत्ता मिळतो. (कलम 46, 46A व 46B)',
+          'अध्यक्षांना अधिनियमानुसार ठरवलेल्या दराने मानधन, इतर सुविधा व आदरातिथ्य (सत्कार) भत्ता मिळतो. (कलम 46, 46A व 46B)',
           'अध्यक्ष को अधिनियम के अनुसार तय दर से मानदेय, अन्य सुविधाएँ और आतिथ्य भत्ता मिलता है। (धारा 46, 46A और 46B)',
         ),
         T(
