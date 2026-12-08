@@ -74,6 +74,8 @@ Validator for doc keys / keywords: see scratchpad vcheck.ts (not committed); `np
 - students.ts: pm_vidyalaxmi added (PIB pdf 29 Jul 2026: 3% on loans up to 10 lakh for income < 8 lakh; CSIS up to 4.5 lakh)
 - PMEGP still left out (newsonair 29 Oct 2026 shows subsidy release, but 2026-27 terms not confirmed). pmindia 11 Nov 2026: CGFMU for Mudra loans FY 2026-27 to 2030-31.
 - New India Samachar Aug 2026 page8: PM-KISAN continued 2026-27 to 2030-31 (Rs 6,000/yr).
+- disability.ts: divyang_vivah added (Dynamite News 19 Dec 2025 + India TV Dec 2025: 2.5 / 1.5 lakh, 40% UDID, within 1 year; GR not opened -> no url); DOCS marriage_cert
+- Left out: domestic workers board, inter-caste marriage incentive (no current official terms found)
 
 ## Next
 Swadhar / minority scholarship if an official page opens; then disability (UDID), youth (Yuva Karya Prashikshan), more farmers / women / health (JSSK/JSY zpsatara pages).

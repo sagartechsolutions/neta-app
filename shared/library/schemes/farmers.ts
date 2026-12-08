@@ -5,6 +5,8 @@ import type { Scheme } from '../citizenSchemes';
 export const FARMERS: Scheme[] = [
   // Source: PIB background note, 20 Jun 2026 (Rs 6,000 a year in 3 instalments of Rs 2,000; 23rd instalment; eKYC needed)
   // https://static.pib.gov.in/WriteReadData/specificdocs/documents/2026/jun/doc2026620898101.pdf ; pmkisan.gov.in opened. Checked 2026-12-04.
+  // New India Samachar (PIB) 16-31 Aug 2026 https://newindiasamachar.pib.gov.in/WriteReadData/flipbook/2026/Aug/2nd/English/files/basic-html/page8.html : Cabinet continued PM-KISAN
+  // from 2026-27 to 2030-31 with ₹ 6,000 a year (checked 2026-12-04).
   { id: 'pm_kisan', cat: 'farmers', scope: 'central', name: T('PM-KISAN income support', 'पीएम किसान सन्मान निधी', 'पीएम किसान सम्मान निधि'),
     who: T('Farmer families owning cultivable land get ₹ 6,000 a year in 3 instalments of ₹ 2,000, straight into the bank. eKYC and land records on the portal are needed. Income tax payers and government employees are not eligible.',
       'लागवडीयोग्य जमीन असलेल्या शेतकरी कुटुंबांना वर्षाला ₹ 6,000, तीन हप्त्यांत (प्रत्येकी ₹ 2,000) थेट बँक खात्यात. ई-केवायसी व पोर्टलवर जमिनीची नोंद आवश्यक. आयकर भरणारे व शासकीय कर्मचारी अपात्र.',

@@ -55,6 +55,7 @@ export const DOCS: Record<string, L3> = {
   address: T('Address proof (electricity bill, rent agreement or similar)', 'पत्त्याचा पुरावा (वीज बिल, भाडेकरार इ.)', 'पते का प्रमाण (बिजली बिल, किराया अनुबंध आदि)'),
   electricity_bill: T('Latest electricity bill (consumer number)', 'अलीकडील वीज बिल (ग्राहक क्रमांक)', 'हाल का बिजली बिल (उपभोक्ता क्रमांक)'),
   college_noc: T('No-objection certificate from the college (final-year students)', 'महाविद्यालयाचे ना-हरकत प्रमाणपत्र (अंतिम वर्षाचे विद्यार्थी)', 'कॉलेज का अनापत्ति प्रमाणपत्र (अंतिम वर्ष के विद्यार्थी)'),
+  marriage_cert: T('Marriage registration certificate', 'विवाह नोंदणी प्रमाणपत्र', 'विवाह पंजीकरण प्रमाणपत्र'),
   rc_removal: T('Proof that names were removed from any old ration card', 'जुन्या शिधापत्रिकेतून नाव कमी केल्याचा दाखला (असल्यास)', 'पुराने राशन कार्ड से नाम हटाने का प्रमाण (यदि हो)'),
 };
 
