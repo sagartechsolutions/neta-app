@@ -37,3 +37,8 @@ Found:
 17. One entry that keeps getting a server error (5xx) held up every other waiting entry. (minor)
 18. A file over 15 MB was kept on the phone and refused later; now refused at once with the usual message. (minor)
 19. "Upload now" without network did nothing; now says there is no network. (nit)
+20. Tijori without network: "Loading..." for ever (its load error was never shown). One-line fix in src/pages/Tijori.tsx
+    (outside ownership). Reads never kept on the phone (Tijori, sign-in, admin) now say "This needs the network" instead of
+    "not opened on this phone before". (minor)
+Fixed so far: 13 to 20 (commits 9abbe0c, 2dca8cb and the next). Checked: manifest-only deploy reaches the phone after one
+reload (quiet switch); OFF switch removes the worker after one open and the app keeps working; switching back on works.

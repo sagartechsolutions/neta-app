@@ -1,6 +1,6 @@
 import { MAX_UPLOAD, prepareUpload, type PrepareOpts } from './compress';
 import {
-  changedNow, enqueue, hasWaitingId, isKeepError, localAnswer, mergeAnswer, newKey, offlineText, queueRule, reach, ready, rememberOffice,
+  changedNow, enqueue, hasWaitingId, isKeepError, keptOnPhone, localAnswer, mergeAnswer, newKey, offlineText, queueRule, reach, ready, rememberOffice,
   rewriteBody, rewritePath, sawData, sawUser, sendWait, signedIn, signedOut, tempWrite, wantFresh,
 } from './offline';
 
@@ -76,7 +76,8 @@ async function request<T>(method: string, path: string, body?: unknown, retried 
   } catch {
     reach(false);
     if (rule) return keepHere(true);
-    throw noNetwork(method === 'GET' ? 'notSaved' : 'needsNet');
+    // A screen never opened here before, or one never kept on the phone at all (Tijori, sign-in, admin): it needs the network.
+    throw noNetwork(method === 'GET' && keptOnPhone(path) ? 'notSaved' : 'needsNet');
   }
   // An answer from the copy saved on this phone (public/sw.js) says nothing about the network being back.
   const why = res.headers.get('X-Neta-Saved-Why');

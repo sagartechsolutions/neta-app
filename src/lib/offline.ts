@@ -75,6 +75,11 @@ export const OFFLINE_TX = {
     'यह इस फ़ोन पर सहेजा नहीं जा सका। नेटवर्क आने पर फिर से कोशिश करें।'),
 };
 export const offlineText = (k: keyof typeof OFFLINE_TX) => OFFLINE_TX[k][lang()];
+/** Reads public/sw.js keeps a copy of (same rule as there): the person's offices' data, who is signed in, the library. */
+export const keptOnPhone = (path: string) => {
+  const p = path.split('?')[0];
+  return (p === '/auth/me' || p.startsWith('/o/') || p === '/library' || p.startsWith('/library/')) && !p.includes('/tijori');
+};
 
 const RES: Record<string, L3> = {
   issues: T('Issue', 'तक्रार', 'शिकायत'),

@@ -202,7 +202,7 @@ export function OutboxSheet({ onClose }: { onClose: () => void }) {
         )}
       </div>
     }>
-      {!s.online && <div className="mb-3 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900"><WifiOff size={16} className="mt-0.5 shrink-0" />{TX.offlineNote[L]}</div>}
+      {!s.online && s.items.length > 0 && <div className="mb-3 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900"><WifiOff size={16} className="mt-0.5 shrink-0" />{TX.offlineNote[L]}</div>}
       {s.items.length === 0 ? (
         <div className="flex items-center gap-2 py-6 text-sm text-slate-600"><CheckCircle2 size={18} className="shrink-0 text-emerald-600" /> {TX.nothingWaits[L]}</div>
       ) : (
