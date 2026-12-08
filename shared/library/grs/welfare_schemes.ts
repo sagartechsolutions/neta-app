@@ -56,4 +56,32 @@ export const GRS_WELFARE_SCHEMES: LibGr[] = [
       'जिला कार्यालयों द्वारा बताए गए मुख्य शासन निर्णय: दिनांक 20 अगस्त 2019 (नवसयो-2018/प्र.क्र.62/नवसयो), सहायता राशि पर दिनांक 5 जुलाई 2023 (नवसयो-2022/प्र.क्र.120/नवसयो) और दिनांक 27 मार्च 2026 का शासन निर्णय. अक्टूबर 2024 से राशि DBT पोर्टल से दी जाती है. दिव्यांग लाभार्थियों की राशि ₹ 2,500 करने का निर्णय मंत्रिमंडल ने 3 सितंबर 2025 को लिया.',
     ),
   },
+  {
+    id: 'mjpjay_ab_pmjay_gr_2023',
+    doc_type: 'gr',
+    topic: 'health',
+    department: T('Public Health Department', 'सार्वजनिक आरोग्य विभाग', 'सार्वजनिक स्वास्थ्य विभाग'),
+    title: T(
+      'Mahatma Jyotirao Phule Jan Arogya Yojana with Ayushman Bharat PM-JAY: cover raised to ₹ 5 lakh and extended to all families',
+      'महात्मा ज्योतिराव फुले जन आरोग्य योजना व आयुष्मान भारत प्रधानमंत्री जन आरोग्य योजना यांची एकत्रित अंमलबजावणी: आरोग्य संरक्षण ₹ 5 लाख व सर्व कुटुंबांना लागू',
+      'महात्मा ज्योतिराव फुले जन आरोग्य योजना और आयुष्मान भारत प्रधानमंत्री जन आरोग्य योजना का एकत्रित अमल: स्वास्थ्य कवच ₹ 5 लाख और सभी परिवारों पर लागू',
+    ),
+    gr_no: 'मफुयो-2023/प्र.क्र.160/आरोग्य-6',
+    gr_date: '2023-07-28',
+    unique_code: '202307281406324417',
+    summary: T(
+      'Free treatment up to ₹ 5 lakh a year per family (earlier ₹ 1.5 lakh) in empanelled hospitals, under the joint MJPJAY and Ayushman Bharat scheme. It now covers every family with a ration card of any colour and families with a domicile certificate of Maharashtra. Kidney transplant limit raised to ₹ 4.5 lakh. The road accident scheme was merged into it, with up to ₹ 1 lakh per patient per accident.',
+      'अंगीकृत रुग्णालयांत प्रति कुटुंब प्रति वर्ष ₹ 5 लाखांपर्यंत मोफत उपचार (पूर्वी ₹ 1.5 लाख). कोणत्याही रंगाची शिधापत्रिका असलेली सर्व कुटुंबे आणि महाराष्ट्राचे अधिवास प्रमाणपत्र असलेली कुटुंबे पात्र. मूत्रपिंड प्रत्यारोपणासाठी मर्यादा ₹ 4.5 लाख. रस्ते अपघात योजना या योजनेत विलीन करून प्रति रुग्ण प्रति अपघात ₹ 1 लाखापर्यंत उपचार.',
+      'अनुबंधित अस्पतालों में प्रति परिवार प्रति वर्ष ₹ 5 लाख तक मुफ्त इलाज (पहले ₹ 1.5 लाख). किसी भी रंग का राशन कार्ड रखने वाले सभी परिवार और महाराष्ट्र का अधिवास प्रमाणपत्र वाले परिवार पात्र. किडनी प्रत्यारोपण की सीमा ₹ 4.5 लाख. सड़क दुर्घटना योजना इसमें मिलाकर प्रति मरीज प्रति दुर्घटना ₹ 1 लाख तक इलाज.',
+    ),
+    url: 'https://gr.maharashtra.gov.in/Site/Upload/Government%20Resolutions/Marathi/202307281406324417.pdf',
+    verifiedFrom:
+      'GR PDF opened on gr.maharashtra.gov.in and the same copy on jeevandayee.gov.in (State Health Assurance Society): number, date, code and the ₹ 5 lakh cover read there. 2,399 treatments: All India Radio News (newsonair.gov.in) items of 15 September and 4 November 2025, and Free Press Journal, 5 November 2025.',
+    checkedOn: '2026-12-04',
+    amendedNote: T(
+      'The State Cabinet on 4 November 2025 approved a revised list of 2,399 treatments (earlier 1,356), to be brought in step by step. From 1 July 2024 the scheme runs in assurance mode through the State Health Assurance Society instead of an insurance company. Ask at the hospital\'s Arogya Mitra desk which treatments are in the current list.',
+      'राज्य मंत्रिमंडळाने दिनांक 4 नोव्हेंबर 2025 रोजी 2,399 उपचारांच्या सुधारित यादीला मान्यता दिली (पूर्वी 1,356), ती टप्प्याटप्प्याने लागू होईल. दिनांक 1 जुलै 2024 पासून योजना विमा कंपनीऐवजी राज्य आरोग्य हमी सोसायटीमार्फत हमी तत्त्वावर (Assurance mode) राबवली जाते. चालू यादीत कोणते उपचार आहेत हे रुग्णालयातील आरोग्यमित्राकडे विचारावे.',
+      'राज्य मंत्रिमंडल ने दिनांक 4 नवंबर 2025 को 2,399 उपचारों की संशोधित सूची को मंजूरी दी (पहले 1,356), जो चरणबद्ध लागू होगी. दिनांक 1 जुलाई 2024 से योजना बीमा कंपनी के बजाय राज्य स्वास्थ्य आश्वासन सोसाइटी के माध्यम से आश्वासन पद्धति (Assurance mode) में चलती है. वर्तमान सूची में कौन से उपचार हैं, यह अस्पताल के आरोग्यमित्र से पूछें.',
+    ),
+  },
 ];

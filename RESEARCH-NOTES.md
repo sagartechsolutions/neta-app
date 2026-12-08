@@ -28,6 +28,10 @@ File: shared/library/grs.welfare.ts imports group files in shared/library/grs/.
   - village_panchayats_act_1959: India Code village.pdf (as on 4 Apr 2025), s.7/8; Act XLII of 2022 s3waas 202502081834760629.pdf
   - zp_ps_act_1961: India Code handle 19697 (record + notifications only)
 
+## Session 3 (2026-12-08), verified
+- welfare_schemes.ts: mjpjay_ab_pmjay_gr_2023: gr.maharashtra.gov.in 202307281406324417.pdf (also jeevandayee GRMJ 28072023.pdf); 2,399 treatments newsonair 15 Sep + 4 Nov 2025, FPJ 5 Nov 2025.
+- welfare_localbody.ts: sarpanch_honorarium_gr_2019: gr.maharashtra.gov.in 201907301542549220.pdf; 2024 doubling (23 Sep 2024 cabinet) Deshdoot, Mahabharti, majhigrampanchayat. 2024 GR not found (searched much; Ekmat says a 13 Feb 2025 GR VPM 2024/102 released funds).
+
 ## Note
 WebSearch budget ran out in session 2 (only WebFetch of already-seen URLs possible after that).
 

@@ -52,4 +52,32 @@ export const GRS_WELFARE_LOCALBODY: LibGr[] = [
       'India Code रिकॉर्ड में जिला परिषद और पंचायत समितियों में सदस्य नामित करने के बारे में दिनांक 15 अप्रैल 2026 का संशोधन दर्ज है. उस पर भरोसा करने से पहले वह संशोधन स्वयं पढ़ें.',
     ),
   },
+  {
+    id: 'sarpanch_honorarium_gr_2019',
+    doc_type: 'gr',
+    topic: 'rural_development',
+    department: RDD,
+    title: T(
+      'Honorarium of Sarpanch and Upa-Sarpanch of Gram Panchayats, by population of the village',
+      'महाराष्ट्रातील ग्रामपंचायतींच्या सरपंचांच्या मानधनात वाढ करणे व उपसरपंचांना मानधन देणे',
+      'महाराष्ट्र की ग्राम पंचायतों के सरपंचों के मानदेय में वृद्धि और उपसरपंचों को मानदेय',
+    ),
+    gr_no: 'व्हीपीएम 2019/प्र.क्र.255/पंरा-3',
+    gr_date: '2019-07-30',
+    unique_code: '201907301542549220',
+    summary: T(
+      'Base GR for the monthly honorarium of the Sarpanch and Upa-Sarpanch, in 3 slabs by the population of the Gram Panchayat (up to 2,000; 2,001 to 8,000; above 8,000). Under it the State pays 75% and the Gram Panchayat pays 25% from its own fund. A GR of 14 August 2019 made the honorarium and the members\' meeting allowance payable online straight into bank accounts.',
+      'सरपंच व उपसरपंच यांच्या मासिक मानधनाचा मूळ शासन निर्णय. ग्रामपंचायतीच्या लोकसंख्येनुसार 3 गट (2,000 पर्यंत; 2,001 ते 8,000; 8,000 पेक्षा जास्त). यानुसार 75% खर्च शासन करते व उर्वरित 25% रक्कम ग्रामपंचायत स्वनिधीतून दिली जाते. दिनांक 14 ऑगस्ट 2019 च्या शासन निर्णयानुसार मानधन व सदस्य बैठक भत्ता ऑनलाईन पद्धतीने थेट बँक खात्यात जमा होतो.',
+      'सरपंच और उपसरपंच के मासिक मानदेय का मूल शासन निर्णय. ग्राम पंचायत की जनसंख्या के अनुसार 3 वर्ग (2,000 तक; 2,001 से 8,000; 8,000 से अधिक). इसके अनुसार 75% खर्च शासन करता है और शेष 25% ग्राम पंचायत अपनी निधि से देती है. दिनांक 14 अगस्त 2019 के शासन निर्णय से मानदेय और सदस्य बैठक भत्ता ऑनलाइन सीधे बैंक खाते में जमा होता है.',
+    ),
+    url: 'https://gr.maharashtra.gov.in/Site/Upload/Government%20Resolutions/Marathi/201907301542549220.pdf',
+    verifiedFrom:
+      'GR PDF of 30 July 2019 opened on gr.maharashtra.gov.in (number, date, slabs, 75:25 share, in force from 1 July 2019). 14 August 2019 GR read in a copy on a private GR website. 2024 doubling: State Cabinet decision of 23 September 2024 reported with the same slab amounts by Deshdoot (25 September 2024), Mahabharti and Majhi Grampanchayat (citing Mahasamvad); the 2024 GR itself was not found.',
+    checkedOn: '2026-12-04',
+    amendedNote: T(
+      'Amounts under this GR (from 1 July 2019): Sarpanch ₹ 3,000, ₹ 4,000, ₹ 5,000 and Upa-Sarpanch ₹ 1,000, ₹ 1,500, ₹ 2,000 a month. The State Cabinet doubled them on 23 September 2024: Sarpanch ₹ 6,000, ₹ 8,000, ₹ 10,000 and Upa-Sarpanch ₹ 2,000, ₹ 3,000, ₹ 4,000 a month. Get the number and date of the 2024 GR, and the share the Gram Panchayat now pays, from the Block Development Officer before quoting it.',
+      'या शासन निर्णयानुसार रक्कम (1 जुलै 2019 पासून): सरपंच दरमहा ₹ 3,000, ₹ 4,000, ₹ 5,000 आणि उपसरपंच ₹ 1,000, ₹ 1,500, ₹ 2,000. राज्य मंत्रिमंडळाने दिनांक 23 सप्टेंबर 2024 रोजी हे मानधन दुप्पट केले: सरपंच दरमहा ₹ 6,000, ₹ 8,000, ₹ 10,000 आणि उपसरपंच ₹ 2,000, ₹ 3,000, ₹ 4,000. 2024 च्या शासन निर्णयाचा क्रमांक, दिनांक आणि ग्रामपंचायतीचा हिस्सा गटविकास अधिकाऱ्यांकडून घेऊनच तो उद्धृत करावा.',
+      'इस शासन निर्णय के अनुसार राशि (1 जुलाई 2019 से): सरपंच हर महीने ₹ 3,000, ₹ 4,000, ₹ 5,000 और उपसरपंच ₹ 1,000, ₹ 1,500, ₹ 2,000. राज्य मंत्रिमंडल ने दिनांक 23 सितंबर 2024 को यह मानदेय दोगुना किया: सरपंच हर महीने ₹ 6,000, ₹ 8,000, ₹ 10,000 और उपसरपंच ₹ 2,000, ₹ 3,000, ₹ 4,000. 2024 के शासन निर्णय का क्रमांक, दिनांक और ग्राम पंचायत का हिस्सा खंड विकास अधिकारी से लेकर ही उसका हवाला दें.',
+    ),
+  },
 ];
