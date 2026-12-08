@@ -65,6 +65,11 @@ const W = {
     '{post} या पदाची माहिती तयार होत आहे. ॲपच्या अपडेटसोबत ती इथे दिसेल. तोपर्यंत "पक्ष व कायदा" उघडा किंवा दुसरे पद निवडा.',
     '{post} पद की जानकारी तैयार हो रही है. ऐप के अपडेट के साथ यह यहाँ दिखेगी. तब तक "पार्टी और कानून" खोलें या कोई और पद चुनें.',
   ),
+  noPostOnly: T(
+    'The guide for {post} is being prepared. It will appear here with an update of the app. Meanwhile, pick another post.',
+    '{post} या पदाची माहिती तयार होत आहे. ॲपच्या अपडेटसोबत ती इथे दिसेल. तोपर्यंत दुसरे पद निवडा.',
+    '{post} पद की जानकारी तैयार हो रही है. ऐप के अपडेट के साथ यह यहाँ दिखेगी. तब तक कोई और पद चुनें.',
+  ),
   noParty: T(
     'What the party and the law ask of a {post} is being prepared. It will appear here with an update of the app.',
     '{post} यांच्याकडून पक्ष व कायदा काय अपेक्षा करतो, याची माहिती तयार होत आहे. ॲपच्या अपडेटसोबत ती इथे दिसेल.',
@@ -172,7 +177,7 @@ export function RightsPage() {
       )}
       {!doc ? (
         <Empty icon={<Scale size={22} />} action={tab === 'post' && partyDocs.length ? <button className="btn-outline" onClick={() => set('tab', 'party')}><Users size={16} /> {W.seeParty[UL]}</button> : undefined}>
-          {(tab === 'party' ? W.noParty : W.noPost)[UL].replace('{post}', post)}
+          {(tab === 'party' ? W.noParty : partyDocs.length ? W.noPost : W.noPostOnly)[UL].replace('{post}', post)}
         </Empty>
       ) : <DocView key={doc.id} doc={doc} L={L} UL={UL} setL={setL} />}
       <div className="mt-4"><Note tone="warn">{W.caution[UL]}</Note></div>

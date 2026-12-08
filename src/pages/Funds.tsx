@@ -182,6 +182,18 @@ const SW = {
   ),
   confirm: T('Rules and documents can change. Confirm with the office before applying.', 'नियम व कागदपत्रे बदलू शकतात. अर्ज करण्यापूर्वी संबंधित कार्यालयात खात्री करा.', 'नियम व दस्तावेज़ बदल सकते हैं. आवेदन से पहले संबंधित कार्यालय से पुष्टि करें.'),
 };
+/** Marathi and Hindi words for each category as people type them in English letters ("gharkul", "vima"), for the search only. */
+const CAT_ROMAN: Record<string, string> = {
+  farmers: 'shetkari sheti krushi krishi kisan shet pik',
+  housing: 'gharkul ghar awas aawas makan beghar',
+  health: 'arogya aarogya swasthya upchar hospital davakhana dawakhana',
+  women: 'mahila stri ladki bahin mulgi',
+  pension: 'pension nivruttivetan niradhar vruddh vridh anudan arthsahay',
+  insurance: 'vima bima',
+  students: 'vidyarthi shishyavrutti chhatravritti scholarship shala college',
+  business: 'swayamrojgar svayamrojgar rojgar vyavsay dhanda karj loan',
+  workers: 'kamgar shramik majdur mazdoor bandhkam',
+};
 /** Category name, also for a category added later that this version has no name for yet. */
 const catName = (k: string, L: Lang) => SCHEME_CATS.find((c) => c.k === k)?.t[L] ?? (k.charAt(0).toUpperCase() + k.slice(1)).replace(/_/g, ' ');
 
@@ -209,7 +221,7 @@ export function SchemeGuidePage() {
   }, [q, cat]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const index = useMemo(() => lib.schemes.map((s) => ({
-    s, key: searchKey([s.id, s.name.en, s.name.mr, s.name.hi, s.who.en, s.who.mr, s.who.hi, ...(s.keywords ?? []), catName(s.cat, 'en'), catName(s.cat, 'mr'), catName(s.cat, 'hi')].join(' ')),
+    s, key: searchKey([s.id, s.name.en, s.name.mr, s.name.hi, s.who.en, s.who.mr, s.who.hi, ...(s.keywords ?? []), catName(s.cat, 'en'), catName(s.cat, 'mr'), catName(s.cat, 'hi'), CAT_ROMAN[s.cat] ?? ''].join(' ')),
   })), [lib.schemes]);
   const sq = searchKey(q);
   const searched = index.filter((x) => (scope === 'all' || x.s.scope === scope) && hasAll(x.key, sq)).map((x) => x.s);

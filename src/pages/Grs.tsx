@@ -42,6 +42,7 @@ const W = {
   subjectPh: T('e.g. Guidelines for MLA local development programme 2024-25', 'उदा. आमदार स्थानिक विकास कार्यक्रम 2024-25 मार्गदर्शक सूचना', 'जैसे विधायक स्थानीय विकास कार्यक्रम 2024-25 के दिशानिर्देश'),
   type: T('Type', 'प्रकार', 'प्रकार'),
   number: T('GR / order number', 'शासन निर्णय / आदेश क्रमांक', 'शासन निर्णय / आदेश क्रमांक'),
+  numberPh: T('e.g. स्थाविका-2024/प्र.क्र.12/का.1481', 'उदा. स्थाविका-2024/प्र.क्र.12/का.1481', 'जैसे स्थाविका-2024/प्र.क्र.12/का.1481'),
   date: T('Date', 'दिनांक', 'दिनांक'),
   dept: T('Department', 'विभाग', 'विभाग'),
   scheme: T('Scheme / topic', 'योजना / विषय', 'योजना / विषय'),
@@ -100,7 +101,6 @@ const W = {
   save: T('Save to our GRs', 'आपल्या GR मध्ये जतन करा', 'हमारे GR में सहेजें'),
   saved: T('Saved', 'जतन केला', 'सहेजा गया'),
   savedToast: T('Saved to our GRs', 'आपल्या GR मध्ये जतन झाला', 'हमारे GR में सहेजा गया'),
-  savedPhone: T('Saved on this phone. It will be added to our GRs when there is network.', 'या फोनवर जतन झाले. नेटवर्क आल्यावर आपल्या GR मध्ये जोडले जाईल.', 'इस फोन पर सहेजा गया. नेटवर्क आने पर हमारे GR में जुड़ जाएगा.'),
   share: T('Share', 'पाठवा', 'भेजें'),
   wa: T('Send on WhatsApp', 'WhatsApp वर पाठवा', 'WhatsApp पर भेजें'),
   copyText: T('Copy text', 'मजकूर कॉपी करा', 'पाठ कॉपी करें'),
@@ -158,7 +158,7 @@ function LinkedTo({ gr, L }: { gr: Row; L: Lang }) {
           <li key={String(l.id)} className="flex items-center gap-2 text-sm">
             <HardHat size={14} className="text-slate-400" />
             <button className="min-w-0 flex-1 truncate py-2 text-left hover:text-brand-700" onClick={() => nav(`${base}/${to(l)}`)}>{String(l.title ?? W.record[L])}</button>
-            <button className="btn-ghost h-10 w-10 p-0 text-slate-300 hover:text-red-500" title={W.unlink[L]} aria-label={W.unlink[L]} onClick={async () => { await api.del(`${base}/gr-links/${l.id}`).catch((e) => toast((e as Error).message, 'error')); load(); }}><Unlink size={14} /></button>
+            {can(['leader', 'pa', 'staff']) && <button className="btn-ghost h-10 w-10 p-0 text-slate-300 hover:text-red-500" title={W.unlink[L]} aria-label={W.unlink[L]} onClick={async () => { await api.del(`${base}/gr-links/${l.id}`).catch((e) => toast((e as Error).message, 'error')); load(); }}><Unlink size={14} /></button>}
           </li>
         ))}
       </ul>
@@ -234,7 +234,7 @@ export function GrsPage() {
   const fields: Field[] = [
     { key: 'subject', label: W.subject[UL], required: true, full: true, placeholder: W.subjectPh[UL] },
     { key: 'doc_type', label: W.type[UL], type: 'select', options: TYPES, optionLabels: typeL, default: () => 'gr' },
-    { key: 'gr_no', label: W.number[UL], placeholder: 'e.g. स्थाविका-2024/प्र.क्र.12/का.1481' },
+    { key: 'gr_no', label: W.number[UL], placeholder: W.numberPh[UL] },
     { key: 'gr_date', label: W.date[UL], type: 'date' },
     { key: 'department', label: W.dept[UL], suggest: depts },
     { key: 'scheme', label: W.scheme[UL], placeholder: W.schemePh[UL] },
@@ -386,7 +386,8 @@ function ReadyLibrary({ grs, saved, writable, onSaved }: { grs: LibGr[]; saved: 
         tags: topicName(g.topic, L), valid: g.amendedNote ? 'amended' : 'in_force', notes: W.fromLib[L].replace('{d}', formatDate(g.checkedOn, L)),
       });
       onSaved({ id: r.id, gr_no: g.gr_no ?? null, url: g.url });
-      toast(r._queued ? W.savedPhone[UL] : W.savedToast[UL]);
+      // Saved with no network: the app already says "saved on this phone" for every waiting entry.
+      if (!r._queued) toast(W.savedToast[UL]);
     } catch (e) { toast((e as Error).message, 'error'); } finally { setBusyId(null); }
   }
 

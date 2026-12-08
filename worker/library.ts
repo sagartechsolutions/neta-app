@@ -23,7 +23,9 @@ function admin(c: C) {
 /** The request body, refused before reading when it is far over the size of one entry. */
 async function entryBody(c: C) {
   if (Number(c.req.header('content-length') ?? 0) > 4 * MAX_ENTRY_BYTES) throw new HttpError(413, `The entry is too large: at most ${MAX_ENTRY_BYTES / 1024} KB is allowed`);
-  return body(c);
+  const b = await body(c);
+  if (!b || typeof b !== 'object' || Array.isArray(b)) throw bad('Send one JSON object { kind, data }');
+  return b;
 }
 function check(kind: string, data: unknown) {
   const problems = checkLibEntry(kind, data);

@@ -9,6 +9,7 @@ import { LIB_GRS } from '../../shared/library/grs';
 import { RIGHTS } from '../../shared/library/rights';
 import { SCHEMES, type Scheme } from '../../shared/library/citizenSchemes';
 import { T, type FundScheme, type GrTopic, type L3, type Lang, type LibGr, type RightsDoc } from '../../shared/library/types';
+import { checkLibEntry } from '../../shared/libraryCheck';
 
 export type Library = { funds: FundScheme[]; grs: LibGr[]; schemes: Scheme[]; rights: RightsDoc[]; loading: boolean };
 
@@ -22,19 +23,32 @@ const read = (): LibRow[] | null => {
 // What the screens see: the admin's rows (or null when none were ever fetched) and whether the first fetch has finished.
 let state: { rows: LibRow[] | null; settled: boolean } = { rows: read(), settled: false };
 let asked: Promise<void> | null = null;
+let busy = false;
+let fetchedAt = 0;
+let seq = 0;
+/** A phone that stays open asks again after this long, so the admin's changes also reach an app that is never closed. */
+const STALE = 10 * 60e3;
 const subs = new Set<() => void>();
 const publish = (s: typeof state) => { state = s; subs.forEach((f) => f()); };
 const subscribe = (f: () => void) => { subs.add(f); return () => { subs.delete(f); }; };
 
-/** Fetches the admin's entries once per visit (call again with `force` after the admin changed something). */
+/** Fetches the admin's entries when a library screen opens (at most every few minutes; `force` after the admin changed something). */
 export function refreshLibrary(force = false): Promise<void> {
-  if (asked && !force) return asked;
+  if (asked && !force && (busy || Date.now() - fetchedAt < STALE)) return asked;
+  const n = ++seq;
+  busy = true;
   asked = api.get<{ items: LibRow[] }>('/library').then((r) => {
-    const rows = Array.isArray(r.items) ? r.items : [];
+    if (n !== seq) return;
+    busy = false;
+    fetchedAt = Date.now();
+    const rows = Array.isArray(r?.items) ? r.items : [];
+    // The copy on this phone is replaced as a whole: what the admin removed or corrected is gone from it too.
     try { localStorage.setItem(KEY, JSON.stringify(rows)); } catch { /* phone storage full: the copy in memory still works */ }
     publish({ rows, settled: true });
   }, () => {
+    if (n !== seq) return;
     // No network or not signed in: keep what this phone has, and try again on the next visit to a library screen.
+    busy = false;
     asked = null;
     publish({ ...state, settled: true });
   });
@@ -42,41 +56,72 @@ export function refreshLibrary(force = false): Promise<void> {
 }
 
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
-const l3 = (v: unknown) => isObj(v) && typeof v.en === 'string';
-const list = (v: unknown) => Array.isArray(v);
-/** Just enough to draw the entry without breaking the screen (the server checked the full rules before saving). */
-const USABLE: Record<string, (d: Record<string, unknown>) => boolean> = {
-  gr: (d) => l3(d.title) && l3(d.summary) && l3(d.department) && typeof d.url === 'string',
-  fund: (d) => l3(d.name) && l3(d.about) && list(d.works) && list(d.steps) && list(d.papers) && list(d.area) && list(d.ownFundOf),
-  scheme: (d) => l3(d.name) && l3(d.who) && l3(d.where) && list(d.docs) && typeof d.cat === 'string',
-  rights: (d) => l3(d.title) && l3(d.law) && list(d.levels) && list(d.sections) && list(d.sources),
+
+/** Long dashes are never shown: " – " becomes " - ". Returns the same object when there is none, so most entries are not copied. */
+export function noLongDash<V>(v: V): V {
+  if (typeof v === 'string') return (/[\u2013\u2014]/.test(v) ? v.replace(/ ?[\u2013\u2014] ?/g, (m) => (m.length > 1 ? ' - ' : '-')) : v) as V;
+  if (Array.isArray(v)) {
+    const out = v.map(noLongDash);
+    return (out.some((x, i) => x !== v[i]) ? out : v) as V;
+  }
+  if (isObj(v)) {
+    let changed = false;
+    const out: Record<string, unknown> = {};
+    for (const [k, x] of Object.entries(v)) { out[k] = noLongDash(x); if (out[k] !== x) changed = true; }
+    return (changed ? out : v) as V;
+  }
+  return v;
+}
+
+/** The shipped lists, without long dashes (some shipped names have them until the data is rewritten). */
+const SHIPPED = {
+  fund: noLongDash(FUND_SCHEMES), gr: noLongDash(LIB_GRS), scheme: noLongDash(SCHEMES), rights: noLongDash(RIGHTS),
 };
 
-/** The shipped list with the admin's entries of one kind merged in. */
+/**
+ * The shipped list with the admin's entries of one kind merged in. An admin entry is used only when it passes the same
+ * rules the server checks before saving (shared/libraryCheck.ts): a row that is broken in any way (an older version,
+ * a hand edit, a rule changed since) is left out and the shipped entry stays, so it can never break a screen.
+ */
 export function mergeKind<T extends { id: string }>(shipped: T[], kind: string, extra: LibRow[] | null): T[] {
   if (!extra?.length) return shipped;
   const byId = new Map<string, T>(shipped.map((x) => [x.id, x]));
   for (const r of extra) {
-    if (r.kind !== kind) continue;
+    if (!r || r.kind !== kind) continue;
     const d = isObj(r.data) ? r.data : null;
-    const id = String(d?.id || String(r.id).split(':').slice(1).join(':') || '');
+    const id = String((typeof d?.id === 'string' && d.id) || String(r.id ?? '').split(':').slice(1).join(':') || '');
     if (!id) continue;
     if (!Number(r.active)) { byId.delete(id); continue; }
-    if (d && USABLE[kind]?.(d)) byId.set(id, { ...(d as unknown as T), id });
+    try {
+      if (d && d.id === id && checkLibEntry(kind, d).length === 0) byId.set(id, noLongDash(d) as unknown as T);
+    } catch { /* left out */ }
   }
   return [...byId.values()];
 }
 
+type Lists = Omit<Library, 'loading'>;
+const merged = new WeakMap<LibRow[], Lists>();
+/** The merged lists, made once per answer from the server, so every screen shares the same lists. */
+function lists(rows: LibRow[] | null): Lists {
+  if (!rows) return { funds: SHIPPED.fund, grs: SHIPPED.gr, schemes: SHIPPED.scheme, rights: SHIPPED.rights };
+  let m = merged.get(rows);
+  if (!m) {
+    m = { funds: mergeKind(SHIPPED.fund, 'fund', rows), grs: mergeKind(SHIPPED.gr, 'gr', rows), schemes: mergeKind(SHIPPED.scheme, 'scheme', rows), rights: mergeKind(SHIPPED.rights, 'rights', rows) };
+    merged.set(rows, m);
+  }
+  return m;
+}
+
 export function useLibrary(): Library {
   const { rows, settled } = useSyncExternalStore(subscribe, () => state);
-  useEffect(() => { refreshLibrary(); }, []);
-  return useMemo(() => ({
-    funds: mergeKind(FUND_SCHEMES, 'fund', rows),
-    grs: mergeKind(LIB_GRS, 'gr', rows),
-    schemes: mergeKind(SCHEMES, 'scheme', rows),
-    rights: mergeKind(RIGHTS, 'rights', rows),
-    loading: !rows && !settled,
-  }), [rows, settled]);
+  useEffect(() => {
+    refreshLibrary();
+    // Back to the app after a while (a phone keeps it open for days): ask again when the copy is old.
+    const back = () => { if (document.visibilityState === 'visible') refreshLibrary(); };
+    document.addEventListener('visibilitychange', back);
+    return () => document.removeEventListener('visibilitychange', back);
+  }, []);
+  return useMemo(() => ({ ...lists(Array.isArray(rows) ? rows : null), loading: !rows && !settled }), [rows, settled]);
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
