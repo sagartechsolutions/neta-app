@@ -19,7 +19,8 @@ export const URBAN_SLUM: FundScheme[] = [
       'गृह निर्माण विभाग, म्हाडा के माध्यम से (मुंबई झोपडपट्टी सुधार मंडल)',
     ),
     area: ['urban'],
-    works: ['slum_improvement', 'public_toilet', 'drinking_water', 'drainage', 'footpath', 'gym', 'health_centre', 'compound_wall', 'fire_disaster'],
+    // Only slum works: the Board works only in slums of Mumbai, so it should not come up for the same works elsewhere (the works are listed in `about`)
+    works: ['slum_improvement'],
     about: T(
       'In Mumbai City and Mumbai Suburban districts, the Mumbai Slum Improvement Board of MHADA builds basic amenities in slums. Works include toilet blocks, water supply, drains and passages, gymnasiums, health centres, balwadis, and retaining walls up to 9 metres high on hill slopes where slums are at risk. The money comes from the local development funds of MLAs, MLCs and MPs, from the district plan of Mumbai City and Mumbai Suburban districts, and from special grants of the State.',
       'मुंबई शहर व मुंबई उपनगर जिल्ह्यांतील झोपडपट्ट्यांमध्ये म्हाडाचे मुंबई झोपडपट्टी सुधार मंडळ मूलभूत सुविधांची कामे करते. यात शौचालये, पाणीपुरवठा, गटारे व पायवाटा, व्यायामशाळा, आरोग्य केंद्र, बालवाडी, तसेच डोंगर उतारावरील धोकादायक झोपडपट्ट्यांसाठी 9 मीटर उंचीपर्यंत संरक्षक भिंत अशी कामे होतात. निधी आमदार, विधान परिषद सदस्य व खासदार यांच्या स्थानिक विकास निधीतून, मुंबई शहर व मुंबई उपनगर जिल्ह्यांच्या जिल्हा वार्षिक योजनेतून आणि शासनाच्या विशेष अनुदानातून मिळतो.',
