@@ -20,8 +20,9 @@ type Status = 'shipped' | 'added' | 'corrected' | 'hidden';
 type Item = { id: string; shipped?: Entry; row?: AdminRow; data: Entry; status: Status; on: boolean; hideOnly: boolean; broken?: boolean };
 type Edit = { kind: LibKind; data: Entry; row?: AdminRow; shipped?: Entry; isNew: boolean };
 
+/** What ships with the app, as phones show it (long dashes in a few shipped names are shown as short ones). */
 const SHIPPED: Record<LibKind, Entry[]> = {
-  gr: LIB_GRS as unknown as Entry[], fund: FUND_SCHEMES as unknown as Entry[], scheme: SCHEMES as unknown as Entry[], rights: RIGHTS as unknown as Entry[],
+  gr: noLongDash(LIB_GRS) as unknown as Entry[], fund: noLongDash(FUND_SCHEMES) as unknown as Entry[], scheme: noLongDash(SCHEMES) as unknown as Entry[], rights: noLongDash(RIGHTS) as unknown as Entry[],
 };
 const KIND_L: Record<LibKind, string> = { gr: 'GRs', fund: 'Funds for works', scheme: 'Citizen schemes', rights: 'Rights and duties' };
 /** Shorter names for the kind switch on a phone. */
@@ -151,7 +152,7 @@ export function AdminLibrary() {
               </div>
               <div className="flex shrink-0 items-center gap-1">
                 <Switch on={x.on} busy={busy === x.id} onChange={(on) => switchTo(x, on)} label={x.on ? 'Shown on phones' : 'Switched off'} />
-                <button className="btn-ghost btn-sm" onClick={() => setEdit({ kind, isNew: false, data: structuredClone(noLongDash(x.data)), row: x.row, shipped: x.shipped })}><Pencil size={14} /> Correct</button>
+                <button className="btn-ghost btn-sm" onClick={() => setEdit({ kind, isNew: false, data: structuredClone(x.data), row: x.row, shipped: x.shipped })}><Pencil size={14} /> Correct</button>
                 {x.row && <button className="btn-ghost btn-sm text-red-600" onClick={() => remove(x)} title={x.shipped ? 'Remove change' : 'Delete'}>{x.shipped ? <Undo2 size={14} /> : <Trash2 size={14} />}<span className="hidden sm:inline">{x.shipped ? 'Undo change' : 'Delete'}</span></button>}
               </div>
             </div>
