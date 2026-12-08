@@ -93,6 +93,8 @@ const DISMISS_KEY = 'neta:install-dismissed';
 const DISMISS_DAYS = 14;
 const dismissedRecently = () => Date.now() - Number(localStorage.getItem(DISMISS_KEY) || 0) < DISMISS_DAYS * 864e5;
 const isPhone = () => { try { return matchMedia('(max-width: 1023px)').matches && matchMedia('(pointer: coarse)').matches; } catch { return false; } };
+/** "Upload now": without network, say so instead of doing nothing. */
+const uploadNow = (L: Lang) => { if (navigator.onLine === false) toast(TX.offlineNote[L]); else flush(); };
 
 /** Mounted once in App: offline banner, upload-on-reconnect, "new version" prompt. */
 export function OfflineHost() {
@@ -194,7 +196,7 @@ export function OutboxSheet({ onClose }: { onClose: () => void }) {
       <div className="flex flex-wrap items-center justify-end gap-2">
         <button className="btn-outline" onClick={onClose}>{TX.close[L]}</button>
         {s.items.some((i) => !i.error && !i.blocked) && (
-          <button className="btn-primary" disabled={s.syncing} onClick={() => { flush(); }}>
+          <button className="btn-primary" disabled={s.syncing} onClick={() => uploadNow(L)}>
             {s.syncing ? <Loader2 size={16} className="animate-spin" /> : <CloudUpload size={16} />} {s.syncing ? TX.uploading[L] : TX.uploadNow[L]}
           </button>
         )}
@@ -305,7 +307,7 @@ export function InstallCard() {
         </span>
         {n > 0 && <button className="btn-outline btn-sm" onClick={() => setList(true)}>{TX.seeList[L]}</button>}
         {s.items.some((i) => !i.error && !i.blocked) && (
-          <button className="btn-primary btn-sm" disabled={s.syncing} onClick={() => { flush(); }}>
+          <button className="btn-primary btn-sm" disabled={s.syncing} onClick={() => uploadNow(L)}>
             {s.syncing ? <Loader2 size={14} className="animate-spin" /> : <CloudUpload size={14} />} {s.syncing ? TX.uploading[L] : TX.uploadNow[L]}
           </button>
         )}

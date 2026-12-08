@@ -5,7 +5,7 @@
 //  - keeps the files the person opened (a capped number);
 //  - shows photos taken without network (they wait in the phone's database until they upload).
 // Safety first: whatever goes wrong in here, the request falls through to the network. Never brick the live app.
-// The build adds `self.__NETA_BUILD__ = { version, core, rest }` at the top of this file (see vite.config.ts).
+// The build adds `self.__NETA_BUILD__ = { version, ocr, core, rest }` at the top of this file (see vite.config.ts).
 //
 // EMERGENCY SWITCH: if this worker ever misbehaves, set OFF to true below and deploy. On every phone the new worker then
 // takes over at once, deletes everything it saved, unregisters itself and reloads the open app from the network; from
@@ -14,9 +14,9 @@
 
 /* global self, caches, indexedDB */
 const OFF = false;
-const BUILD = self.__NETA_BUILD__ || { version: 'dev', core: [], rest: [] };
-const SHELL = 'neta-shell-' + BUILD.version; // this version of the app: page, scripts, styles, fonts
-const OCR = 'neta-ocr-v1';                   // text-reading engine and language data, saved when first used
+const BUILD = self.__NETA_BUILD__ || { version: 'dev', ocr: 'v1', core: [], rest: [] };
+const SHELL = 'neta-shell-' + BUILD.version;    // this version of the app: page, scripts, styles, fonts
+const OCR = 'neta-ocr-' + (BUILD.ocr || 'v1');  // text-reading engine and language data, saved when first used (named after their content)
 const API = 'neta-api-v1';                   // saved copies of screens' data (wiped on log out)
 const FILES = 'neta-files-v1';               // files the person opened (wiped on log out)
 const MAX_FILES = 80;
@@ -125,7 +125,8 @@ async function topUp() {
 // Saves one file of this version. The site answers a file that is gone (a newer version is live) with the app page:
 // never keep that in place of a script. `must`: throw, so a version that cannot be saved whole is not installed.
 async function fetchKeep(cache, u, must = false) {
-  const res = await fetch(new Request(u, { cache: u === '/' ? 'no-cache' : 'default' }));
+  // Files without a content hash in their name (the page, manifest, icons) are asked fresh, never from the browser's own store.
+  const res = await fetch(new Request(u, { cache: u.startsWith('/assets/') ? 'default' : 'no-cache' }));
   const html = (res.headers.get('content-type') || '').includes('text/html');
   if (res.ok && res.status === 200 && (u === '/' || !html)) return cache.put(u, res);
   if (must) throw new Error('not saved: ' + u);

@@ -291,11 +291,13 @@ export async function signedOut() {
   emit();
 }
 export async function signedIn() { await wipeSaved(); }
-/** The last used office (home-screen shortcuts) and the warm-up times belong to the person who used them. */
+/** The last used office (home-screen shortcuts), the warm-up times and this window's own notes belong to the person who used them. */
 function forgetPlaces() {
   localStorage.removeItem(OFFICE_KEY);
   for (const k of Object.keys(localStorage)) if (k.startsWith('neta:warm:')) localStorage.removeItem(k);
   warmed.clear();
+  // What this window kept for the person (the assistant's conversation, a letter being filled in) is theirs alone.
+  try { sessionStorage.clear(); } catch { /* nothing kept */ }
 }
 
 export async function wipeSaved() {
@@ -546,10 +548,13 @@ async function run(): Promise<number> {
   emit();
   let sent = 0;
   const changed = new Set<string>();
+  const held = new Set<string>(); // records whose change could not go now: later changes to them wait as well (order kept)
   try {
     for (const e of todo) {
       if (!entries.includes(e) || e.error || uid !== me) continue; // discarded meanwhile, or signed out
       if (needs(e).length) continue; // waits for the entry it belongs to
+      const target = rewritePath(e.path).split('?')[0];
+      if (held.has(target)) continue;
       let res: Response;
       inFlight.add(e.id);
       try { res = await send(e); } catch {
@@ -569,11 +574,15 @@ async function run(): Promise<number> {
         if (e.resource === 'issue_updates') changed.add('issues');
         continue;
       }
-      // Not now (signed out, still being saved, office paused, busy, server trouble): stop and try again later.
+      // Not now for any entry (signed out, office paused, too busy, phone number needed, someone else signed in): stop, try later.
+      // Not now for this one (server trouble, still being saved): it waits, entries that do not depend on it go on.
       // Anything else (a full photo place, a wrong field, no permission): the server refused this one; the rest go on.
       const d = (await res.json().catch(() => ({}))) as { error?: string; code?: string };
-      if ([401, 408, 423, 425, 429].includes(res.status) || res.status >= 500 || (res.status === 409 && LATER.includes(d.code ?? ''))
-        || (res.status === 428 && d.code === 'phone')) break;
+      if ([401, 423, 429].includes(res.status) || (res.status === 409 && d.code === 'other_user') || (res.status === 428 && d.code === 'phone')) break;
+      if ([408, 425].includes(res.status) || res.status >= 500 || (res.status === 409 && d.code === 'in_progress')) {
+        if (e.kind === 'edit') held.add(target);
+        continue;
+      }
       e.error = d.error || `Not accepted (${res.status})`;
       e.status = res.status;
       e.code = d.code;
@@ -593,8 +602,6 @@ async function run(): Promise<number> {
   return sent;
 }
 
-/** 409 answers that mean "try again later" (worker/offline.ts), not "refused". */
-const LATER = ['in_progress', 'other_user'];
 /**
  * How long a write may take before it is given up on (and kept / tried again). Photos and files get time for their size
  * on a slow village network (about 8 KB a second), so a big file is never cut off and retried forever.
@@ -638,14 +645,37 @@ async function drop(id: string) {
   emit();
 }
 
-/** Removes a waiting entry, and the entries that belong to it (a photo attached to a record that is discarded). */
+/**
+ * Removes a waiting entry, and the entries that belong to it (a photo attached to a record that is discarded).
+ * A photo or file that is let go does not take the record it was put on with it (a karyakarta's photo, a record's file):
+ * that record still uploads, without the photo.
+ */
 export async function discard(id: string) {
   const e = entries.find((x) => x.id === id);
   if (!e) return;
   await drop(id);
   if (e.kind !== 'file') notifyChanged(e.resource);
-  if (e.tempId && !ids.has(e.tempId)) {
-    for (const d of entries.filter((x) => x.uid === e.uid && tokensIn(x.path + JSON.stringify(x.body ?? {})).includes(e.tempId!))) await discard(d.id);
+  const t = e.tempId;
+  if (!t || ids.has(t)) return;
+  for (const d of entries.filter((x) => x.uid === e.uid && tokensIn(x.path + JSON.stringify(x.body ?? {})).includes(t))) {
+    if (e.kind === 'file' && d.kind !== 'attach' && !d.path.includes(t) && d.body) {
+      const b: Record<string, unknown> = { ...d.body };
+      for (const [k, v] of Object.entries(b)) {
+        if (v !== t) continue;
+        b[k] = null;
+        const name = k.replace(/_key$/, '_name');
+        if (name !== k && name in b) b[name] = null;
+      }
+      if (!JSON.stringify(b).includes(t)) {
+        d.body = b;
+        await put(d).catch(() => {});
+        notifyChanged(d.resource);
+        emit();
+        schedule(1000);
+        continue;
+      }
+    }
+    await discard(d.id);
   }
 }
 

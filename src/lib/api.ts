@@ -1,4 +1,4 @@
-import { prepareUpload, type PrepareOpts } from './compress';
+import { MAX_UPLOAD, prepareUpload, type PrepareOpts } from './compress';
 import {
   changedNow, enqueue, hasWaitingId, isKeepError, localAnswer, mergeAnswer, newKey, offlineText, queueRule, reach, ready, rememberOffice,
   rewriteBody, rewritePath, sawData, sawUser, sendWait, signedIn, signedOut, tempWrite, wantFresh,
@@ -147,6 +147,9 @@ export const notifyChanged = (resource: string) => window.dispatchEvent(new Cust
  */
 export async function uploadFile(base: string, file: File | Blob, name?: string, opts: PrepareOpts = {}) {
   const p = await prepareUpload(file, name, opts);
+  // The office takes at most 15 MB (after making it smaller): say so now, instead of keeping on this phone a file that the
+  // server would refuse later (the same answer the server gives; lib/uploads.ts turns it into plain words).
+  if (p.file.size > MAX_UPLOAD) throw new ApiError(400, 'File is larger than 15 MB');
   const fd = new FormData();
   fd.append('file', p.file, p.name);
   if (p.stored) { fd.append('stored', p.stored); fd.append('mime', p.mime ?? ''); }

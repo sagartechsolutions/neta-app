@@ -23,3 +23,17 @@ Found so far:
 10. Offline messages in English for a person whose language comes from the profile (not chosen on this phone). (minor)
 11. A saved answer (phone connected but no internet) flips the app back to "online". (minor)
 12. Warm-up requests never read their answer; files with no size are saved whatever their size. (nit)
+Items 9 to 12 fixed in be68089 / 77b4c56 (checked again by the third tester).
+
+## Third tester (continuing on the merged round4), port 8814, scripts t3*.cjs, shots in t3shots/
+Re-ran on the merged app (Marathi phone): speak-to-add task (typed, no network) waits and uploads once; karyakarta with a
+photo and no network uploads both (photo attached under its real key); library and Settings › This phone open offline;
+account settings sent to the server hold only shortcut use counts and voice choices (nothing from Tijori).
+Found:
+13. Changing the app name, the manifest or an icon did not make a new worker version: phones kept the old manifest. (major)
+14. Text-reading files (/ocr/) kept forever under one name: a newer reader would break on phones that used the old one. (major)
+15. Discarding a refused photo also threw away the karyakarta / record it was put on. (major)
+16. After log out and log in of another person in the same window, the assistant showed the earlier person's conversation. (major)
+17. One entry that keeps getting a server error (5xx) held up every other waiting entry. (minor)
+18. A file over 15 MB was kept on the phone and refused later; now refused at once with the usual message. (minor)
+19. "Upload now" without network did nothing; now says there is no network. (nit)
