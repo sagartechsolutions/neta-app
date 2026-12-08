@@ -73,7 +73,7 @@ export const RIGHTS_MLC: RightsDoc = {
         ),
         T(
           'Courts cannot question the proceedings of the Council on the ground that the procedure was irregular. (Article 212)',
-          'कार्यपद्धतीत अनियमितता झाली या कारणावरून विधानपरिषदेच्या कामकाजाची वैधता न्यायालयात प्रश्नांकित करता येत नाही. (अनुच्छेद 212)',
+          'कार्यपद्धतीत अनियमितता झाली या कारणावरून विधानपरिषदेच्या कामकाजाच्या वैधतेला न्यायालयात आव्हान देता येत नाही. (अनुच्छेद 212)',
           'प्रक्रिया में अनियमितता के आधार पर विधान परिषद की कार्यवाही को न्यायालय में चुनौती नहीं दी जा सकती. (अनुच्छेद 212)',
         ),
         T(
@@ -122,9 +122,9 @@ export const RIGHTS_MLC: RightsDoc = {
       heading: T('In the Council: the tools you have', 'विधानपरिषदेत: आपल्या हातातील साधने', 'विधान परिषद में: आपके पास के साधन'),
       points: [
         T(
-          'Questions to ministers: a starred question gets an oral answer with follow-up questions; an unstarred question gets a written answer.',
-          'मंत्र्यांना प्रश्न: तारांकित प्रश्नाला तोंडी उत्तर आणि पुरवणी प्रश्न; अतारांकित प्रश्नाला लेखी उत्तर.',
-          'मंत्रियों से प्रश्न: तारांकित प्रश्न का मौखिक उत्तर और अनुपूरक प्रश्न; अतारांकित प्रश्न का लिखित उत्तर.',
+          'Questions to ministers: a starred question gets an oral answer and you may ask follow-up questions. An unstarred question gets a written answer.',
+          'मंत्र्यांना प्रश्न: तारांकित प्रश्नाला तोंडी उत्तर मिळते आणि पुरवणी प्रश्न विचारता येतात. अतारांकित प्रश्नाला लेखी उत्तर मिळते.',
+          'मंत्रियों से प्रश्न: तारांकित प्रश्न का मौखिक उत्तर मिलता है और अनुपूरक प्रश्न पूछे जा सकते हैं. अतारांकित प्रश्न का लिखित उत्तर मिलता है.',
         ),
         T(
           'Calling attention notice on an urgent public matter, answered by the minister (Rule 101), and special mention (विशेष उल्लेख) (Rule 101-A).',
@@ -147,9 +147,9 @@ export const RIGHTS_MLC: RightsDoc = {
           'लोक विषयों पर प्रस्ताव, जिस पर मंत्री उत्तर देते हैं (नियम 260).',
         ),
         T(
-          'Private members\' business: your own Bill (not a Money Bill) or a non-official resolution (अशासकीय ठराव, Rule 102) on the days set for it.',
-          'अशासकीय कामकाज: त्यासाठी ठरलेल्या दिवशी स्वतःचे अशासकीय विधेयक (धन विधेयक वगळून) किंवा अशासकीय ठराव (नियम 102).',
-          'गैर-सरकारी कार्य: उसके लिए तय दिनों पर अपना अशासकीय विधेयक (धन विधेयक छोड़कर) या अशासकीय संकल्प (नियम 102).',
+          'Private members\' business: on the days set for it you can bring your own Bill (not a Money Bill) or a non-official resolution (अशासकीय ठराव). (Rule 102)',
+          'अशासकीय कामकाज: त्यासाठी ठरलेल्या दिवशी आपण स्वतःचे अशासकीय विधेयक (धन विधेयक वगळून) किंवा अशासकीय ठराव मांडू शकता. (नियम 102)',
+          'गैर-सरकारी कार्य: उसके लिए तय दिनों पर आप अपना अशासकीय विधेयक (धन विधेयक छोड़कर) या अशासकीय संकल्प रख सकते हैं. (नियम 102)',
         ),
         T(
           'Every notice goes to the Legislature Secretariat in the set form and time. The Chairman decides whether it is admitted.',
@@ -203,8 +203,8 @@ export const RIGHTS_MLC: RightsDoc = {
         ),
         T(
           'Staying away from all sittings for 60 days without the leave of the Council: the Council may declare your seat vacant. Apply to the Chairman for leave. (Article 190)',
-          'विधानपरिषदेच्या परवानगीशिवाय 60 दिवस सर्व बैठकींना गैरहजर राहिल्यास जागा रिक्त घोषित होऊ शकते. रजेसाठी सभापतींकडे अर्ज करा. (अनुच्छेद 190)',
-          'विधान परिषद की अनुमति के बिना 60 दिन तक सभी बैठकों से अनुपस्थित रहने पर स्थान रिक्त घोषित हो सकता है. अनुमति के लिए सभापति को आवेदन दें. (अनुच्छेद 190)',
+          'विधानपरिषदेच्या परवानगीशिवाय 60 दिवस सर्व बैठकींना गैरहजर राहिल्यास विधानपरिषद आपली जागा रिक्त घोषित करू शकते. गैरहजर राहण्याच्या परवानगीसाठी सभापतींकडे अर्ज करा. (अनुच्छेद 190)',
+          'विधान परिषद की अनुमति के बिना 60 दिन तक सभी बैठकों से अनुपस्थित रहने पर विधान परिषद आपका स्थान रिक्त घोषित कर सकती है. अनुपस्थिति की अनुमति के लिए सभापति को आवेदन दें. (अनुच्छेद 190)',
         ),
         T(
           'An office of profit under the Government (unless exempted by state law), unsound mind declared by a court, undischarged insolvency, or loss of citizenship disqualifies you. (Article 191)',
@@ -242,9 +242,9 @@ export const RIGHTS_MLC: RightsDoc = {
           'बैठकों और समितियों के लिए दैनिक और यात्रा भत्ता, आवास, चिकित्सा सुविधा और निजी सहायक इसी अधिनियम के तहत मिलते हैं. (धारा 4, 5 और 6)',
         ),
         T(
-          'If you become a minister, the Chairman or the Leader of the Opposition, you are paid under that office\'s own law, not as a member under this Act. (Section 7)',
-          'आपण मंत्री, सभापती किंवा विरोधी पक्षनेते झाल्यास त्या पदाच्या स्वतंत्र कायद्यानुसार वेतन मिळते, या अधिनियमानुसार सदस्य म्हणून नाही. (कलम 7)',
-          'आप मंत्री, सभापति या विपक्ष के नेता बनें तो उस पद के अलग कानून के तहत वेतन मिलता है, इस अधिनियम के तहत सदस्य के रूप में नहीं. (धारा 7)',
+          'If you become a minister, the Chairman or the Leader of the Opposition, you do not draw a member\'s salary under this Act. You are paid for that office instead. (Section 7)',
+          'आपण मंत्री, सभापती किंवा विरोधी पक्षनेते झाल्यास या अधिनियमानुसार सदस्याचे वेतन मिळत नाही. त्याऐवजी त्या पदाचे वेतन मिळते. (कलम 7)',
+          'आप मंत्री, सभापति या विपक्ष के नेता बनें तो इस अधिनियम के तहत सदस्य का वेतन नहीं मिलता. उसके बदले उस पद का वेतन मिलता है. (धारा 7)',
         ),
         T(
           'Pension and family pension come under the Maharashtra Legislature Members\' Pension Act 1976. For current amounts, ask the Legislature Secretariat. (Sections 3 and 4A)',

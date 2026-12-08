@@ -2,5 +2,6 @@
 
 Entries checked and done:
 - mla (done)
+- mlc (done)
 
-In progress: mlc
+In progress: mp

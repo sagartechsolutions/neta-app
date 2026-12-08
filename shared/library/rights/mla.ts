@@ -297,9 +297,9 @@ export const RIGHTS_MLA: RightsDoc = {
           'इसी अधिनियम के अनुसार सत्र और समिति बैठकों के लिए दैनिक भत्ता और यात्रा भत्ता, तथा आवास, चिकित्सा सुविधा और निजी सहायक मिलते हैं. (धारा 4, 5 और 6)',
         ),
         T(
-          'A minister, the Speaker and some other office holders do not draw a member\'s salary under this Act; they are paid under their own laws. (Section 7)',
-          'मंत्री, अध्यक्ष आणि काही इतर पदाधिकारी या अधिनियमानुसार सदस्याचे वेतन घेत नाहीत; त्यांना त्यांच्या स्वतंत्र कायद्यानुसार वेतन मिळते. (कलम 7)',
-          'मंत्री, अध्यक्ष और कुछ अन्य पदाधिकारी इस अधिनियम के तहत सदस्य का वेतन नहीं लेते; उन्हें उनके अलग कानूनों के तहत वेतन मिलता है. (धारा 7)',
+          'Ministers, the Speaker, the Leader of the Opposition and some other office holders do not draw a member\'s salary under this Act. They are paid for that office instead. (Section 7)',
+          'मंत्री, अध्यक्ष, विरोधी पक्षनेते आणि काही इतर पदाधिकारी या अधिनियमानुसार सदस्याचे वेतन घेत नाहीत. त्यांना त्या पदाचे वेतन मिळते. (कलम 7)',
+          'मंत्री, अध्यक्ष, विपक्ष के नेता और कुछ अन्य पदाधिकारी इस अधिनियम के तहत सदस्य का वेतन नहीं लेते. उन्हें उस पद का वेतन मिलता है. (धारा 7)',
         ),
         T(
           'Every person who has taken the oath as a member gets a monthly pension under the Maharashtra Legislature Members\' Pension Act 1976, with more for longer service and a family pension after death. (Sections 3 and 4A)',
