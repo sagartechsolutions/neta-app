@@ -27,9 +27,9 @@ export const RIGHTS_MLA: RightsDoc = {
           'सदस्य बनने के लिए आपका भारत का नागरिक होना और आयु कम से कम 25 वर्ष होना ज़रूरी है. (अनुच्छेद 173)',
         ),
         T(
-          'The Assembly lasts five years from the date of its first meeting, unless it is dissolved earlier. (Article 172)',
-          'विधानसभेचा कार्यकाल पहिल्या बैठकीच्या दिनांकापासून पाच वर्षे असतो, त्याआधी विसर्जित झाली नाही तर. (अनुच्छेद 172)',
-          'विधानसभा का कार्यकाल पहली बैठक की तारीख से पाँच वर्ष होता है, यदि उससे पहले भंग न हो. (अनुच्छेद 172)',
+          'The Assembly lasts five years from the date fixed for its first meeting, unless it is dissolved earlier. (Article 172)',
+          'विधानसभा आधी विसर्जित झाली नाही तर तिचा कार्यकाल पहिल्या बैठकीसाठी ठरलेल्या दिनांकापासून पाच वर्षे असतो. (अनुच्छेद 172)',
+          'विधानसभा पहले भंग न हो तो उसका कार्यकाल पहली बैठक के लिए तय तारीख से पाँच वर्ष होता है. (अनुच्छेद 172)',
         ),
         T(
           'Before taking your seat you must take the oath or affirmation before the Governor or a person appointed by the Governor. (Article 188)',
@@ -38,13 +38,18 @@ export const RIGHTS_MLA: RightsDoc = {
         ),
         T(
           'Sitting or voting before the oath, or when not qualified, carries a penalty of ₹ 500 for each day. (Article 193)',
-          'शपथ घेण्यापूर्वी किंवा पात्र नसताना सभागृहात बसल्यास किंवा मत दिल्यास प्रत्येक दिवसासाठी ₹ 500 दंड वसूल होतो. (अनुच्छेद 193)',
+          'शपथ घेण्यापूर्वी किंवा पात्र नसताना सभागृहात बसल्यास किंवा मतदान केल्यास प्रत्येक दिवसासाठी ₹ 500 दंड भरावा लागतो. (अनुच्छेद 193)',
           'शपथ से पहले या योग्य न होते हुए सदन में बैठने या मत देने पर हर दिन के लिए ₹ 500 का दंड वसूला जाता है. (अनुच्छेद 193)',
         ),
         T(
           'No one can be a member of both the Assembly and the Legislative Council at the same time. (Article 190)',
           'एकच व्यक्ती एकाच वेळी विधानसभा आणि विधानपरिषद या दोन्ही सभागृहांची सदस्य राहू शकत नाही. (अनुच्छेद 190)',
           'एक ही व्यक्ति एक साथ विधानसभा और विधान परिषद दोनों का सदस्य नहीं रह सकता. (अनुच्छेद 190)',
+        ),
+        T(
+          'You may resign by a letter in your own hand to the Speaker. The Speaker will not accept it if satisfied that it is not voluntary or genuine. (Article 190)',
+          'आपण स्वहस्ते लिहिलेल्या पत्राने अध्यक्षांकडे राजीनामा देऊ शकता. राजीनामा स्वेच्छेने किंवा खरा नाही असे वाटल्यास अध्यक्ष तो स्वीकारत नाहीत. (अनुच्छेद 190)',
+          'आप अपने हाथ से लिखे पत्र द्वारा अध्यक्ष को त्यागपत्र दे सकते हैं. त्यागपत्र स्वेच्छा से या वास्तविक नहीं लगे तो अध्यक्ष उसे स्वीकार नहीं करते. (अनुच्छेद 190)',
         ),
       ],
     },
@@ -68,7 +73,7 @@ export const RIGHTS_MLA: RightsDoc = {
         ),
         T(
           'Courts cannot question the proceedings of the House on the ground that the procedure was irregular. (Article 212)',
-          'कार्यपद्धतीत अनियमितता झाली या कारणावरून सभागृहाच्या कामकाजाची वैधता न्यायालयात प्रश्नांकित करता येत नाही. (अनुच्छेद 212)',
+          'कार्यपद्धतीत अनियमितता झाली या कारणावरून सभागृहाच्या कामकाजाच्या वैधतेला न्यायालयात आव्हान देता येत नाही. (अनुच्छेद 212)',
           'प्रक्रिया में अनियमितता के आधार पर सदन की कार्यवाही की वैधता को न्यायालय में चुनौती नहीं दी जा सकती. (अनुच्छेद 212)',
         ),
         T(
@@ -162,9 +167,9 @@ export const RIGHTS_MLA: RightsDoc = {
       heading: T('In the district and with officers', 'जिल्ह्यात आणि अधिकाऱ्यांशी', 'जिले में और अधिकारियों के साथ'),
       points: [
         T(
-          'MPs and MLAs who live in or are elected from the district are special invitees of the District Planning Committee. The State Government may also name two legislators as members. (Section 3, District Planning Committees Act 1998)',
-          'जिल्ह्यात राहणारे किंवा जिल्ह्यातून निवडून आलेले खासदार व आमदार जिल्हा नियोजन समितीचे विशेष निमंत्रित असतात. राज्य शासन दोन लोकप्रतिनिधींना सदस्य म्हणूनही नामनिर्देशित करू शकते. (कलम 3, जिल्हा नियोजन समिती अधिनियम 1998)',
-          'जिले में रहने वाले या जिले से चुने गए सांसद और विधायक जिला योजना समिति के विशेष आमंत्रित होते हैं. राज्य सरकार दो जनप्रतिनिधियों को सदस्य के रूप में भी नामित कर सकती है. (धारा 3, जिला योजना समिति अधिनियम 1998)',
+          'MPs and MLAs who live in or are elected from the district are special invitees of the District Planning Committee. The State Government also names two members of the State Legislature or Parliament from the district as full members. (Section 3, District Planning Committees Act 1998)',
+          'जिल्ह्यात राहणारे किंवा जिल्ह्यातून निवडून आलेले खासदार व आमदार जिल्हा नियोजन समितीचे विशेष निमंत्रित असतात. याशिवाय राज्य शासन जिल्ह्यातील विधानमंडळ किंवा संसदेच्या दोन सदस्यांना समितीचे सदस्य म्हणून नामनिर्देशित करते. (कलम 3, जिल्हा नियोजन समिती अधिनियम 1998)',
+          'जिले में रहने वाले या जिले से चुने गए सांसद और विधायक जिला योजना समिति के विशेष आमंत्रित होते हैं. इसके अलावा राज्य सरकार जिले के विधानमंडल या संसद के दो सदस्यों को समिति के सदस्य के रूप में नामित करती है. (धारा 3, जिला योजना समिति अधिनियम 1998)',
         ),
         T(
           'The District Planning Committee is chaired by the minister in charge of the district (guardian minister). It shapes the District Annual Plan, so raise your area\'s works there.',
@@ -188,7 +193,7 @@ export const RIGHTS_MLA: RightsDoc = {
         ),
         T(
           'Information you need for public work should be given free of cost, except where the Right to Information Act restricts it.',
-          'लोककल्याणाच्या कामासाठी लागणारी माहिती आपल्याला विनामूल्य द्यावी, मात्र माहितीचा अधिकार अधिनियमाने निर्बंध असलेली माहिती वगळून.',
+          'लोककल्याणाच्या कामासाठी लागणारी माहिती आपल्याला विनामूल्य दिली जावी. मात्र माहितीचा अधिकार अधिनियमानुसार जी माहिती देता येत नाही, ती यात येत नाही.',
           'जनहित के काम के लिए आवश्यक जानकारी आपको निःशुल्क दी जानी चाहिए, सिवाय उसके जिस पर सूचना का अधिकार अधिनियम रोक लगाता है.',
         ),
         T(
@@ -218,7 +223,7 @@ export const RIGHTS_MLA: RightsDoc = {
         ),
         T(
           'Attend the sittings. If you cannot attend for a long time, apply to the Speaker for the leave of the House.',
-          'सभागृहाच्या बैठकींना उपस्थित राहा. दीर्घकाळ येता येणार नसेल तर सभागृहाच्या अनुपस्थिती परवानगीसाठी अध्यक्षांकडे अर्ज करा.',
+          'सभागृहाच्या बैठकींना उपस्थित राहा. दीर्घकाळ येता येणार नसेल तर गैरहजर राहण्याच्या परवानगीसाठी अध्यक्षांकडे अर्ज करा.',
           'सदन की बैठकों में उपस्थित रहें. लंबे समय तक न आ सकें तो सदन की अनुमति के लिए अध्यक्ष को आवेदन दें.',
         ),
         T(
@@ -270,11 +275,6 @@ export const RIGHTS_MLA: RightsDoc = {
           'Questions on disqualification under Article 191(1) are decided by the Governor, who must act on the opinion of the Election Commission. (Article 192)',
           'अनुच्छेद 191(1) अंतर्गत अपात्रतेचा प्रश्न राज्यपाल ठरवतात आणि त्यासाठी निवडणूक आयोगाच्या मतानुसार कार्यवाही करतात. (अनुच्छेद 192)',
           'अनुच्छेद 191(1) के तहत अयोग्यता का प्रश्न राज्यपाल तय करते हैं, और इसके लिए निर्वाचन आयोग की राय के अनुसार कार्य करते हैं. (अनुच्छेद 192)',
-        ),
-        T(
-          'You may resign by a letter in your own hand to the Speaker. The Speaker will not accept it if satisfied that it is not voluntary or genuine. (Article 190)',
-          'आपण स्वहस्ते लिहिलेल्या पत्राने अध्यक्षांकडे राजीनामा देऊ शकता. राजीनामा स्वेच्छेने किंवा खरा नाही असे वाटल्यास अध्यक्ष तो स्वीकारत नाहीत. (अनुच्छेद 190)',
-          'आप अपने हाथ से लिखे पत्र द्वारा अध्यक्ष को त्यागपत्र दे सकते हैं. त्यागपत्र स्वेच्छा से या वास्तविक नहीं लगे तो अध्यक्ष उसे स्वीकार नहीं करते. (अनुच्छेद 190)',
         ),
       ],
     },
@@ -363,6 +363,8 @@ export const RIGHTS_MLA: RightsDoc = {
     { label: 'Planning Department, Maharashtra: Performance Budget 2025-26 (MLA fund ₹ 5 crore from 2022-23)', url: 'https://cdnbbsr.s3waas.gov.in/s323af4b45f1e166141a790d1a3126e77a/uploads/2025/07/202507111953695856.pdf' },
     { label: 'Planning Department GR dated 12 July 2016: MLA Local Development Programme guidelines', url: 'https://gr.maharashtra.gov.in/Site/Upload/Government%20Resolutions/Marathi/201607051539392716.pdf' },
     { label: 'Maharashtra District Planning Committees (Constitution and Functions) Act 1998 (India Code)', url: 'https://www.indiacode.nic.in/bitstream/123456789/19817/1/the_maharashtra_district_planning_committees_%28constitution_and_functions%29_act%2c_1998..pdf' },
+    { label: 'Business Standard: Maharashtra circular of 20 November 2025 on courtesy to MLAs and MPs (2-month reply, register, Thursday meetings)', url: 'https://www.business-standard.com/india-news/maha-orders-officials-to-stand-when-mlas-or-mps-visits-be-more-courteous-125112000980_1.html' },
+    { label: 'ThePrint: same circular of November 2025 (second report)', url: 'https://theprint.in/india/maharashtra-govt-orders-all-departments-to-give-mlas-mps-utmost-respect-courtesy/2789123' },
     { label: 'GAD corrigendum dated 28 April 2026 to the circular of 20 November 2025 on courtesy to legislators', url: 'https://gr.maharashtra.gov.in/Site/Upload/Government%20Resolutions/Marathi/202604281126359307.pdf' },
     { label: 'Maharashtra Legislature Members\' Salaries and Allowances Act 1956 (Law and Judiciary Department)', url: 'https://cdnbbsr.s3waas.gov.in/s36a4cbdaedcbda0fa8ddc7ea32073c475/uploads/2025/02/20250206610242539.pdf' },
     { label: 'Maharashtra Legislature Members\' Pension Act 1976 (Law and Judiciary Department)', url: 'https://cdnbbsr.s3waas.gov.in/s36a4cbdaedcbda0fa8ddc7ea32073c475/uploads/2025/02/20250210850328593.pdf' },

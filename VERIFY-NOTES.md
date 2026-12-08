@@ -1,6 +1,6 @@
 # Verify notes (checker)
 
 Entries checked and done:
-(none yet)
+- mla (done)
 
-In progress: mla
+In progress: mlc
