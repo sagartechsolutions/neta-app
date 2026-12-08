@@ -58,6 +58,88 @@ export async function issueNumber(c: C, kind: NumKind, date: string): Promise<st
   return formatOutward(n.format, await nextNumber(c.env.DB, officeId, kind, periodOf(n.reset, date)), date);
 }
 
+// ---------- Letter chains (round 5, work part): a follow-up letter and the letters it follows ----------
+// `follow_of` is the letter a letter follows up (the one just before it); `chain_id` is the first letter of the chain (set
+// here, never by the app). The first letter has no chain_id; a chain is its first letter plus every letter with that chain_id.
+type ChainRow = { id: string; status: string | null; follow_of: string | null; chain_id: string | null; project_id: string | null; department: string | null };
+const MAX_CHAIN = 50;
+const chainBad = (msg: string) => new HttpError(400, msg, 'bad_follow');
+
+/**
+ * Generic POST (id null) and PATCH of a letter that sends `follow_of`. It may be set or changed only while the letter is a
+ * draft with no follow-up letters of its own; it must be another, not cancelled letter of this office, and never one that
+ * follows this letter (walked up to 50 letters). Sets `chain_id` and, when the letter has none, the earlier letter's project
+ * and department.
+ */
+export async function letterFollowHook(c: C, data: Record<string, unknown>, id: string | null) {
+  if (data.follow_of === undefined) return;
+  const o = c.get('office').id;
+  const DB = c.env.DB;
+  const get = (lid: string) => DB.prepare('SELECT id, status, follow_of, chain_id, project_id, department FROM letters WHERE id = ? AND office_id = ?').bind(lid, o).first<ChainRow>();
+  const cur = id ? await get(id) : null;
+  if (id && !cur) return; // the update answers 404
+  const parentId = data.follow_of ? String(data.follow_of) : null;
+  if (cur && (cur.follow_of ?? null) === parentId) { delete data.follow_of; return; }
+  const status = String((cur ? cur.status : data.status) ?? 'draft');
+  if (status !== 'draft' || (data.status !== undefined && data.status !== null && data.status !== 'draft')) throw chainBad('Only a draft letter can be made a follow-up of an earlier letter.');
+  if (id && await DB.prepare('SELECT 1 FROM letters WHERE office_id = ? AND follow_of = ? LIMIT 1').bind(o, id).first()) {
+    throw chainBad('Other letters already follow this letter, so its earlier letter cannot be changed.');
+  }
+  if (!parentId) { data.chain_id = null; return; }
+  if (parentId === id) throw chainBad('A letter cannot follow itself.');
+  const p = await get(parentId);
+  if (!p) throw chainBad('The earlier letter was not found in this office.');
+  if (p.status === 'cancelled') throw chainBad('The earlier letter is cancelled. Please pick another letter.');
+  let up = p.follow_of;
+  for (let n = 0; up; n++) {
+    if (up === id || n >= MAX_CHAIN) throw chainBad('This letter cannot follow that letter.');
+    up = (await get(up))?.follow_of ?? null;
+  }
+  data.chain_id = p.chain_id || p.id;
+  if (!(data.project_id ?? cur?.project_id) && p.project_id) data.project_id = p.project_id;
+  if (!(data.department ?? cur?.department) && p.department) data.department = p.department;
+}
+
+/** The ids of the letters a letter follows, nearest first (at most 50). */
+async function earlierOf(c: C, l: ChainRow) {
+  const out: string[] = [];
+  let up = l.follow_of;
+  while (up && out.length < MAX_CHAIN && !out.includes(up)) {
+    out.push(up);
+    up = (await c.env.DB.prepare('SELECT follow_of FROM letters WHERE id = ? AND office_id = ?').bind(up, c.get('office').id).first<{ follow_of: string | null }>())?.follow_of ?? null;
+  }
+  return out;
+}
+
+/**
+ * After a letter's status changes (generic PATCH, finalize). Sent: the earlier sent letters of its chain stop waiting
+ * (their reply-by date is cleared, they stay Sent), so only the newest letter waits. Replied: every sent letter of the
+ * chain is marked replied.
+ */
+export async function letterChainAfterStatus(c: C, id: string, status: unknown) {
+  if (status !== 'sent' && status !== 'replied') return;
+  const o = c.get('office').id;
+  const l = await c.env.DB.prepare('SELECT id, status, follow_of, chain_id, project_id, department FROM letters WHERE id = ? AND office_id = ?').bind(id, o).first<ChainRow>();
+  if (!l) return;
+  if (status === 'sent') {
+    const earlier = await earlierOf(c, l);
+    if (!earlier.length) return;
+    await c.env.DB.prepare(`UPDATE letters SET followup_date = NULL, updated_at = datetime('now') WHERE office_id = ? AND status = 'sent' AND followup_date IS NOT NULL AND id IN (${earlier.map(() => '?').join(',')})`)
+      .bind(o, ...earlier).run();
+  } else {
+    const root = l.chain_id || l.id;
+    await c.env.DB.prepare("UPDATE letters SET status = 'replied', followup_date = NULL, updated_at = datetime('now') WHERE office_id = ? AND (id = ? OR chain_id = ?) AND status = 'sent'")
+      .bind(o, root, root).run();
+  }
+}
+
+/** Generic list of letters: `noreply=1` finds sent letters whose reply-by date has passed. */
+export function lettersListFilter(c: C, where: string[], params: unknown[]) {
+  if (c.req.query('noreply') !== '1') return;
+  where.push("status = 'sent' AND followup_date IS NOT NULL AND followup_date <> '' AND followup_date < ?");
+  params.push(istToday());
+}
+
 export function registerExtra(app: Hono<{ Bindings: Env; Variables: Vars }>) {
   // ---------- Attachments ----------
   // A record has a general "Photos & files" list (no tag) and small named photo places (tag: 'completion', 'event'...),
@@ -236,6 +318,7 @@ export function registerExtra(app: Hono<{ Bindings: Env; Variables: Vars }>) {
         .bind(newId(), officeId, l.issue_id, `Letter sent: ${l.subject} (Outward no. ${ref}) to ${l.addressed_to ?? ''}`.slice(0, 1000), 'with_department', c.get('user').id).run();
       await c.env.DB.prepare("UPDATE issues SET status = CASE WHEN status = 'new' THEN 'with_department' ELSE status END, updated_at = datetime('now') WHERE id = ? AND office_id = ?").bind(l.issue_id, officeId).run();
     }
+    await letterChainAfterStatus(c, String(l.id), status); // round 5: earlier letters of the chain stop waiting
     await logActivity(c, 'finalize', 'letters', l.id, `${ref} ${l.subject}`);
     return c.json({ ref_no: ref, document_id: docId, status });
   });
@@ -247,7 +330,7 @@ export function registerExtra(app: Hono<{ Bindings: Env; Variables: Vars }>) {
     const b = await body(c);
     const reason = str(b.reason, 500);
     if (!reason) throw bad('Please write why the letter is being cancelled');
-    const l = await c.env.DB.prepare('SELECT id, subject, ref_no, document_id, status FROM letters WHERE id = ? AND office_id = ?').bind(c.req.param('id'), officeId).first<Record<string, string | null>>();
+    const l = await c.env.DB.prepare('SELECT id, subject, ref_no, document_id, status, chain_id FROM letters WHERE id = ? AND office_id = ?').bind(c.req.param('id'), officeId).first<Record<string, string | null>>();
     if (!l) throw new HttpError(404, 'Letter not found');
     if (l.status === 'cancelled') return c.json({ ok: true });
     const stmts = [
@@ -255,6 +338,14 @@ export function registerExtra(app: Hono<{ Bindings: Env; Variables: Vars }>) {
         .bind(c.get('user').id, reason, l.id, officeId),
     ];
     if (l.document_id) stmts.push(c.env.DB.prepare("UPDATE documents SET status = 'cancelled', cancel_reason = ?, updated_at = datetime('now') WHERE id = ? AND office_id = ?").bind(reason, l.document_id, officeId));
+    // Round 5: cancelling the sent letter that was waiting for a reply in a chain gives that wait back to the newest sent
+    // letter left in the chain (reply-by today), unless one of them still waits.
+    const root = l.chain_id || l.id;
+    if (l.status === 'sent') {
+      stmts.push(c.env.DB.prepare(`UPDATE letters SET followup_date = ?, updated_at = datetime('now') WHERE id = (SELECT id FROM letters WHERE office_id = ? AND (id = ? OR chain_id = ?) AND id <> ? AND status = 'sent'
+        ORDER BY COALESCE(letter_date, created_at) DESC, created_at DESC LIMIT 1) AND office_id = ? AND NOT EXISTS (SELECT 1 FROM letters WHERE office_id = ? AND (id = ? OR chain_id = ?) AND id <> ? AND status = 'sent' AND followup_date IS NOT NULL)`)
+        .bind(istToday(), officeId, root, root, l.id, officeId, officeId, root, root, l.id));
+    }
     await c.env.DB.batch(stmts);
     await logActivity(c, 'cancel', 'letters', l.id, `${l.ref_no ?? 'Draft'} ${l.subject} — ${reason}`);
     return c.json({ ok: true });
@@ -279,6 +370,18 @@ export function registerExtra(app: Hono<{ Bindings: Env; Variables: Vars }>) {
       seen.push(a);
     }
     return c.json({ activity: seen, revisions: revs.results });
+  });
+
+  // Round 5: every letter of a letter's chain (its first letter and all follow-ups), oldest first, at most 50.
+  app.get('/o/:officeId/letters/:id/chain', async (c) => {
+    needRes(c, 'letters', 'read');
+    const officeId = c.get('office').id;
+    const l = await c.env.DB.prepare('SELECT id, chain_id FROM letters WHERE id = ? AND office_id = ?').bind(c.req.param('id'), officeId).first<{ id: string; chain_id: string | null }>();
+    if (!l) throw new HttpError(404, 'Letter not found');
+    const root = l.chain_id || l.id;
+    const rows = await c.env.DB.prepare(`SELECT id, ref_no, subject, addressed_to, status, letter_date, followup_date, template_id, follow_of, chain_id, lang, project_id, department, created_at
+      FROM letters WHERE office_id = ? AND (id = ? OR chain_id = ?) ORDER BY created_at, rowid LIMIT ${MAX_CHAIN}`).bind(officeId, root, root).all();
+    return c.json({ items: rows.results });
   });
 
   // Register numbering: formats live in the office profile; the next number can be set (e.g. when moving from a paper register).

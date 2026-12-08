@@ -9,8 +9,8 @@ import { runAi, runVisionOcr, checkAiQuota, logAiUse, AI_TASKS, type AiTask, typ
 import { type C, type Vars, HttpError, bad, body, str, needRes, needDo, mayResC, mayDoC, needStepup, istToday, logActivity, nextNumber, sqlNow } from './http';
 import { smsMode, otpChannels, sendOtp, checkOtp, phone10, validMobile } from './otp';
 import { registerAdmin, isAdminEmail } from './admin';
-import { registerProjects, worksAddHook, worksEditHook, worksListFilter } from './projects';
-import { registerExtra, issueNumber } from './extra';
+import { registerProjects, worksAddHook, worksEditHook, worksListFilter, inquiryAddHook, inquiryEditHook, workSummary } from './projects';
+import { registerExtra, issueNumber, letterFollowHook, letterChainAfterStatus, lettersListFilter } from './extra';
 import { registerFinder } from './finder';
 import { registerLibrary } from './library';
 import { registerVoice } from './voice';
@@ -450,31 +450,42 @@ app.delete('/o/:officeId/members/:userId', async (c) => {
 });
 
 // ---------- Dashboard ----------
+/*
+ * Home screen numbers. Shape (Round 5):
+ *   today            'YYYY-MM-DD' in India
+ *   work             the three cards (see WorkSummary in worker/projects.ts): follow, works, today; each part null when the
+ *                    person may not read its records. Counts only.
+ *   openIssues, overdueIssues, openByCategory, issues   issues (all members may read them; empty for anyone who may not)
+ *   deadlines        dates in the next 14 days (hearings, hoardings, work end dates, issue follow-ups, replies due, tasks)
+ *   upcoming         the next events from today (at most 5); celebrations: birthdays and anniversaries in the next 7 days
+ *   announcements    from the platform
+ *   Kept for app versions before Round 5 (the new screen does not read them): visitorsToday, darbarWaiting, pendingReplies,
+ *   openTasks, and works as [{ status, n }] (counts by stage, no money).
+ * Never here (owner's rule): cash or bank balances, any ledger total, amounts of works, personal (family) renewals.
+ */
 app.get('/o/:officeId/summary', async (c) => {
   const id = c.get('office').id;
   const today = istToday();
+  const may = (r: string) => mayResC(c, r, 'read');
   const q = (sql: string, ...p: unknown[]) => c.env.DB.prepare(sql).bind(id, ...p);
   const [issues, visitorsToday, works, tasks, events] = await c.env.DB.batch([
     q("SELECT status, COUNT(*) n FROM issues WHERE office_id = ? GROUP BY status"),
     q('SELECT COUNT(*) n FROM visitors WHERE office_id = ? AND visit_date = ?', today),
-    q("SELECT status, COUNT(*) n, SUM(sanctioned_amount) sanctioned, SUM(spent_amount) spent FROM works WHERE office_id = ? GROUP BY status"),
+    q("SELECT status, COUNT(*) n FROM works WHERE office_id = ? GROUP BY status"),
     q('SELECT COUNT(*) n FROM tasks WHERE office_id = ? AND done = 0'),
     q("SELECT id, title, kind, starts_at, place FROM events WHERE office_id = ? AND starts_at >= ? ORDER BY starts_at LIMIT 5", today),
   ]);
-  // Cash and bank balances are shown only in the finance screens, never on the dashboard (owner's rule, Round 5).
-  const ledger = null;
   const recent = await q("SELECT id, ref_no, title, status, priority, created_at FROM issues WHERE office_id = ? AND status NOT IN ('resolved','closed','rejected') ORDER BY CASE priority WHEN 'urgent' THEN 0 WHEN 'high' THEN 1 ELSE 2 END, created_at DESC LIMIT 6").all();
   const soon = new Date(Date.now() + 14 * 864e5).toISOString().slice(0, 10);
   const dl: unknown[] = [];
   // Each list is added only for people who may read its record type.
   const dq = async (sql: string, resource: string) => {
-    if (!mayResC(c, resource, 'read')) return;
+    if (!may(resource)) return;
     const r = await c.env.DB.prepare(sql).bind(id, today, soon).all();
     dl.push(...r.results);
   };
   await dq("SELECT 'Hearing' kind, title, next_hearing due, 'legal' path FROM m_legal_cases WHERE office_id = ? AND status <> 'disposed' AND next_hearing BETWEEN ? AND ?", 'legal');
   await dq("SELECT 'Hoarding permission ends' kind, location title, expiry_date due, 'hoardings' path FROM m_hoardings WHERE office_id = ? AND status = 'up' AND expiry_date BETWEEN ? AND ?", 'hoardings');
-  await dq("SELECT 'Renewal' kind, title, due_date due, 'family' path FROM m_family WHERE office_id = ? AND due_date BETWEEN ? AND ?", 'family');
   await dq("SELECT 'Work deadline' kind, title, end_date due, 'works' path FROM works WHERE office_id = ? AND status NOT IN ('completed') AND end_date BETWEEN ? AND ?", 'works');
   await dq("SELECT 'Follow-up' kind, title, due_date due, 'issues' path FROM issues WHERE office_id = ? AND status IN ('new','in_progress','with_department') AND due_date BETWEEN ? AND ?", 'issues');
   await dq("SELECT 'Reply due' kind, subject title, due_date due, 'documents' path FROM documents WHERE office_id = ? AND status IN ('open','pending_reply') AND due_date BETWEEN ? AND ?", 'documents');
@@ -493,19 +504,22 @@ app.get('/o/:officeId/summary', async (c) => {
     q("SELECT COUNT(*) n FROM documents WHERE office_id = ? AND status = 'pending_reply'"),
     c.env.DB.prepare('SELECT id, title, body, tone, created_at FROM announcements WHERE active = 1 ORDER BY created_at DESC LIMIT 3'),
   ]);
-  const celebrations = [...bc.results, ...ac.results, ...(mayResC(c, 'karyakartas', 'read') ? bk.results : [])] as { d: string }[];
+  const celebrations = [...(may('citizens') ? [...bc.results, ...ac.results] : []), ...(may('karyakartas') ? bk.results : [])] as { d: string }[];
   celebrations.sort((a, b) => md.indexOf(a.d.slice(5, 10)) - md.indexOf(b.d.slice(5, 10)));
   const byCat = await q("SELECT category, COUNT(*) n FROM issues WHERE office_id = ? AND status IN ('new','in_progress','with_department') GROUP BY category ORDER BY n DESC LIMIT 8").all();
+  const n = (r: D1Result) => (r.results[0] as { n: number })?.n ?? 0;
+  const I = may('issues');
   return c.json({
     celebrations, today,
-    overdueIssues: (overdue.results[0] as { n: number })?.n ?? 0,
-    darbarWaiting: (darbar.results[0] as { n: number })?.n ?? 0,
-    pendingReplies: (pendingDocs.results[0] as { n: number })?.n ?? 0,
-    announcements: ann.results, openByCategory: byCat.results,
+    work: await workSummary(c),
+    overdueIssues: I ? n(overdue) : 0,
+    darbarWaiting: may('visitors') ? n(darbar) : 0,
+    pendingReplies: may('documents') ? n(pendingDocs) : 0,
+    announcements: ann.results, openByCategory: I ? byCat.results : [],
     deadlines: dl.slice(0, 10),
-    issues: issues.results, visitorsToday: (visitorsToday.results[0] as { n: number })?.n ?? 0,
-    works: works.results, openTasks: (tasks.results[0] as { n: number })?.n ?? 0,
-    upcoming: events.results, ledger, openIssues: recent.results,
+    issues: I ? issues.results : [], visitorsToday: may('visitors') ? n(visitorsToday) : 0,
+    works: may('works') ? works.results : [], openTasks: may('tasks') ? n(tasks) : 0,
+    upcoming: may('events') ? events.results : [], openIssues: I ? recent.results : [],
   });
 });
 
@@ -521,8 +535,8 @@ app.get('/o/:officeId/report', async (c) => {
     q('SELECT COUNT(*) n FROM issues WHERE office_id = ? AND created_at BETWEEN ? AND ?', from, toEnd),
     q("SELECT COUNT(*) n FROM issues WHERE office_id = ? AND status IN ('resolved','closed') AND COALESCE(updated_at, created_at) BETWEEN ? AND ?", from, toEnd),
     q("SELECT category, COUNT(*) n, SUM(CASE WHEN status IN ('resolved','closed') THEN 1 ELSE 0 END) solved FROM issues WHERE office_id = ? AND created_at BETWEEN ? AND ? GROUP BY category ORDER BY n DESC", from, toEnd),
-    q("SELECT title, location, fund_source, sanctioned_amount, status, progress FROM works WHERE office_id = ? AND (status = 'completed' OR status = 'in_progress') ORDER BY status, sanctioned_amount DESC LIMIT 50"),
-    q("SELECT COUNT(*) n, COALESCE(SUM(sanctioned_amount),0) amt FROM works WHERE office_id = ? AND status = 'completed'"),
+    q("SELECT title, location, fund_source, sanctioned_amount, status, progress FROM works WHERE office_id = ? AND (status = 'completed' OR status = 'in_progress') AND COALESCE(whose,'ours') = 'ours' ORDER BY status, sanctioned_amount DESC LIMIT 50"),
+    q("SELECT COUNT(*) n, COALESCE(SUM(sanctioned_amount),0) amt FROM works WHERE office_id = ? AND status = 'completed' AND COALESCE(whose,'ours') = 'ours'"),
     q('SELECT COUNT(*) n FROM visitors WHERE office_id = ? AND visit_date BETWEEN ? AND ?', from, to),
     q('SELECT COUNT(*) n, COALESCE(SUM(beneficiaries),0) people FROM m_camps WHERE office_id = ? AND camp_date BETWEEN ? AND ?', from, to),
     q("SELECT COUNT(*) n, COALESCE(SUM(benefit_amount),0) amt FROM m_scheme_cases WHERE office_id = ? AND status = 'benefit_received'"),
@@ -736,7 +750,8 @@ app.get('/o/:officeId/r/:resource', async (c) => {
   if (d.table === 'works' && c.req.query('open') === '1') where.push("status NOT IN ('completed','handed_over','done','cancelled')");
   if (d.table === 'works' && c.req.query('closed') === '1') where.push("status IN ('completed','handed_over','done')");
   if (d.table === 'works' && c.req.query('due') === '1') { where.push("status NOT IN ('completed','handed_over','done','cancelled') AND next_followup IS NOT NULL AND next_followup <= ?"); params.push(istToday()); }
-  if (d.table === 'works') worksListFilter(c, where, params); // work feature: stages=a,b
+  if (d.table === 'works') worksListFilter(c, where, params); // work feature: stages=a,b, side, noreply, inq
+  if (d.table === 'letters') lettersListFilter(c, where, params); // work feature: noreply=1
   if (d.table === 'rti_applications' && c.req.query('open') === '1') where.push("status NOT IN ('closed')");
   if (d.table === 'tasks' && c.req.query('linked') === '1') where.push("link_resource IS NOT NULL AND link_resource <> ''");
   const limit = Math.min(Math.max(Number(c.req.query('limit') || 100), 1), 2000);
@@ -792,6 +807,8 @@ app.post('/o/:officeId/r/:resource', async (c) => {
   if (d.table === 'rti_applications') {
     data.ref_no = 'RTI-' + String(await nextNumber(c.env.DB, officeId, 'rti', 'all')).padStart(4, '0');
   }
+  if (d.table === 'project_inquiries') await inquiryAddHook(c, data); // work feature: project, links and dates of this office
+  if (d.table === 'letters') await letterFollowHook(c, data, null); // work feature: follow-up letter rules, chain_id
   if (d.table === 'documents' && ['inward', 'outward'].includes(String(data.direction ?? 'inward'))) {
     data.direction = data.direction ?? 'inward';
     data.reg_no = await issueNumber(c, data.direction as 'inward' | 'outward', String(data.doc_date || istToday()));
@@ -847,11 +864,14 @@ app.patch('/o/:officeId/r/:resource/:id', async (c) => {
   }
   if (d.table === 'works') await worksEditHook(c, data); // work feature: stage checked against the kind; a new stage restarts its day count
   if (d.table === 'project_updates' && data.project_id) delete data.project_id;
+  if (d.table === 'project_inquiries') await inquiryEditHook(c, data); // work feature: project fixed, links and dates of this office
+  if (d.table === 'letters') await letterFollowHook(c, data, c.req.param('id') ?? null); // work feature: follow-up letter rules
   const keys = Object.keys(data);
   if (!keys.length) return c.json({ ok: true });
   const r = await c.env.DB.prepare(`UPDATE ${d.table} SET ${keys.map((k) => `${k} = ?`).join(', ')}, updated_at = datetime('now') WHERE id = ? AND office_id = ?`)
     .bind(...Object.values(data), c.req.param('id'), c.get('office').id).run();
   if (!r.meta.changes) throw new HttpError(404, 'Not found');
+  if (d.table === 'letters') await letterChainAfterStatus(c, c.req.param('id') ?? '', data.status); // work feature: sent / replied across the chain
   await logActivity(c, 'update', c.req.param('resource') ?? d.table, c.req.param('id') ?? null, d.titleCol && data[d.titleCol] ? String(data[d.titleCol]) : null);
   return c.json({ ok: true });
 });
@@ -878,6 +898,7 @@ app.delete('/o/:officeId/r/:resource/:id', async (c) => {
       c.env.DB.prepare('UPDATE documents SET project_id = NULL WHERE office_id = ? AND project_id = ?').bind(officeId, id),
       c.env.DB.prepare('UPDATE letters SET project_id = NULL WHERE office_id = ? AND project_id = ?').bind(officeId, id),
       c.env.DB.prepare('UPDATE rti_applications SET project_id = NULL WHERE office_id = ? AND project_id = ?').bind(officeId, id),
+      c.env.DB.prepare('DELETE FROM project_inquiries WHERE office_id = ? AND project_id = ?').bind(officeId, id), // work feature
     );
   }
   if (d.table === 'grs') tidy.push(c.env.DB.prepare('DELETE FROM gr_links WHERE office_id = ? AND gr_id = ?').bind(officeId, id));
