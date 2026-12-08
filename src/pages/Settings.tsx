@@ -305,7 +305,7 @@ function OfficeSettings() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
-    api.get<{ office: Row }>(`${base}/info`).then((r) => { setO(r.office); setPartyId(parseProfile(r.office as { profile?: string | null }).party_id ?? null); }).catch((e) => setError(e.message));
+    api.get<{ office: Row }>(`${base}/info`).then((r) => { setO(r.office); setPartyId(parseProfile({ profile: r.office.profile as string | null }).party_id ?? null); /* as saved: a typed party stays as typed */ }).catch((e) => setError(e.message));
   }, [base]);
   async function saveOffice(e: React.FormEvent) {
     e.preventDefault();

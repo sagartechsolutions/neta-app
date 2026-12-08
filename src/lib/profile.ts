@@ -1,5 +1,6 @@
 import type { Lang } from './format';
 import type { OfficeRef } from './api';
+import { partyByName } from '../../shared/library/parties';
 
 // Letterhead, signature and branding for an office. Stored as JSON on the office.
 export type LhLines = { name?: string; designation?: string; line2?: string; address?: string };
@@ -20,12 +21,20 @@ export type OfficeProfile = {
   dev_digits?: boolean;
   footer?: string;
   greeting_sign?: string;
-  /** Id of the office's party from the ready list (shared/library/parties.ts), when one was picked. The party's name stays in `office.party`. */
+  /** Id of the office's party from the ready list (shared/library/parties.ts), when one was picked (or, from parseProfile, when the typed name matches one). The party's name stays in `office.party`. */
   party_id?: string;
 };
 
-export function parseProfile(o?: Pick<OfficeRef, 'profile'> | null): OfficeProfile {
-  try { return o?.profile ? (JSON.parse(o.profile) as OfficeProfile) : {}; } catch { return {}; }
+/**
+ * The office profile. When the office typed its party before the ready list existed (no `party_id` saved), `party_id` is
+ * filled in from the typed name when it clearly names a party, so its badge shows. Nothing is saved by this.
+ * Pass only `{ profile }` to read what is saved, without that.
+ */
+export function parseProfile(o?: Pick<OfficeRef, 'profile'> & { party?: string | null } | null): OfficeProfile {
+  let p: OfficeProfile = {};
+  try { const v: unknown = o?.profile ? JSON.parse(o.profile) : {}; if (v && typeof v === 'object' && !Array.isArray(v)) p = v as OfficeProfile; } catch { /* unreadable: defaults */ }
+  if (!p.party_id && o?.party) { const m = partyByName(o.party); if (m) p = { ...p, party_id: m.id }; }
+  return p;
 }
 
 const LEVEL_TITLES: Record<string, Record<Lang, string>> = {
