@@ -16,7 +16,7 @@ export const HOUSING: Scheme[] = [
   { id: 'pmay_g', cat: 'housing', scope: 'central', name: T('PM Awas Yojana, Gramin', 'प्रधानमंत्री आवास योजना, ग्रामीण', 'प्रधानमंत्री आवास योजना, ग्रामीण'),
     who: T('Rural families who are houseless or live in a kutcha house and are on the Awaas+ / survey list. ₹ 1.20 lakh per house in instalments, plus wages under the rural job guarantee (earlier MGNREGA) for work on the house, and toilet help. Running till March 2029.',
       'बेघर किंवा कच्च्या घरात राहणारी व आवास प्लस / सर्वेक्षण यादीत नाव असलेली ग्रामीण कुटुंबे. प्रति घर ₹ 1.20 लाख हप्त्यांमध्ये, शिवाय घराच्या कामासाठी ग्रामीण रोजगार हमीची (पूर्वीचा मनरेगा) मजुरी व शौचालयासाठी मदत. मार्च 2029 पर्यंत सुरू.',
-      'बेघर या कच्चे मकान में रहने वाले और आवास प्लस / सर्वे सूची में नाम वाले ग्रामीण परिवार. प्रति मकान ₹ 1.20 लाख किश्तों में, साथ में घर के काम के लिए ग्रामीण रोजगार गारंटी (पहले मनरेगा) की मजदूरी व शौचालय सहायता. मार्च 2029 तक चालू.'),
+      'बेघर या कच्चे मकान में रहने वाले और आवास प्लस / सर्वे सूची में नाम वाले ग्रामीण परिवार. प्रति मकान ₹ 1.20 लाख किस्तों में, साथ में घर के काम के लिए ग्रामीण रोजगार गारंटी (पहले मनरेगा) की मजदूरी व शौचालय सहायता. मार्च 2029 तक चालू.'),
     docs: ['aadhaar', 'job_card', 'bank', 'ration', 'property'], where: RURAL_WHERE, url: 'https://www.pib.gov.in/PressReleasePage.aspx?PRID=2043921',
     keywords: [...GHARKUL_WORDS, 'pmay', 'pmay g', 'pmayg', 'pradhan mantri awas', 'प्रधानमंत्री आवास', 'pm awas gramin', 'awas plus', 'आवास प्लस', 'awaas', 'gramin gharkul', 'ग्रामीण घरकुल', 'indira awas'] },
 

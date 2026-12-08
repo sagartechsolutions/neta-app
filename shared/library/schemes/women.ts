@@ -30,7 +30,7 @@ export const WOMEN: Scheme[] = [
   { id: 'pmmvy', cat: 'women', scope: 'central', name: T('PM Matru Vandana Yojana (maternity benefit)', 'प्रधानमंत्री मातृ वंदना योजना', 'प्रधानमंत्री मातृ वंदना योजना'),
     who: T('Pregnant women and new mothers get ₹ 5,000 for the first living child in two instalments, and ₹ 6,000 if the second child is a girl. Money comes to the bank account.',
       'गर्भवती व स्तनदा मातांना पहिल्या जिवंत अपत्यासाठी ₹ 5,000 दोन हप्त्यांत, व दुसरे अपत्य मुलगी असल्यास ₹ 6,000. रक्कम बँक खात्यात.',
-      'गर्भवती व धात्री माताओं को पहले जीवित बच्चे के लिए ₹ 5,000 दो किश्तों में, और दूसरा बच्चा बेटी हो तो ₹ 6,000. राशि बैंक खाते में.'),
+      'गर्भवती व धात्री माताओं को पहले जीवित बच्चे के लिए ₹ 5,000 दो किस्तों में, और दूसरा बच्चा बेटी हो तो ₹ 6,000. राशि बैंक खाते में.'),
     docs: ['aadhaar', 'mcp_card', 'bank', 'mobile'], where: T('Anganwadi centre or government health centre; or the PMMVY portal', 'अंगणवाडी केंद्र किंवा शासकीय आरोग्य केंद्र; किंवा पीएमएमव्हीवाय पोर्टल', 'आंगनवाड़ी केंद्र या सरकारी स्वास्थ्य केंद्र; या PMMVY पोर्टल'), url: 'https://nanded.gov.in/?p=36021',
     keywords: ['matru vandana', 'मातृ वंदना', 'pmmvy', 'garbhavati', 'गर्भवती', 'pregnant', 'pregnancy', 'गरोदर', 'garodar', 'maternity', 'प्रसूती', 'prasuti', 'delivery paise', '5000', 'बाळंतपण', 'janani', 'स्तनदा माता'] },
 

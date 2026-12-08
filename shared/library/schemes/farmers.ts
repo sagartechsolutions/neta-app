@@ -10,7 +10,7 @@ export const FARMERS: Scheme[] = [
   { id: 'pm_kisan', cat: 'farmers', scope: 'central', name: T('PM-KISAN income support', 'पीएम किसान सन्मान निधी', 'पीएम किसान सम्मान निधि'),
     who: T('Farmer families owning cultivable land get ₹ 6,000 a year in 3 instalments of ₹ 2,000, straight into the bank. eKYC and land records on the portal are needed. Income tax payers and government employees are not eligible.',
       'लागवडीयोग्य जमीन असलेल्या शेतकरी कुटुंबांना वर्षाला ₹ 6,000, तीन हप्त्यांत (प्रत्येकी ₹ 2,000) थेट बँक खात्यात. ई-केवायसी व पोर्टलवर जमिनीची नोंद आवश्यक. आयकर भरणारे व शासकीय कर्मचारी अपात्र.',
-      'खेती योग्य भूमि वाले किसान परिवारों को साल में ₹ 6,000, तीन किश्तों (₹ 2,000 प्रत्येक) में सीधे बैंक खाते में. ई-केवाईसी व पोर्टल पर भूमि रिकॉर्ड जरूरी. आयकरदाता व सरकारी कर्मचारी अपात्र.'),
+      'खेती योग्य भूमि वाले किसान परिवारों को साल में ₹ 6,000, तीन किस्तों (₹ 2,000 प्रत्येक) में सीधे बैंक खाते में. ई-केवाईसी व पोर्टल पर भूमि रिकॉर्ड जरूरी. आयकरदाता व सरकारी कर्मचारी अपात्र.'),
     docs: ['aadhaar', 'land', 'bank', 'mobile'], where: T('PM-KISAN portal or app, CSC centre, or Talathi / agriculture assistant', 'पीएम किसान पोर्टल किंवा ॲप, सीएससी केंद्र किंवा तलाठी / कृषी सहाय्यक', 'पीएम किसान पोर्टल या ऐप, CSC केंद्र या पटवारी / कृषि सहायक'), url: 'https://pmkisan.gov.in',
     keywords: ['pm kisan', 'pm kisan samman nidhi', 'kisan samman nidhi', 'पीएम किसान', 'किसान सन्मान निधी', 'किसान सम्मान निधि', '6000', '2000 hapta', 'हप्ता', 'किस्त', 'kisan yojana', 'shetkari paise', 'शेतकरी पैसे', 'pm kisan kyc', 'pmkisan'] },
 
@@ -19,7 +19,7 @@ export const FARMERS: Scheme[] = [
   { id: 'namo_shetkari', cat: 'farmers', scope: 'maharashtra', name: T('Namo Shetkari Mahasanman Nidhi', 'नमो शेतकरी महासन्मान निधी योजना', 'नमो शेतकरी महासम्मान निधि योजना'),
     who: T('Farmers of Maharashtra who get PM-KISAN also get ₹ 6,000 a year from the State, in instalments. No separate form: keep PM-KISAN eKYC, land record and Aadhaar-linked bank account up to date.',
       'पीएम किसानचा लाभ घेणाऱ्या महाराष्ट्रातील शेतकऱ्यांना राज्य शासनाकडून वर्षाला आणखी ₹ 6,000, हप्त्यांमध्ये. वेगळा अर्ज नाही; पीएम किसानची ई-केवायसी, जमीन नोंद व आधार लिंक बँक खाते अद्ययावत ठेवा.',
-      'पीएम किसान का लाभ पाने वाले महाराष्ट्र के किसानों को राज्य सरकार से साल में और ₹ 6,000, किश्तों में. अलग आवेदन नहीं; पीएम किसान की ई-केवाईसी, भूमि रिकॉर्ड व आधार से जुड़ा बैंक खाता अपडेट रखें.'),
+      'पीएम किसान का लाभ पाने वाले महाराष्ट्र के किसानों को राज्य सरकार से साल में और ₹ 6,000, किस्तों में. अलग आवेदन नहीं; पीएम किसान की ई-केवाईसी, भूमि रिकॉर्ड व आधार से जुड़ा बैंक खाता अपडेट रखें.'),
     docs: ['aadhaar', 'land', 'bank', 'mobile'], where: T('Linked to PM-KISAN registration; for problems, Talathi or taluka agriculture office', 'पीएम किसान नोंदणीशी जोडलेली; अडचण असल्यास तलाठी किंवा तालुका कृषी कार्यालय', 'पीएम किसान पंजीकरण से जुड़ी; समस्या हो तो पटवारी या तालुका कृषि कार्यालय'),
     url: 'https://en.vikaspedia.in/viewcontent/schemesall/state-specific-schemes/welfare-schemes-of-maharashtra/namo-shetkari-maha-samman-nidhi-yojana',
     keywords: ['namo shetkari', 'namo kisan', 'नमो शेतकरी', 'नमो शेतकरी महासन्मान', 'महासन्मान निधी', 'namo shetkari yojana', 'namo shetkari hapta', 'राज्य किसान निधि', '12000', 'cm kisan', 'shetkari sanman', 'शेतकरी सन्मान'] },
@@ -34,12 +34,13 @@ export const FARMERS: Scheme[] = [
     keywords: ['pik vima', 'पीक विमा', 'fasal bima', 'फसल बीमा', 'crop insurance', 'pmfby', 'pik vima yojana', 'ek rupaya pik vima', 'एक रुपयात पीक विमा', 'nuksan bharpai', 'नुकसान भरपाई', 'vima claim', 'विमा दावा', 'pik nuksan'] },
 
   // Source: PIB 28 May 2025, Cabinet continues Modified Interest Subvention Scheme for FY 2025-26 (KCC loans up to Rs 3 lakh at 7%, up to 3% extra on prompt repayment, so 4%)
-  // https://pib.gov.in/PressReleasePage.aspx?PRID=2131988 . State: Navbharat Live 2 Jul 2026 and Deccan Herald (Dr Panjabrao Deshmukh scheme, crop loan up to Rs 3 lakh interest-free on timely repayment). Checked 2026-12-04.
+  // https://pib.gov.in/PressReleasePage.aspx?PRID=2131988 . RBI circular 13 Jan 2026 on MISS for 2025-26 (limit Rs 3 lakh via KCC, 7%, 3% extra on prompt repayment, so 4%)
+  // https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=13270&Mode=0 (checker, 2026-12-08). State: Navbharat Live 2 Jul 2026 and Deccan Herald (Dr Panjabrao Deshmukh scheme, crop loan up to Rs 3 lakh interest-free on timely repayment). Checked 2026-12-04.
   { id: 'crop_loan_interest', cat: 'farmers', scope: 'central', name: T('Kisan Credit Card crop loan with interest help', 'किसान क्रेडिट कार्ड पीक कर्ज व व्याज सवलत', 'किसान क्रेडिट कार्ड फसल ऋण व ब्याज छूट'),
     who: T('Farmers get short-term crop loans up to ₹ 3 lakh on a Kisan Credit Card at low interest. Repay by the due date to get extra relief (effective 4% under the central scheme). In Maharashtra, the Dr. Panjabrao Deshmukh interest scheme makes such a loan almost interest-free when repaid on time.',
       'किसान क्रेडिट कार्डवर ₹ 3 लाखांपर्यंत अल्पमुदत पीक कर्ज कमी व्याजदराने. मुदतीत परतफेड केल्यास अधिक सवलत (केंद्राच्या योजनेत प्रभावी व्याज 4%). महाराष्ट्रात डॉ. पंजाबराव देशमुख व्याज सवलत योजनेमुळे वेळेवर परतफेड केल्यास हे कर्ज जवळपास बिनव्याजी होते.',
       'किसान क्रेडिट कार्ड पर ₹ 3 लाख तक का अल्पकालीन फसल ऋण कम ब्याज पर. समय पर चुकाने पर अतिरिक्त छूट (केंद्र की योजना में प्रभावी ब्याज 4%). महाराष्ट्र में डॉ. पंजाबराव देशमुख ब्याज छूट योजना से समय पर चुकाने पर यह ऋण लगभग ब्याज मुक्त होता है.'),
-    docs: ['aadhaar', 'land', 'farmer_id', 'bank', 'photo'], where: T('Village cooperative society (VKS), district central cooperative bank or any bank branch', 'विविध कार्यकारी सेवा सहकारी सोसायटी, जिल्हा मध्यवर्ती सहकारी बँक किंवा कोणतीही बँक शाखा', 'ग्राम सहकारी सेवा सोसायटी, जिला केंद्रीय सहकारी बैंक या कोई भी बैंक शाखा'), url: 'https://pib.gov.in/PressReleasePage.aspx?PRID=2131988',
+    docs: ['aadhaar', 'land', 'farmer_id', 'bank', 'photo'], where: T('Village cooperative society (VKS), district central cooperative bank or any bank branch', 'विविध कार्यकारी सेवा सहकारी सोसायटी, जिल्हा मध्यवर्ती सहकारी बँक किंवा कोणतीही बँक शाखा', 'ग्राम सहकारी सेवा सोसायटी, जिला केंद्रीय सहकारी बैंक या कोई भी बैंक शाखा'), url: 'https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=13270&Mode=0',
     keywords: ['kcc', 'kisan credit card', 'किसान क्रेडिट कार्ड', 'pik karj', 'पीक कर्ज', 'fasal rin', 'फसल ऋण', 'crop loan', 'shunya vyaj', 'शून्य व्याज', 'बिनव्याजी कर्ज', 'vyaj savlat', 'व्याज सवलत', 'panjabrao deshmukh', 'पंजाबराव देशमुख', 'society karj', 'सोसायटी कर्ज'] },
 
   // Source: mahadbt.maharashtra.gov.in opened; farmer schemes listed: Per Drop More Crop (micro irrigation), Farm Mechanization, NFSM, Birsa Munda Krishi Kranti,
@@ -63,12 +64,13 @@ export const FARMERS: Scheme[] = [
     keywords: ['ativrushti', 'अतिवृष्टी', 'अतिवृष्टि', 'pur', 'पूर', 'flood', 'baadh', 'बाढ़', 'garpit', 'गारपीट', 'hailstorm', 'nuksan bharpai', 'नुकसान भरपाई', 'panchnama', 'पंचनामा', 'pik nuksan madat', 'पीक नुकसान मदत', 'dushkal', 'दुष्काळ', 'natural calamity', 'sdrf', 'आपत्ती मदत'] },
 
   // Source: News On AIR (Marathi) 4 Dec 2025: death Rs 2 lakh, loss of one eye or limb Rs 1 lakh, online on MahaDBT, Tahsildar committee, DBT;
-  // News On AIR 4 Aug 2026: extended 3 more years, landless farm labourers and women farmers to be included. FPJ 4 Dec 2025 agrees. Checked 2026-12-04.
+  // News On AIR 4 Aug 2026: extended (it says 3 more years), landless farm labourers and women farmers to be included. FPJ 16 Aug 2026 and GKToday say extended to 31 Mar 2031,
+  // also covering other members of farm families; the period differs between sources, so the text gives no end date (checker, 2026-12-08). FPJ 4 Dec 2025 agrees on amounts. Checked 2026-12-04.
   // https://newsonair.gov.in/mr/gopinath-munde-farmers-accident-safety-sanugraha-yojana/
-  { id: 'gopinath_munde_accident', cat: 'farmers', scope: 'maharashtra', name: T('Gopinath Munde farmer accident help', 'गोपीनाथ मुंडे शेतकरी अपघात सुरक्षा सानुग्रह अनुदान योजना', 'गोपीनाथ मुंडे किसान दुर्घटना सुरक्षा अनुग्रह अनुदान योजना'),
-    who: T('If a farmer dies in an accident (snakebite, electric shock, lightning, road accident and others), the heirs get ₹ 2 lakh. Loss of one eye or one limb gets ₹ 1 lakh. No premium. Extended in 2026 for 3 more years; landless farm labourers and women farmers are being included.',
-      'शेतकऱ्याचा अपघाती मृत्यू झाल्यास (सर्पदंश, विजेचा धक्का, वीज पडणे, रस्ता अपघात इ.) वारसांना ₹ 2 लाख. एक डोळा किंवा एक अवयव निकामी झाल्यास ₹ 1 लाख. हप्ता नाही. 2026 मध्ये आणखी 3 वर्षे मुदतवाढ; भूमिहीन शेतमजूर व महिला शेतकऱ्यांचाही समावेश होत आहे.',
-      'किसान की दुर्घटना में मृत्यु होने पर (सर्पदंश, बिजली का झटका, आकाशीय बिजली, सड़क दुर्घटना आदि) वारिसों को ₹ 2 लाख. एक आंख या एक अंग खोने पर ₹ 1 लाख. कोई प्रीमियम नहीं. 2026 में 3 वर्ष और बढ़ाई गई; भूमिहीन खेत मजदूर व महिला किसान भी शामिल किए जा रहे हैं.'),
+  { id: 'gopinath_munde_accident', cat: 'farmers', scope: 'maharashtra', name: T('Gopinath Munde farmer accident help', 'गोपीनाथ मुंडे शेतकरी अपघात सुरक्षा सानुग्रह अनुदान योजना', 'गोपीनाथ मुंडे शेतकरी अपघात सुरक्षा सानुग्रह अनुदान योजना (किसान दुर्घटना सहायता)'),
+    who: T('If a farmer dies in an accident (snakebite, electric shock, lightning, road accident and others), the heirs get ₹ 2 lakh. Loss of one eye or one limb gets ₹ 1 lakh. No premium. Extended in August 2026; landless farm labourers, women farmers and other members of farm families are being included.',
+      'शेतकऱ्याचा अपघाती मृत्यू झाल्यास (सर्पदंश, विजेचा धक्का, वीज पडणे, रस्ता अपघात इ.) वारसांना ₹ 2 लाख. एक डोळा किंवा एक अवयव निकामी झाल्यास ₹ 1 लाख. विमा हप्ता भरावा लागत नाही. ऑगस्ट 2026 मध्ये योजनेला मुदतवाढ; भूमिहीन शेतमजूर, महिला शेतकरी व शेतकरी कुटुंबातील इतर सदस्यांचाही समावेश होत आहे.',
+      'किसान की दुर्घटना में मृत्यु होने पर (सर्पदंश, बिजली का झटका, आकाशीय बिजली, सड़क दुर्घटना आदि) वारिसों को ₹ 2 लाख. एक आंख या एक अंग खोने पर ₹ 1 लाख. कोई प्रीमियम नहीं. अगस्त 2026 में योजना की अवधि बढ़ाई गई; भूमिहीन खेत मजदूर, महिला किसान व किसान परिवार के अन्य सदस्य भी शामिल किए जा रहे हैं.'),
     docs: ['aadhaar', 'land', 'death_cert', 'accident_papers', 'disability', 'bank'], where: T('Online on MahaDBT; checked by the taluka agriculture officer, approved by a committee under the Tahsildar', 'महाडीबीटी पोर्टलवर ऑनलाईन; तालुका कृषी अधिकारी तपासतात, तहसीलदारांच्या अध्यक्षतेखालील समिती मंजुरी देते', 'महाडीबीटी पोर्टल पर ऑनलाइन; तालुका कृषि अधिकारी जांच करते हैं, तहसीलदार की अध्यक्षता वाली समिति मंजूरी देती है'),
     url: 'https://newsonair.gov.in/mr/gopinath-munde-farmers-accident-safety-sanugraha-yojana/',
     keywords: ['gopinath munde', 'गोपीनाथ मुंडे', 'shetkari apghat', 'शेतकरी अपघात', 'apghat vima', 'अपघात विमा', 'farmer accident', 'किसान दुर्घटना', 'sarpdansh', 'सर्पदंश', 'snake bite', 'vij dhakka', 'विजेचा धक्का', 'shetkari mrutyu', 'शेतकरी मृत्यू', '2 lakh madat', 'sanugrah anudan', 'सानुग्रह अनुदान'] },
@@ -83,12 +85,15 @@ export const FARMERS: Scheme[] = [
     keywords: ['saur pump', 'सौर पंप', 'solar pump', 'सोलर पंप', 'magel tyala', 'मागेल त्याला', 'saur krushi pump', 'सौर कृषी पंप', 'krishi pump', 'कृषी पंप', 'mahavitaran', 'महावितरण', 'kusum', 'pm kusum', 'कुसुम', 'motor', 'वीज जोडणी', 'pump connection'] },
 
   // Source: Zee Business (Hindi): free power for farm pumps up to 7.5 HP from April 2024 to March 2029; The Week 16 Jul 2026: scheme running, provision since 2024.
-  // No official MSEDCL page found that opened, so no link. Checked 2026-12-04.
+  // No official MSEDCL page found that opened. News On AIR (official) 28 Jun 2024: budget announced fully free power for farm pumps up to 7.5 HP
+  // https://newsonair.gov.in/mr/the-government-has-announced-the-chief-minister-baliraja-electricity-subsidy-scheme-for-farmers-in-the-budget/ ; Navbharat 10 Mar 2026: still running,
+  // up to 7.5 HP. Bridge Chronicle 13 Apr 2025 also gives April 2024 to March 2029 (checker, 2026-12-08). Checked 2026-12-04.
   { id: 'baliraja_free_power', cat: 'farmers', scope: 'maharashtra', name: T('Mukhyamantri Baliraja free electricity for farm pumps', 'मुख्यमंत्री बळीराजा मोफत वीज योजना', 'मुख्यमंत्री बलिराजा मुफ्त बिजली योजना'),
     who: T('Farmers with agricultural pump connections up to 7.5 HP do not pay the electricity bill for farm pumps; the State pays it. Announced for April 2024 to March 2029.',
       '7.5 HP पर्यंतच्या कृषी पंप वीज जोडणी असलेल्या शेतकऱ्यांना कृषी पंपाचे वीज बिल भरावे लागत नाही; ते शासन भरते. एप्रिल 2024 ते मार्च 2029 या कालावधीसाठी जाहीर.',
       '7.5 HP तक के कृषि पंप कनेक्शन वाले किसानों को कृषि पंप का बिजली बिल नहीं भरना पड़ता; सरकार भरती है. अप्रैल 2024 से मार्च 2029 तक के लिए घोषित.'),
     docs: ['aadhaar', 'land'], where: T('Automatic for eligible pump connections; for bill problems, the Mahavitaran sub-division office', 'पात्र कृषी पंप जोडण्यांना आपोआप लाभ; बिलाबाबत अडचण असल्यास महावितरण उपविभाग कार्यालय', 'पात्र पंप कनेक्शनों को अपने आप लाभ; बिल की समस्या हो तो महावितरण उप-विभाग कार्यालय'),
+    url: 'https://newsonair.gov.in/mr/the-government-has-announced-the-chief-minister-baliraja-electricity-subsidy-scheme-for-farmers-in-the-budget/',
     keywords: ['baliraja', 'बळीराजा', 'बलिराजा', 'mofat vij', 'मोफत वीज', 'muft bijli', 'मुफ्त बिजली', 'free electricity', 'krushi pump bill', 'कृषी पंप बिल', 'vij bill maaf', 'वीज बिल माफ', 'light bill', 'लाईट बिल', '7.5 hp'] },
 
   // Source: Chandrapur district site https://chanda.nic.in/en/scheme/dr-babasaheb-ambedkar-agricultural-self-reliance-scheme (SC / Neo-Buddhist farmers,
@@ -127,11 +132,11 @@ export const FARMERS: Scheme[] = [
   // Source: DD News 16 Sep 2026 https://ddnews.gov.in/en/pm-modis-continued-commitment-to-farmers-welfare-and-dignity-yields-good-results/ (PM Kisan Maandhan Yojana: farmers aged
   // 18 to 40 with cultivable land up to 2 hectares; Centre adds a matching contribution; minimum pension ₹ 3,000 a month after 60; spouse gets family pension of 50%, ₹ 1,500;
   // register at a Common Service Centre with Aadhaar, bank details and mobile). News On AIR (Hindi) 12 Sep 2026: scheme completes seven years. Contribution amounts by age were
-  // not on the pages opened, so left out. Checked 2026-12-04.
+  // not on the pages opened, so left out. Checker 2026-12-08: family pension applies if death is after the pension starts; contributions also every 4 months. Checked 2026-12-04.
   { id: 'pm_kisan_maandhan', cat: 'farmers', scope: 'central', name: T('Pension for small farmers (PM Kisan Maandhan Yojana)', 'प्रधानमंत्री किसान मानधन योजना (शेतकरी पेन्शन)', 'प्रधानमंत्री किसान मानधन योजना (किसान पेंशन)'),
-    who: T('Small and marginal farmers aged 18 to 40 with up to 2 hectares of farm land pay a small contribution (monthly, quarterly or half-yearly) until 60; the Centre adds the same amount. After 60 they get at least ₹ 3,000 a month. If the farmer dies, the spouse gets ₹ 1,500 a month.',
-      '2 हेक्टरपर्यंत शेतजमीन असलेले 18 ते 40 वयोगटातील अल्प व अत्यल्प भूधारक शेतकरी 60 वर्षांपर्यंत छोटा हप्ता (मासिक, तिमाही किंवा सहामाही) भरतात; केंद्र शासन तितकीच रक्कम जमा करते. 60 वर्षांनंतर दरमहा किमान ₹ 3,000 पेन्शन. शेतकऱ्याचा मृत्यू झाल्यास पती / पत्नीला दरमहा ₹ 1,500.',
-      '2 हेक्टेयर तक खेती की जमीन वाले 18 से 40 वर्ष के छोटे व सीमांत किसान 60 वर्ष तक छोटी किश्त (मासिक, तिमाही या छमाही) भरते हैं; केंद्र सरकार उतनी ही राशि जमा करती है. 60 वर्ष के बाद हर माह कम से कम ₹ 3,000 पेंशन. किसान की मृत्यु होने पर पति / पत्नी को हर माह ₹ 1,500.'),
+    who: T('Small and marginal farmers aged 18 to 40 with up to 2 hectares of farm land pay a small contribution (monthly, or every 3, 4 or 6 months) until 60; the Centre adds the same amount. After 60 they get at least ₹ 3,000 a month. If the farmer dies after the pension has started, the spouse gets ₹ 1,500 a month.',
+      '2 हेक्टरपर्यंत शेतजमीन असलेले 18 ते 40 वयोगटातील अल्प व अत्यल्प भूधारक शेतकरी 60 वर्षांपर्यंत छोटा हप्ता (दरमहा किंवा 3, 4 अथवा 6 महिन्यांनी) भरतात; केंद्र शासन तितकीच रक्कम जमा करते. 60 वर्षांनंतर दरमहा किमान ₹ 3,000 निवृत्तिवेतन. निवृत्तिवेतन सुरू झाल्यानंतर शेतकऱ्याचा मृत्यू झाल्यास पती / पत्नीला दरमहा ₹ 1,500.',
+      '2 हेक्टेयर तक खेती की जमीन वाले 18 से 40 वर्ष के छोटे व सीमांत किसान 60 वर्ष तक छोटी किस्त (हर माह या हर 3, 4 या 6 माह में) भरते हैं; केंद्र सरकार उतनी ही राशि जमा करती है. 60 वर्ष के बाद हर माह कम से कम ₹ 3,000 पेंशन. पेंशन शुरू होने के बाद किसान की मृत्यु होने पर पति / पत्नी को हर माह ₹ 1,500.'),
     docs: ['aadhaar', 'land', 'bank', 'mobile', 'age'], where: T('Common Service Centre (CSC), with Aadhaar, bank details and mobile', 'सामाईक सेवा केंद्र (सीएससी), आधार, बँक तपशील व मोबाईलसह', 'कॉमन सर्विस सेंटर (CSC), आधार, बैंक विवरण व मोबाइल के साथ'), url: 'https://ddnews.gov.in/en/pm-modis-continued-commitment-to-farmers-welfare-and-dignity-yields-good-results/',
     keywords: ['kisan maandhan', 'किसान मानधन', 'kisan mandhan', 'pm kmy', 'pmkmy', 'shetkari pension', 'शेतकरी पेन्शन', 'किसान पेंशन', 'kisan pension', 'farmer pension', '3000 pension', '3000 पेन्शन', 'maandhan', 'मानधन', 'vruddhapkal shetkari', '60 varshanantar pension', 'csc'] },
 ];
