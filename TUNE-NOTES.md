@@ -12,7 +12,7 @@ Temporary notes so a colleague can pick up if I am cut off. Deleted in the last 
 
 ## Status
 - [x] 150+ citizen cases in scripts/finder-cases.ts (table CITIZEN, section 9b): 230
-- [x] all green (2686 checks, 293 person questions) after second pass
+- [x] all green (2707 checks, 310 person questions) after third pass
 - [ ] review all top-4 answers by eye, add harder cases
 - [ ] screen check (390 px, Marathi, sarpanch + corporator)
 - [ ] final checks, delete this file
@@ -35,3 +35,9 @@ Temporary notes so a colleague can pick up if I am cut off. Deleted in the last 
 - Second pass: (6) WEAK words ("घर") count 0.6 on the citizen side; (7) for-whom rule: a citizen match whose last word has
   "साठी"/"for" is dropped when the remaining words (without it) name a public work ("शेतकऱ्यांसाठी शेत रस्ता").
   pmgkay no longer spreads RATION_WORDS (ration card questions go to ration_card first). gopinath lost bare "अपघात विमा".
+- Third pass: the drop rule now covers any citizen match that only says who (PEOPLE words: kinds of people, leaders' names,
+  locality words), a lone WEAK word, a for-whom word, or the work itself, when the OTHER words (without people words) name a
+  public work. Fixes "संजय गांधी नगरात रस्ता", "महात्मा फुले उद्यान", "घर घर नल से जल", "सोलर पॅनल on GP building".
+  Name pairs skip numbers / one letter ("to 12" gave "12", "g ram" gave "gram"). NAME_STOP: honorifics, निधी, गरीब, भारत, विकास.
+- Work requests in CASES that still show a person scheme (all judged fine): solar words (Surya Ghar), aids for disabled (ADIP),
+  housing and medical help (person works), "अस्पताल भवन" (work lexicon has no "अस्पताल भवन" phrase), "महिला बचत गट भवन" (UMED).

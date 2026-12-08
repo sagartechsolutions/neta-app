@@ -529,12 +529,34 @@ const SCHEME_WORDS: Record<string, string> = {
   vishwakarma: 'विश्वकर्मा|पीएम विश्वकर्मा|कारागीर|कारीगर|सुतार|लोहार|कुंभार|चांभार|शिंपी|नाभिक|सोनार|vishwakarma|pm vishwakarma|artisan|artisans|karagir|karigar|carpenter|blacksmith|potter|tailor|barber|toolkit|अवजारे संच',
   bocw: 'बांधकाम कामगार|बांधकाम कामगार नोंदणी|इमारत बांधकाम कामगार|गवंडी|मिस्त्री|बिगारी|निर्माण श्रमिक|भवन निर्माण श्रमिक|मजदूर कार्ड|construction worker|construction workers|bandhkam kamgar|bocw|labour card|mason|kamgar nondani|कामगार कार्ड|कामगार नोंदणी',
 };
-const NAME_STOP = new Set(words('योजना yojana yojna scheme schemes pm प्रधानमंत्री पीएम pradhan mantri मुख्यमंत्री mukhyamantri cm chief minister state राज्य maharashtra महाराष्ट्र sarkar government सरकार national राष्ट्रीय mission मिशन abhiyan अभियान programme program कार्यक्रम etc इ आदि seva सेवा support income help helps aid assistance madat मदत सहायता sahayata सहाय्य please kripya कृपया family परिवार कुटुंब parivar kutumb benefit लाभ labh'));
+const NAME_STOP = new Set(words('योजना yojana yojna scheme schemes pm प्रधानमंत्री पीएम pradhan mantri मुख्यमंत्री mukhyamantri cm chief minister state राज्य maharashtra महाराष्ट्र sarkar government सरकार national राष्ट्रीय mission मिशन abhiyan अभियान programme program कार्यक्रम etc इ आदि seva सेवा support income help helps aid assistance madat मदत सहायता sahayata सहाय्य please kripya कृपया family परिवार कुटुंब parivar kutumb benefit लाभ labh विकसित viksit developed भारत bharat india इंडिया विकास vikas development निधी निधि nidhi fund गरीब garib poor डॉ dr भारतरत्न bharatratna पुण्यश्लोक punyashlok राजर्षी rajarshi छत्रपती chhatrapati क्रांतिज्योती krantijyoti पंडित pandit महाराज maharaj श्री shri'));
 const WHO_STOP = new Set(words(`family families people persons person eligible within income limit limits age aged years year account accounts bank holder holders get gets monthly help money listed list above below their they them from into
 through other others also must make made card advance treatment loans loan cover low cost yearly paid auto debit linked based opened parent child girl women woman house houses living poor adult adults small higher timely repayment
 कुटुंब कुटुंबे कुटुंबांना पात्र उत्पन्न मर्यादेतील मर्यादा वय वर्षे वर्षांखालील खाते खात्यात बँक मदत रक्कम थेट इतर व्यक्ती असलेली असलेले असलेल्या नसलेली नसलेल्या घेणारे करणारे महाराष्ट्रातील देशात कोठेही यादीतील यादीनुसार
 परिवार परिवारों पात्र आय सीमा भीतर आयु वर्ष खाता खाते बैंक सहायता राशि सीधे अन्य वाले वाली वालों हेतु करने द्वारा
 children boys boy son sons daughter daughters मुले मुलांना मुलांची मुलांचे मुलगा मुलगी मुली मुलींना बच्चे बच्चों बच्चा लड़की लड़कियों लड़के खर्च costs cost`));
+
+/**
+ * Words that only say who: kinds of people, and the names of leaders that schemes, places and statues are named after
+ * ("संजय गांधी नगरात रस्ता", "महात्मा फुले उद्यान"). With a public work in the other words they bring no scheme for a person.
+ */
+const PEOPLE = `शेतकरी शेतकऱ्यांना शेतकरी बांधव किसान farmer farmers shetkari kisan महिला महिलांना स्त्री women woman mahila मुलगी मुली मुलींना girl girls बेटी लड़की
+विद्यार्थी students student vidyarthi छात्र मुले मुलांना बच्चे children कामगार मजूर मजदूर श्रमिक worker workers labour kamgar majur majdur
+ज्येष्ठ नागरिक वृद्ध बुजुर्ग senior citizen citizens दिव्यांग अपंग विकलांग divyang apang disabled handicapped युवक युवा तरुण youth yuva
+लोक लोकांना नागरिक ग्रामस्थ people villagers समाज samaj धनगर dhangar मराठा maratha
+संजय गांधी इंदिरा राजीव महात्मा फुले ज्योतिराव सावित्रीबाई बाबासाहेब आंबेडकर शाहू अहिल्यादेवी अहिल्याबाई होळकर गोपीनाथ मुंडे बिरसा मुंडा पंजाबराव
+देशमुख यशवंतराव चव्हाण अण्णासाहेब पाटील दीनदयाळ दीनदयाल उपाध्याय वसंतराव नाईक अटल मोदी शबरी रमाई श्रावणबाळ शिवाजी
+sanjay gandhi indira rajiv mahatma phule jyotirao savitribai babasaheb ambedkar shahu ahilyadevi ahilyabai holkar gopinath munde birsa munda panjabrao
+deshmukh yashwantrao chavan annasaheb patil deendayal upadhyay vasantrao naik atal modi shabari ramai shravanbal shivaji`;
+let peopleLex: Lexicon | null = null;
+function people(): Lexicon {
+  if (peopleLex) return peopleLex;
+  const lx = new Lexicon(1);
+  for (const w of words(PEOPLE)) if (!STOP.has(w)) lx.add(0, w);
+  // and the words for a kind of locality ("दलित", "आदिवासी", "banjara")
+  for (const [target, , list] of HINTS) if (target >= 2) for (const k of list.split('|')) for (const w of words(k)) if (!STOP.has(w)) lx.add(0, w);
+  return (peopleLex = lx.done());
+}
 
 type CitLex = { lx: Lexicon; n: number; comms: Set<Community>[] };
 const citCache = new WeakMap<Scheme[], CitLex>();
@@ -560,9 +582,11 @@ function citizens(list: Scheme[]): CitLex {
     for (const k of (SCHEME_WORDS[s.id] ?? '').split('|')) lx.add(i, k, 1.4 * weak(k));
     for (const k of (CAT_WORDS[s.cat] ?? '').split('|')) lx.add(i, k, weak(k));
     for (const L of ['en', 'mr', 'hi'] as const) {
-      const nm = words(s.name?.[L] ?? '').filter((w) => !NAME_STOP.has(w) && !STOP.has(w));
+      const nm = words(s.name?.[L] ?? '').filter((w) => !NAME_STOP.has(w) && !STOP.has(w) && !LOC_BEFORE.has(w) && !LOC_AFTER.has(w) && !PUR_BEFORE.has(w) && !PUR_AFTER.has(w));
       if (nm.length >= 2 && nm.length <= 6) lx.add(i, nm.join(' '), 1.2);
-      for (let k = 0; k + 1 < nm.length; k++) lx.add(i, nm[k] + ' ' + nm[k + 1], 1);
+      // pairs of name words ("Class 9 to 12" gives no pair "12"; "VB-G RAM G" gives no pair "g ram" that reads as "gram")
+      const pairable = (w: string) => w.length >= 2 && !/^\d+$/.test(w);
+      for (let k = 0; k + 1 < nm.length; k++) if (pairable(nm[k]) && pairable(nm[k + 1])) lx.add(i, nm[k] + ' ' + nm[k + 1], 1);
       for (const w of nm) if (plain(w)) lx.add(i, w, 0.9);
       for (const w of words(s.who?.[L] ?? '')) if (plain(w) && !WHO_STOP.has(w)) lx.add(i, w, 0.4);
     }
@@ -721,13 +745,17 @@ export function findSchemes(input: FinderInput, data: FinderData = {}): FinderRe
     // do not bring schemes for a person.
     // (Only when the other words name a public work: "ज्येष्ठ नागरिकांसाठी योजना" and "सौर पंपासाठी अर्ज" ask for help for a person.)
     const workElse = new Map<string, boolean>();
+    const isWork = (ts: QTok[]) => understandTokens(ts).some((u) => !PERSON_WORKS.has(u.work.id) && !UMBRELLA.has(u.work.id));
     const forWork = (m: Match) => {
-      if (!(q[m.idx[m.idx.length - 1]].pur || q[m.idx[0]].purB)) return false;
+      const ts = m.idx.map((i) => q[i]);
+      const only = (m.idx.length === 1 && WEAK.has(ts[0].s)) || ts.every((t) => people().has(t.s))
+        || !!(q[m.idx[m.idx.length - 1]].pur || q[m.idx[0]].purB) || isWork(ts);
+      if (!only) return false;
       const key = m.idx.join(' ');
       let v = workElse.get(key);
       if (v === undefined) {
-        const rest = q.filter((t, i) => !m.idx.includes(i) && !t.pur && !t.purB);
-        v = !!rest.length && understandTokens(rest).some((u) => !PERSON_WORKS.has(u.work.id) && !UMBRELLA.has(u.work.id));
+        const rest = q.filter((t, i) => !m.idx.includes(i) && !t.pur && !t.purB && !people().has(t.s));
+        v = !!rest.length && isWork(rest);
         workElse.set(key, v);
       }
       return v;

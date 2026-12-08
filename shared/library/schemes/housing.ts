@@ -36,7 +36,7 @@ export const HOUSING: Scheme[] = [
       'बेघर किंवा कच्च्या घरात राहणारी, स्वतःची जागा असलेली व 15 वर्षे महाराष्ट्रात रहिवासी अनुसूचित जाती व नवबौद्ध कुटुंबे. ग्रामीण भागात उत्पन्न मर्यादा वार्षिक ₹ 1.20 लाख; ₹ 1.20 लाख अनुदान, शिवाय ग्रामीण रोजगार हमीची (पूर्वीचा मनरेगा) मजुरी व शौचालय मदत. शहरी कुटुंबांनी नगरपालिकेकडे अर्ज करावा.',
       'बेघर या कच्चे मकान वाले, अपना भूखंड रखने वाले और 15 वर्ष से महाराष्ट्र निवासी अनुसूचित जाति व नवबौद्ध परिवार. ग्रामीण आय सीमा ₹ 1.20 लाख वार्षिक; ₹ 1.20 लाख अनुदान, साथ में ग्रामीण रोजगार गारंटी (पहले मनरेगा) की मजदूरी व शौचालय सहायता. शहरी परिवार नगर निकाय में आवेदन करें.'),
     docs: ['aadhaar', 'caste', 'income', 'domicile', 'property', 'gram_sabha', 'bank', 'ration'], where: T('Gram Panchayat and Panchayat Samiti (rural); municipal body (urban)', 'ग्रामपंचायत व पंचायत समिती (ग्रामीण); नगरपालिका / महानगरपालिका (शहरी)', 'ग्राम पंचायत व पंचायत समिति (ग्रामीण); नगर निकाय (शहरी)'), url: 'https://www.zpsatara.gov.in/?p=9134',
-    keywords: [...GHARKUL_WORDS, 'ramai', 'रमाई', 'ramai awas', 'रमाई आवास', 'ramai gharkul', 'रमाई घरकुल', 'sc gharkul', 'dalit gharkul', 'अनुसूचित जाती घरकुल', 'navbauddha', 'नवबौद्ध', 'ambedkar gharkul'] },
+    keywords: [...GHARKUL_WORDS, 'ramai', 'रमाई', 'ramai awas', 'रमाई आवास', 'ramai gharkul', 'रमाई घरकुल', 'sc gharkul', 'dalit gharkul', 'अनुसूचित जाती घरकुल', 'navbauddha', 'नवबौद्ध', 'ambedkar gharkul', 'आंबेडकर घरकुल', 'दलित घरकुल', 'बौद्ध घरकुल'] },
 
   // Source: ZP Satara Shabari page https://www.zpsatara.gov.in/?p=9130 (ST, income ₹ 1.20 lakh, own plot, 15 years, Gram Sabha, ₹ 1.20 lakh + MGNREGA + toilet; updated 30 Sep 2025). Checked 2026-12-04.
   { id: 'shabari', cat: 'housing', scope: 'maharashtra', name: T('Shabari Adivasi Gharkul Yojana', 'शबरी आदिवासी घरकुल योजना', 'शबरी आदिवासी घरकुल योजना'),
@@ -60,7 +60,7 @@ export const HOUSING: Scheme[] = [
       'बेघर किंवा कच्च्या घरात राहणारी, स्वतःची जागा असलेली, उत्पन्न ₹ 1.20 लाखांपर्यंत व 15 वर्षे महाराष्ट्रात रहिवासी विमुक्त जाती व भटक्या जमातीची (धनगर वगळून) कुटुंबे. ₹ 1.20 लाख अनुदान, शिवाय ग्रामीण रोजगार हमीची (पूर्वीचा मनरेगा) मजुरी व शौचालय मदत.',
       'बेघर या कच्चे मकान वाले, अपना भूखंड रखने वाले, आय ₹ 1.20 लाख तक और 15 वर्ष से महाराष्ट्र निवासी विमुक्त जाति व घुमंतू जनजाति (धनगर छोड़कर) परिवार. ₹ 1.20 लाख अनुदान, साथ में ग्रामीण रोजगार गारंटी (पहले मनरेगा) की मजदूरी व शौचालय सहायता.'),
     docs: ['aadhaar', 'caste', 'income', 'domicile', 'property', 'gram_sabha', 'bank', 'ration'], where: RURAL_WHERE, url: 'https://www.zpsatara.gov.in/?p=9117',
-    keywords: [...GHARKUL_WORDS, 'yashwantrao chavan', 'यशवंतराव चव्हाण', 'mukta vasahat', 'मुक्त वसाहत', 'vjnt gharkul', 'विजाभज घरकुल', 'bhatkya', 'भटक्या', 'vimukta', 'विमुक्त', 'banjara', 'बंजारा'] },
+    keywords: [...GHARKUL_WORDS, 'yashwantrao chavan', 'यशवंतराव चव्हाण', 'mukta vasahat', 'मुक्त वसाहत', 'vjnt gharkul', 'विजाभज घरकुल', 'भटक्या घरकुल', 'विमुक्त घरकुल', 'बंजारा घरकुल', 'banjara gharkul', 'bhatkya gharkul', 'vimukta gharkul'] },
 
   // Source: ZP Satara https://www.zpsatara.gov.in/?p=9019 (Punyashlok Ahilyadevi Holkar Gharkul: NT-C Dhangar only, same conditions and amounts; updated 30 Sep 2025). Checked 2026-12-04.
   { id: 'ahilyadevi_holkar_gharkul', cat: 'housing', scope: 'maharashtra', name: T('Punyashlok Ahilyadevi Holkar Gharkul Yojana (Dhangar)', 'पुण्यश्लोक अहिल्यादेवी होळकर घरकुल योजना', 'पुण्यश्लोक अहिल्यादेवी होलकर घरकुल योजना'),
