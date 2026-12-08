@@ -23,7 +23,7 @@ export const GRS_WELFARE_SCHEMES: LibGr[] = [
     ),
     url: 'https://zpjalgaon.gov.in/wp-content/uploads/2020/07/28-6-2024.pdf',
     verifiedFrom:
-      'GR of 28 June 2024 and amending GR of 3 July 2024 (code 202407031335114330) opened on the Jalgaon Zilla Parishad website. e-KYC order: Business Standard, 19 September 2025. Amount still ₹ 1,500 in 2026: GoodReturns (9 March 2026) and SarkariYojana (November 2026) reports agree.',
+      'GR of 28 June 2024 and amending GR of 3 July 2024 (code 202407031335114330) opened on the Jalgaon Zilla Parishad website. e-KYC order: Business Standard, 19 September 2025. Amount still ₹ 1,500 in 2026: Lokmat Times (budget, 6 March 2026), GoodReturns (9 March 2026) and Patrika (12 June 2026) agree. The 3 July 2024 GR is at zpjalgaon.gov.in/wp-content/uploads/2020/07/03-07-2024.pdf.',
     checkedOn: '2026-12-04',
     amendedNote: T(
       'GR of 3 July 2024 raised the upper age from 60 to 65, removed the 5 acre land condition, allowed a 15 year old ration card, voter card, school leaving or birth certificate in place of a domicile certificate, and exempted yellow and orange ration card holders from the income certificate. A GR of September 2025 made e-KYC compulsory for every beneficiary. The announced rise to ₹ 2,100 had not been decided as of the 2026 reports.',
@@ -48,12 +48,12 @@ export const GRS_WELFARE_SCHEMES: LibGr[] = [
     ),
     url: 'https://thane.nic.in/en/sanjay-ghandhi-niradhar-yojana/',
     verifiedFrom:
-      'Thane district scheme page opened (₹ 1,500, ₹ 2,500 for disabled from October 2025, income and age limits). Gadchiroli district page (gadchiroli.gov.in/sanjay-gandhi-yojana) opened: same ₹ 1,500 and ₹ 21,000, cites GRs of 20 August 2019, 5 July 2023 and 27 March 2026. GR numbers of 2019 and 2023 read in the DBT GR of 19 December 2024 (code 202412191743316822) on a district file store. ₹ 2,500 Cabinet decision: Free Press Journal, 4 September 2025.',
+      'Thane district scheme page opened (₹ 1,500, ₹ 2,500 for disabled from October 2025, income and age limits). Gadchiroli district page (gadchiroli.gov.in/sanjay-gandhi-yojana) opened: same ₹ 1,500 and ₹ 21,000, cites GRs of 20 August 2019, 5 July 2023 and 27 March 2026. GR numbers of 2019 and 2023, and the move to DBT for December 2024, read in the DBT GR of 19 December 2024 (code 202412191743316822) on a district file store (cdnbbsr.s3waas.gov.in). ₹ 2,500 Cabinet decision: Free Press Journal, 4 September 2025.',
     checkedOn: '2026-12-04',
     amendedNote: T(
-      'Main GRs cited by district offices: 20 August 2019 (नवसयो-2018/प्र.क्र.62/नवसयो), 5 July 2023 on the amount of assistance (नवसयो-2022/प्र.क्र.120/नवसयो), and a GR of 27 March 2026. Payment moved to the DBT portal from October 2024. The State Cabinet decided on 3 September 2025 to raise the amount for disabled beneficiaries to ₹ 2,500.',
-      'जिल्हा कार्यालयांनी नमूद केलेले मुख्य शासन निर्णय: दिनांक 20 ऑगस्ट 2019 (नवसयो-2018/प्र.क्र.62/नवसयो), अर्थसहाय्याबाबत दिनांक 5 जुलै 2023 (नवसयो-2022/प्र.क्र.120/नवसयो) आणि दिनांक 27 मार्च 2026 चा शासन निर्णय. ऑक्टोबर 2024 पासून रक्कम DBT पोर्टलद्वारे दिली जाते. दिव्यांग लाभार्थ्यांची रक्कम ₹ 2,500 करण्याचा निर्णय मंत्रिमंडळाने 3 सप्टेंबर 2025 रोजी घेतला.',
-      'जिला कार्यालयों द्वारा बताए गए मुख्य शासन निर्णय: दिनांक 20 अगस्त 2019 (नवसयो-2018/प्र.क्र.62/नवसयो), सहायता राशि पर दिनांक 5 जुलाई 2023 (नवसयो-2022/प्र.क्र.120/नवसयो) और दिनांक 27 मार्च 2026 का शासन निर्णय. अक्टूबर 2024 से राशि DBT पोर्टल से दी जाती है. दिव्यांग लाभार्थियों की राशि ₹ 2,500 करने का निर्णय मंत्रिमंडल ने 3 सितंबर 2025 को लिया.',
+      'Main GRs cited by district offices: 20 August 2019 (नवसयो-2018/प्र.क्र.62/नवसयो), 5 July 2023 on the amount of assistance (नवसयो-2022/प्र.क्र.120/नवसयो), and a GR of 27 March 2026. Payment moved to the DBT portal from December 2024 (GR of 19 December 2024). The State Cabinet decided on 3 September 2025 to raise the amount for disabled beneficiaries to ₹ 2,500.',
+      'जिल्हा कार्यालयांनी नमूद केलेले मुख्य शासन निर्णय: दिनांक 20 ऑगस्ट 2019 (नवसयो-2018/प्र.क्र.62/नवसयो), अर्थसहाय्याबाबत दिनांक 5 जुलै 2023 (नवसयो-2022/प्र.क्र.120/नवसयो) आणि दिनांक 27 मार्च 2026 चा शासन निर्णय. डिसेंबर 2024 पासून रक्कम DBT पोर्टलद्वारे दिली जाते (दिनांक 19 डिसेंबर 2024 चा शासन निर्णय). दिव्यांग लाभार्थ्यांची रक्कम ₹ 2,500 करण्याचा निर्णय मंत्रिमंडळाने 3 सप्टेंबर 2025 रोजी घेतला.',
+      'जिला कार्यालयों द्वारा बताए गए मुख्य शासन निर्णय: दिनांक 20 अगस्त 2019 (नवसयो-2018/प्र.क्र.62/नवसयो), सहायता राशि पर दिनांक 5 जुलाई 2023 (नवसयो-2022/प्र.क्र.120/नवसयो) और दिनांक 27 मार्च 2026 का शासन निर्णय. दिसंबर 2024 से राशि DBT पोर्टल से दी जाती है (दिनांक 19 दिसंबर 2024 का शासन निर्णय). दिव्यांग लाभार्थियों की राशि ₹ 2,500 करने का निर्णय मंत्रिमंडल ने 3 सितंबर 2025 को लिया.',
     ),
   },
   {
@@ -76,7 +76,7 @@ export const GRS_WELFARE_SCHEMES: LibGr[] = [
     ),
     url: 'https://gr.maharashtra.gov.in/Site/Upload/Government%20Resolutions/Marathi/202307281406324417.pdf',
     verifiedFrom:
-      'GR PDF opened on gr.maharashtra.gov.in and the same copy on jeevandayee.gov.in (State Health Assurance Society): number, date, code and the ₹ 5 lakh cover read there. 2,399 treatments: All India Radio News (newsonair.gov.in) items of 15 September and 4 November 2025, and Free Press Journal, 5 November 2025. Cover for persons aged 70 and above: PIB release of 11 September 2024 (copy on nha.gov.in) and All India Radio News, 12 September 2024.',
+      'GR PDF opened on gr.maharashtra.gov.in and the same copy on jeevandayee.gov.in (State Health Assurance Society): number, date, code and the ₹ 5 lakh cover read there. 2,399 treatments: All India Radio News (newsonair.gov.in) items of 15 September and 4 November 2025, and Free Press Journal, 5 November 2025. Cover for persons aged 70 and above: PIB release of 11 September 2024 (copy on nha.gov.in) and All India Radio News, 12 September 2024. Assurance mode from 1 July 2024: Public Health Department GR of 17 July 2025 (code 202507171233565017) on a district file store.',
     checkedOn: '2026-12-04',
     amendedNote: T(
       'The State Cabinet on 4 November 2025 approved a revised list of 2,399 treatments (earlier 1,356), to be brought in step by step. From 1 July 2024 the scheme runs in assurance mode through the State Health Assurance Society instead of an insurance company. Ask at the hospital\'s Arogya Mitra desk which treatments are in the current list. Centre\'s decision of 11 September 2024: every person aged 70 or more, whatever the income, gets cover up to ₹ 5 lakh a year under Ayushman Bharat on a separate card; if the family is already covered, this is an extra ₹ 5 lakh for the senior alone.',
@@ -94,7 +94,6 @@ export const GRS_WELFARE_SCHEMES: LibGr[] = [
       'लेक लाडकी योजना',
       'लेक लाडकी (बेटी लाडली) योजना',
     ),
-    gr_no: 'एबावि-2022/प्र.क्र.251/का-6',
     gr_date: '2023-10-30',
     summary: T(
       'For a girl born on or after 1 April 2023 in a family with a yellow or orange ration card and income up to ₹ 1 lakh a year, living in Maharashtra. Paid in 5 stages: ₹ 5,000 at birth, ₹ 6,000 in Class 1, ₹ 7,000 in Class 6, ₹ 8,000 in Class 11, and ₹ 75,000 at age 18. Total ₹ 1,01,000. Applies to one or two daughters. It replaced the earlier Majhi Kanya Bhagyashree scheme.',
@@ -103,7 +102,12 @@ export const GRS_WELFARE_SCHEMES: LibGr[] = [
     ),
     url: 'https://www.zpsatara.gov.in/?p=8588',
     verifiedFrom:
-      'Satara Zilla Parishad scheme page opened (GR number and date, eligibility, 5 instalments, total ₹ 1,01,000). Same eligibility and amounts on the Maharashtra ICDS page (icds.gov.in/mr/node/624). No later change found in 2025 or 2026 searches.',
+      'Satara Zilla Parishad scheme page opened (GR date 30 October 2023, eligibility, 5 instalments, total ₹ 1,01,000). The page gives the GR number only in English, in two slightly different forms, so the number is left out. Same eligibility and amounts on the Maharashtra ICDS page (icds.gov.in/mr/node/624). Online applications on MahaDBT 2.0 from November 2026: Elets eGov and GKToday reports of 2 November 2026, which agree.',
+    amendedNote: T(
+      'From November 2026 parents apply online on the MahaDBT 2.0 portal instead of giving a paper form at the anganwadi. Ration card, domicile and income details are fetched online. The amounts did not change.',
+      'नोव्हेंबर 2026 पासून पालकांनी अंगणवाडीत कागदी अर्ज देण्याऐवजी महाडीबीटी 2.0 पोर्टलवर ऑनलाइन अर्ज करायचा आहे. शिधापत्रिका, अधिवास व उत्पन्नाचा तपशील ऑनलाइन घेतला जातो. लाभाची रक्कम बदललेली नाही.',
+      'नवंबर 2026 से माता-पिता आंगनवाड़ी में कागजी आवेदन देने के बजाय महाडीबीटी 2.0 पोर्टल पर ऑनलाइन आवेदन करते हैं. राशन कार्ड, अधिवास और आय का विवरण ऑनलाइन लिया जाता है. लाभ की राशि नहीं बदली.',
+    ),
     checkedOn: '2026-12-04',
   },
   {
@@ -147,7 +151,7 @@ export const GRS_WELFARE_SCHEMES: LibGr[] = [
       '"नमो शेतकरी महासन्मान निधी" योजना राबविण्यास मान्यता',
       '"नमो शेतकरी महासन्मान निधि" योजना लागू करने की मंजूरी',
     ),
-    gr_no: 'किसनि-2023/प्र.क्र.42/11-अ',
+    gr_no: 'किसनि-2023/प्र.क्र.42/11-अे',
     gr_date: '2023-06-15',
     unique_code: '202306151745513101',
     summary: T(
@@ -157,12 +161,12 @@ export const GRS_WELFARE_SCHEMES: LibGr[] = [
     ),
     url: 'https://gr.maharashtra.gov.in/Site/Upload/Government%20Resolutions/Marathi/202306151745513101.pdf',
     verifiedFrom:
-      'GR PDF opened on gr.maharashtra.gov.in (number, date, ₹ 6,000 in 3 instalments, PM-Kisan link). Number and code also on two GR listing websites. Still ₹ 6,000 in March 2026: Lokmat Times, 18 March 2026 (8th instalment, about 90 lakh farmers). ₹ 9,000 announcement: UNI, 25 February 2025. Ladki Bahin ₹ 500 rule: Business Standard and Lokmat Times, 15 April 2025.',
+      'GR PDF opened on gr.maharashtra.gov.in (number, date, ₹ 6,000 in 3 instalments, PM-Kisan link). The desk is printed as 11-अे in the number and in the copy list. Still ₹ 6,000 in March 2026: Lokmat Times, 18 March 2026 (8th instalment, about 90 lakh farmers). ₹ 9,000 announcement: UNI and The Hitavada, 25 February 2025. Ladki Bahin ₹ 500: Business Standard and Lokmat Times, 15 April 2025; the pay-the-difference rule is in the Ladki Bahin GR of 28 June 2024.',
     checkedOn: '2026-12-04',
     amendedNote: T(
-      'On 25 February 2025 the Chief Minister announced that the amount would rise to ₹ 9,000 a year, but reports of March 2026 still give ₹ 6,000 a year. Do not promise ₹ 9,000 until a GR is issued. A woman farmer who gets this money receives only ₹ 500 a month under Ladki Bahin, so that her total help stays within ₹ 1,500 a month (decided in April 2025).',
-      'दिनांक 25 फेब्रुवारी 2025 रोजी मुख्यमंत्र्यांनी ही रक्कम वर्षाला ₹ 9,000 करण्याची घोषणा केली, पण मार्च 2026 च्या बातम्यांतही रक्कम वर्षाला ₹ 6,000 च आहे. शासन निर्णय निघेपर्यंत ₹ 9,000 चे आश्वासन देऊ नये. हा लाभ घेणाऱ्या महिला शेतकऱ्याला लाडकी बहीण योजनेतून दरमहा फक्त ₹ 500 मिळतात, जेणेकरून एकूण मदत दरमहा ₹ 1,500 च्या आत राहील (एप्रिल 2025 मधील निर्णय).',
-      'दिनांक 25 फरवरी 2025 को मुख्यमंत्री ने यह राशि साल में ₹ 9,000 करने की घोषणा की, लेकिन मार्च 2026 की खबरों में भी राशि साल में ₹ 6,000 ही है. शासन निर्णय आने तक ₹ 9,000 का वादा न करें. यह लाभ पाने वाली महिला किसान को लाडकी बहीण योजना से हर महीने केवल ₹ 500 मिलते हैं, ताकि कुल सहायता हर महीने ₹ 1,500 के भीतर रहे (अप्रैल 2025 का निर्णय).',
+      'On 25 February 2025 the Chief Minister announced that the amount would rise to ₹ 9,000 a year, but reports of March 2026 still give ₹ 6,000 a year. Do not promise ₹ 9,000 until a GR is issued. Under the Ladki Bahin GR, a woman who already gets less than ₹ 1,500 a month from another scheme is paid only the difference. So, as reported in April 2025, about 8 lakh women who get Namo Shetkari money receive ₹ 500 a month under Ladki Bahin.',
+      'दिनांक 25 फेब्रुवारी 2025 रोजी मुख्यमंत्र्यांनी ही रक्कम वर्षाला ₹ 9,000 करण्याची घोषणा केली, पण मार्च 2026 च्या बातम्यांतही रक्कम वर्षाला ₹ 6,000 च आहे. शासन निर्णय निघेपर्यंत ₹ 9,000 चे आश्वासन देऊ नये. लाडकी बहीण योजनेच्या शासन निर्णयानुसार इतर योजनेतून दरमहा ₹ 1,500 पेक्षा कमी लाभ मिळणाऱ्या महिलेला फक्त फरकाची रक्कम मिळते. त्यामुळे एप्रिल 2025 च्या बातम्यांनुसार नमो शेतकरी निधी घेणाऱ्या सुमारे 8 लाख महिलांना लाडकी बहीण योजनेतून दरमहा ₹ 500 मिळतात.',
+      'दिनांक 25 फरवरी 2025 को मुख्यमंत्री ने यह राशि साल में ₹ 9,000 करने की घोषणा की, लेकिन मार्च 2026 की खबरों में भी राशि साल में ₹ 6,000 ही है. शासन निर्णय आने तक ₹ 9,000 का वादा न करें. लाडकी बहीण योजना के शासन निर्णय के अनुसार किसी अन्य योजना से हर महीने ₹ 1,500 से कम पाने वाली महिला को केवल अंतर की राशि मिलती है. इसलिए अप्रैल 2025 की खबरों के अनुसार नमो शेतकरी निधि पाने वाली लगभग 8 लाख महिलाओं को लाडकी बहीण योजना से हर महीने ₹ 500 मिलते हैं.',
     ),
   },
   {
