@@ -4,6 +4,7 @@ import { api } from '../lib/api';
 import { useSession } from '../lib/session';
 import { ErrorNote } from '../components/ui';
 import { MobileWithCode } from '../components/Security';
+import { TextSizePicker } from '../components/TextSize';
 import { APP_NAME, APP_TAGLINE } from '../config';
 
 const FEATURES = [
@@ -73,7 +74,7 @@ export function AuthPage() {
           <div className="mb-1 flex rounded-xl bg-slate-100 p-1 text-sm font-medium">
             {(['login', 'signup'] as const).map((m) => (
               <button key={m} type="button" onClick={() => { setMode(m); setError(null); }}
-                className={`flex-1 rounded-lg py-2 transition ${mode === m ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}>
+                className={`min-w-0 flex-1 rounded-lg px-2 py-2 leading-snug transition ${mode === m ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}>
                 {m === 'login' ? 'Log in' : 'Create account'}
               </button>
             ))}
@@ -104,6 +105,7 @@ export function AuthPage() {
           </div>
           <button className="btn-primary w-full py-2.5" disabled={busy || needCode}>{busy ? 'Please wait…' : mode === 'login' ? 'Log in' : 'Create account'}</button>
           {mode === 'signup' && sms && !sent && <p className="text-center text-xs text-slate-500">Press “Send code” to get a code on WhatsApp or SMS.</p>}
+          <div className="border-t border-slate-100 pt-3"><TextSizePicker lang={lang} variant="auth" /></div>
           <ul className="space-y-1 border-t border-slate-100 pt-3 text-xs text-slate-500">
             <li className="flex items-center gap-1.5"><CheckCircle2 size={13} className="text-emerald-500" /> Works on phone and computer, in Marathi, Hindi and English</li>
             <li className="flex items-center gap-1.5"><CheckCircle2 size={13} className="text-emerald-500" /> Letters are never deleted: a full record for every office</li>

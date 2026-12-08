@@ -9,7 +9,7 @@ import { OfficeContext, useSession } from '../lib/session';
 import { APP_NAME } from '../config';
 import { applyTheme } from '../lib/theme';
 import { parseProfile } from '../lib/profile';
-import { FRESH_EVENT, NAV, canOpen, countUse, navName, navVisible, onOpenCreateSheet, screenIdOf, visibleCreate, type Icon, type NavItem } from '../lib/shortcuts';
+import { FRESH_EVENT, NAV, canOpen, countUse, navGroupOf, navName, navVisible, onOpenCreateSheet, screenIdOf, visibleCreate, type Icon, type NavItem } from '../lib/shortcuts';
 import { mayDo, mayRes, type ActionId, type Op, type Who } from '../../shared/access';
 import { backStepOnTop, useBackClose } from '../lib/layers';
 import { T, type L3, type Lang } from '../../shared/library/types';
@@ -19,6 +19,7 @@ import { VoiceAddHost } from './Voice';
 import { Avatar } from './Avatar';
 import { InstallButton, SyncBadge } from './Offline';
 import { CreateSheet } from './CreateSheet';
+import { TextSizePicker } from './TextSize';
 
 // Each menu section has its own colour, so the menu is easy to scan.
 const TONES: Record<string, { light: string; dark: string; dot: string }> = {
@@ -35,17 +36,23 @@ const TONES: Record<string, { light: string; dark: string; dot: string }> = {
 };
 const toneOf = (g: string) => TONES[g] ?? TONES.Tools;
 
-const DEFAULT_OPEN = ['Today', 'Projects & departments', 'Papers & letters'];
-function useOpenGroups() {
-  const [open, setOpen] = useState<string[]>(() => {
-    try { const v = JSON.parse(localStorage.getItem('nav_open') || 'null'); return Array.isArray(v) ? v : DEFAULT_OPEN; } catch { return DEFAULT_OPEN; }
-  });
-  const toggle = (g: string) => setOpen((o) => {
-    const n = o.includes(g) ? o.filter((x) => x !== g) : [...o, g];
-    localStorage.setItem('nav_open', JSON.stringify(n));
-    return n;
-  });
-  return { open, toggle };
+/**
+ * The side menu shows one section open at a time, so it stays short and easy to see. Going to a page opens that page's
+ * section (and closes the others); opening another section closes the open one; tapping the open one closes it.
+ */
+function useOpenGroup(path: string, here: string | null) {
+  const [open, setOpen] = useState(here);
+  const [seen, setSeen] = useState(path);
+  if (seen !== path) { setSeen(path); setOpen(here); }
+  return { open, toggle: (g: string) => setOpen((o) => (o === g ? null : g)) };
+}
+/** After a section opens, scroll the menu just enough to show it (its header stays in view). */
+function showSection(section: HTMLElement | null) {
+  const box = section?.closest('.overflow-y-auto');
+  if (!section || !box) return;
+  const s = section.getBoundingClientRect(), b = box.getBoundingClientRect();
+  if (s.bottom > b.bottom) box.scrollTop += Math.min(s.bottom - b.bottom, s.top - b.top);
+  else if (s.top < b.top) box.scrollTop -= b.top - s.top;
 }
 
 const ROLE_NAMES: Record<Role, L3> = {
@@ -100,7 +107,7 @@ function SidePanel({ onClose, children }: { onClose: () => void; children: React
   useBackClose(onClose);
   return (
     <div className="no-print anim-fade fixed inset-0 z-drawer bg-slate-900/40 backdrop-blur-[1px] lg:hidden" onClick={onClose}>
-      <aside className="h-full w-[290px] max-w-[85vw] shadow-2xl" onClick={(e) => e.stopPropagation()}>{children}</aside>
+      <aside className="h-full w-[calc(290px*var(--ts-w))] max-w-[88vw] shadow-2xl" onClick={(e) => e.stopPropagation()}>{children}</aside>
     </div>
   );
 }
@@ -124,8 +131,8 @@ export function Layout() {
     const off = onOpenCreateSheet(() => setCreating(true));
     return () => { window.removeEventListener('neta:ai', h); window.removeEventListener(FRESH_EVENT, f); off(); };
   }, []);
-  const groups = useOpenGroups();
   const office = me?.offices?.find((o) => o.id === officeId && o.active);
+  const groups = useOpenGroup(loc.pathname, navGroupOf(loc.pathname.slice(`/o/${officeId}`.length)));
   const ctx = useMemo(() => {
     if (!office) return undefined;
     const who: Who = { role: office.role };
@@ -187,7 +194,7 @@ export function Layout() {
   );
 
   const dark = (profile.sidebar ?? 'brand') === 'brand';
-  const sidebar = (
+  const sidebar = (where: 'side' | 'panel') => (
     <nav className={`relative flex h-full flex-col overflow-hidden ${dark ? 'sidebar-dark text-white' : 'bg-white'}`}>
       <div className="flex items-center gap-2.5 px-4 pb-3 pt-[max(1rem,var(--safe-t))]">
         {logo ? <img src={logo} alt="" className={`h-9 w-9 rounded-xl bg-white object-contain p-0.5 ${dark ? '' : 'ring-1 ring-slate-200'}`} /> : (
@@ -215,22 +222,25 @@ export function Layout() {
         })()}
       </div>
       <div className="no-scrollbar flex-1 space-y-1 overflow-y-auto overscroll-contain px-3 pb-[max(1rem,var(--safe-b))] pt-1">
-        {NAV.map((g) => {
+        {NAV.map((g, n) => {
           const items = g.items.filter(visible);
           if (!items.length) return null;
-          const here = items.some((i) => (i.to === '' ? loc.pathname === base || loc.pathname === `${base}/` : loc.pathname.startsWith(`${base}/${i.to.split('?')[0]}`)));
-          const isOpen = groups.open.includes(g.group) || here;
+          const isOpen = groups.open === g.group;
           const tone = toneOf(g.group);
+          const id = `${where}-nav-${n}`;
           return (
             <div key={g.group}>
-              <button onClick={() => groups.toggle(g.group)} aria-expanded={isOpen}
-                className={`flex w-full items-center gap-1.5 rounded-md px-2 py-1.5 text-left text-[10.5px] font-semibold uppercase tracking-wider pointer-coarse:min-h-10 ${dark ? 'text-white/50 hover:bg-white/5 hover:text-white/80' : 'text-slate-400 hover:bg-slate-50 hover:text-slate-600'}`}>
-                <span className={`h-1.5 w-1.5 rounded-full ${tone.dot}`} />
-                <span className="flex-1">{t(g.group)}</span>
-                {!isOpen && <span className={`rounded-full px-1.5 text-[10px] font-medium normal-case tracking-normal ${dark ? 'bg-white/10 text-white/70' : 'bg-slate-100 text-slate-500'}`}>{items.length}</span>}
-                <ChevronDown size={13} className={`transition-transform ${isOpen ? '' : '-rotate-90'}`} />
+              <button type="button" aria-expanded={isOpen} aria-controls={id}
+                onClick={(e) => { const sec = e.currentTarget.parentElement; groups.toggle(g.group); if (!isOpen) requestAnimationFrame(() => showSection(sec)); }}
+                className={`flex w-full items-center gap-1.5 rounded-md px-2 py-1.5 text-left text-[10.5px] font-semibold uppercase tracking-wider pointer-coarse:min-h-10 ${isOpen
+                  ? (dark ? 'text-white/85 hover:bg-white/5' : 'text-slate-600 hover:bg-slate-50')
+                  : (dark ? 'text-white/50 hover:bg-white/5 hover:text-white/80' : 'text-slate-400 hover:bg-slate-50 hover:text-slate-600')}`}>
+                <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${tone.dot}`} />
+                <span className="min-w-0 flex-1 break-words">{t(g.group)}</span>
+                {!isOpen && <span className={`shrink-0 rounded-full px-1.5 text-[10px] font-medium normal-case tracking-normal ${dark ? 'bg-white/10 text-white/70' : 'bg-slate-100 text-slate-500'}`}>{items.length}</span>}
+                <ChevronDown size={13} aria-hidden="true" className={`shrink-0 transition-transform ${isOpen ? '' : '-rotate-90'}`} />
               </button>
-              {isOpen && <div className="space-y-0.5 pb-2">{items.map((i) => (
+              <div id={id} hidden={!isOpen} className="space-y-0.5 pb-2">{items.map((i) => (
                 <NavLink
                   key={i.to} end={i.to === ''} to={`${base}/${i.to}`}
                   onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return; if (backStepOnTop()) { e.preventDefault(); go(`${base}/${i.to}`); } else setOpen(false); }}
@@ -240,10 +250,10 @@ export function Layout() {
                 >
                   {({ isActive }) => (<>
                     <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition ${isActive ? (dark ? 'bg-brand-600 text-white' : 'bg-white/20 text-white') : (dark ? tone.dark : tone.light)}`}><i.icon size={15} /></span>
-                    <span className="truncate">{t(i.label)}</span>
+                    <span className="min-w-0 break-words leading-snug">{t(i.label)}</span>
                   </>)}
                 </NavLink>
-              ))}</div>}
+              ))}</div>
             </div>
           );
         })}
@@ -276,8 +286,8 @@ export function Layout() {
   return (
     <OfficeContext.Provider value={ctx}>
       <div className="flex h-full">
-        <aside className={`no-print hidden w-64 shrink-0 lg:block ${dark ? '' : 'border-r border-slate-200'}`}>{sidebar}</aside>
-        {open && <SidePanel onClose={() => setOpen(false)}>{sidebar}</SidePanel>}
+        <aside className={`no-print hidden w-[calc(16rem*var(--ts-w))] shrink-0 lg:block ${dark ? '' : 'border-r border-slate-200'}`}>{sidebar('side')}</aside>
+        {open && <SidePanel onClose={() => setOpen(false)}>{sidebar('panel')}</SidePanel>}
         <div className="bg-mesh flex min-w-0 flex-1 flex-col">
           {/* Top bar. Phones: office name, search, Scan, waiting uploads, language, account. Desktop: search box, Ask AI, New, language, account. */}
           <header className="no-print relative z-bar shrink-0 border-b border-slate-200/70 bg-white/85 pl-[max(0.75rem,var(--safe-l))] pr-[max(0.75rem,var(--safe-r))] pt-[var(--safe-t)] backdrop-blur sm:px-5">
@@ -316,7 +326,7 @@ export function Layout() {
                   </button>
                 )}>
                   {(close) => (
-                    <div className="w-64 max-w-full">
+                    <div className="w-[calc(16rem*var(--ts-w))] max-w-full">
                       <div className="flex items-center gap-3 border-b border-slate-100 px-3.5 pb-3 pt-2">
                         <Avatar name={userName} photo={me?.user?.avatar} partyId={profile.party_id} size={44} />
                         <div className="min-w-0">
@@ -332,10 +342,11 @@ export function Layout() {
                         <div className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-slate-500"><Languages size={14} /> {TX.language[L]}</div>
                         <div className="flex gap-1.5">
                           {LANGS.map(([k, l]) => (
-                            <button key={k} className={`flex min-h-10 flex-1 items-center justify-center rounded-lg px-2 text-[13px] font-medium ${L === k ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}`} onClick={() => setLang(k)}>{l}</button>
+                            <button key={k} className={`flex min-h-10 min-w-0 flex-1 items-center justify-center rounded-lg px-1 text-[13px] font-medium ${L === k ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}`} onClick={() => setLang(k)}>{l}</button>
                           ))}
                         </div>
                       </div>
+                      <div className="border-b border-slate-100 px-3.5 py-2.5"><TextSizePicker lang={L} /></div>
                       {me?.user?.is_admin ? <MenuItem icon={<ShieldCheck size={16} />} onClick={() => { close(); go('/admin'); }}>{TX.admin[L]}</MenuItem> : null}
                       {me?.canClaimAdmin ? <MenuItem icon={<ShieldCheck size={16} />} onClick={() => { close(); go('/admin'); }}>{TX.adminSetup[L]}</MenuItem> : null}
                       <MenuItem icon={<LogOut size={16} />} onClick={async () => { close(); await api.post('/auth/logout'); await refresh(); nav('/'); }}>{t('Log out')}</MenuItem>
