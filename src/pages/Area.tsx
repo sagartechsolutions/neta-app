@@ -38,6 +38,7 @@ const W = {
   paste: T('Paste a list', 'यादी पेस्ट करा', 'सूची पेस्ट करें'),
   addOne: T('Add one', 'एक जोडा', 'एक जोड़ें'),
   emptyPlaces: T('No villages yet. Add them from the ready list, paste a list, or add them one by one.', 'अजून गावे नाहीत. तयार यादीतून जोडा, यादी पेस्ट करा किंवा एकेक जोडा.', 'अभी गाँव नहीं हैं. तैयार सूची से जोड़ें, सूची पेस्ट करें या एक-एक करके जोड़ें.'),
+  emptyNoList: T('No villages yet. The ready list cannot be opened right now (it needs the network): paste a list, or add them one by one.', 'अजून गावे नाहीत. तयार यादी आत्ता उघडत नाही (नेटवर्क लागते): यादी पेस्ट करा किंवा एकेक जोडा.', 'अभी गाँव नहीं हैं. तैयार सूची अभी नहीं खुल रही (नेटवर्क चाहिए): सूची पेस्ट करें या एक-एक करके जोड़ें.'),
   emptyRead: T('No villages have been added yet.', 'अजून गावे जोडलेली नाहीत.', 'अभी गाँव नहीं जोड़े गए हैं.'),
   addAll: (n: string): L3 => T(`Add ${n}: villages and figures`, `${n}: गावे व आकडेवारी जोडा`, `${n}: गाँव और आँकड़े जोड़ें`),
   part: T('part', 'भाग', 'भाग'),
@@ -172,7 +173,7 @@ export function AreaPage() {
             </div>
             {(area.places?.filter((p) => p.code !== ROOT_CODE).length ?? 0) === 0 ? (
               <div className="rounded-xl border border-dashed border-slate-300 px-4 py-8 text-center text-sm text-slate-500">
-                <p className="mb-4">{canEdit ? W.emptyPlaces[L] : W.emptyRead[L]}</p>
+                <p className="mb-4">{!canEdit ? W.emptyRead[L] : index === null ? W.emptyNoList[L] : W.emptyPlaces[L]}</p>
                 {canEdit && addMenu(true)}
               </div>
             ) : (

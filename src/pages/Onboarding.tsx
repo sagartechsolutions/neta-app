@@ -17,6 +17,8 @@ const LANG_BTNS: [Lang, string][] = [['mr', 'मराठी'], ['hi', 'हि�
 
 const OW = {
   more: T('More details', 'आणखी माहिती', 'और जानकारी'),
+  leaderNeeded: T("Please write the leader's name.", 'नेत्यांचे नाव लिहा.', 'नेता का नाम लिखें.'),
+  nameNeeded: T('Please write the office name.', 'कार्यालयाचे नाव लिहा.', 'कार्यालय का नाम लिखें.'),
   moreHint: T('State, district, office phone', 'राज्य, जिल्हा, कार्यालयाचा फोन', 'राज्य, जिला, कार्यालय का फ़ोन'),
   laterPosts: T('Hold more than one post? Add the others later in Settings › Office and posts.', 'एकापेक्षा जास्त पदे आहेत? बाकीची नंतर सेटिंग्ज › कार्यालय व पदे येथे जोडा.', 'एक से ज़्यादा पद हैं? बाकी बाद में सेटिंग्स › कार्यालय और पद में जोड़ें.'),
   backTo: T('Back to', 'परत जा:', 'वापस जाएँ:'),
@@ -48,8 +50,11 @@ export function Onboarding() {
 
   async function create(e: React.FormEvent) {
     e.preventDefault();
+    // Checked here (the form has noValidate) so every message is in the person's language, top field first.
+    if (!f.leader_name.trim()) { setError(OW.leaderNeeded[L]); return; }
     if (!kind) { setError(PW.postNeeded[L]); return; }
     if (NEEDS_WORDS.includes(kind) && !words.trim()) { setError(PW.wordsNeeded[L]); return; }
+    if (!officeName.trim()) { setError(OW.nameNeeded[L]); return; }
     setBusy(true); setError(null);
     try {
       const r = await api.post<{ id: string }>('/offices', {
@@ -116,9 +121,9 @@ export function Onboarding() {
       </div>
 
       <div className="card mt-4 p-4 sm:p-6">
-        <ErrorNote error={error} />
+        {tab !== 'create' && <ErrorNote error={error} />}
         {tab === 'create' ? (
-          <form onSubmit={create} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <form onSubmit={create} noValidate className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="sm:col-span-2">
               <label className="label" htmlFor="ob-leader">{tr("Leader's name", 'नेत्यांचे नाव', 'नेता का नाम')} *</label>
               <input id="ob-leader" className="input" required value={f.leader_name} onChange={set('leader_name')} />
@@ -187,6 +192,8 @@ export function Onboarding() {
               )}
             </div>
             <div className="sm:col-span-2">
+              {/* Next to the button: on a phone the top of the form is out of sight when it is tapped. */}
+              <ErrorNote error={error} />
               <button className="btn-primary min-h-11" disabled={busy}>{busy ? tr('Creating…', 'सुरू करत आहे…', 'बना रहे हैं…') : tr('Create office', 'कार्यालय सुरू करा', 'कार्यालय बनाएँ')}</button>
               <p className="mt-2 text-xs text-slate-500">{OW.laterPosts[L]}</p>
               <p className="mt-1 text-xs text-slate-500">{tr('Your office is private. Only people you approve can see its data.', 'तुमचे कार्यालय खाजगी आहे. तुम्ही मंजुरी दिलेल्या लोकांनाच त्याची माहिती दिसते.', 'आपका कार्यालय निजी है. केवल आपके मंज़ूर किए लोग ही इसकी जानकारी देख सकते हैं.')}</p>

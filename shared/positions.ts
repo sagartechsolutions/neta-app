@@ -316,7 +316,9 @@ export function cleanPlaceRow(raw: unknown): PlaceRow {
 
 /** The figures of the area itself (root row): at most 40, each with its own year and source. */
 export function cleanRootFigures(raw: unknown): RootFigure[] {
-  if (!Array.isArray(raw)) return [];
+  // null clears them; anything else that is not a list is refused, so a wrong save never wipes what is stored.
+  if (raw === null) return [];
+  if (!Array.isArray(raw)) throw new PostError(FIGURE_ERROR);
   const out: RootFigure[] = [];
   for (const r of raw.slice(0, PLACE_LIMITS.rootFigures)) {
     if (!r || typeof r !== 'object') continue;

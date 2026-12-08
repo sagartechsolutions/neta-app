@@ -42,6 +42,7 @@ const W = {
   letterhead: T('Letterhead for this post', 'या पदाचे लेटरहेड', 'इस पद का लेटरहेड'),
   area: T('Area', 'क्षेत्र', 'क्षेत्र'),
   addVillages: T('Add villages', 'गावे जोडा', 'गाँव जोड़ें'),
+  seeArea: T('See the area', 'क्षेत्र पाहा', 'क्षेत्र देखें'),
   separateQ: T(
     'Does a post have its own staff and its own registers (for example a minister\'s office)? Make a separate office for it.',
     'एखाद्या पदाचा स्वतंत्र कर्मचारी वर्ग व स्वतंत्र नोंदवह्या आहेत का (उदा. मंत्री कार्यालय)? त्यासाठी वेगळे कार्यालय सुरू करा.',
@@ -118,7 +119,7 @@ function PostsCard({ L }: { L: Lang }) {
                 {line && <div className="break-words text-sm text-slate-600">{line}</div>}
                 {canArea && (p.area || cnt) && (
                   <Link to={`/o/${office.id}/area?post=${p.id}`} className="mt-1 inline-flex min-h-10 items-center gap-1 text-sm text-brand-700 hover:underline">
-                    <MapPinned size={14} /> {cnt ? `${W.area[L]}: ${cnt}` : W.addVillages[L]} <ChevronRight size={14} />
+                    <MapPinned size={14} /> {cnt ? `${W.area[L]}: ${cnt}` : mayDo('area.edit') ? W.addVillages[L] : W.seeArea[L]} <ChevronRight size={14} />
                   </Link>
                 )}
               </div>
