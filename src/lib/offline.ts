@@ -671,11 +671,12 @@ export async function discard(id: string) {
   for (const d of entries.filter((x) => x.uid === e.uid && tokensIn(x.path + JSON.stringify(x.body ?? {})).includes(t))) {
     if (e.kind === 'file' && d.kind !== 'attach' && !d.path.includes(t) && d.body) {
       const b: Record<string, unknown> = { ...d.body };
+      // Left out (not emptied): a change of a record keeps the photo it had, a new record simply has none.
       for (const [k, v] of Object.entries(b)) {
         if (v !== t) continue;
-        b[k] = null;
+        delete b[k];
         const name = k.replace(/_key$/, '_name');
-        if (name !== k && name in b) b[name] = null;
+        if (name !== k) delete b[name];
       }
       if (!JSON.stringify(b).includes(t)) {
         d.body = b;
