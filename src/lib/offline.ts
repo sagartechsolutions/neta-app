@@ -23,6 +23,8 @@ export type QueuedItem = {
   fileName?: string;
   /** Waits for another entry that was not accepted. */
   blocked?: boolean;
+  /** When not accepted: the server's answer status and code (for a reason in the person's language). */
+  status?: number; code?: string;
 };
 type Kind = 'create' | 'edit' | 'file' | 'attach';
 
@@ -40,13 +42,21 @@ type Entry = {
   blob?: Blob; fileName?: string; mime?: string; stored?: string;
   title?: string;
   createdAt: number;
-  error?: string; status?: number;
+  error?: string; status?: number; code?: string;
   /** Was sent at least once (the answer may have been lost): later changes become their own entry, never merged into it. */
   tried?: boolean;
 };
 
 // ---------- Words ----------
-const lang = (): Lang => { const l = localStorage.getItem('lang'); return l === 'mr' || l === 'hi' ? l : 'en'; };
+// The language chosen on this phone, else the one in the person's profile (the app shows that one too).
+const ME_LANG = 'neta:me-lang';
+const lang = (): Lang => {
+  let l: string | null = null;
+  try { l = localStorage.getItem('lang') || localStorage.getItem(ME_LANG); } catch { /* private mode */ }
+  return l === 'mr' || l === 'hi' ? l : 'en';
+};
+/** Language for messages shown outside the app's screens (offline messages, the safety net). */
+export const offlineLang = lang;
 export const OFFLINE_TX = {
   needsNet: T('No network. This needs the network. Try again when you are back in range.',
     'नेटवर्क नाही. यासाठी नेटवर्क लागते. नेटवर्क आल्यावर पुन्हा प्रयत्न करा.',
@@ -57,11 +67,19 @@ export const OFFLINE_TX = {
   waitingEntry: T('This entry is still waiting to upload. This part opens once it has uploaded.',
     'ही नोंद अजून अपलोड व्हायची आहे. अपलोड झाल्यावर हा भाग उघडेल.',
     'यह प्रविष्टि अभी अपलोड होनी बाकी है। अपलोड होने के बाद यह हिस्सा खुलेगा।'),
+  tooBig: T('This file is larger than 15 MB even after making it smaller. Please choose a smaller file.',
+    'ही फाईल लहान केल्यानंतरही 15 MB पेक्षा मोठी आहे. कृपया लहान फाईल निवडा.',
+    'यह फ़ाइल छोटा करने के बाद भी 15 MB से बड़ी है। कृपया छोटी फ़ाइल चुनें।'),
   cannotKeep: T('This could not be saved on this phone. Please try again when you are back in range.',
     'हे या फोनवर जतन करता आले नाही. नेटवर्क आल्यावर पुन्हा प्रयत्न करा.',
     'यह इस फ़ोन पर सहेजा नहीं जा सका। नेटवर्क आने पर फिर से कोशिश करें।'),
 };
 export const offlineText = (k: keyof typeof OFFLINE_TX) => OFFLINE_TX[k][lang()];
+/** Reads public/sw.js keeps a copy of (same rule as there): the person's offices' data, who is signed in, the library. */
+export const keptOnPhone = (path: string) => {
+  const p = path.split('?')[0];
+  return (p === '/auth/me' || p.startsWith('/o/') || p === '/library' || p.startsWith('/library/')) && !p.includes('/tijori');
+};
 
 const RES: Record<string, L3> = {
   issues: T('Issue', 'तक्रार', 'शिकायत'),
@@ -212,7 +230,7 @@ function visible(): QueuedItem[] {
   return entries.filter((e) => e.uid === uid).map((e) => {
     const n = needs(e);
     return {
-      id: e.id, method: e.method, path: e.path, createdAt: e.createdAt, error: e.error, kind: e.kind, resource: e.resource, title: e.title, fileName: e.fileName,
+      id: e.id, method: e.method, path: e.path, createdAt: e.createdAt, error: e.error, status: e.status, code: e.code, kind: e.kind, resource: e.resource, title: e.title, fileName: e.fileName,
       label: `${resourceName(e.kind === 'file' ? 'files' : e.kind === 'attach' ? 'attachments' : e.resource, 'en')}${e.title ? ': ' + e.title : ''}`,
       blocked: n.some((t) => { const o = entries.find((x) => x.tempId === t); return !o || !!o.error; }),
     };
@@ -226,13 +244,28 @@ export function useOutbox(): { online: boolean; items: QueuedItem[]; syncing: bo
 }
 
 // ---------- Network state ----------
+// Right after a change reached the server, screens wait for the server's answer instead of showing the saved copy just
+// because the network is slow (public/sw.js), so a new entry never seems missing and is not added twice.
+let freshUntil = 0;
+export const changedNow = () => { freshUntil = Date.now() + 60e3; };
+export const wantFresh = () => Date.now() < freshUntil;
 export function reach(ok: boolean) {
   if (reachable === ok) return;
   reachable = ok;
+  if (ok) refreshSaved();
   emit();
   if (ok) schedule(200);
 }
+// Record lists that were filled from the saved copy: they load again when the network is back.
+const staleLists = new Set<string>();
+function refreshSaved() {
+  savedAt = null;
+  for (const r of staleLists) notifyChanged(r);
+  staleLists.clear();
+}
 export function sawData(path: string, saved: string | null) {
+  const list = path.match(/^\/o\/[^/]+\/r\/([\w-]+)(?:\?|$)/);
+  if (saved && list) staleLists.add(list[1]);
   const v = saved ? Number(saved) || Date.now() : null;
   if (v === savedAt) return;
   if (!path.startsWith('/o/')) return; // only office screens count, not who is signed in
@@ -243,10 +276,11 @@ export function sawData(path: string, saved: string | null) {
 // ---------- Who is signed in ----------
 const UID_KEY = 'neta:uid', OFFICE_KEY = 'neta:office';
 /** Called with every answer of /auth/me. A different person on this phone: forget the saved screens and files first. */
-export async function sawUser(id: string | null) {
+export async function sawUser(id: string | null, userLang?: string | null) {
+  if (userLang && localStorage.getItem(ME_LANG) !== userLang) localStorage.setItem(ME_LANG, userLang);
   if (id) {
     const before = localStorage.getItem(UID_KEY);
-    if (before && before !== id) await wipeSaved();
+    if (before && before !== id) { forgetPlaces(); await wipeSaved(); }
     if (before !== id) localStorage.setItem(UID_KEY, id);
   }
   if (uid === id) return;
@@ -257,15 +291,22 @@ export async function sawUser(id: string | null) {
 /** After a successful log out (or sign in): saved screens and files of this phone are wiped. Waiting entries stay with their owner. */
 export async function signedOut() {
   localStorage.removeItem(UID_KEY);
-  localStorage.removeItem(OFFICE_KEY);
-  for (const k of Object.keys(localStorage)) if (k.startsWith('neta:warm:')) localStorage.removeItem(k);
-  warmed.clear();
+  localStorage.removeItem(ME_LANG);
+  forgetPlaces();
   uid = null;
   savedAt = null;
   await wipeSaved();
   emit();
 }
 export async function signedIn() { await wipeSaved(); }
+/** The last used office (home-screen shortcuts), the warm-up times and this window's own notes belong to the person who used them. */
+function forgetPlaces() {
+  localStorage.removeItem(OFFICE_KEY);
+  for (const k of Object.keys(localStorage)) if (k.startsWith('neta:warm:')) localStorage.removeItem(k);
+  warmed.clear();
+  // What this window kept for the person (the assistant's conversation, a letter being filled in) is theirs alone.
+  try { sessionStorage.clear(); } catch { /* nothing kept */ }
+}
 
 export async function wipeSaved() {
   try {
@@ -299,7 +340,7 @@ function warmUp(officeId: string) {
   const k = 'neta:warm:' + officeId;
   if (Date.now() - Number(localStorage.getItem(k) || 0) < 6 * 3600e3) return;
   setTimeout(() => {
-    Promise.all(['info', 'members'].map((p) => fetch(`/api/o/${officeId}/${p}`, { credentials: 'same-origin' }).then((r) => { if (!r.ok) throw new Error(); })))
+    Promise.all(['info', 'members'].map((p) => fetch(`/api/o/${officeId}/${p}`, { credentials: 'same-origin' }).then((r) => { if (!r.ok) throw new Error(); return r.arrayBuffer(); })))
       .then(() => localStorage.setItem(k, String(Date.now())), () => {});
   }, 2500);
 }
@@ -360,9 +401,16 @@ export async function enqueue(rule: Rule, method: string, path: string, body: un
   if (rule.kind === 'attach') return { id: e.tempId, _queued: true };
   return { ok: true, _queued: true };
 }
+let askedKeep = false;
 async function keep(e: Entry, existing = false) {
   try { await put(e); } catch { throw new KeepError(offlineText('cannotKeep')); }
   if (!existing) entries.push(e);
+  if (!askedKeep) {
+    // Ask the phone not to clear the waiting entries when space runs low. Chrome decides quietly; some other browsers
+    // would ask the person a puzzling question, so only Chrome-like browsers ask.
+    askedKeep = true;
+    try { if ('userAgentData' in navigator) navigator.storage?.persist?.().catch(() => false); } catch { /* fine without */ }
+  }
   emit();
   window.dispatchEvent(new CustomEvent(QUEUED_EVENT, { detail: { kind: e.kind, resource: e.resource } }));
   schedule(1500);
@@ -382,7 +430,7 @@ export async function tempWrite(method: string, path: string, body: unknown): Pr
   if (owner && !owner.tried && !inFlight.has(owner.id) && body && !(body instanceof FormData)) {
     owner.body = { ...owner.body, ...(body as Record<string, unknown>) };
     owner.title = titleOf(owner.body) ?? owner.title;
-    if (owner.error) { owner.error = undefined; owner.status = undefined; } // changed after it was refused: try again
+    if (owner.error) { owner.error = undefined; owner.status = undefined; owner.code = undefined; } // changed after it was refused: try again
     await keep(owner, true);
     return { ok: true, _queued: true };
   }
@@ -508,15 +556,21 @@ async function run(): Promise<number> {
   emit();
   let sent = 0;
   const changed = new Set<string>();
+  const held = new Set<string>(); // records whose change could not go now: later changes to them wait as well (order kept)
   try {
     for (const e of todo) {
       if (!entries.includes(e) || e.error || uid !== me) continue; // discarded meanwhile, or signed out
       if (needs(e).length) continue; // waits for the entry it belongs to
+      const target = rewritePath(e.path).split('?')[0];
+      if (held.has(target)) continue;
       let res: Response;
       inFlight.add(e.id);
+      // Marked as sent before it goes: if the app is closed before the answer comes, the office may have it already, so a
+      // later change becomes its own entry and is never merged into this one (the office would answer "already have it").
+      // (Photos and files are never merged into: no need to write them again.)
+      if (!e.tried && e.kind !== 'file') { e.tried = true; await put(e).catch(() => {}); }
       try { res = await send(e); } catch {
         reachable = false;
-        if (!e.tried) { e.tried = true; await put(e).catch(() => {}); }
         break;
       } finally { inFlight.delete(e.id); }
       reachable = true;
@@ -524,17 +578,26 @@ async function run(): Promise<number> {
         const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
         const real = e.kind === 'file' ? data.file_key : data.id;
         if (e.tempId && real) await mapId(e.tempId, String(real));
+        changedNow();
         await drop(e.id);
         sent++;
         changed.add(e.kind === 'attach' ? e.resource : e.kind === 'file' ? '' : e.resource);
         if (e.resource === 'issue_updates') changed.add('issues');
         continue;
       }
-      // Not now (signed out, busy, server trouble): stop and try again later. Anything else: the server refused this one.
-      if ([401, 408, 409, 425, 429].includes(res.status) || res.status >= 500) break;
-      const d = (await res.json().catch(() => ({}))) as { error?: string };
+      // Not now for any entry (signed out, office paused, too busy, phone number needed, someone else signed in): stop, try later.
+      // Not now for this one (server trouble, still being saved): it waits, entries that do not depend on it go on.
+      // Anything else (a full photo place, a wrong field, no permission): the server refused this one; the rest go on.
+      const d = (await res.json().catch(() => ({}))) as { error?: string; code?: string };
+      if ([401, 423, 429].includes(res.status) || (res.status === 409 && d.code === 'other_user') || (res.status === 428 && d.code === 'phone')) break;
+      if ([408, 425].includes(res.status) || res.status >= 500 || (res.status === 409 && d.code === 'in_progress')) {
+        if (e.kind === 'edit') held.add(target);
+        continue;
+      }
       e.error = d.error || `Not accepted (${res.status})`;
       e.status = res.status;
+      e.code = d.code;
+      e.tried = false; // the office did not take it and forgot its key: a correction may go into this entry and be sent again
       await put(e).catch(() => {});
       changed.add(e.kind === 'file' ? '' : e.resource); // lists show it as not accepted
     }
@@ -551,8 +614,22 @@ async function run(): Promise<number> {
   return sent;
 }
 
+/**
+ * How long a write may take before it is given up on (and kept / tried again). Photos and files get time for their size
+ * on a slow village network (about 8 KB a second), so a big file is never cut off and retried forever.
+ */
+export function sendWait(body: unknown): number {
+  if (!(body instanceof FormData)) return 25e3;
+  let bytes = 0;
+  body.forEach((v) => { if (v instanceof Blob) bytes += v.size; });
+  return fileWait(bytes);
+}
+const fileWait = (bytes: number) => 90e3 + bytes / 8;
+
 async function send(e: Entry): Promise<Response> {
-  const headers: Record<string, string> = { 'Idempotency-Key': e.id };
+  // X-Neta-User: the server refuses ("later") an entry made by someone other than who is signed in now (another window
+  // may have signed in someone else), so one person's entries are never saved under another person's name.
+  const headers: Record<string, string> = { 'Idempotency-Key': e.id, 'X-Neta-User': e.uid };
   let body: BodyInit;
   if (e.kind === 'file' && e.blob) {
     const fd = new FormData();
@@ -564,7 +641,7 @@ async function send(e: Entry): Promise<Response> {
     headers['Content-Type'] = 'application/json';
   }
   const ctl = new AbortController();
-  const t = setTimeout(() => ctl.abort(), e.kind === 'file' ? 120e3 : 30e3);
+  const t = setTimeout(() => ctl.abort(), e.kind === 'file' ? fileWait(e.blob?.size ?? 0) : 30e3);
   try {
     return await fetch('/api' + rewritePath(e.path), { method: e.method, credentials: 'same-origin', headers, body, signal: ctl.signal });
   } finally { clearTimeout(t); }
@@ -580,14 +657,38 @@ async function drop(id: string) {
   emit();
 }
 
-/** Removes a waiting entry, and the entries that belong to it (a photo attached to a record that is discarded). */
+/**
+ * Removes a waiting entry, and the entries that belong to it (a photo attached to a record that is discarded).
+ * A photo or file that is let go does not take the record it was put on with it (a karyakarta's photo, a record's file):
+ * that record still uploads, without the photo.
+ */
 export async function discard(id: string) {
   const e = entries.find((x) => x.id === id);
   if (!e) return;
   await drop(id);
   if (e.kind !== 'file') notifyChanged(e.resource);
-  if (e.tempId && !ids.has(e.tempId)) {
-    for (const d of entries.filter((x) => x.uid === e.uid && tokensIn(x.path + JSON.stringify(x.body ?? {})).includes(e.tempId!))) await discard(d.id);
+  const t = e.tempId;
+  if (!t || ids.has(t)) return;
+  for (const d of entries.filter((x) => x.uid === e.uid && tokensIn(x.path + JSON.stringify(x.body ?? {})).includes(t))) {
+    if (e.kind === 'file' && d.kind !== 'attach' && !d.path.includes(t) && d.body) {
+      const b: Record<string, unknown> = { ...d.body };
+      // Left out (not emptied): a change of a record keeps the photo it had, a new record simply has none.
+      for (const [k, v] of Object.entries(b)) {
+        if (v !== t) continue;
+        delete b[k];
+        const name = k.replace(/_key$/, '_name');
+        if (name !== k) delete b[name];
+      }
+      if (!JSON.stringify(b).includes(t)) {
+        d.body = b;
+        await put(d).catch(() => {});
+        notifyChanged(d.resource);
+        emit();
+        schedule(1000);
+        continue;
+      }
+    }
+    await discard(d.id);
   }
 }
 
@@ -614,7 +715,8 @@ export async function promptInstall(): Promise<boolean> {
  * does not take over quickly, nothing reloads and the "new version" strip is shown instead.
  */
 export function applyUpdate(silent = false) {
-  if (!waitingSw) { location.reload(); return; }
+  // Already took over (another window switched): just reload.
+  if (!waitingSw || waitingSw.state === 'activated' || waitingSw.state === 'redundant') { location.reload(); return; }
   reloading = true;
   waitingSw.postMessage({ type: 'SKIP_WAITING' });
   setTimeout(() => {
@@ -623,20 +725,64 @@ export function applyUpdate(silent = false) {
   }, silent ? 10000 : 8000);
 }
 
+/** The page's own main script (/assets/index-....js): which version of the app this page runs. */
+function pageScript() {
+  try { const s = document.querySelector<HTMLScriptElement>('script[type="module"][src*="/assets/"]'); return s ? new URL(s.src).pathname : ''; } catch { return ''; }
+}
+/** Does this page already run the waiting new version's code? (It was opened with network after that version went live.) */
+function sameCode(w: ServiceWorker): Promise<boolean> {
+  return new Promise((resolve) => {
+    const mine = pageScript();
+    if (!mine) { resolve(false); return; }
+    const ch = new MessageChannel();
+    const t = setTimeout(() => resolve(false), 3000);
+    ch.port1.onmessage = (e) => { clearTimeout(t); const core = (e.data as { core?: unknown } | null)?.core; resolve(Array.isArray(core) && core.includes(mine)); };
+    try { w.postMessage({ type: 'VERSION' }, [ch.port2]); } catch { clearTimeout(t); resolve(false); }
+  });
+}
+
+let firstWarm = false;
 /** Registers public/sw.js (production builds only, see main.tsx). Never lets a failure here stop the app. */
 export function registerServiceWorker() {
   if (!('serviceWorker' in navigator)) return;
-  navigator.serviceWorker.addEventListener('controllerchange', () => { if (reloading) location.reload(); });
+  // Has the person started using the page? Then the page is never reloaded under their fingers.
+  let touched = false;
+  for (const ev of ['pointerdown', 'keydown']) window.addEventListener(ev, () => { touched = true; }, { capture: true, once: true, passive: true });
+  const firstTime = !navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (reloading) { location.reload(); return; }
+    // First visit on this phone: what loaded before the worker took over was not saved. Ask again for who is signed in
+    // and the office details, so the app opens without network next time (not on the log-in page).
+    if (firstTime && !firstWarm) {
+      firstWarm = true;
+      const ask = (u: string) => { fetch(u, { credentials: 'same-origin' }).then((r) => r.arrayBuffer()).catch(() => {}); };
+      ask('/api/auth/me');
+      const o = localStorage.getItem(OFFICE_KEY);
+      if (o) {
+        warmUp(o);
+        for (const p of ['summary', 'followups']) ask(`/api/o/${o}/${p}`); // the home screen
+      }
+    }
+  });
   const start = async () => {
     try {
       const reg = await navigator.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' });
-      const waiting = (w: ServiceWorker | null) => { if (w && navigator.serviceWorker.controller) { waitingSw = w; emit(); } };
-      // A new version downloaded during an earlier visit and never switched to: switch now, silently, as the app starts.
-      if (reg.waiting && navigator.serviceWorker.controller && performance.now() < 15000 && !sessionStorage.getItem('neta:sw-switched')) {
-        sessionStorage.setItem('neta:sw-switched', '1');
-        waitingSw = reg.waiting;
-        applyUpdate(true);
-      } else waiting(reg.waiting);
+      const waiting = async (w: ServiceWorker | null, atStart = false) => {
+        if (!w || !navigator.serviceWorker.controller) return;
+        // This page already runs the new version: switch quietly, nothing on screen changes, nothing to reload.
+        if (await sameCode(w)) { w.postMessage({ type: 'SKIP_WAITING' }); return; }
+        // The page came from the copy saved on this phone (older version). Downloaded during an earlier visit: switch now,
+        // silently, as the app starts, if the person has not touched anything yet. Otherwise offer it on the strip.
+        if (atStart && !touched && performance.now() < 15000 && !sessionStorage.getItem('neta:sw-switched')) {
+          sessionStorage.setItem('neta:sw-switched', '1');
+          waitingSw = w;
+          applyUpdate(true);
+          return;
+        }
+        waitingSw = w;
+        emit();
+      };
+      waiting(reg.waiting, true);
       reg.addEventListener('updatefound', () => {
         const w = reg.installing;
         w?.addEventListener('statechange', () => { if (w.state === 'installed') waiting(w); });
@@ -656,7 +802,7 @@ if (typeof window !== 'undefined') {
   window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); bip = e as BIPEvent; emit(); });
   window.addEventListener('appinstalled', () => { bip = null; installedNow = true; emit(); });
   // Network back: entries upload, open lists reload (notifyChanged), and "showing saved data" no longer applies.
-  window.addEventListener('online', () => { reachable = true; savedAt = null; emit(); schedule(800); });
+  window.addEventListener('online', () => { reachable = true; refreshSaved(); emit(); schedule(800); });
   window.addEventListener('offline', () => emit());
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && waitingCount()) schedule(1000); });
   // Every 30 seconds: upload what waits; after a failed request, check whether the server can be reached again.

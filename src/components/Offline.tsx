@@ -1,13 +1,14 @@
 // Offline and install pieces shown in the app shell. (Owned by the offline feature.)
-import { useEffect, useState, type ReactNode } from 'react';
+import { Component, useEffect, useState, type ReactNode } from 'react';
 import { CheckCircle2, CloudUpload, Download, Loader2, RefreshCw, Share, SquarePlus, Trash2, TriangleAlert, WifiOff, X } from 'lucide-react';
 import { ApiError, type Row } from '../lib/api';
 import { useSession } from '../lib/session';
 import { T, type Lang } from '../../shared/library/types';
 import {
-  QUEUED_EVENT, UPLOADED_EVENT, applyUpdate, discard, flush, isIos, promptInstall, resourceName, useOfflineState, type QueuedItem,
+  QUEUED_EVENT, UPLOADED_EVENT, applyUpdate, discard, flush, isIos, offlineLang, promptInstall, resourceName, useOfflineState, type QueuedItem,
 } from '../lib/offline';
 import { MenuItem, Modal, toast } from './ui';
+import { uploadError } from '../lib/uploads';
 
 const TX = {
   noNet: T('No network', 'नेटवर्क नाही', 'नेटवर्क नहीं'),
@@ -34,6 +35,10 @@ const TX = {
   kindFile: T('Photo or file', 'फोटो / फाइल', 'फ़ोटो / फ़ाइल'),
   kindAttach: T('Photo added to an entry', 'नोंदीला जोडलेला फोटो', 'प्रविष्टि में जोड़ी गई फ़ोटो'),
   refused: T('Not accepted', 'स्वीकारले नाही', 'स्वीकार नहीं हुआ'),
+  noRole: T('Your role in this office cannot do this.', 'कार्यालयातील तुमच्या भूमिकेला हे करता येत नाही.', 'कार्यालय में आपकी भूमिका यह नहीं कर सकती।'),
+  mobile: T('The mobile number is missing or not right (10 digits, starting with 6, 7, 8 or 9).', 'मोबाईल नंबर दिलेला नाही किंवा चुकीचा आहे (10 अंकी, 6, 7, 8 किंवा 9 ने सुरू होणारा).', 'मोबाइल नंबर नहीं दिया या गलत है (10 अंकों का, 6, 7, 8 या 9 से शुरू होने वाला).'),
+  badData: T('Some details are missing or not right. Discard it and add it again.', 'काही माहिती राहिली आहे किंवा चुकीची आहे. ही नोंद काढून टाका आणि पुन्हा जोडा.', 'कुछ जानकारी छूट गई है या गलत है। इसे हटाएँ और फिर से जोड़ें।'),
+  gone: T('This entry is no longer in the office. Someone may have removed it.', 'ही नोंद आता कार्यालयात नाही. कोणीतरी ती काढून टाकली असावी.', 'यह प्रविष्टि अब कार्यालय में नहीं है। शायद किसी ने इसे हटा दिया है।'),
   blocked: T('Waits for the entry it belongs to, which was not accepted.', 'ज्या नोंदीसोबत आहे ती स्वीकारली गेली नाही, म्हणून थांबले आहे.', 'जिस प्रविष्टि के साथ है वह स्वीकार नहीं हुई, इसलिए रुका है।'),
   queuedMark: T('Waiting to upload', 'अपलोड बाकी', 'अपलोड बाकी'),
   installApp: T('Install app', 'ॲप इन्स्टॉल करा', 'ऐप इंस्टॉल करें'),
@@ -68,6 +73,7 @@ const when = (ms: number) => {
 // Phones: a small strip above the bottom bar, clear of its raised "+" button (the bar is hidden from lg up). Hidden while typing.
 const STRIP = 'no-print hide-on-kb fixed inset-x-0 z-bar flex justify-center px-3 bottom-[calc(var(--bar-b)+var(--safe-b)+2.75rem)] lg:inset-x-auto lg:right-5 lg:bottom-5 lg:px-0';
 function Strip({ tone, icon, children, action, onClose }: { tone: 'dark' | 'amber' | 'brand'; icon: ReactNode; children: ReactNode; action?: ReactNode; onClose?: () => void }) {
+  const L = useL();
   const c = tone === 'amber' ? 'bg-amber-50 text-amber-900 ring-amber-200' : tone === 'brand' ? 'bg-white text-slate-800 ring-brand-200' : 'bg-slate-900 text-white ring-slate-900';
   return (
     <div className={STRIP} role="status">
@@ -75,7 +81,7 @@ function Strip({ tone, icon, children, action, onClose }: { tone: 'dark' | 'ambe
         <span className="shrink-0">{icon}</span>
         <span className="min-w-0 flex-1 py-1">{children}</span>
         {action}
-        {onClose && <button className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg opacity-70 hover:opacity-100" onClick={onClose} aria-label="Close"><X size={16} /></button>}
+        {onClose && <button className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg opacity-70 hover:opacity-100" onClick={onClose} aria-label={TX.close[L]}><X size={16} /></button>}
       </div>
     </div>
   );
@@ -89,6 +95,8 @@ const DISMISS_KEY = 'neta:install-dismissed';
 const DISMISS_DAYS = 14;
 const dismissedRecently = () => Date.now() - Number(localStorage.getItem(DISMISS_KEY) || 0) < DISMISS_DAYS * 864e5;
 const isPhone = () => { try { return matchMedia('(max-width: 1023px)').matches && matchMedia('(pointer: coarse)').matches; } catch { return false; } };
+/** "Upload now": without network, say so instead of doing nothing. */
+const uploadNow = (L: Lang) => { if (navigator.onLine === false) toast(TX.offlineNote[L]); else flush(); };
 
 /** Mounted once in App: offline banner, upload-on-reconnect, "new version" prompt. */
 export function OfflineHost() {
@@ -180,18 +188,27 @@ export function OutboxSheet({ onClose }: { onClose: () => void }) {
   const s = useOfflineState();
   const kind = (i: QueuedItem) => (i.kind === 'create' ? TX.kindCreate : i.kind === 'edit' ? TX.kindEdit : i.kind === 'file' ? TX.kindFile : TX.kindAttach)[L];
   const what = (i: QueuedItem) => (i.kind === 'file' ? i.fileName : i.title) || resourceName(i.resource, L);
+  // Photos and files: the reason in the person's language where the app knows it (full photo place, too big, role).
+  const why = (i: QueuedItem) => {
+    if ((i.kind === 'file' || i.kind === 'attach') && i.status && i.error) return uploadError(new ApiError(i.status, i.error, i.code), L, i.fileName);
+    if (i.code === 'mobile_required' || i.code === 'mobile_invalid') return TX.mobile[L];
+    if (i.status === 403) return TX.noRole[L];
+    if (i.status === 404) return TX.gone[L];
+    // Other reasons: the server's own words in English, plain words in Marathi and Hindi.
+    return L === 'en' && i.error && !/^Not accepted \(/.test(i.error) ? i.error : TX.badData[L];
+  };
   return (
     <Modal title={TX.waitingTitle[L]} onClose={onClose} footer={
       <div className="flex flex-wrap items-center justify-end gap-2">
         <button className="btn-outline" onClick={onClose}>{TX.close[L]}</button>
-        {s.items.length > 0 && (
-          <button className="btn-primary" disabled={s.syncing} onClick={() => { flush(); }}>
+        {s.items.some((i) => !i.error && !i.blocked) && (
+          <button className="btn-primary" disabled={s.syncing} onClick={() => uploadNow(L)}>
             {s.syncing ? <Loader2 size={16} className="animate-spin" /> : <CloudUpload size={16} />} {s.syncing ? TX.uploading[L] : TX.uploadNow[L]}
           </button>
         )}
       </div>
     }>
-      {!s.online && <div className="mb-3 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900"><WifiOff size={16} className="mt-0.5 shrink-0" />{TX.offlineNote[L]}</div>}
+      {!s.online && s.items.length > 0 && <div className="mb-3 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900"><WifiOff size={16} className="mt-0.5 shrink-0" />{TX.offlineNote[L]}</div>}
       {s.items.length === 0 ? (
         <div className="flex items-center gap-2 py-6 text-sm text-slate-600"><CheckCircle2 size={18} className="shrink-0 text-emerald-600" /> {TX.nothingWaits[L]}</div>
       ) : (
@@ -203,7 +220,7 @@ export function OutboxSheet({ onClose }: { onClose: () => void }) {
                 <div className="min-w-0 flex-1">
                   <div className="text-xs font-medium text-slate-500">{[kind(i), i.kind === 'file' ? '' : resourceName(i.resource, L), when(i.createdAt)].filter(Boolean).join(' · ')}</div>
                   <div className="break-words text-sm font-medium text-slate-900">{what(i)}</div>
-                  {i.error && <div className="mt-1 flex items-start gap-1.5 text-xs text-red-700"><TriangleAlert size={14} className="mt-px shrink-0" /><span><b>{TX.refused[L]}:</b> {i.error}</span></div>}
+                  {i.error && <div className="mt-1 flex items-start gap-1.5 text-xs text-red-700"><TriangleAlert size={14} className="mt-px shrink-0" /><span><b>{TX.refused[L]}:</b> {why(i)}</span></div>}
                   {!i.error && i.blocked && <div className="mt-1 text-xs text-amber-800">{TX.blocked[L]}</div>}
                 </div>
                 <button className="btn-danger btn-sm shrink-0" onClick={() => { if (confirm(TX.discardAsk[L])) discard(i.id); }}><Trash2 size={14} /> {TX.discard[L]}</button>
@@ -295,8 +312,8 @@ export function InstallCard() {
           {n ? <CloudUpload size={16} /> : <CheckCircle2 size={16} className="text-emerald-600" />} {n ? fill(TX.waitingNow[L], { n }) : TX.nothingWaits[L]}
         </span>
         {n > 0 && <button className="btn-outline btn-sm" onClick={() => setList(true)}>{TX.seeList[L]}</button>}
-        {n > 0 && (
-          <button className="btn-primary btn-sm" disabled={s.syncing} onClick={() => { flush(); }}>
+        {s.items.some((i) => !i.error && !i.blocked) && (
+          <button className="btn-primary btn-sm" disabled={s.syncing} onClick={() => uploadNow(L)}>
             {s.syncing ? <Loader2 size={14} className="animate-spin" /> : <CloudUpload size={14} />} {s.syncing ? TX.uploading[L] : TX.uploadNow[L]}
           </button>
         )}
@@ -304,4 +321,44 @@ export function InstallCard() {
       {list && <OutboxSheet onClose={() => setList(false)} />}
     </div>
   );
+}
+
+// ---------- Safety net for the whole app ----------
+const GX = {
+  notHere: T('This screen has not been opened on this phone before, so it needs the network. Go back, or try again when you are back in range.',
+    'ही स्क्रीन या फोनवर आधी उघडलेली नाही, त्यामुळे तिला नेटवर्क लागते. मागे जा, किंवा नेटवर्क आल्यावर पुन्हा प्रयत्न करा.',
+    'यह स्क्रीन इस फ़ोन पर पहले नहीं खोली गई, इसलिए इसके लिए नेटवर्क चाहिए। पीछे जाएँ, या नेटवर्क आने पर फिर से कोशिश करें।'),
+  broke: T('This screen could not open. Entries saved on this phone are safe.', 'ही स्क्रीन उघडता आली नाही. या फोनवर जतन केलेल्या नोंदी सुरक्षित आहेत.', 'यह स्क्रीन नहीं खुल सकी। इस फ़ोन पर सहेजी गई प्रविष्टियाँ सुरक्षित हैं।'),
+  again: T('Try again', 'पुन्हा प्रयत्न करा', 'फिर से कोशिश करें'),
+  home: T('Go to home', 'मुख्यपानावर जा', 'होम पर जाएँ'),
+};
+/**
+ * Wraps the whole app (main.tsx): if anything on a screen fails to load or crashes (for example a screen never opened
+ * before, opened without network), show a kind message with a way out instead of a blank white page.
+ * The phone's Back button clears it and shows the screen before.
+ */
+export class AppGuard extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  private back = () => { if (this.state.failed) this.setState({ failed: false }); };
+  componentDidMount() { window.addEventListener('popstate', this.back); }
+  componentWillUnmount() { window.removeEventListener('popstate', this.back); }
+  render() {
+    if (!this.state.failed) return this.props.children;
+    const L: Lang = offlineLang();
+    return (
+      <div className="flex min-h-dvh items-center justify-center bg-slate-50 p-6">
+        <div className="card w-full max-w-sm p-5 text-center">
+          <span className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-amber-50 text-amber-600">
+            {navigator.onLine === false ? <WifiOff size={22} /> : <TriangleAlert size={22} />}
+          </span>
+          <p className="text-sm leading-relaxed text-slate-700">{(navigator.onLine === false ? GX.notHere : GX.broke)[L]}</p>
+          <div className="mt-4 flex flex-wrap justify-center gap-2">
+            <button className="btn-outline" onClick={() => { location.href = '/'; }}>{GX.home[L]}</button>
+            <button className="btn-primary" onClick={() => location.reload()}><RefreshCw size={16} /> {GX.again[L]}</button>
+          </div>
+        </div>
+      </div>
+    );
+  }
 }

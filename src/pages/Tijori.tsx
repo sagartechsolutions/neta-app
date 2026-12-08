@@ -107,7 +107,7 @@ export function TijoriPage() {
     setEditing(null);
   }
 
-  if (!state) return <Spinner />;
+  if (!state) return error ? <ErrorNote error={error} /> : <Spinner />; // could not load (e.g. no network): say why
 
   const header = <PageHeader title={`🔒 ${t('Tijori')}`} subtitle="Your private locked ledger. Encrypted on this device with your PIN before it is saved. Only you can open it: not your staff, not the office, not us." />;
 

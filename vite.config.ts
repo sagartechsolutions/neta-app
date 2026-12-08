@@ -2,7 +2,7 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { defineConfig, type Plugin } from 'vite'
 import { createHash } from 'node:crypto'
-import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
 // Tells the service worker (public/sw.js) which files make up this build, so the app opens without network.
@@ -29,8 +29,23 @@ function offlineShell(): Plugin {
         .filter((u) => !core.includes(u))
         .sort()
       const src = readFileSync(sw, 'utf8').replace(/^self\.__NETA_BUILD__ = .*\n/, '')
-      const version = createHash('sha256').update(JSON.stringify([core, rest]) + src).digest('hex').slice(0, 12)
-      writeFileSync(sw, `self.__NETA_BUILD__ = ${JSON.stringify({ version, core, rest })};\n` + src)
+      const h = createHash('sha256').update(JSON.stringify([core, rest]) + src)
+      // Files whose names carry no content hash (the page, the manifest, the icons) count by their content, so changing
+      // the app name or an icon also makes a new version that phones pick up.
+      for (const u of core) {
+        const f = resolve(outDir, u === '/' ? 'index.html' : u.slice(1))
+        if (!u.startsWith('/assets/') && existsSync(f)) h.update(readFileSync(f))
+      }
+      const version = h.digest('hex').slice(0, 12)
+      // The text-reading files in /ocr/ keep their names between versions: their saved copies are named after their content,
+      // so a newer reader replaces the old one on the phone.
+      const oh = createHash('sha256')
+      const walk = (d: string) => {
+        for (const n of readdirSync(d).sort()) { const f = resolve(d, n); if (statSync(f).isDirectory()) walk(f); else oh.update(n).update(readFileSync(f)) }
+      }
+      if (existsSync(resolve(outDir, 'ocr'))) walk(resolve(outDir, 'ocr'))
+      const ocr = oh.digest('hex').slice(0, 12)
+      writeFileSync(sw, `self.__NETA_BUILD__ = ${JSON.stringify({ version, ocr, core, rest })};\n` + src)
     },
   }
 }

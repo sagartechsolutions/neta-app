@@ -19,6 +19,10 @@ export async function idempotency(c: C, next: Next) {
   if (!/^[\w-]{8,80}$/.test(raw)) throw new HttpError(400, 'Invalid Idempotency-Key');
   const db = c.env.DB;
   const officeId = c.get('office').id, userId = c.get('user').id;
+  // An entry made on this phone by someone else (another window signed in a different person since): never save it
+  // under this person's name. The app keeps it and tries again when its maker is signed in.
+  const maker = c.req.header('x-neta-user');
+  if (maker && maker !== userId) throw new HttpError(409, 'This entry was made by someone else on this phone.', 'other_user');
   // One key space per person and office, so two people (or offices) can never see each other's replies.
   const key = `${officeId}:${userId}:${raw}`;
 
@@ -34,8 +38,10 @@ export async function idempotency(c: C, next: Next) {
     if (row && row.created_at > sqlTime(Date.now() - STALE_MS)) {
       throw new HttpError(409, 'This entry is still being saved. Please try again in a minute.', 'in_progress');
     }
-    // The earlier attempt never finished: take the key over and run the request now.
-    await db.prepare("UPDATE idempotency SET created_at = datetime('now') WHERE key = ? AND office_id = ? AND user_id = ?").bind(key, officeId, userId).run();
+    // The earlier attempt never finished: take the key over and run the request now (only one retry can take it over).
+    const took = await db.prepare("UPDATE idempotency SET created_at = datetime('now') WHERE key = ? AND office_id = ? AND user_id = ? AND status = 0 AND created_at = ?")
+      .bind(key, officeId, userId, row?.created_at ?? '').run();
+    if (!took.meta.changes) throw new HttpError(409, 'This entry is still being saved. Please try again in a minute.', 'in_progress');
   }
 
   let stored = false;

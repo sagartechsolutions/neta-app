@@ -1,7 +1,7 @@
-import { prepareUpload, type PrepareOpts } from './compress';
+import { MAX_UPLOAD, prepareUpload, type PrepareOpts } from './compress';
 import {
-  enqueue, hasWaitingId, isKeepError, localAnswer, mergeAnswer, newKey, offlineText, queueRule, reach, ready, rememberOffice,
-  rewriteBody, rewritePath, sawData, sawUser, signedIn, signedOut, tempWrite,
+  changedNow, enqueue, hasWaitingId, isKeepError, keptOnPhone, localAnswer, mergeAnswer, newKey, offlineText, queueRule, reach, ready, rememberOffice,
+  rewriteBody, rewritePath, sawData, sawUser, sendWait, signedIn, signedOut, tempWrite, wantFresh,
 } from './offline';
 
 export class ApiError extends Error {
@@ -56,6 +56,8 @@ async function request<T>(method: string, path: string, body?: unknown, retried 
   }
 
   const init: RequestInit = { method, credentials: 'same-origin', headers: {} };
+  // Just after a change: wait for the server's answer, never the saved copy because the network is slow (public/sw.js).
+  if (method === 'GET' && wantFresh()) init.cache = 'no-cache';
   const headers = init.headers as Record<string, string>;
   if (body instanceof FormData) {
     init.body = body;
@@ -70,13 +72,16 @@ async function request<T>(method: string, path: string, body?: unknown, retried 
   if (key) headers['Idempotency-Key'] = key;
   let res: Response;
   try {
-    res = await send('/api' + path, init, rule ? (body instanceof FormData ? 90e3 : 25e3) : 0);
+    res = await send('/api' + path, init, rule ? sendWait(body) : 0);
   } catch {
     reach(false);
     if (rule) return keepHere(true);
-    throw noNetwork(method === 'GET' ? 'notSaved' : 'needsNet');
+    // A screen never opened here before, or one never kept on the phone at all (Tijori, sign-in, admin): it needs the network.
+    throw noNetwork(method === 'GET' && keptOnPhone(path) ? 'notSaved' : 'needsNet');
   }
-  reach(true);
+  // An answer from the copy saved on this phone (public/sw.js) says nothing about the network being back.
+  const why = res.headers.get('X-Neta-Saved-Why');
+  if (why === 'offline') reach(false); else if (!why) reach(true);
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     const d = data as { error?: string; code?: string };
@@ -87,9 +92,10 @@ async function request<T>(method: string, path: string, body?: unknown, retried 
   if (method === 'GET') {
     // "Showing saved data" when the answer came from the copy saved on this phone (public/sw.js marks it).
     sawData(path, res.headers.get('X-Neta-Saved'));
-    if (path === '/auth/me') await sawUser((data as Me).user?.id ?? null);
+    if (path === '/auth/me') await sawUser((data as Me).user?.id ?? null, (data as Me).user?.lang);
     return mergeAnswer(path, data) as T;
   }
+  changedNow();
   // Log out, or someone signs in: what was saved on this phone for the earlier person is wiped.
   if (path === '/auth/logout') await signedOut();
   if (path === '/auth/login' || path === '/auth/signup') await signedIn();
@@ -142,6 +148,9 @@ export const notifyChanged = (resource: string) => window.dispatchEvent(new Cust
  */
 export async function uploadFile(base: string, file: File | Blob, name?: string, opts: PrepareOpts = {}) {
   const p = await prepareUpload(file, name, opts);
+  // The office takes at most 15 MB (after making it smaller): say so now, instead of keeping on this phone a file that the
+  // server would refuse later (status 400 and "15 MB" as the server's own answer, so lib/uploads.ts words it the same way).
+  if (p.file.size > MAX_UPLOAD) throw new ApiError(400, offlineText('tooBig'));
   const fd = new FormData();
   fd.append('file', p.file, p.name);
   if (p.stored) { fd.append('stored', p.stored); fd.append('mime', p.mime ?? ''); }
