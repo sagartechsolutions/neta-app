@@ -1,4 +1,4 @@
-// One-time codes: mobile verification at sign-up, and a second check before profile changes.
+// One-time codes: mobile verification at sign-up and when joining from an office invitation, and a second check before profile changes.
 // WhatsApp first (Meta's WhatsApp Cloud API, an approved "authentication" template, cheapest per code),
 // SMS as the backup (Message Central VerifyNow, works in India without our own DLT registration).
 // With neither set up, the app falls back to asking for the account password instead of a code.
@@ -10,7 +10,8 @@ const MC = 'https://cpaas.messagecentral.com';
 const TTL_MIN = 10;
 const MAX_ATTEMPTS = 5;
 
-export type OtpPurpose = 'signup' | 'phone' | 'stepup';
+/** invite: confirms the invited mobile while making an account from an office invitation link (worker/team.ts). */
+export type OtpPurpose = 'signup' | 'phone' | 'stepup' | 'invite';
 export type OtpChannel = 'whatsapp' | 'sms';
 
 const waReady = (env: Env) => !!(env.WA_TOKEN && env.WA_PHONE_ID && env.WA_TEMPLATE);

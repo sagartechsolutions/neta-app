@@ -1,7 +1,7 @@
 import { Hono } from 'hono';
 import { getCookie, setCookie, deleteCookie } from 'hono/cookie';
 import {
-  type Env, type User, type Role, ROLES,
+  type Env, type User, type Role,
   ensureSchema, hashPassword, timingSafeEqual, randomToken, sha256, newId, joinCode,
 } from './lib';
 import { RESOURCES, checkMobile, checkOptions } from './resources';
@@ -14,6 +14,8 @@ import { registerExtra, issueNumber } from './extra';
 import { registerFinder } from './finder';
 import { registerLibrary } from './library';
 import { registerVoice } from './voice';
+import { registerTeam, isPlaceholder } from './team';
+import { accessStamp, storedAccess } from '../shared/access';
 import { idempotency } from './offline';
 import { INDEPENDENT, PARTY } from '../shared/library/parties';
 
@@ -62,7 +64,8 @@ async function currentUser(c: C): Promise<User | null> {
      WHERE s.token_hash = ? AND s.expires_at > ? AND u.disabled = 0`,
   ).bind(await sha256(token), new Date().toISOString()).first<User>();
 }
-const publicUser = (u: User) => ({ id: u.id, email: u.email, full_name: u.full_name, phone: u.phone, lang: u.lang, is_admin: u.is_admin, phone_verified: u.phone_verified ?? 0 });
+// Accounts made from an office invitation have a placeholder address that is never shown (null).
+const publicUser = (u: User) => ({ id: u.id, email: isPlaceholder(u.email) ? null : u.email, full_name: u.full_name, phone: u.phone, lang: u.lang, is_admin: u.is_admin, phone_verified: u.phone_verified ?? 0 });
 const clientIp = (c: C) => c.req.header('cf-connecting-ip') || '';
 
 // Anyone can ask for a sign-up code; limits per number and per device are in sendOtp.
@@ -78,7 +81,7 @@ app.post('/auth/signup', async (c) => {
   const email = str(b.email, 200)?.toLowerCase();
   const password = String(b.password ?? '');
   const full_name = str(b.full_name, 120);
-  if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw bad('Enter a valid email');
+  if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || isPlaceholder(email)) throw bad('Enter a valid email');
   if (password.length < 8) throw bad('Password must be at least 8 characters');
   if (!full_name) throw bad('Enter your name');
   const phone = phone10(b.phone);
@@ -98,15 +101,48 @@ app.post('/auth/signup', async (c) => {
   return c.json({ ok: true });
 });
 
+// Log in with an email, or a 10-digit mobile number, and the password. A mobile number works only for accounts whose number
+// is verified or that were made from an office invitation; when more than one such account has the number, the person is
+// asked for the email. Wrong tries are limited per account (10 an hour) and per device (30 an hour).
+const LOGIN_FAILS = { account: 10, device: 30 };
 app.post('/auth/login', async (c) => {
   const b = await body(c);
-  const email = str(b.email, 200)?.toLowerCase() ?? '';
-  const row = await c.env.DB.prepare('SELECT id, pw_hash, pw_salt, disabled FROM users WHERE email = ?').bind(email).first<{ id: string; pw_hash: string; pw_salt: string; disabled: number }>();
-  const { hash } = await hashPassword(String(b.password ?? ''), row?.pw_salt ?? 'AAAAAAAAAAAAAAAAAAAAAA==');
-  if (!row || !timingSafeEqual(hash, row.pw_hash)) throw new HttpError(401, 'Wrong email or password');
-  if (row.disabled) throw new HttpError(403, 'This account has been disabled. Please contact support.');
-  await c.env.DB.prepare("UPDATE users SET last_login_at = datetime('now') WHERE id = ?").bind(row.id).run();
-  await startSession(c, row.id);
+  const typed = str(b.email, 200)?.toLowerCase() ?? '';
+  const password = String(b.password ?? '');
+  const db = c.env.DB;
+  const hourAgo = new Date(Date.now() - 3600e3).toISOString().replace('T', ' ').slice(0, 19);
+  const fails = async (key: string) => (await db.prepare('SELECT COUNT(*) n FROM auth_fails WHERE key = ? AND created_at > ?').bind(key, hourAgo).first<{ n: number }>())?.n ?? 0;
+  const ipKey = 'i:' + await sha256('ip:' + clientIp(c));
+  if (await fails(ipKey) >= LOGIN_FAILS.device) throw new HttpError(429, 'Too many wrong tries from this device. Please try again after an hour.', 'too_many');
+  const mobile = /^[+\d\s-]{10,16}$/.test(typed) && validMobile(phone10(typed)) ? phone10(typed) : null;
+  type Acc = { id: string; pw_hash: string; pw_salt: string; disabled: number };
+  let rows: Acc[] = [];
+  if (mobile) {
+    rows = (await db.prepare('SELECT id, pw_hash, pw_salt, disabled FROM users WHERE phone = ? AND disabled = 0 AND (phone_verified = 1 OR added_by IS NOT NULL) ORDER BY last_login_at DESC LIMIT 5')
+      .bind(mobile).all<Acc>()).results;
+  } else if (typed && !isPlaceholder(typed)) {
+    const r = await db.prepare('SELECT id, pw_hash, pw_salt, disabled FROM users WHERE email = ?').bind(typed).first<Acc>();
+    if (r) rows = [r];
+  }
+  const acctKey = 'a:' + (rows.length === 1 ? rows[0].id : await sha256('id:' + typed));
+  if (await fails(acctKey) >= LOGIN_FAILS.account) throw new HttpError(429, 'Too many wrong tries for this account. Please try again after an hour.', 'too_many');
+  let match: Acc | null = null;
+  for (const r of rows.length ? rows : [null]) {
+    const { hash } = await hashPassword(password, r?.pw_salt ?? 'AAAAAAAAAAAAAAAAAAAAAA==');
+    if (r && timingSafeEqual(hash, r.pw_hash)) { match = r; break; }
+  }
+  if (!match) {
+    await db.batch([db.prepare('INSERT INTO auth_fails (key) VALUES (?)').bind(acctKey), db.prepare('INSERT INTO auth_fails (key) VALUES (?)').bind(ipKey)]);
+    throw new HttpError(401, mobile ? 'Wrong mobile number or password' : 'Wrong email or password');
+  }
+  // Only someone who knows the password learns that the number is shared by several accounts.
+  if (rows.length > 1) throw new HttpError(409, 'More than one account uses this mobile number. Please log in with your email.', 'phone_many');
+  if (match.disabled) throw new HttpError(403, 'This account has been disabled. Please contact support.');
+  await db.batch([
+    db.prepare("UPDATE users SET last_login_at = datetime('now') WHERE id = ?").bind(match.id),
+    db.prepare('DELETE FROM auth_fails WHERE key = ?').bind(acctKey),
+  ]);
+  await startSession(c, match.id);
   return c.json({ ok: true });
 });
 
@@ -121,13 +157,17 @@ app.get('/auth/me', async (c) => {
   const user = await currentUser(c);
   if (!user) return c.json({ user: null });
   const offices = await c.env.DB.prepare(
-    `SELECT o.id, o.name, o.leader_name, o.level, o.verification_status, o.profile, o.constituency, o.district, o.state, o.party, o.phone, o.suspended, o.plan, o.plan_until, m.role, m.active
+    `SELECT o.id, o.name, o.leader_name, o.level, o.verification_status, o.profile, o.constituency, o.district, o.state, o.party, o.phone, o.suspended, o.plan, o.plan_until, m.role, m.active,
+       m.designation, m.staff_type, m.access
      FROM office_members m JOIN offices o ON o.id = m.office_id WHERE m.user_id = ? ORDER BY o.created_at`,
-  ).bind(user.id).all();
+  ).bind(user.id).all<Record<string, unknown> & { role: Role; access: string | null; staff_type: string | null }>();
+  // The person's own access in each office (null: the role's rules) and a stamp that changes with role or access, so the
+  // phone wipes that office's saved screens when what the person may see changed.
+  const list = offices.results.map((o) => { const a = storedAccess(o.access); return { ...o, access: a.access, ...(a.readOnly ? { access_bad: 1 } : {}), access_stamp: accessStamp(o.role, o.access, o.staff_type) }; });
   const canClaimAdmin = !user.is_admin && isAdminEmail(c.env, user.email);
   // Profile photo and personal settings are read here only (not on every request): they are bigger than the rest of the user row.
   const extra = await c.env.DB.prepare('SELECT avatar, prefs FROM users WHERE id = ?').bind(user.id).first<{ avatar: string | null; prefs: string | null }>();
-  return c.json({ user: { ...publicUser(user), avatar: extra?.avatar ?? null, prefs: readPrefs(extra?.prefs) }, offices: offices.results, appName: c.env.APP_NAME || 'Neta App', canClaimAdmin, sms: !!smsMode(c.env, c.req.url) });
+  return c.json({ user: { ...publicUser(user), avatar: extra?.avatar ?? null, prefs: readPrefs(extra?.prefs) }, offices: list, appName: c.env.APP_NAME || 'Neta App', canClaimAdmin, sms: !!smsMode(c.env, c.req.url) });
 });
 
 // ---------- Public citizen portal (no login) ----------
@@ -334,11 +374,15 @@ app.post('/offices/join', async (c) => {
 app.use('/o/:officeId/*', async (c, next) => {
   const officeId = c.req.param('officeId');
   const m = await c.env.DB.prepare(
-    'SELECT m.role, o.suspended FROM office_members m JOIN offices o ON o.id = m.office_id WHERE m.office_id = ? AND m.user_id = ? AND m.active = 1',
-  ).bind(officeId, c.get('user').id).first<{ role: Role; suspended: number }>();
-  if (!m) throw new HttpError(403, 'You are not an active member of this office');
+    'SELECT m.role, m.access, m.staff_type, m.designation, o.suspended FROM office_members m JOIN offices o ON o.id = m.office_id WHERE m.office_id = ? AND m.user_id = ? AND m.active = 1',
+  ).bind(officeId, c.get('user').id).first<{ role: Role; access: string | null; staff_type: 'govt' | 'private' | null; designation: string | null; suspended: number }>();
+  // code not_member: the app forgets this office's saved screens (removed, handed over, or still waiting for approval).
+  if (!m) throw new HttpError(403, 'You are not an active member of this office', 'not_member');
   if (m.suspended) throw new HttpError(423, 'This office account is paused. Please contact support.');
-  c.set('office', { id: officeId!, role: m.role });
+  // Access that cannot be read fails closed: reading only, by role (never back to the role's full rules).
+  const a = storedAccess(m.access);
+  if (a.readOnly) console.error('member access could not be read; read only', officeId);
+  c.set('office', { id: officeId!, role: m.role, access: a.access, staff_type: m.staff_type === 'govt' || m.staff_type === 'private' ? m.staff_type : null, designation: m.designation, ...(a.readOnly ? { readOnly: true } : {}) });
   await next();
 });
 // Entries saved offline are sent again when the network returns; this makes a repeated request safe.
@@ -416,38 +460,7 @@ app.post('/o/:officeId/public', async (c) => {
   return c.json({ public_enabled: b.enabled ? 1 : 0, public_code: code });
 });
 
-app.get('/o/:officeId/members', async (c) => {
-  const r = await c.env.DB.prepare(
-    `SELECT m.user_id, u.full_name, u.email, u.phone, u.avatar, m.role, m.area, m.active FROM office_members m JOIN users u ON u.id = m.user_id
-     WHERE m.office_id = ? ORDER BY m.active DESC, CASE m.role WHEN 'leader' THEN 0 WHEN 'pa' THEN 1 WHEN 'staff' THEN 2 WHEN 'associate' THEN 3 ELSE 4 END, u.full_name`,
-  ).bind(c.get('office').id).all();
-  return c.json({ items: r.results });
-});
-
-// Pending join requests are inactive rows, so the guard above lets only active members in.
-app.patch('/o/:officeId/members/:userId', async (c) => {
-  needDo(c, 'team.manage');
-  const b = await body(c);
-  const target = c.req.param('userId');
-  const cur = await c.env.DB.prepare('SELECT role FROM office_members WHERE office_id = ? AND user_id = ?').bind(c.get('office').id, target).first<{ role: Role }>();
-  if (!cur) throw new HttpError(404, 'Member not found');
-  if (cur.role === 'leader') throw bad('The leader cannot be changed here');
-  let role = b.role !== undefined ? String(b.role) : cur.role;
-  if (!ROLES.includes(role as Role) || role === 'leader') throw bad('Invalid role');
-  if (!mayDoC(c, 'team.accountant') && (role === 'accountant' || cur.role === 'accountant')) throw new HttpError(403, 'Only the leader can manage the accountant');
-  const active = b.active === undefined ? null : b.active ? 1 : 0;
-  await c.env.DB.prepare('UPDATE office_members SET role = ?, area = COALESCE(?, area), active = COALESCE(?, active) WHERE office_id = ? AND user_id = ?')
-    .bind(role, str(b.area, 120), active, c.get('office').id, target).run();
-  return c.json({ ok: true });
-});
-
-app.delete('/o/:officeId/members/:userId', async (c) => {
-  needDo(c, 'team.full');
-  const target = c.req.param('userId');
-  if (target === c.get('user').id) throw bad('You cannot remove yourself');
-  await c.env.DB.prepare("DELETE FROM office_members WHERE office_id = ? AND user_id = ? AND role <> 'leader'").bind(c.get('office').id, target).run();
-  return c.json({ ok: true });
-});
+// Team members, invitations, hand over: worker/team.ts (registerTeam below).
 
 // ---------- Dashboard ----------
 app.get('/o/:officeId/summary', async (c) => {
@@ -904,6 +917,7 @@ registerProjects(app);
 registerFinder(app);
 registerLibrary(app);
 registerVoice(app);
+registerTeam(app, { currentUser, startSession, clientIp });
 
 app.notFound((c) => c.json({ error: 'Not found' }, 404));
 
