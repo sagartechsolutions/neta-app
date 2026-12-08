@@ -26,5 +26,11 @@
   - Noise Rules r.5 (ueppcb.uk.gov.in) + SC 2005 judgment (dpcc). Bombay HC Suo Motu PIL 1/2026 order 22-9-2026 (LiveLaw copy).
   - BNS mapping: UP Police table (official) 196, 170-177, 298, 299, 353, 356, 189, 223. Religious Institutions Act s.3,5,6,7 (India Code). PC Act s.7A, 8 (India Code, as on 21-5-2025). RTI s.3,6,7,19 (mahagst copy).
 
+- public_conduct.ts + public_conduct_more.ts: VERIFIED (2026-12-08).
+  - PC Act s.2(c)(viii), 7, 7A, 8, 13, 17A (India Code as on 21-5-2025). Sita Soren 4-3-2024 (SC Observer + Tribune).
+  - Maharashtra Lokayukta Act 2023 = Mah. XLVI of 2025 (India Code): s.12(1) coverage, s.13 limits (3 yrs / 12 months), s.37,38,40, s.51 (Rs 2 lakh). Lokayukta oath Aug 2026 (News On AIR).
+  - Constitution Arts 102(1)(a), 191(1), 192 (legislative.gov.in extract). RP Act s.75A (Indian Kanoon). Form 26 (CEO Puducherry). MHA Code of Conduct for Ministers (gifts clause 4.1(a), 4.2 foreign gifts only).
+  - RTI s.2, 3, 6(2), 7(1) (mahagst copy).
+
 ## Next
-public_conduct (only if well sourced): PC Act already opened (s.2(c)(viii), 7, 7A, 8, 13, 17A, 19). Still to check: Lokayukta law in Maharashtra (2023 Act status), office of profit, asset declarations, Sita Soren 2024.
+All five documents written. Final review of language, then delete this note in the last commit.
