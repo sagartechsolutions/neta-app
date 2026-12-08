@@ -1,6 +1,7 @@
 // Small personal settings that follow the person: pinned shortcuts, voice choices and the like.
 // (Owned by the profiles feature.) They are kept on this phone for instant use and saved with the account shortly after,
-// so they follow the person to another phone. Keys in use: 'shortcuts' (phone layout), 'voice' (voice); only keys listed in
+// so they follow the person to another phone. Keys in use: 'shortcuts' (phone layout), 'voice' (voice), 'text' (text size,
+// lib/textSize.ts); only keys listed in
 // ACCOUNT_KEYS go to the account, any other stays on this phone. Keep values small: the account keeps at most 8 KB in all,
 // and keys are lower-case letters and "_" only.
 import { api, ApiError } from './api';
@@ -10,13 +11,15 @@ const KEY = 'neta_prefs';
 const DIRTY = 'neta_prefs_dirty';
 /** Whose settings are on this phone. */
 const OWNER = 'neta_prefs_user';
+/** Keys chosen while nobody was signed in (the text size on the log-in page): they go with whoever signs in next. */
+const LOOSE = 'neta_prefs_loose';
 const EVENT = 'neta:prefs';
 const KEY_OK = /^[a-z_]{1,24}$/;
 /**
  * The settings that follow the person to their account. Any other key stays on this phone only. Add a key here only for a
  * plain choice (a list of shortcuts, a speaking speed): never anything secret, never Tijori, never a code or a password.
  */
-const ACCOUNT_KEYS = new Set(['shortcuts', 'voice']);
+const ACCOUNT_KEYS = new Set(['shortcuts', 'voice', 'text']);
 const follows = (k: string) => KEY_OK.test(k) && ACCOUNT_KEYS.has(k);
 /** Only the settings that may follow the account, from any object. */
 const accountPart = (o: Record<string, unknown>) => Object.fromEntries(Object.entries(o).filter(([k]) => follows(k)));
@@ -24,7 +27,8 @@ const phonePart = (o: Record<string, unknown>) => Object.fromEntries(Object.entr
 
 const parse = <T,>(k: string, fb: T): T => { try { const v = JSON.parse(localStorage.getItem(k) || 'null') as T | null; return v ?? fb; } catch { return fb; } };
 const read = (): Record<string, unknown> => { const v = parse<Record<string, unknown>>(KEY, {}); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; };
-const dirty = (): string[] => { const v = parse<string[]>(DIRTY, []); return Array.isArray(v) ? v.filter((k) => typeof k === 'string') : []; };
+const list = (k: string): string[] => { const v = parse<string[]>(k, []); return Array.isArray(v) ? v.filter((x) => typeof x === 'string') : []; };
+const dirty = () => list(DIRTY);
 const store = (k: string, v: unknown) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* storage full or switched off: the setting lasts until the page closes */ } };
 const announce = (key: string) => window.dispatchEvent(new CustomEvent(EVENT, { detail: { key } }));
 
@@ -38,7 +42,11 @@ export function setPref(key: string, value: unknown) {
   const all = read();
   if (value === undefined) delete all[key]; else all[key] = value;
   store(KEY, all);
-  if (follows(key)) { store(DIRTY, [...new Set([...dirty(), key])]); schedule(); }
+  if (follows(key)) {
+    if (!user) store(LOOSE, [...new Set([...list(LOOSE), key])]);
+    store(DIRTY, [...new Set([...dirty(), key])]);
+    schedule();
+  }
   announce(key);
 }
 
@@ -116,6 +124,9 @@ export function loadAccountPrefs(userId: string | null, server: Record<string, u
     // Kept here but never saved to the account (e.g. made while signed out): save it now.
     for (const [k, v] of Object.entries(accountPart(local))) if (!(k in srv) && !pending.includes(k)) { next[k] = v; pending.push(k); }
   }
+  // Chosen on this phone just before signing in (e.g. a bigger text size on the log-in page): the person at the phone wants it.
+  for (const k of list(LOOSE).filter(follows)) if (k in local) { next[k] = local[k]; if (!pending.includes(k)) pending.push(k); }
+  store(LOOSE, []);
   store(KEY, next);
   store(DIRTY, pending);
   for (const k of new Set([...Object.keys(local), ...Object.keys(next)])) if (JSON.stringify(local[k]) !== JSON.stringify(next[k])) announce(k);

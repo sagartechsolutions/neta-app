@@ -231,6 +231,11 @@ export function screenIdOf(rest: string): string | null {
   const to = parts[0] === 'm' && parts[1] ? `m/${parts[1]}` : parts[0];
   return NAV.some((g) => g.items.some((i) => i.to === to)) ? `s:${to}` : null;
 }
+/** The menu section of the screen at this address (the part after `/o/<office>/`), or null for places not in the menu. */
+export function navGroupOf(rest: string): string | null {
+  const id = rest.replace(/^\/+|\/+$/g, '') === '' ? 's:' : screenIdOf(rest);
+  return (id && NAV.find((g) => g.items.some((i) => `s:${i.to}` === id))?.group) || null;
+}
 /**
  * Screens the menu shows to fewer roles than the server serves them to (worker: /pending answers every role with what
  * it may read; Messages reads citizens; the complaint link reads /info). They still open from a link or a typed address.
