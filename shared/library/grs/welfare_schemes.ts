@@ -165,4 +165,56 @@ export const GRS_WELFARE_SCHEMES: LibGr[] = [
       'दिनांक 25 फरवरी 2025 को मुख्यमंत्री ने यह राशि साल में ₹ 9,000 करने की घोषणा की, लेकिन मार्च 2026 की खबरों में भी राशि साल में ₹ 6,000 ही है. शासन निर्णय आने तक ₹ 9,000 का वादा न करें. यह लाभ पाने वाली महिला किसान को लाडकी बहीण योजना से हर महीने केवल ₹ 500 मिलते हैं, ताकि कुल सहायता हर महीने ₹ 1,500 के भीतर रहे (अप्रैल 2025 का निर्णय).',
     ),
   },
+  {
+    id: 'vayoshri_gr_2024',
+    doc_type: 'gr',
+    topic: 'pension_support',
+    department: T('Social Justice and Special Assistance Department', 'सामाजिक न्याय व विशेष सहाय्य विभाग', 'सामाजिक न्याय और विशेष सहायता विभाग'),
+    title: T(
+      'Mukhyamantri Vayoshri scheme: one-time ₹ 3,000 to senior citizens for aids and devices',
+      'मुख्यमंत्री वयोश्री योजना',
+      'मुख्यमंत्री वयोश्री योजना',
+    ),
+    gr_date: '2024-02-06',
+    summary: T(
+      'One-time help of up to ₹ 3,000 by DBT to a person aged 65 or more (age reached by 31 December 2023), family income within ₹ 2 lakh a year, to buy aids and devices for old age and disability, or for yoga and mental health centres. Aadhaar check is needed. Applications are taken on the scheme's online portal.',
+      '65 वर्षे व त्यावरील (31 डिसेंबर 2023 पर्यंत 65 वर्षे पूर्ण), कुटुंबाचे वार्षिक उत्पन्न ₹ 2 लाखांच्या आत असलेल्या ज्येष्ठ नागरिकांना वयोमानानुसार व अपंगत्वानुसार लागणारी साधने व उपकरणे खरेदीसाठी, किंवा योगोपचार व मनःस्वास्थ्य केंद्रांसाठी एकरकमी ₹ 3,000 पर्यंत थेट बँक खात्यात (DBT). आधार पडताळणी आवश्यक. अर्ज योजनेच्या ऑनलाईन पोर्टलवर घेतले जातात.',
+      '65 वर्ष और उससे अधिक (31 दिसंबर 2023 तक 65 वर्ष पूरे), परिवार की वार्षिक आय ₹ 2 लाख के भीतर वाले वरिष्ठ नागरिकों को उम्र और दिव्यांगता के अनुसार जरूरी साधन व उपकरण खरीदने, या योग और मानसिक स्वास्थ्य केंद्रों के लिए एकमुश्त ₹ 3,000 तक सीधे बैंक खाते में (DBT). आधार सत्यापन जरूरी. आवेदन योजना के ऑनलाइन पोर्टल पर लिए जाते हैं.',
+    ),
+    url: 'https://jalgaon.gov.in/?p=33686',
+    verifiedFrom:
+      'Jalgaon and Nashik district scheme pages opened (GR date 6 February 2024 on the Jalgaon page, ₹ 3,000, age and income limits). Commissionerate status report of 2025 on a district file store (cdnbbsr.s3waas.gov.in) gives the GR of 6 February 2024, the revised rules of 19 August 2024 and payments up to 7 April 2025. GR number not seen.',
+    checkedOn: '2026-12-04',
+    amendedNote: T(
+      'Revised rules for the scheme were issued on 19 August 2024. New applications and payments were paused during the 2024 election code of conduct. A 2025 report showed many eligible persons still unpaid for want of Aadhaar checks, so ask the district Social Welfare office whether applications are open now.',
+      'योजनेची सुधारित नियमावली दिनांक 19 ऑगस्ट 2024 रोजी निघाली. 2024 च्या निवडणूक आचारसंहितेत नवीन अर्ज व वाटप थांबले होते. 2025 च्या अहवालानुसार आधार पडताळणीअभावी अनेक पात्र लाभार्थ्यांना रक्कम मिळाली नव्हती. सध्या अर्ज सुरू आहेत का हे जिल्हा समाज कल्याण कार्यालयाकडे विचारावे.',
+      'योजना के संशोधित नियम दिनांक 19 अगस्त 2024 को जारी हुए. 2024 की चुनाव आचार संहिता में नए आवेदन और भुगतान रुके थे. 2025 की रिपोर्ट के अनुसार आधार सत्यापन न होने से कई पात्र लाभार्थियों को राशि नहीं मिली थी. अभी आवेदन चालू हैं या नहीं, यह जिला समाज कल्याण कार्यालय से पूछें.',
+    ),
+  },
+  {
+    id: 'nfsa_ration_maharashtra_2013',
+    doc_type: 'scheme_guideline',
+    topic: 'other',
+    department: T('Food, Civil Supplies and Consumer Protection Department', 'अन्न, नागरी पुरवठा व ग्राहक संरक्षण विभाग', 'खाद्य, नागरिक आपूर्ति और उपभोक्ता संरक्षण विभाग'),
+    title: T(
+      'Ration under the National Food Security Act: Antyodaya and Priority Household cards',
+      'राष्ट्रीय अन्न सुरक्षा अधिनियम: अंत्योदय अन्न योजना व प्राधान्य कुटुंब शिधापत्रिका',
+      'राष्ट्रीय खाद्य सुरक्षा अधिनियम: अंत्योदय अन्न योजना और प्राथमिकता परिवार राशन कार्ड',
+    ),
+    gr_date: '2013-12-17',
+    summary: T(
+      'The National Food Security Act started in Maharashtra on 1 February 2014 (State GR of 17 December 2013). Antyodaya (AAY) families get 35 kg grain a month per family. Priority Household (PHH) families get 5 kg per person a month. PHH card: saffron card stamped "Priority House Hold"; income limit at the 2011 survey was ₹ 59,000 a year in towns and ₹ 44,000 in villages. The grain is free under PM Garib Kalyan Anna Yojana for 5 years from 1 January 2024. Apply at the Tahsil office.',
+      'राष्ट्रीय अन्न सुरक्षा अधिनियम महाराष्ट्रात दिनांक 1 फेब्रुवारी 2014 पासून लागू (दिनांक 17 डिसेंबर 2013 चा शासन निर्णय). अंत्योदय (AAY) कुटुंबांना दरमहा प्रति कुटुंब 35 किलो धान्य. प्राधान्य कुटुंबांना (PHH) दरमहा प्रति व्यक्ती 5 किलो धान्य. प्राधान्य कुटुंबाची शिधापत्रिका म्हणजे "Priority House Hold" शिक्का असलेली केशरी शिधापत्रिका; 2011 मधील उत्पन्न मर्यादा शहरात वार्षिक ₹ 59,000 व ग्रामीण भागात ₹ 44,000. प्रधानमंत्री गरीब कल्याण अन्न योजनेत दिनांक 1 जानेवारी 2024 पासून 5 वर्षे धान्य मोफत. अर्ज तहसील कार्यालयात.',
+      'राष्ट्रीय खाद्य सुरक्षा अधिनियम महाराष्ट्र में दिनांक 1 फरवरी 2014 से लागू (दिनांक 17 दिसंबर 2013 का शासन निर्णय). अंत्योदय (AAY) परिवारों को हर महीने प्रति परिवार 35 किलो अनाज. प्राथमिकता परिवारों (PHH) को हर महीने प्रति व्यक्ति 5 किलो अनाज. प्राथमिकता परिवार का राशन कार्ड यानी "Priority House Hold" मुहर वाला केसरी कार्ड; 2011 की आय सीमा शहर में वार्षिक ₹ 59,000 और ग्रामीण क्षेत्र में ₹ 44,000. प्रधानमंत्री गरीब कल्याण अन्न योजना में दिनांक 1 जनवरी 2024 से 5 वर्ष अनाज मुफ्त. आवेदन तहसील कार्यालय में.',
+    ),
+    url: 'https://mahafood.gov.in/en/scheme/priority-house-holds/',
+    verifiedFrom:
+      'Department pages opened on mahafood.gov.in: Priority House Holds (GR of 17 December 2013, start 1 February 2014, income limits, 5 kg) and Antyodaya Anna Yojana (35 kg, now free). Free grain for 5 years from 1 January 2024: PIB release of 29 November 2023. GR number not seen.',
+    checkedOn: '2026-12-04',
+    amendedNote: T(
+      'Antyodaya is for the poorest families: those headed by a widow, a terminally ill or disabled person, a person aged 60 or more, or a single person with no support, landless labourers, rural artisans, slum dwellers and daily-wage workers. Primitive tribal families get priority.',
+      'अंत्योदय योजना सर्वात गरीब कुटुंबांसाठी: विधवा, दुर्धर आजारी किंवा दिव्यांग व्यक्ती, 60 वर्षांवरील व्यक्ती किंवा आधार नसलेली एकटी व्यक्ती कुटुंबप्रमुख असलेली कुटुंबे, भूमिहीन शेतमजूर, ग्रामीण कारागीर, झोपडपट्टीवासी व रोजंदारी कामगार. आदिम जमातीच्या कुटुंबांना प्राधान्य.',
+      'अंत्योदय योजना सबसे गरीब परिवारों के लिए: विधवा, असाध्य रोगी या दिव्यांग, 60 वर्ष से अधिक या बिना सहारे का अकेला व्यक्ति परिवार प्रमुख हो ऐसे परिवार, भूमिहीन खेतिहर मजदूर, ग्रामीण कारीगर, झुग्गीवासी और दिहाड़ी मजदूर. आदिम जनजाति के परिवारों को प्राथमिकता.',
+    ),
+  },
 ];
