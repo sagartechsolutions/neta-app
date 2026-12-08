@@ -17,4 +17,9 @@ Cross-check script: /tmp/claude-0/r4/v-options/t/lists.ts (esbuild bundle, node)
 4. RecordPage shows English server text for bad_option in mr/hi.
 
 ## Status
-- [x] fix 1-3 in resources.ts (LOOSE map, legacy stages, row gone)  - [x] fix 4 RecordPage (one line)  - [ ] run + Playwright  - [ ] checks
+- [x] fix 1-3 in resources.ts (LOOSE map, legacy stages, row gone)  - [x] fix 4 RecordPage (one line)  - [x] run: API every listed value of every resource + module (all 200), spelling, empty, unknown -> 400 bad_option,
+  old odd values (sqlite) kept on full save, removed entry -> 404. Scripts: api.mjs, api2.mjs, old.py.
+- [x] Playwright 390 px mr/hi/en (ui.cjs): Excel import with Marathi/Hindi/English headings and words, forms, project,
+  old issue edit, refused message in 3 languages. ui2.cjs: darbar token + make issue, update, letter draft, cash book.
+  ui3.cjs: waiting entry refused -> Marathi reason in the waiting list (Offline.tsx already says it, no edit).
+- [ ] final checks (tsc x2, oxlint, build), stop server, delete this file
