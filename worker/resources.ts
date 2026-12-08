@@ -307,7 +307,7 @@ const norm = (v: string) => v.trim().toLowerCase().replace(/[\s-]+/g, '_');
 // text is kept as typed, as before this check, and never refused.
 const GENDER_WORDS: Record<string, string> = {
   f: 'female', female: 'female', woman: 'female', women: 'female', 'स्त्री': 'female', 'महिला': 'female',
-  m: 'male', male: 'male', man: 'male', men: 'male', 'पुरुष': 'male',
+  m: 'male', male: 'male', man: 'male', men: 'male', 'पुरुष': 'male', 'पुरूष': 'male',
   other: 'other', 'इतर': 'other', 'अन्य': 'other',
 };
 const looseGender = (s: string) => GENDER_WORDS[s.trim().toLowerCase().replace(/\.$/, '')];
