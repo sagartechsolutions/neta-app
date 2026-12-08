@@ -85,6 +85,7 @@ const isKind = (k: unknown): k is PostKind => typeof k === 'string' && (POST_KIN
 /**
  * The office's posts. Saved posts when the profile has them; otherwise one post `p0` made from the office columns and
  * today's letterhead words, so every office (and every old letter, which has no post ids) reads as before. Nothing is saved.
+ * An Other or Party leader post takes its words from the letterhead designation (offices made before posts had words).
  * The main post always follows the office columns (an older app version may still change `level` or `constituency` there):
  * its kind, area and district are taken from them, and its ready-list names are dropped when the area no longer matches.
  */
@@ -102,18 +103,23 @@ export function positionsOf(office: PostOffice, profile?: PostProfile | null): P
       return q;
     });
   }
+  const kind = (office.level || 'other') as PostKind;
   const lh: Partial<Record<Lang, PostLetterhead>> = {};
+  const title: PostWords = {};
   for (const lang of ['en', 'mr', 'hi'] as const) {
     const w = profile?.lh?.[lang];
     const lines: PostLetterhead = {};
     if (w?.designation) lines.designation = w.designation;
     if (w?.line2) lines.line2 = w.line2;
     if (Object.keys(lines).length) lh[lang] = lines;
+    const t = NEEDS_WORDS.includes(kind) ? text(w?.designation, POST_LIMITS.title) : undefined;
+    if (t) title[lang] = t;
   }
   return [{
     id: 'p0',
-    kind: (office.level || 'other') as PostKind,
+    kind,
     main: true,
+    ...(Object.keys(title).length ? { title } : {}),
     ...(office.constituency ? { area: office.constituency } : {}),
     ...(office.district ? { district: office.district } : {}),
     ...(Object.keys(lh).length ? { lh } : {}),
@@ -169,8 +175,10 @@ export function cleanWords(v: unknown, max: number): PostWords | undefined {
  * Checks and cleans the posts an app sends (offices.profile `positions`): at most 5 posts in use (12 kept with removed
  * ones), ids unique, exactly one main post in use, words required for Other and Party leader, sizes, the logo inside this
  * office's files. Unknown keys are dropped. Throws PostError in plain words.
+ * `prev`: the posts as stored. One of them that had no words (an Other office made before posts had words, with no
+ * letterhead designation) keeps saving as it is; the words are asked when a post is added or changed to such a kind.
  */
-export function cleanPositions(raw: unknown, officeId: string): Position[] {
+export function cleanPositions(raw: unknown, officeId: string, prev: Position[] = []): Position[] {
   if (!Array.isArray(raw) || raw.length === 0) throw new PostError('Add at least one post.');
   if (raw.length > MAX_POSTS_KEPT) throw new PostError(`An office can keep at most ${MAX_POSTS_KEPT} posts.`);
   const seen = new Set<string>();
@@ -217,7 +225,8 @@ export function cleanPositions(raw: unknown, officeId: string): Position[] {
       p.logo_key = o.logo_key;
     }
     if (o.archived === true) { p.archived = true; delete p.main; }
-    if (!p.archived && NEEDS_WORDS.includes(p.kind) && !p.title) throw new PostError('Please write your post in words.');
+    const hadNoWords = prev.some((q) => q.id === id && q.kind === p.kind && !q.title);
+    if (!p.archived && NEEDS_WORDS.includes(p.kind) && !p.title && !hadNoWords) throw new PostError('Please write your post in words.');
     out.push(p);
   }
   const live = out.filter((p) => !p.archived);

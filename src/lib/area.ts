@@ -102,6 +102,8 @@ export function useAreaPlaces(base: string, postId: string | null) {
 const DEV_DIGITS = '०१२३४५६७८९';
 /** Devanagari digits written as 0 to 9. */
 export const latinDigits = (s: string) => s.replace(/[०-९]/g, (d) => String(DEV_DIGITS.indexOf(d)));
+/** A typed figure as a number ("1,23,456", "७२.५"); NaN when it is not a number of 0 or more. */
+export const figureNum = (s: string) => { const t = latinDigits(s).replace(/[,\s]/g, ''); return /^\d+(\.\d+)?$/.test(t) ? Number(t) : NaN; };
 
 /**
  * Reads a pasted list: one place per line, the population may follow after a comma, a tab or a dash ("न्हावरे, ९८७६").
@@ -300,6 +302,7 @@ const SERVER: [RegExp, L3][] = [
   [/^Choose a post of this office/, T('Choose one of the office\'s posts.', 'कार्यालयाचे एक पद निवडा.', 'कार्यालय का एक पद चुनें.')],
   [/^This post was removed/, T('This post was removed.', 'हे पद काढले आहे.', 'यह पद हटाया गया है.')],
   [/^Too many places at once/, T('Too many places at once. Please add them in smaller parts.', 'एकाच वेळी खूप ठिकाणे. कृपया थोडी थोडी जोडा.', 'एक साथ बहुत सी जगहें. कृपया थोड़ी-थोड़ी जोड़ें.')],
+  [/^This place has too much text/, T('This place has too much text. Please shorten it.', 'या ठिकाणाचा मजकूर खूप मोठा आहे. कृपया कमी करा.', 'इस जगह का पाठ बहुत लंबा है. कृपया छोटा करें.')],
   [/^At most \d+ places can be added/, T('Too many places at once. Please add them in smaller parts.', 'एकाच वेळी खूप ठिकाणे. कृपया थोडी थोडी जोडा.', 'एक साथ बहुत सी जगहें. कृपया थोड़ी-थोड़ी जोड़ें.')],
   [/^A post can have at most/, T('This post already has the most places it can keep (6000).', 'या पदाची ठिकाणे कमाल मर्यादेपर्यंत (6000) पोहोचली आहेत.', 'इस पद की जगहें अधिकतम सीमा (6000) तक पहुँच गई हैं.')],
   [/^A place is under a taluka that is not in the list/, T('That taluka is not in the list any more. Please open the page again.', 'तो तालुका आता यादीत नाही. कृपया पान पुन्हा उघडा.', 'वह तहसील अब सूची में नहीं है. कृपया पेज फिर से खोलें.')],

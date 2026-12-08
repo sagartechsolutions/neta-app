@@ -76,15 +76,32 @@ export function postById(office: PostOfficeRef, profile: OfficeProfile | null | 
   return all.find((p) => p.id === (id || 'p0')) ?? mainOf(all);
 }
 
-/** Letterhead and signature lines of each post a letter is written as (old letters: as before). */
+/**
+ * Letterhead and signature lines of each post a letter is written as. Old letters (no post ids): as before, the
+ * designation in the letter's language, else the usual title of the post (never words of another language).
+ */
 export function postLines(office: PostOfficeRef, profile: OfficeProfile | null | undefined, lang: Lang, ids?: string[] | null) {
   const list = (ids?.length ? ids : ['p0']).map((id) => postById(office, profile, id)).filter((p, i, a) => a.findIndex((q) => q.id === p.id) === i);
-  return list.map((p) => ({ id: p.id, designation: p.lh?.[lang]?.designation || postTitle(p, lang), line2: p.lh?.[lang]?.line2 || areaLine(p, lang), address: p.lh?.[lang]?.address || '', logo_key: p.logo_key }));
+  return list.map((p) => ({
+    id: p.id,
+    designation: p.lh?.[lang]?.designation || (ids?.length ? postTitle(p, lang) : p.title?.[lang] || levelTitle(p.kind, lang)),
+    line2: p.lh?.[lang]?.line2 || areaLine(p, lang),
+    address: p.lh?.[lang]?.address || '',
+    logo_key: p.logo_key,
+    // The area line is the ready list's ("Shirur Assembly Constituency"), not typed.
+    listed: !p.lh?.[lang]?.line2 && !!wordIn(p.area_names, lang) && !!p.area_code,
+  }));
 }
 
-/** The signature designation: one line per post ("designation, area"). With one post: exactly as before. */
+/**
+ * The signature designation: one line per post ("designation, area"). With one post: exactly as before. An area from
+ * the ready list already names the house, so it is not said twice ("आमदार, शिरूर विधानसभा मतदारसंघ").
+ */
 export const signLines = (office: PostOfficeRef, profile: OfficeProfile | null | undefined, lang: Lang, ids?: string[] | null) =>
-  postLines(office, profile, lang, ids).map((x) => [x.designation, x.line2].filter(Boolean).join(', ')).join('\n');
+  postLines(office, profile, lang, ids).map((x) => {
+    const d = x.listed ? x.designation.split(', ').filter((w, i) => i === 0 || !x.line2.includes(w)).join(', ') : x.designation;
+    return [d, x.line2].filter(Boolean).join(', ');
+  }).join('\n');
 
 // The posts a new letter is written as: the last choice on this phone (posts still in use, at most 3), else the main post.
 const LAST_POSTS = 'neta_letter_posts:';

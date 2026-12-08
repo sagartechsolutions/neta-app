@@ -385,7 +385,8 @@ const readProfile = (s: string | null | undefined): Record<string, unknown> => {
 const postShape = (p: Position) => JSON.stringify({ ...p, lh: undefined, logo_key: undefined });
 /**
  * Removed posts to let go of when a save would keep more than MAX_POSTS_KEPT: those no letter of the office was written
- * as (letters.data names its post ids), first removed first. Posts in use and posts a letter names are always kept.
+ * as (letters.data names its post ids), first removed first. Posts in use and posts a letter names are always kept, and
+ * so is the first post 'p0': letters written before posts existed name no post and print with it.
  */
 async function removedToDrop(db: D1Database, officeId: string, sent: unknown[], oldPosts: Position[]): Promise<Set<string>> {
   const out = new Set<string>();
@@ -393,7 +394,7 @@ async function removedToDrop(db: D1Database, officeId: string, sent: unknown[], 
   const removed = [
     ...sent.filter((r): r is { id: string } => !!r && typeof r === 'object' && (r as { archived?: unknown }).archived === true && typeof (r as { id?: unknown }).id === 'string'),
     ...oldPosts.filter((p) => !sentIds.has(p.id)),
-  ].map((r) => r.id);
+  ].map((r) => r.id).filter((id) => id !== 'p0');
   let total = sent.length + oldPosts.filter((p) => !sentIds.has(p.id)).length;
   if (total <= MAX_POSTS_KEPT || !removed.length) return out;
   const used = await db.batch(removed.map((id) => db.prepare('SELECT 1 AS n FROM letters WHERE office_id = ? AND instr(data, ?) > 0 LIMIT 1').bind(officeId, `"${id}"`)));
@@ -444,11 +445,11 @@ app.patch('/o/:officeId/info', async (c) => {
     if (next.positions !== undefined && JSON.stringify(next.positions) !== JSON.stringify(old.positions)) {
       const dropped = Array.isArray(next.positions) ? await removedToDrop(c.env.DB, officeId, next.positions, oldPosts) : new Set<string>();
       if (dropped.size) next.positions = (next.positions as { id?: unknown }[]).filter((r) => !(r && dropped.has(r.id as string)));
-      try { posts = cleanPositions(next.positions, officeId); } catch (e) { throw e instanceof PostError ? bad(e.message) : e; }
+      try { posts = cleanPositions(next.positions, officeId, oldPosts); } catch (e) { throw e instanceof PostError ? bad(e.message) : e; }
       // A post is never deleted while a letter was written as it: such letters still print with it. One left out is kept
       // as removed.
       for (const p of oldPosts) if (!posts.some((q) => q.id === p.id) && !dropped.has(p.id)) posts.push({ ...p, main: undefined, archived: true });
-      try { posts = cleanPositions(posts, officeId); } catch (e) { throw e instanceof PostError ? bad(e.message) : e; }
+      try { posts = cleanPositions(posts, officeId, oldPosts); } catch (e) { throw e instanceof PostError ? bad(e.message) : e; }
       if (!lead) {
         // A PA changes only letterhead lines and logos. The main post follows the office columns on every read (older
         // apps change them), so it is compared as read.

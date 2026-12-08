@@ -9,7 +9,7 @@ import { useOffice, useSession } from '../lib/session';
 import { useBrand } from '../lib/brand';
 import { areaLine, livePosts, mainPosition, postTitle } from '../lib/profile';
 import {
-  FIG_W, KIND_W, SOURCE_W, geoLabel, geoName, latinDigits, loadGeoFile, searchGeo, loadGeoIndex, num, parsePasted, placeError, placeName, planFromGeo, rates, sendPlaces,
+  FIG_W, KIND_W, SOURCE_W, figureNum, geoLabel, geoName, loadGeoFile, searchGeo, loadGeoIndex, num, parsePasted, placeError, placeName, planFromGeo, rates, sendPlaces,
   useAreaPlaces, type Place, type PlaceGroup,
 } from '../lib/area';
 import { ErrorNote, Menu, MenuItem, Modal, PageHeader, Spinner, toast } from '../components/ui';
@@ -53,7 +53,7 @@ const W = {
   startAgain: T('Start again', 'पुन्हा सुरुवात करा', 'फिर से शुरू करें'),
   startAgainAsk: T('Remove every village and figure of this post and start again? This cannot be undone.', 'या पदाची सर्व गावे व आकडेवारी काढून पुन्हा सुरुवात करायची? हे परत आणता येणार नाही.', 'इस पद के सभी गाँव और आँकड़े हटाकर फिर से शुरू करें? यह वापस नहीं होगा.'),
   privacy: T('Only public figures for whole villages and areas. No voter lists or names of people are kept here.', 'येथे फक्त गाव व क्षेत्राची सार्वजनिक आकडेवारी आहे. मतदार याद्या किंवा व्यक्तींची नावे येथे ठेवली जात नाहीत.', 'यहाँ केवल गाँव और क्षेत्र के सार्वजनिक आँकड़े हैं. मतदाता सूचियाँ या लोगों के नाम यहाँ नहीं रखे जाते.'),
-  added: (n: number): L3 => T(`${n} places added`, `${n} ठिकाणे जोडली`, `${n} जगहें जोड़ी गईं`),
+  added: (n: number): L3 => (n === 1 ? T('1 place added', '1 ठिकाण जोडले', '1 जगह जोड़ी गई') : T(`${n} places added`, `${n} ठिकाणे जोडली`, `${n} जगहें जोड़ी गईं`)),
   nothingNew: T('These places are already in the list.', 'ही ठिकाणे आधीच यादीत आहेत.', 'ये जगहें पहले से सूची में हैं.'),
   saved: T('Saved', 'जतन केले', 'सहेजा गया'),
   removed: T('Removed', 'काढले', 'हटाया गया'),
@@ -67,7 +67,7 @@ const W = {
   noTaluka: T('Not in a taluka', 'तालुक्यात नाही', 'किसी तहसील में नहीं'),
   population: T('Population (optional)', 'लोकसंख्या (असल्यास)', 'जनसंख्या (यदि हो)'),
   pasteHint: T('One village per line. You may add the population after a comma: न्हावरे, 9876', 'एका ओळीत एक गाव. लोकसंख्या स्वल्पविरामानंतर लिहू शकता: न्हावरे, 9876', 'एक पंक्ति में एक गाँव. जनसंख्या अल्पविराम के बाद लिख सकते हैं: न्हावरे, 9876'),
-  found: (n: number): L3 => T(`${n} places found`, `${n} ठिकाणे सापडली`, `${n} जगहें मिलीं`),
+  found: (n: number): L3 => (n === 1 ? T('1 place found', '1 ठिकाण सापडले', '1 जगह मिली') : T(`${n} places found`, `${n} ठिकाणे सापडली`, `${n} जगहें मिलीं`)),
   addN: (n: number): L3 => T(`Add ${n}`, `${n} जोडा`, `${n} जोड़ें`),
   searchTaluka: T('Search a taluka or district', 'तालुका किंवा जिल्हा शोधा', 'तहसील या ज़िला खोजें'),
   readyHint: T('Pick a taluka, then tick your villages.', 'तालुका निवडा, मग तुमची गावे निवडा.', 'तहसील चुनें, फिर अपने गाँव चुनें.'),
@@ -79,6 +79,7 @@ const W = {
   figKey: T('Figure', 'आकडा', 'आँकड़ा'),
   figLabel: T('Name of the figure', 'आकड्याचे नाव', 'आँकड़े का नाम'),
   number: T('Number', 'संख्या', 'संख्या'),
+  badNumber: T('Write only a number here, e.g. 12345', 'येथे फक्त संख्या लिहा, उदा. 12345', 'यहाँ केवल संख्या लिखें, जैसे 12345'),
   year: T('Year', 'वर्ष', 'वर्ष'),
   source: T('Source', 'स्रोत', 'स्रोत'),
   ownFigure: T('Another figure (write its name)', 'दुसरा आकडा (नाव लिहा)', 'दूसरा आँकड़ा (नाम लिखें)'),
@@ -252,6 +253,7 @@ function FiguresCard({ post, area, index, L, canEdit, onChange }: { post: Positi
     if (f.k !== 'electors' && f.k !== 'custom') continue;
     tiles.push({ k: `o${i}`, label: f.k === 'custom' ? f.label ?? '' : FIG_W.electors[L], value: num(f.v), hint: hintOf(f) });
   }
+  const distNote = !summed && !!dist && !!baseNote && tiles.some((x) => !x.hint);
   const title = area.root ? placeName(area.root, L) : post.area || postTitle(post, L);
   const sub = [post.area_code ? areaLine(post, L) : '', post.district ? `${post.district} ${W.districtFig[L]}` : ''].filter((x) => x && x !== title).join(' · ');
   return (
@@ -263,6 +265,8 @@ function FiguresCard({ post, area, index, L, canEdit, onChange }: { post: Positi
         </div>
         {canEdit && <button className="btn-outline min-h-10" onClick={onChange}><Pencil size={15} /> {W.changeFigures[L]}</button>}
       </div>
+      {/* The district's figures are said to be the district's before they are shown, not in small print after them. */}
+      {distNote && <p className="mb-2.5 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">{baseNote}{canEdit ? ` ${W.addForOwn[L]}` : ''}</p>}
       {tiles.length === 0 ? <p className="rounded-lg bg-slate-50 px-3 py-3 text-sm text-slate-600">{W.noFigures[L]}</p> : (
         <div className="grid grid-cols-2 gap-2.5">
           {tiles.map((x) => (
@@ -274,7 +278,7 @@ function FiguresCard({ post, area, index, L, canEdit, onChange }: { post: Positi
           ))}
         </div>
       )}
-      {baseNote && tiles.some((x) => !x.hint) && <p className="mt-3 text-xs text-slate-600">{baseNote}{!summed && canEdit ? ` ${W.addForOwn[L]}` : ''}</p>}
+      {summed && baseNote && tiles.some((x) => !x.hint) && <p className="mt-3 text-xs text-slate-600">{baseNote}</p>}
     </div>
   );
 }
@@ -417,12 +421,14 @@ function PlaceModal({ base, post, groups, root, L, place, onClose, onDone }: { b
   const [pop, setPop] = useState(f0.population !== undefined ? String(f0.population) : '');
   const [busy, setBusy] = useState(false);
   const leaf = !place || (LEAF_KINDS as string[]).includes(place.kind);
+  const popBad = pop.trim() !== '' && !Number.isFinite(figureNum(pop));
   async function save() {
     if (!name.trim()) { toast(T('Every place needs a name.', 'प्रत्येक ठिकाणाला नाव हवे.', 'हर जगह का नाम चाहिए.')[L], 'error'); return; }
+    if (popBad) { toast(W.badNumber[L], 'error'); return; }
     setBusy(true);
     try {
-      const n = pop.trim() === '' ? undefined : Number(latinDigits(pop).replace(/[,\s]/g, ''));
-      const figures = { ...f0, ...(n !== undefined && Number.isFinite(n) ? { population: n } : {}) };
+      const n = pop.trim() === '' ? undefined : figureNum(pop);
+      const figures = { ...f0, ...(n !== undefined ? { population: n } : {}) };
       if (n === undefined) delete figures.population;
       if (place) {
         await api.patch(`${base}/areas/${place.id}`, { name, ...(leaf ? { kind, parent: parent || ROOT_CODE } : {}), figures, ...(n !== f0.population ? { fig_source: 'office', fig_year: String(new Date().getFullYear()) } : {}) });
@@ -449,7 +455,8 @@ function PlaceModal({ base, post, groups, root, L, place, onClose, onDone }: { b
         <div className="sm:col-span-2"><label className="label" htmlFor="pl-name">{W.name[L]}</label><input id="pl-name" className="input" maxLength={120} value={name} onChange={(e) => setName(e.target.value)} /></div>
         {leaf && <KindSelect value={kind} onChange={setKind} L={L} />}
         {leaf && <TalukaSelect groups={groups} value={parent} onChange={setParent} L={L} />}
-        <div><label className="label" htmlFor="pl-pop">{W.population[L]}</label><input id="pl-pop" className="input" inputMode="numeric" value={pop} onChange={(e) => setPop(e.target.value)} /></div>
+        <div><label className="label" htmlFor="pl-pop">{W.population[L]}</label><input id="pl-pop" className="input" inputMode="numeric" aria-invalid={popBad || undefined} aria-describedby={popBad ? 'pl-pop-bad' : undefined} value={pop} onChange={(e) => setPop(e.target.value)} />
+          {popBad && <p id="pl-pop-bad" className="mt-1 text-sm text-red-700">{W.badNumber[L]}</p>}</div>
         {place?.fig_source && <p className="self-end pb-2 text-xs text-slate-500">{sourceText(place.fig_source, L)}{place.fig_year ? `, ${place.fig_year}` : ''}</p>}
       </div>
     </Modal>
@@ -563,7 +570,9 @@ function FiguresModal({ base, post, root, L, onClose, onDone }: { base: string; 
   const [rows, setRows] = useState<Row[]>(own.length ? own.map(toRow) : [{ k: 'population', label: '', v: '', y: '2011', s: 'census2011', other: '' }]);
   const [busy, setBusy] = useState(false);
   const setRow = (i: number, patch: Partial<Row>) => setRows(rows.map((r, j) => (j === i ? { ...r, ...patch } : r)));
+  const bad = (r: Row) => r.v.trim() !== '' && !Number.isFinite(figureNum(r.v));
   async function save() {
+    if (rows.some(bad)) { toast(W.badNumber[L], 'error'); return; }
     setBusy(true);
     try {
       let rootId = root?.id;
@@ -572,7 +581,7 @@ function FiguresModal({ base, post, root, L, onClose, onDone }: { base: string; 
         const r = await api.get<{ places: Place[] }>(`${base}/areas?post=${post.id}`);
         rootId = r.places.find((p) => p.code === ROOT_CODE)?.id;
       }
-      const figures = rows.filter((r) => r.v.trim() !== '').map((r) => ({ k: r.k, ...(r.k === 'custom' ? { label: r.label } : {}), v: Number(latinDigits(r.v).replace(/[,\s]/g, '')), y: r.y, s: r.s === 'other' ? r.other : r.s }));
+      const figures = rows.filter((r) => r.v.trim() !== '').map((r) => ({ k: r.k, ...(r.k === 'custom' ? { label: r.label } : {}), v: figureNum(r.v), y: r.y, s: r.s === 'other' ? r.other : r.s }));
       await api.patch(`${base}/areas/${rootId}`, { figures });
       toast(W.saved[L]);
       onDone();
@@ -597,7 +606,8 @@ function FiguresModal({ base, post, root, L, onClose, onDone }: { base: string; 
                 <button className="btn-ghost h-10 w-10 shrink-0 p-0 text-red-600" aria-label={W.remove[L]} title={W.remove[L]} onClick={() => setRows(rows.filter((_, j) => j !== i))}><Trash2 size={16} /></button>
               </div>
               {r.k === 'custom' && <div className="col-span-2"><label className="label" htmlFor={`fg-l${i}`}>{W.figLabel[L]}</label><input id={`fg-l${i}`} className="input" maxLength={60} value={r.label} onChange={(e) => setRow(i, { label: e.target.value })} /></div>}
-              <div><label className="label" htmlFor={`fg-v${i}`}>{W.number[L]}</label><input id={`fg-v${i}`} className="input" inputMode="decimal" value={r.v} onChange={(e) => setRow(i, { v: e.target.value })} /></div>
+              <div><label className="label" htmlFor={`fg-v${i}`}>{W.number[L]}</label><input id={`fg-v${i}`} className="input" inputMode="decimal" aria-invalid={bad(r) || undefined} aria-describedby={bad(r) ? `fg-v${i}-bad` : undefined} value={r.v} onChange={(e) => setRow(i, { v: e.target.value })} />
+                {bad(r) && <p id={`fg-v${i}-bad`} className="mt-1 text-sm text-red-700">{W.badNumber[L]}</p>}</div>
               <div><label className="label" htmlFor={`fg-y${i}`}>{W.year[L]}</label><input id={`fg-y${i}`} className="input" inputMode="numeric" maxLength={10} value={r.y} onChange={(e) => setRow(i, { y: e.target.value })} /></div>
               <div className="col-span-2">
                 <label className="label" htmlFor={`fg-s${i}`}>{W.source[L]}</label>

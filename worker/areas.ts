@@ -13,13 +13,15 @@
 //   DELETE /o/:id/areas?post=<pid>     "Start again": every place of that post
 import type { Hono } from 'hono';
 import { type Env, newId } from './lib';
-import { type Vars, type C, HttpError, bad, body, needRes, needDo, logActivity } from './http';
+import { type Vars, type C, HttpError, bad, needRes, needDo, logActivity } from './http';
 import {
   LEAF_KINDS, PLACE_LIMITS, POST_ID_RE, PostError, ROOT_CODE, cleanFigures, cleanPlaceRow, cleanRootFigures, positionsOf,
   type PlaceRow, type Position,
 } from '../shared/positions';
 
 const MAX_BODY = 1_500_000;
+/** One place or one change (the area's own figures included: at most 40 with short labels). */
+const MAX_ONE = 64_000;
 /** Rows per INSERT statement (one statement per chunk, the rows go as one JSON parameter). */
 const CHUNK = 200;
 
@@ -41,11 +43,12 @@ async function postOf(c: C, v: unknown, forWrite = true): Promise<string> {
   return id;
 }
 
-async function bigBody(c: C): Promise<Record<string, unknown>> {
-  const tooMany = () => new HttpError(413, 'Too many places at once. Please add them in smaller parts.');
-  if (Number(c.req.header('content-length') ?? 0) > MAX_BODY) throw tooMany();
+/** The request as JSON, refused past `max` characters (the bulk route allows many places, the others one). */
+async function bigBody(c: C, max = MAX_BODY): Promise<Record<string, unknown>> {
+  const tooMany = () => new HttpError(413, max === MAX_BODY ? 'Too many places at once. Please add them in smaller parts.' : 'This place has too much text. Please shorten it.');
+  if (Number(c.req.header('content-length') ?? 0) > max) throw tooMany();
   const t = await c.req.text();
-  if (t.length > MAX_BODY) throw tooMany();
+  if (t.length > max) throw tooMany();
   try {
     const v: unknown = JSON.parse(t);
     if (!v || typeof v !== 'object' || Array.isArray(v)) throw new Error();
@@ -112,7 +115,7 @@ async function addRows(c: C, postId: string, raw: unknown[], replace: boolean) {
     added = res.slice(replace ? 1 : 0).reduce((n, r) => n + (r.meta?.changes ?? 0), 0);
   }
   skipped += out.length - added;
-  await logActivity(c, replace ? 'update' : 'create', 'area', postId, `${added} places added${replace ? ' (started again)' : ''}`);
+  await logActivity(c, replace ? 'update' : 'create', 'area', postId, `${added} ${added === 1 ? 'place' : 'places'} added${replace ? ' (started again)' : ''}`);
   return { added, skipped };
 }
 
@@ -152,7 +155,7 @@ export function registerAreas(app: Hono<{ Bindings: Env; Variables: Vars }>) {
 
   app.post('/o/:officeId/areas', async (c) => {
     needDo(c, 'area.edit');
-    const b = await body(c);
+    const b = await bigBody(c, MAX_ONE);
     const post = await postOf(c, b.post);
     return c.json(await plain(() => addRows(c, post, [b], false)));
   });
@@ -161,7 +164,7 @@ export function registerAreas(app: Hono<{ Bindings: Env; Variables: Vars }>) {
     needDo(c, 'area.edit');
     const db = c.env.DB;
     const officeId = c.get('office').id;
-    const b = await body(c);
+    const b = await bigBody(c, MAX_ONE);
     const cur = await db.prepare('SELECT id, code, kind, parent, position_id FROM area_places WHERE id = ? AND office_id = ?').bind(c.req.param('placeId'), officeId)
       .first<{ id: string; code: string; kind: string; parent: string | null; position_id: string }>();
     if (!cur) throw new HttpError(404, 'This place is not in the list any more.');
@@ -216,7 +219,7 @@ export function registerAreas(app: Hono<{ Bindings: Env; Variables: Vars }>) {
       stmts.push(db.prepare('DELETE FROM area_places WHERE office_id = ? AND position_id = ? AND code IN (SELECT value FROM json_each(?))').bind(officeId, cur.position_id, JSON.stringify(gone.slice(i, i + 500))));
     }
     await db.batch(stmts);
-    await logActivity(c, 'delete', 'area', cur.position_id, `${gone.length} places removed`);
+    await logActivity(c, 'delete', 'area', cur.position_id, `${gone.length} ${gone.length === 1 ? 'place' : 'places'} removed`);
     return c.json({ ok: true, removed: gone.length });
   });
 
@@ -224,7 +227,8 @@ export function registerAreas(app: Hono<{ Bindings: Env; Variables: Vars }>) {
     needDo(c, 'area.edit');
     const post = await postOf(c, c.req.query('post'), false);
     const r = await c.env.DB.prepare('DELETE FROM area_places WHERE office_id = ? AND position_id = ?').bind(c.get('office').id, post).run();
-    await logActivity(c, 'delete', 'area', post, `${r.meta.changes ?? 0} places removed (started again)`);
-    return c.json({ ok: true, removed: r.meta.changes ?? 0 });
+    const n = r.meta.changes ?? 0;
+    await logActivity(c, 'delete', 'area', post, `${n} ${n === 1 ? 'place' : 'places'} removed (started again)`);
+    return c.json({ ok: true, removed: n });
   });
 }

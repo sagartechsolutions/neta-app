@@ -14,7 +14,7 @@ import { ErrorNote, Modal, Spinner, toast } from '../../components/ui';
 import { PartyPicker } from '../../components/Avatar';
 import { AreaPicker, type AreaPick } from '../../components/AreaPicker';
 import { T, type L3, type Lang } from '../../../shared/library/types';
-import { AREA_KIND, MAX_POSTS, NEEDS_WORDS, POST_KINDS, newPostId, type PostKind, type Position } from '../../../shared/positions';
+import { AREA_KIND, MAX_POSTS, NEEDS_WORDS, POST_KINDS, mainOf, newPostId, type PostKind, type Position } from '../../../shared/positions';
 import { AREA_LABEL, PW, kindName } from './postWords';
 
 const W = {
@@ -159,11 +159,14 @@ function PostEditor({ post, all, L, counts, onClose }: { post: Position | null; 
   const others = (['mr', 'hi', 'en'] as Lang[]).filter((l) => l !== first);
   const areaKind = kind ? AREA_KIND[kind] : undefined;
 
-  async function send(posts: Position[], ok: string) {
+  async function send(posts: Position[], ok: string, newId?: string) {
     setBusy(true); setError(null);
     try {
       const raw = parseProfile({ profile: office.profile });
-      await api.patch(`${base}/info`, { profile: { ...raw, positions: posts } });
+      // A new post prints on the same paper as the main post until its own paper is set.
+      const mainPaper = newId ? raw.paper?.[mainOf(all).id] : undefined;
+      const paper = mainPaper ? { paper: { ...raw.paper, [newId!]: { ...mainPaper } } } : {};
+      await api.patch(`${base}/info`, { profile: { ...raw, positions: posts, ...paper } });
       await refresh();
       toast(ok);
       onClose();
@@ -187,7 +190,7 @@ function PostEditor({ post, all, L, counts, onClose }: { post: Position | null; 
     };
     for (const k of Object.keys(next) as (keyof Position)[]) if (next[k] === undefined) delete next[k];
     const posts = post ? all.map((p) => (p.id === id ? next : p)) : [...all, next];
-    if (!(await send(posts, W.saved[L]))) return;
+    if (!(await send(posts, W.saved[L], post ? undefined : id))) return;
     // A constituency picked from the ready list: its villages and figures, in the background, when the post has none yet.
     const had = counts?.some((c) => c.position_id === id && Number(c.n) > 0);
     if (next.area_code && next.area_code !== post?.area_code && !had) {

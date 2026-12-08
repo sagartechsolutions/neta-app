@@ -59,7 +59,7 @@ export function Onboarding() {
     try {
       const r = await api.post<{ id: string }>('/offices', {
         ...f, name: officeName, level: kind, constituency: area.text, party_id: partyId, paper: printed ? 'printed' : 'plain',
-        ...(words.trim() ? { title: words.trim() } : {}),
+        ...(words.trim() ? { title: { [L]: words.trim() } } : {}),
         ...(area.code ? { area_code: area.code, area_names: area.names } : {}),
       });
       await refresh();
