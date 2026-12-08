@@ -66,11 +66,6 @@ export const RIGHTS_MINISTER: RightsDoc = {
           'मंत्रिपरिषदेचे सर्व निर्णय मुख्यमंत्र्यांनी राज्यपालांना कळवले पाहिजेत. राज्यपालांनी सांगितल्यास एकाच मंत्र्याने घेतलेला निर्णय मंत्रिपरिषदेसमोर ठेवावा लागतो. (अनुच्छेद 167)',
           'मुख्यमंत्री को मंत्रिपरिषद के सभी निर्णय राज्यपाल को बताने होते हैं. राज्यपाल कहें तो किसी एक मंत्री द्वारा लिया गया निर्णय मंत्रिपरिषद के सामने रखना होता है. (अनुच्छेद 167)',
         ),
-        T(
-          'Courts cannot inquire whether, or what, advice the ministers gave to the Governor. (Article 163)',
-          'मंत्र्यांनी राज्यपालांना सल्ला दिला का आणि कोणता दिला, याची चौकशी न्यायालयात होऊ शकत नाही. (अनुच्छेद 163)',
-          'मंत्रियों ने राज्यपाल को सलाह दी या नहीं, और क्या दी, इसकी जाँच न्यायालय में नहीं हो सकती. (अनुच्छेद 163)',
-        ),
       ],
     },
     {
@@ -85,6 +80,11 @@ export const RIGHTS_MINISTER: RightsDoc = {
           'The Governor makes the Rules of Business, which divide the work of the Government among ministers. You decide matters of the departments given to you, within these rules. (Article 166)',
           'राज्यपाल कामकाज नियम तयार करतात आणि त्यानुसार शासनाचे काम मंत्र्यांमध्ये वाटले जाते. आपल्याला दिलेल्या विभागांचे निर्णय आपण या नियमांच्या चौकटीत घेता. (अनुच्छेद 166)',
           'राज्यपाल कार्य नियम बनाते हैं, जिनसे सरकार का काम मंत्रियों में बाँटा जाता है. आपको दिए गए विभागों के निर्णय आप इन नियमों के भीतर लेते हैं. (अनुच्छेद 166)',
+        ),
+        T(
+          'Courts cannot inquire whether, or what, advice the ministers gave to the Governor. (Article 163)',
+          'मंत्र्यांनी राज्यपालांना सल्ला दिला का आणि कोणता दिला, याची चौकशी न्यायालयात होऊ शकत नाही. (अनुच्छेद 163)',
+          'मंत्रियों ने राज्यपाल को सलाह दी या नहीं, और क्या दी, इसकी जाँच न्यायालय में नहीं हो सकती. (अनुच्छेद 163)',
         ),
         T(
           'Orders, circulars and Government Resolutions (GR) are signed by an officer "by order and in the name of the Governor of Maharashtra", and are authenticated as the Governor\'s rules require. (Article 166)',

@@ -207,9 +207,9 @@ export const RIGHTS_MLA: RightsDoc = {
           'नामांकन पत्र के साथ हर उम्मीदवार प्रपत्र 26 में शपथपत्र देता है. इसमें आपराधिक मामले, स्वयं, पति/पत्नी और आश्रितों की संपत्ति व देनदारियाँ और शिक्षा की जानकारी होती है. (नियम 4क, निर्वाचनों का संचालन नियम 1961)',
         ),
         T(
-          'Keep a separate and correct account of election expenses from the date of nomination to the date of the result, within the limit fixed under the election rules. (Section 77, RP Act 1951)',
-          'नामनिर्देशनाच्या दिनांकापासून निकालाच्या दिनांकापर्यंतच्या निवडणूक खर्चाचा स्वतंत्र व अचूक हिशेब ठेवावा, आणि खर्च निवडणूक नियमांतील मर्यादेत ठेवावा. (कलम 77, लोकप्रतिनिधित्व अधिनियम 1951)',
-          'नामांकन की तारीख से परिणाम की तारीख तक चुनाव खर्च का अलग और सही लेखा रखें, और खर्च चुनाव नियमों की सीमा में रखें. (धारा 77, लोक प्रतिनिधित्व अधिनियम 1951)',
+          'Keep a separate and correct account of election expenses from the date of nomination to the date of the result. In Maharashtra an Assembly candidate may spend at most ₹ 40 lakh. (Section 77, RP Act 1951, and Rule 90, Conduct of Elections Rules 1961)',
+          'नामनिर्देशनाच्या दिनांकापासून निकालाच्या दिनांकापर्यंतच्या निवडणूक खर्चाचा स्वतंत्र व अचूक हिशेब ठेवावा. महाराष्ट्रात विधानसभा उमेदवाराला जास्तीत जास्त ₹ 40 लाख खर्च करता येतात. (कलम 77, लोकप्रतिनिधित्व अधिनियम 1951, आणि नियम 90, निवडणूक संचालन नियम 1961)',
+          'नामांकन की तारीख से परिणाम की तारीख तक चुनाव खर्च का अलग और सही लेखा रखें. महाराष्ट्र में विधानसभा उम्मीदवार अधिकतम ₹ 40 लाख खर्च कर सकते हैं. (धारा 77, लोक प्रतिनिधित्व अधिनियम 1951, और नियम 90, निर्वाचनों का संचालन नियम 1961)',
         ),
         T(
           'Lodge a true copy of that account with the District Election Officer within 30 days of the result. (Section 78, RP Act 1951)',
@@ -358,6 +358,7 @@ export const RIGHTS_MLA: RightsDoc = {
     { label: 'Supreme Court of India: Sita Soren v. Union of India, judgment of 4 March 2024', url: 'https://api.sci.gov.in/supremecourt/2014/10177/10177_2014_1_1501_51211_Judgement_04-Mar-2024.pdf' },
     { label: 'Representation of the People Act 1951 (India Code)', url: 'https://www.indiacode.nic.in/bitstream/123456789/2096/1/Rp1951.pdf' },
     { label: 'Chief Electoral Officer Delhi: election expenditure monitoring (Sections 77, 78, 10A)', url: 'https://ceodelhi.gov.in/PDFFolders/TrgMaterial/Expenditure_Monitoring.pdf' },
+    { label: 'Election Commission of India: Atlas 2024, candidate expenditure limits (Maharashtra Assembly ₹ 40 lakh)', url: 'https://www.eci.gov.in/EBooks/atlas-2024/files/basic-html/page129.html' },
     { label: 'Form 26 affidavit (Rule 4A), Chief Electoral Officer Puducherry', url: 'https://ceopuducherry.py.gov.in/admin/forms/form_26_english.pdf' },
     { label: 'Planning Department, Maharashtra: Performance Budget 2025-26 (MLA fund ₹ 5 crore from 2022-23)', url: 'https://cdnbbsr.s3waas.gov.in/s323af4b45f1e166141a790d1a3126e77a/uploads/2025/07/202507111953695856.pdf' },
     { label: 'Planning Department GR dated 12 July 2016: MLA Local Development Programme guidelines', url: 'https://gr.maharashtra.gov.in/Site/Upload/Government%20Resolutions/Marathi/201607051539392716.pdf' },
