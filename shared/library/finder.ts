@@ -543,6 +543,8 @@ function citizens(list: Scheme[]): CitLex {
   if (c) return c;
   const lx = new Lexicon(list.length, true);
   const W = works(), H = hints();
+  // An everyday word alone ("घर" in "घरातील कमावता माणूस") counts for less than a clear word
+  const weak = (k: string) => { const ws = words(k).filter((x) => !STOP.has(x)); return ws.length === 1 && WEAK.has(ws[0]) ? 0.6 : 1; };
   const plain = (w: string) => w.length >= 4 && !/^\d+$/.test(w) && !NAME_STOP.has(w) && !STOP.has(w) && !W.has(w) && !H.has(w);
   // The kinds of locality a scheme is made for, read from its own words ("sc gharkul", "आदिवासी शेतकरी", "(SC, ST, OBC...)")
   const comms = list.map((s) => {
@@ -554,9 +556,9 @@ function citizens(list: Scheme[]): CitLex {
     return out;
   });
   list.forEach((s, i) => {
-    for (const k of s.keywords ?? []) lx.add(i, k, 1.4);
-    for (const k of (SCHEME_WORDS[s.id] ?? '').split('|')) lx.add(i, k, 1.4);
-    for (const k of (CAT_WORDS[s.cat] ?? '').split('|')) lx.add(i, k, 1);
+    for (const k of s.keywords ?? []) lx.add(i, k, 1.4 * weak(k));
+    for (const k of (SCHEME_WORDS[s.id] ?? '').split('|')) lx.add(i, k, 1.4 * weak(k));
+    for (const k of (CAT_WORDS[s.cat] ?? '').split('|')) lx.add(i, k, weak(k));
     for (const L of ['en', 'mr', 'hi'] as const) {
       const nm = words(s.name?.[L] ?? '').filter((w) => !NAME_STOP.has(w) && !STOP.has(w));
       if (nm.length >= 2 && nm.length <= 6) lx.add(i, nm.join(' '), 1.2);
@@ -715,7 +717,23 @@ export function findSchemes(input: FinderInput, data: FinderData = {}): FinderRe
     // A word that is only part of a longer public work ("रुग्णालय" in "जिल्हा रुग्णालय इमारत", "अंगणवाडी" in "अंगणवाडी इमारत")
     // is about the work, not about a person: it counts for little here.
     const wm = works().match(q).filter((m) => !m.loc && m.idx.length > 1 && !PERSON_WORKS.has(WORK_TYPES[m.target].id));
-    const cm = lx.match(q).map((m) => (wm.some((o) => o.idx.length > m.idx.length && m.idx.every((i) => o.idx.includes(i))) ? { ...m, w: m.w * 0.25 } : m));
+    // When the words ask for a public work, words that only say for whom it is ("शेतकऱ्यांसाठी शेत रस्ता", "महिलांसाठी शौचालय")
+    // do not bring schemes for a person.
+    // (Only when the other words name a public work: "ज्येष्ठ नागरिकांसाठी योजना" and "सौर पंपासाठी अर्ज" ask for help for a person.)
+    const workElse = new Map<string, boolean>();
+    const forWork = (m: Match) => {
+      if (!(q[m.idx[m.idx.length - 1]].pur || q[m.idx[0]].purB)) return false;
+      const key = m.idx.join(' ');
+      let v = workElse.get(key);
+      if (v === undefined) {
+        const rest = q.filter((t, i) => !m.idx.includes(i) && !t.pur && !t.purB);
+        v = !!rest.length && understandTokens(rest).some((u) => !PERSON_WORKS.has(u.work.id) && !UMBRELLA.has(u.work.id));
+        workElse.set(key, v);
+      }
+      return v;
+    };
+    const cm = lx.match(q).filter((m) => !forWork(m))
+      .map((m) => (wm.some((o) => o.idx.length > m.idx.length && m.idx.every((i) => o.idx.includes(i))) ? { ...m, w: m.w * 0.25 } : m));
     const s = tally(cm, n, undefined, true);
     const all = s.map((score, i) => {
       const sch = schemes[i];

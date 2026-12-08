@@ -12,7 +12,7 @@ Temporary notes so a colleague can pick up if I am cut off. Deleted in the last 
 
 ## Status
 - [x] 150+ citizen cases in scripts/finder-cases.ts (table CITIZEN, section 9b): 230
-- [x] all green (2497 checks) after first tuning pass
+- [x] all green (2686 checks, 293 person questions) after second pass
 - [ ] review all top-4 answers by eye, add harder cases
 - [ ] screen check (390 px, Marathi, sarpanch + corporator)
 - [ ] final checks, delete this file
@@ -32,3 +32,6 @@ Temporary notes so a colleague can pick up if I am cut off. Deleted in the last 
   "लहान मूल" (became "मूल", and "मुली" is a form of it) and "अंगणवाडी"; divyang_vivah lost the generic disability words and bare
   "लग्न"/"विवाह" (it came up for any disabled person or any marriage); udid / pmndp lost "जिल्हा रुग्णालय"; jsy lost "phc".
   Many additions (see git diff).
+- Second pass: (6) WEAK words ("घर") count 0.6 on the citizen side; (7) for-whom rule: a citizen match whose last word has
+  "साठी"/"for" is dropped when the remaining words (without it) name a public work ("शेतकऱ्यांसाठी शेत रस्ता").
+  pmgkay no longer spreads RATION_WORDS (ration card questions go to ration_card first). gopinath lost bare "अपघात विमा".

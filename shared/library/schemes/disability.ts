@@ -2,7 +2,7 @@
 import { T } from '../types';
 import type { Scheme } from '../citizenSchemes';
 
-const DIVYANG_WORDS = ['divyang', 'दिव्यांग', 'divyangjan', 'दिव्यांगजन', 'apang', 'अपंग', 'viklang', 'विकलांग', 'handicapped', 'disabled', 'disability', 'अपंगत्व', 'apangatva', 'udid', 'यूडीआयडी', 'यूडीआईडी'];
+const DIVYANG_WORDS = ['divyang', 'दिव्यांग', 'divyangjan', 'दिव्यांगजन', 'apang', 'अपंग', 'viklang', 'विकलांग', 'handicapped', 'disabled', 'disability', 'अपंगत्व', 'apangatva', 'udid', 'यूडीआयडी', 'यूडीआईडी', 'मतिमंद', 'matimand', 'गतिमंद', 'मूकबधिर', 'कर्णबधिर', 'अंध', 'अंधत्व', 'blind', 'deaf'];
 
 export const DISABILITY: Scheme[] = [
   // Source: Department of Empowerment of Persons with Disabilities https://depwd.gov.in/unique-disability-id-udid/ (national database, UDID card; portal
@@ -17,7 +17,7 @@ export const DISABILITY: Scheme[] = [
       'कोणत्याही दिव्यांग व्यक्तीला दिव्यांग प्रमाणपत्र व देशभर चालणारे वैश्विक ओळखपत्र (यूडीआयडी कार्ड) मिळते. महाराष्ट्रात दिव्यांगांसाठीचे आरक्षण, पदोन्नती व शासकीय योजनांचे लाभ घेण्यासाठी यूडीआयडी कार्ड आवश्यक आहे.',
       'किसी भी दिव्यांग व्यक्ति को दिव्यांग प्रमाणपत्र और पूरे देश में मान्य विशिष्ट दिव्यांगता पहचान पत्र (UDID कार्ड) मिलता है. महाराष्ट्र में दिव्यांगों के आरक्षण, पदोन्नति व सरकारी योजनाओं के लाभ के लिए UDID कार्ड आवश्यक है.'),
     docs: ['aadhaar', 'photo', 'address', 'disability'], where: T('Apply online on the Swavlamban card (UDID) portal, then go for the medical check at the government district hospital (Civil Surgeon) on the given date. Help at the district hospital', 'स्वावलंबन कार्ड (यूडीआयडी) पोर्टलवर ऑनलाईन अर्ज, नंतर दिलेल्या तारखेला शासकीय जिल्हा रुग्णालयात (जिल्हा शल्यचिकित्सक) वैद्यकीय तपासणी. मदत: जिल्हा रुग्णालय', 'स्वावलंबन कार्ड (UDID) पोर्टल पर ऑनलाइन आवेदन, फिर दी गई तारीख पर सरकारी जिला अस्पताल (सिविल सर्जन) में चिकित्सा जांच. मदद: जिला अस्पताल'), url: 'https://www.swavlambancard.gov.in/',
-    keywords: [...DIVYANG_WORDS, 'udid card', 'यूडीआयडी कार्ड', 'udid card kase kadhave', 'divyang praman patra', 'दिव्यांग प्रमाणपत्र', 'अपंग प्रमाणपत्र', 'apang certificate', 'disability certificate', 'विकलांग प्रमाण पत्र', 'swavlamban', 'स्वावलंबन', 'swavlamban card', 'civil surgeon', 'सिव्हिल सर्जन', '40 takke', '40%', 'andh', 'अंध', 'karna badhir', 'कर्णबधिर', 'mukbadhir', 'मूकबधिर', 'अपंगत्व प्रमाणपत्र', 'अपंग दाखला', 'दिव्यांग दाखला', 'apang dakhla'] },
+    keywords: [...DIVYANG_WORDS, 'udid card', 'यूडीआयडी कार्ड', 'udid card kase kadhave', 'divyang praman patra', 'दिव्यांग प्रमाणपत्र', 'अपंग प्रमाणपत्र', 'apang certificate', 'disability certificate', 'विकलांग प्रमाण पत्र', 'swavlamban', 'स्वावलंबन', 'swavlamban card', 'civil surgeon', 'सिव्हिल सर्जन', '40 takke', '40%', 'andh', 'अंध', 'karna badhir', 'कर्णबधिर', 'mukbadhir', 'मूकबधिर', 'अपंगत्व प्रमाणपत्र', 'अपंग दाखला', 'दिव्यांग दाखला', 'apang dakhla', 'apang praman patra', 'अपंग प्रमाण पत्र', 'apang pramanpatra', 'divyang praman', 'अपंगत्व दाखला'] },
 
   // Source: ADIP FAQ of the Department of Empowerment of Persons with Disabilities https://adip.depwd.gov.in/files/FAQ_English.pdf (revised ADIP scheme of 26.09.2024:
   // Indian citizen, 40% disability, income up to ₹ 30,000 a month; full cost up to ₹ 22,500, 50% above that; not helped for the same aid in last 3 years, 1 year for children;
