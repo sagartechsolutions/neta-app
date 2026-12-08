@@ -202,13 +202,16 @@ const EXAMPLES: Record<Lang, string[]> = {
 const PRIORITY_OPTS = ['normal', 'high', 'urgent'] as const;
 type Priority = (typeof PRIORITY_OPTS)[number];
 const KIND_ICON: Record<VoiceItemKind, typeof ListChecks> = { task: ListChecks, event: CalendarDays, meeting: UsersRound };
+const DAY_PART: Record<DayPart, L3> = {
+  morning: T('In the morning', 'सकाळी', 'सुबह'), afternoon: T('In the afternoon', 'दुपारी', 'दोपहर में'), evening: T('In the evening', 'संध्याकाळी', 'शाम को'), night: T('At night', 'रात्री', 'रात में'),
+};
 const TIME_CHIPS: Record<DayPart | 'any', string[]> = {
   morning: ['09:00', '10:00', '11:00'], afternoon: ['12:00', '14:00', '15:00'], evening: ['17:00', '18:00', '19:00'], night: ['20:00', '21:00'], any: ['10:00', '12:00', '16:00', '18:00'],
 };
 const ampm = (t: string, L: Lang) => {
   const [h, m] = t.split(':').map(Number);
   if (L === 'en') return `${((h + 11) % 12) + 1}:${String(m).padStart(2, '0')} ${h < 12 ? 'am' : 'pm'}`;
-  const part = h < 12 ? T('', 'सकाळी', 'सुबह') : h < 16 ? T('', 'दुपारी', 'दोपहर') : h < 20 ? T('', 'संध्याकाळी', 'शाम') : T('', 'रात्री', 'रात');
+  const part = h < 4 ? T('', 'रात्री', 'रात') : h < 12 ? T('', 'सकाळी', 'सुबह') : h < 16 ? T('', 'दुपारी', 'दोपहर') : h < 20 ? T('', 'संध्याकाळी', 'शाम') : T('', 'रात्री', 'रात');
   return `${part[L]} ${((h + 11) % 12) + 1}:${String(m).padStart(2, '0')}`;
 };
 
@@ -227,6 +230,7 @@ function toDraft(p: VoiceParse, members: Row[], L: Lang, allowEvents: boolean): 
   const extra: string[] = [];
   if (kind === 'task') {
     if (p.time) extra.push(`${V.time[L]}: ${ampm(p.time, L)}`);
+    else if (p.dayPart) extra.push(`${V.time[L]}: ${DAY_PART[p.dayPart][L]}`);
     if (p.place) extra.push(`${V.place[L]}: ${p.place}`);
     if (p.person && !member && !p.title.includes(p.person)) extra.push(`${V.personSaid[L]}: ${p.person}`);
   }
@@ -572,7 +576,7 @@ function Field({ label, need, L, id, children }: { label: string; need?: boolean
 // ---------- Settings ----------
 const S = {
   title: T('Voice', 'आवाज', 'आवाज़'),
-  about: T('Speak instead of typing in the assistant and in "Speak to add", and hear answers read aloud. This setting is kept on this phone.', 'सहाय्यकात आणि "बोलून जोडा" मध्ये टाईप करण्याऐवजी बोला, आणि उत्तरे वाचून ऐका. ही सेटिंग या फोनवर ठेवली जाते.', 'सहायक में और "बोलकर जोड़ें" में टाइप करने की जगह बोलें, और जवाब पढ़कर सुनें. यह सेटिंग इस फ़ोन पर रहती है.'),
+  about: T('Speak instead of typing in the assistant and in "Speak to add", and hear answers read aloud.', 'सहाय्यकात आणि "बोलून जोडा" मध्ये टाईप करण्याऐवजी बोला, आणि उत्तरे वाचून ऐका.', 'सहायक में और "बोलकर जोड़ें" में टाइप करने की जगह बोलें, और जवाब पढ़कर सुनें.'),
   read: T('Read answers aloud', 'उत्तरे मोठ्याने वाचा', 'जवाब पढ़कर सुनाएँ'),
   readHint: T('The assistant reads each new answer by itself. Tap Stop to end it.', 'सहाय्यक प्रत्येक नवीन उत्तर आपोआप वाचतो. थांबवण्यासाठी "थांबा" दाबा.', 'सहायक हर नया जवाब अपने आप पढ़ता है. रोकने के लिए "रोकें" दबाएँ.'),
   speed: T('Speaking speed', 'वाचण्याचा वेग', 'पढ़ने की गति'),
