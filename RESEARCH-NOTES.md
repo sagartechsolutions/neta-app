@@ -52,6 +52,11 @@ Validator for doc keys / keywords: see scratchpad vcheck.ts (not committed); `np
 - documents.ts verified: pmgkay (PIB PRID=2210211 31 Dec 2025 + PRID=1980689; dfpd NFS Amendment Bill 2026 notice: AAY 35 kg/household now, draft 7 kg/person capped 35 -> text "up to 35 kg"),
   ration_card (mahafood.gov.in/?p=291 services page -> RCMS; CSR Journal 19 Nov 2026 for papers; card types / income limits left out)
 - disability.ts verified: udid (depwd UDID page + swavlambancard + newsonair 9 Dec 2025 Maharashtra mandate), adip (adip.depwd.gov.in FAQ + ADIP pdf + DMEO 2026-27 outlay)
+- seniors.ts verified: rashtriya_vayoshri (PIB PRID=2226202 11 Feb 2026 + PIB pdf 28 Oct 2025: BPL or < 15,000/month), st_senior_concession (FPJ 17 Feb 2026 + Navbharat 2 Jan 2026;
+  75+ free; 65-75 % only in one source -> left general; NCMC card from 1 Oct 2026 FPJ)
+- women.ts: st_mahila_sanman added (Navbharat + FPJ: 50%; girls free pass Ahilyabai Holkar up to Class 12)
+- Left out: Mukhyamantri Vayoshri (Rs 3,000; age cut-off 31 Dec 2023, no 2026 confirmation of new applications; nashik.gov.in/?p=30842, cdnbbsr status note Apr 2025)
+- Lead: "Punyashlok Ahilyadevi Holkar karjmafi yojana 2026" (crop loan waiver) -> verify.
 
 ## Next
 Swadhar / minority scholarship if an official page opens; then disability (UDID), youth (Yuva Karya Prashikshan), more farmers / women / health (JSSK/JSY zpsatara pages).

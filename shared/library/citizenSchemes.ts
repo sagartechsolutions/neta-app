@@ -12,6 +12,7 @@ import { BUSINESS } from './schemes/business';
 import { WORKERS } from './schemes/workers';
 import { DOCUMENTS } from './schemes/documents';
 import { DISABILITY } from './schemes/disability';
+import { SENIORS } from './schemes/seniors';
 
 export const DOCS: Record<string, L3> = {
   aadhaar: T('Aadhaar card', 'आधार कार्ड', 'आधार कार्ड'),
@@ -78,7 +79,7 @@ export type Scheme = {
 };
 
 export const SCHEMES: Scheme[] = [
-  ...FARMERS, ...HOUSING, ...HEALTH, ...WOMEN, ...PENSION, ...INSURANCE, ...STUDENTS, ...BUSINESS, ...WORKERS, ...DISABILITY, ...DOCUMENTS,
+  ...FARMERS, ...HOUSING, ...HEALTH, ...WOMEN, ...PENSION, ...INSURANCE, ...STUDENTS, ...BUSINESS, ...WORKERS, ...DISABILITY, ...SENIORS, ...DOCUMENTS,
 ];
 
 /** The checklist as plain text for WhatsApp. */

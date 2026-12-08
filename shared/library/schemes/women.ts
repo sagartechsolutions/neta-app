@@ -49,4 +49,16 @@ export const WOMEN: Scheme[] = [
       'छोटी बेटी के नाम से अभिभावक द्वारा खोला जाने वाला लघु बचत खाता; सरकार द्वारा तय अच्छी ब्याज दर. आयु व जमा सीमा नियमों के अनुसार.'),
     docs: ['birth_girl', 'aadhaar', 'pan', 'photo'], where: T('Post office or authorised bank', 'पोस्ट ऑफिस किंवा अधिकृत बँक', 'डाकघर या अधिकृत बैंक'), url: 'https://www.indiapost.gov.in/banking-services/savings',
     keywords: ['sukanya', 'सुकन्या', 'sukanya samriddhi', 'सुकन्या समृद्धी', 'ssy', 'mulgi bachat', 'मुलगी बचत', 'beti bachat', 'बेटी बचत', 'post office', 'पोस्ट', 'girl savings'] },
+
+  // Source: Navbharat 2 Jan 2026 https://navbharatlive.com/maharashtra/akola/maharashtra-st-mahila-samman-yojana-akola-2025-women-passengers-data-1493958.html
+  // (Mahila Samman Yojana: 50% fare concession for women in MSRTC buses since 17 Mar 2023). FPJ 17 Feb 2026
+  // https://www.freepressjournal.in/amp/pune/what-is-the-mobility-card-all-you-need-to-know-about-the-new-mandatory-pass-for-concessional-msrtc-travel (50% for women under
+  // Mahila Samman; girl students up to Class 12 free passes under the Punyashlok Ahilyabai Holkar scheme; NCMC card Aadhaar-linked for women). FPJ 30 Sep 2026 (NCMC card
+  // mandatory for women's concession from 1 Oct 2026). Marathi Vikaspedia page on free travel for rural girls (Ahilyabai Holkar scheme) confirms the girls' pass. Checked 2026-12-04.
+  { id: 'st_mahila_sanman', cat: 'women', scope: 'maharashtra', name: T('Half fare for women in ST buses (Mahila Sanman Yojana)', 'महिलांना एसटी प्रवासात 50% सवलत (महिला सन्मान योजना)', 'महिलाओं को एसटी बस में 50% छूट (महिला सम्मान योजना)'),
+    who: T('All women get 50% off the fare in MSRTC (ST) buses within Maharashtra. School girls up to Class 12 can get a free ST pass under the Ahilyabai Holkar scheme. The concession is now given on the Aadhaar-linked ST smart card (NCMC).',
+      'सर्व महिलांना महाराष्ट्रातील एसटी (एमएसआरटीसी) बसच्या तिकिटात 50% सवलत. बारावीपर्यंतच्या विद्यार्थिनींना अहिल्याबाई होळकर योजनेतून एसटीचा मोफत पास. ही सवलत आता आधारशी जोडलेल्या एसटी स्मार्ट कार्डवर (एनसीएमसी) मिळते.',
+      'सभी महिलाओं को महाराष्ट्र की एसटी (MSRTC) बसों के किराए में 50% छूट. 12वीं तक की छात्राओं को अहिल्याबाई होलकर योजना से एसटी का मुफ्त पास. यह छूट अब आधार से जुड़े एसटी स्मार्ट कार्ड (NCMC) पर मिलती है.'),
+    docs: ['aadhaar', 'photo', 'mobile'], where: T('Register for the smart card at the ST depot or bus station, or with an authorised MSRTC agent. For the pass for girls, ask the school or the ST depot. ST helpline 1800 22 1250', 'एसटी आगार किंवा बसस्थानकावर, अथवा एसटीच्या अधिकृत एजंटकडे स्मार्ट कार्डसाठी नोंदणी. विद्यार्थिनींच्या पाससाठी शाळा किंवा एसटी आगारात चौकशी करावी. एसटी हेल्पलाईन 1800 22 1250', 'एसटी डिपो या बस स्टेशन पर, अथवा MSRTC के अधिकृत एजेंट के पास स्मार्ट कार्ड हेतु पंजीकरण. छात्राओं के पास के लिए स्कूल या एसटी डिपो में पूछताछ करें. एसटी हेल्पलाइन 1800 22 1250'), url: 'https://msrtc.maharashtra.gov.in/',
+    keywords: ['st bus', 'एसटी', 'st pravas', 'एसटी प्रवास', 'msrtc', 'lalpari', 'लालपरी', 'mahila sanman', 'महिला सन्मान', 'mahila samman', 'महिला सम्मान', 'half ticket', 'हाफ तिकीट', 'अर्धे तिकीट', 'ardhe tikit', '50 takke', '50 टक्के', 'mahila bus', 'महिला बस सवलत', 'free pass', 'मोफत पास', 'mulinna pass', 'मुलींना मोफत पास', 'ahilyabai holkar pass', 'अहिल्याबाई होळकर', 'vidyarthini pass', 'विद्यार्थिनी पास', 'smart card', 'ncmc'] },
 ];
