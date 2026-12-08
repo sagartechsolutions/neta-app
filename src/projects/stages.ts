@@ -33,6 +33,10 @@ export const STAGE: Record<string, { t: L3; tone: string }> = {
   done: { t: T('Done', 'पूर्ण', 'पूर्ण'), tone: 'bg-emerald-100 text-emerald-800' },
   stalled: { t: T('Stalled', 'रखडले', 'रुका हुआ'), tone: 'bg-red-100 text-red-700' },
   cancelled: { t: T('Cancelled', 'रद्द', 'रद्द'), tone: 'bg-slate-200 text-slate-600' },
+  // Words for states saved before projects had stages (only shown, never offered).
+  proposed: { t: T('Proposed', 'प्रस्तावित', 'प्रस्तावित'), tone: 'bg-slate-100 text-slate-700' },
+  sanctioned: { t: T('Sanctioned', 'मंजूर', 'स्वीकृत'), tone: 'bg-indigo-100 text-indigo-800' },
+  tendered: { t: T('Tendered', 'निविदा निघाली', 'निविदा जारी'), tone: 'bg-indigo-100 text-indigo-800' },
 };
 
 export const stagesFor = (kind: unknown): readonly string[] => (kind === 'subject' ? SUBJECT_STAGES : WORK_STAGES);

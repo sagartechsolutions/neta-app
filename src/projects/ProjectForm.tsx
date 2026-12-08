@@ -99,6 +99,8 @@ export function ProjectForm({ row, onClose, onSaved, initial }: { row: Row | nul
           <div>
             <label className="label">{tr('Stage now', 'सध्याचा टप्पा', 'अभी का चरण')}</label>
             <select className="input" value={v('status')} onChange={(e) => set('status', e.target.value)}>
+              {/* A project saved before stages existed keeps its old state until a new stage is chosen. */}
+              {v('status') && ![...stagesFor(kind), ...SIDE_STAGES].includes(v('status')) && <option value={v('status')}>{stageLabel(v('status'), L)}</option>}
               {[...stagesFor(kind), ...SIDE_STAGES].map((s) => <option key={s} value={s}>{stageLabel(s, L)}</option>)}
             </select>
           </div>

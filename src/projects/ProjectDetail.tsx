@@ -10,7 +10,7 @@ import { PhotoStrip } from '../components/PhotoStrip';
 import { Reminders } from '../components/Reminders';
 import { PickModal } from '../components/Pickers';
 import { Chip, ErrorNote, KV, Menu, MenuItem, Modal, Segmented, Spinner, Tabs, printContent, toast } from '../components/ui';
-import { api, fileUrl, fmtDate, inr, label, type Row } from '../lib/api';
+import { api, fileUrl, inr, label, type Row } from '../lib/api';
 import { useOffice, useSession } from '../lib/session';
 import { useBrand } from '../lib/brand';
 import { useMembers } from '../lib/members';
@@ -22,15 +22,29 @@ import { TEMPLATES, CATEGORIES } from '../letters/templates';
 import { docFields } from '../pages/Records';
 import { addDays, rtiNext } from '../../shared/rti';
 import { CLOSED, KINDS, SIDE_STAGES, STAGE_LETTERS, UPDATE_KIND, isClosed, projectShareText, stageLabel, stagesFor } from './stages';
-import { T } from '../../shared/library/types';
-import { DOC_W, LETTER_W, RTI_W, word } from '../lib/words';
+import { T, type L3 } from '../../shared/library/types';
+import { DOC_W, LETTER_W, PRIORITY_W, RTI_W, word } from '../lib/words';
 import { StageChip, fundName, mailto, prefillLetter, uiLang, useFunds } from './common';
+import { dateIn } from './dates';
 import { ProjectForm } from './ProjectForm';
 
 type Full = { project: Row; updates: Row[]; documents: Row[]; letters: Row[]; tasks: Row[]; rti: Row[]; grs: Row[]; fund: Row | null };
 type DTab = 'timeline' | 'papers' | 'letters' | 'rti' | 'grs' | 'photos';
 
 const tplTitle = (id: string, L: Lang) => TEMPLATES.find((t) => t.id === id)?.title[L] ?? label(id);
+
+// What is due next on an RTI application (shared/rti.ts gives an English note).
+const RTI_NOTE: Record<string, L3> = {
+  'Reply due from the Public Information Officer': T('Reply due from the Public Information Officer', 'जन माहिती अधिकाऱ्याकडून उत्तराची मुदत', 'जन सूचना अधिकारी से जवाब की तारीख'),
+  'No reply in time. File the first appeal': T('No reply in time. File the first appeal', 'वेळेत उत्तर नाही. प्रथम अपील करा', 'समय पर जवाब नहीं. पहली अपील करें'),
+  'Information incomplete. File the first appeal': T('Information incomplete. File the first appeal', 'माहिती अपूर्ण. प्रथम अपील करा', 'जानकारी अधूरी. पहली अपील करें'),
+  'First appeal possible if not satisfied': T('First appeal possible if not satisfied', 'समाधान न झाल्यास प्रथम अपील करता येते', 'संतुष्ट न हों तो पहली अपील कर सकते हैं'),
+  'First appeal decision due (can extend to 45 days)': T('First appeal decision due (can extend to 45 days)', 'प्रथम अपिलाच्या निर्णयाची मुदत (45 दिवसांपर्यंत वाढू शकते)', 'पहली अपील पर फ़ैसले की तारीख (45 दिन तक बढ़ सकती है)'),
+  'No decision in time. File the second appeal': T('No decision in time. File the second appeal', 'वेळेत निर्णय नाही. द्वितीय अपील करा', 'समय पर फ़ैसला नहीं. दूसरी अपील करें'),
+  'Second appeal to the Information Commission possible': T('Second appeal to the Information Commission possible', 'माहिती आयोगाकडे द्वितीय अपील करता येते', 'सूचना आयोग में दूसरी अपील कर सकते हैं'),
+};
+/** Note for the project's history when a reply to one of its letters comes, in the language of the person writing it. */
+const replyNote = (l: Row, L: Lang) => T(`Reply received to letter ${l.ref_no ? `No. ${l.ref_no} ` : ''}"${l.subject}"`, `पत्राला उत्तर आले${l.ref_no ? ` (जा.क्र. ${l.ref_no})` : ''}: "${l.subject}"`, `पत्र का जवाब आया${l.ref_no ? ` (क्र. ${l.ref_no})` : ''}: "${l.subject}"`)[L];
 
 // Photo places on a development work (at most 3 each). Which ones show near the top depends on the stage.
 const PHOTO_PLACES = {
@@ -48,6 +62,7 @@ export function ProjectDetail() {
   const { lang } = useSession();
   const L = uiLang(lang);
   const tr = (en: string, mr: string, hi: string) => T(en, mr, hi)[L];
+  const fmtDate = (v: unknown) => dateIn(v, L);
   const { profile, office } = useBrand();
   const nav = useNavigate();
   const members = useMembers();
@@ -111,13 +126,18 @@ export function ProjectDetail() {
   const openPapers = data.documents.filter((d) => d.direction === 'inward' && ['open', 'pending_reply'].includes(String(d.status)));
   const waitingLetters = data.letters.filter((l) => l.status === 'sent' && l.followup_date);
   const balance = Number(p.sanctioned_amount || 0) - Number(p.spent_amount || 0);
+  // A short email to the officer, in the person's language (they can change it in their mail app).
+  const sender = lhFor(profile, office, L).name || office.leader_name;
   const emailBody = [
-    `Respected Sir / Madam,`, '',
-    `Subject: ${p.title}${p.village_ward ? `, ${p.village_ward}` : ''}`,
-    `Our ref.: ${p.ref_no}${p.sanction_no ? ` · Sanction no. ${p.sanction_no}` : ''}`, '',
-    `This is regarding the above ${work ? 'work' : 'subject'}, presently at the stage "${stageLabel(status, 'en')}". Kindly let us know the present position and the expected date of the next step.`, '',
-    `Regards,`, `Office of ${lhFor(profile, office, 'en').name || office.leader_name}`, profile.phone || office.phone || '',
+    tr('Respected Sir / Madam,', 'आदरणीय महोदय / महोदया,', 'आदरणीय महोदय / महोदया,'), '',
+    `${tr('Subject', 'विषय', 'विषय')}: ${p.title}${p.village_ward ? `, ${p.village_ward}` : ''}`,
+    `${tr('Our ref.', 'आमचा संदर्भ', 'हमारा संदर्भ')}: ${p.ref_no}${p.sanction_no ? ` · ${tr('Sanction no.', 'मंजुरी क्र.', 'स्वीकृति क्र.')} ${p.sanction_no}` : ''}`, '',
+    T(`This is regarding the above ${work ? 'work' : 'subject'}, presently at the stage "${stageLabel(status, 'en')}". Kindly let us know the present position and the expected date of the next step.`,
+      `वरील ${work ? 'काम' : 'विषय'} सध्या "${stageLabel(status, 'mr')}" या टप्प्यावर आहे. कृपया सद्यस्थिती व पुढील टप्प्याची अपेक्षित तारीख कळवावी.`,
+      `उपरोक्त ${work ? 'कार्य' : 'विषय'} अभी "${stageLabel(status, 'hi')}" चरण पर है. कृपया वर्तमान स्थिति और अगले चरण की अपेक्षित तारीख बताएँ.`)[L], '',
+    tr('Regards,', 'आपला,', 'सादर,'), T(`Office of ${sender}`, `${sender} यांचे कार्यालय`, `${sender} का कार्यालय`)[L], profile.phone || office.phone || '',
   ].join('\n');
+  const officerWa = T(`Namaskar. Regarding "${p.title}" (${p.ref_no}). `, `नमस्कार. "${p.title}" (${p.ref_no}) याबाबत. `, `नमस्कार. "${p.title}" (${p.ref_no}) के बारे में. `)[L];
 
   async function setFollowup(date: string | null) {
     try { await api.patch(`${base}/r/works/${p.id}`, { next_followup: date }); toast(date ? `${tr('Next follow-up', 'पुढील पाठपुरावा', 'अगला अनुवर्तन')} ${fmtDate(date)}` : tr('Follow-up date removed', 'पाठपुराव्याची तारीख काढली', 'अनुवर्तन की तारीख हटाई')); load(); } catch (e) { toast((e as Error).message, 'error'); }
@@ -137,13 +157,18 @@ export function ProjectDetail() {
 
   function printSummary() {
     const cell = { padding: '3px 6px', borderBottom: '1px solid #ddd', verticalAlign: 'top' as const };
+    const since = fmtDate(p.stage_changed_at || p.created_at);
     const rows: [string, unknown][] = [
-      ['Project no.', p.ref_no], ['Type', KINDS.find((k) => k.k === kind)!.t.en], ['Stage', `${stageLabel(status, 'en')} (since ${fmtDate(p.stage_changed_at || p.created_at)})`],
-      ['Department', p.department], ['Village / ward', p.village_ward], ['Place', p.location], ['Fund / scheme', fundTxt], ['Financial year', p.financial_year],
-      ['Estimated cost', p.estimated_cost ? inr(p.estimated_cost) : ''], ['Sanctioned', p.sanctioned_amount ? inr(p.sanctioned_amount) : ''], ['Released', p.released_amount ? inr(p.released_amount) : ''],
-      ['Spent', p.spent_amount ? inr(p.spent_amount) : ''], ['Progress', p.progress ? `${p.progress}%` : ''], ['Sanction no. / date', [p.sanction_no, fmtDate(p.sanction_date)].filter(Boolean).join(' / ')],
-      ['Work order no. / date', [p.work_order_no, fmtDate(p.work_order_date)].filter(Boolean).join(' / ')], ['Contractor', p.contractor], ['Officer', [p.officer_name, p.officer_phone].filter(Boolean).join(' · ')],
-      ['Next follow-up', fmtDate(p.next_followup)],
+      [tr('Project no.', 'प्रकल्प क्र.', 'परियोजना क्र.'), p.ref_no], [tr('Type', 'प्रकार', 'प्रकार'), KINDS.find((k) => k.k === kind)!.t[L]],
+      [tr('Stage', 'टप्पा', 'चरण'), T(`${stageLabel(status, 'en')} (since ${since})`, `${stageLabel(status, 'mr')} (${since} पासून)`, `${stageLabel(status, 'hi')} (${since} से)`)[L]],
+      [tr('Department', 'विभाग', 'विभाग'), p.department], [tr('Village / ward', 'गाव / प्रभाग', 'गाँव / वार्ड'), p.village_ward], [tr('Place', 'ठिकाण', 'स्थान'), p.location],
+      [tr('Fund / scheme', 'निधी / योजना', 'निधि / योजना'), fundTxt], [tr('Financial year', 'आर्थिक वर्ष', 'वित्तीय वर्ष'), p.financial_year],
+      [tr('Estimated cost', 'अंदाजित खर्च', 'अनुमानित लागत'), p.estimated_cost ? inr(p.estimated_cost) : ''], [tr('Sanctioned', 'मंजूर', 'स्वीकृत'), p.sanctioned_amount ? inr(p.sanctioned_amount) : ''],
+      [tr('Released', 'वितरित', 'जारी'), p.released_amount ? inr(p.released_amount) : ''], [tr('Spent', 'खर्च', 'खर्च'), p.spent_amount ? inr(p.spent_amount) : ''],
+      [tr('Progress', 'प्रगती', 'प्रगति'), p.progress ? `${p.progress}%` : ''], [tr('Sanction no. / date', 'मंजुरी क्र. / दिनांक', 'स्वीकृति क्र. / तारीख'), [p.sanction_no, fmtDate(p.sanction_date)].filter(Boolean).join(' / ')],
+      [tr('Work order no. / date', 'कार्यारंभ आदेश क्र. / दिनांक', 'कार्यादेश क्र. / तारीख'), [p.work_order_no, fmtDate(p.work_order_date)].filter(Boolean).join(' / ')],
+      [tr('Contractor', 'ठेकेदार', 'ठेकेदार'), p.contractor], [tr('Officer', 'अधिकारी', 'अधिकारी'), [p.officer_name, p.officer_phone].filter(Boolean).join(' · ')],
+      [tr('Next follow-up', 'पुढील पाठपुरावा', 'अगला अनुवर्तन'), fmtDate(p.next_followup)],
     ];
     printContent(
       <div className="sheet" style={{ fontFamily: 'var(--font-sans)', fontSize: '10pt', lineHeight: 1.45 }}>
@@ -152,11 +177,11 @@ export function ProjectDetail() {
         <table style={{ width: '100%', borderCollapse: 'collapse', marginBottom: 10 }}><tbody>
           {rows.filter(([, v]) => v).map(([k, v]) => <tr key={k}><td style={{ ...cell, width: '30%', color: '#555' }}>{k}</td><td style={cell}>{String(v)}</td></tr>)}
         </tbody></table>
-        <div style={{ fontWeight: 700, margin: '8px 0 4px' }}>History</div>
+        <div style={{ fontWeight: 700, margin: '8px 0 4px' }}>{tr('History', 'इतिहास', 'इतिहास')}</div>
         <table style={{ width: '100%', borderCollapse: 'collapse' }}><tbody>
-          {timeline.map((x, i) => <tr key={i}><td style={{ ...cell, width: '16%', whiteSpace: 'nowrap' }}>{fmtDate(x.date)}</td><td style={{ ...cell, width: '18%' }}>{kindName(x.kind, 'en')}</td><td style={cell}>{x.title}{x.sub ? <div style={{ color: '#666', fontSize: '9pt' }}>{x.sub}</div> : null}</td></tr>)}
+          {timeline.map((x, i) => <tr key={i}><td style={{ ...cell, width: '16%', whiteSpace: 'nowrap' }}>{fmtDate(x.date)}</td><td style={{ ...cell, width: '18%' }}>{kindName(x.kind, L)}</td><td style={cell}>{x.title}{x.sub ? <div style={{ color: '#666', fontSize: '9pt' }}>{x.sub}</div> : null}</td></tr>)}
         </tbody></table>
-        <div style={{ marginTop: 10, fontSize: '9pt', color: '#666' }}>Printed on {fmtDate(today)}</div>
+        <div style={{ marginTop: 10, fontSize: '9pt', color: '#666' }}>{tr('Printed on', 'छापल्याचा दिनांक:', 'छापने की तारीख:')} {fmtDate(today)}</div>
       </div>,
     );
   }
@@ -177,7 +202,7 @@ export function ProjectDetail() {
             <span className="font-mono text-slate-500">{String(p.ref_no ?? '')}</span>
             <StageChip stage={status} lang={L} />
             {kind === 'subject' && <span className="chip bg-sky-50 text-sky-700">{KINDS[1].t[L]}</span>}
-            {['high', 'urgent'].includes(String(p.priority)) && <Chip value={p.priority} />}
+            {['high', 'urgent'].includes(String(p.priority)) && <Chip value={p.priority} text={word(PRIORITY_W, p.priority, L)} />}
             {late && <span className="chip bg-red-100 text-red-700">{tr('Follow-up due', 'पाठपुरावा बाकी', 'अनुवर्तन बाकी')}</span>}
           </div>
           <h1 className="text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">{String(p.title)}</h1>
@@ -343,7 +368,7 @@ export function ProjectDetail() {
                 <div className="text-sm font-medium text-slate-900">{String(p.officer_name ?? '')}</div>
                 <div className="mt-2 flex flex-wrap gap-1.5">
                   {p.officer_phone ? <a className="btn-outline btn-sm" href={`tel:${p.officer_phone}`}><Phone size={14} /> {String(p.officer_phone)}</a> : null}
-                  {p.officer_phone ? <a className="btn-outline btn-sm" href={waLink(p.officer_phone, `Namaskar. Regarding "${p.title}" (${p.ref_no}). `)} target="_blank" rel="noreferrer"><MessageCircle size={14} /> WhatsApp</a> : null}
+                  {p.officer_phone ? <a className="btn-outline btn-sm" href={waLink(p.officer_phone, officerWa)} target="_blank" rel="noreferrer"><MessageCircle size={14} /> WhatsApp</a> : null}
                   {p.officer_email ? <a className="btn-outline btn-sm" href={mailto(p.officer_email, `${p.title} (${p.ref_no})`, emailBody)}><Mail size={14} /> {tr('Email', 'ईमेल', 'ईमेल')}</a> : null}
                 </div>
               </>
@@ -441,7 +466,7 @@ export function ProjectDetail() {
                           {l.followup_date && l.status === 'sent' ? <span className={`text-xs ${String(l.followup_date) <= today ? 'font-medium text-red-600' : 'text-slate-500'}`}>{tr('Reply expected by', 'उत्तर अपेक्षित:', 'जवाब अपेक्षित:')} {fmtDate(l.followup_date)}</span> : null}
                           {l.status === 'sent' && <button className="text-xs font-medium text-emerald-700 hover:underline" onClick={async () => {
                             await api.patch(`${base}/r/letters/${l.id}`, { status: 'replied', followup_date: null });
-                            await api.post(`${base}/r/project_updates`, { project_id: p.id, kind: 'reply_received', note: `Reply received to letter ${l.ref_no ? `No. ${l.ref_no} ` : ''}"${l.subject}"`, update_date: today });
+                            await api.post(`${base}/r/project_updates`, { project_id: p.id, kind: 'reply_received', note: replyNote(l, L), update_date: today });
                             toast(tr('Marked as replied', 'उत्तर मिळाल्याची नोंद केली', 'जवाब मिलना दर्ज किया')); load();
                           }}>{tr('Reply received', 'उत्तर मिळाले', 'जवाब मिला')}</button>}
                           {l.status === 'sent' && <button className="text-xs text-brand-700 hover:underline" onClick={() => {
@@ -473,7 +498,7 @@ export function ProjectDetail() {
                         <div className="min-w-0 flex-1">
                           <button className="text-left font-medium text-slate-900 hover:text-brand-700" onClick={() => nav(`${base}/rti?open=${r.id}`)}>{String(r.subject)}</button>
                           <div className="text-xs text-slate-500">{String(r.ref_no)} · {tr('filed', 'दाखल', 'दायर')} {fmtDate(r.application_date)} · {word(RTI_W, r.status, L)}</div>
-                          {n.due && <div className={`text-xs ${n.due < today ? 'font-medium text-red-600' : 'text-amber-700'}`}>{n.note}: {fmtDate(n.due)}</div>}
+                          {n.due && <div className={`text-xs ${n.due < today ? 'font-medium text-red-600' : 'text-amber-700'}`}>{RTI_NOTE[n.note]?.[L] ?? n.note}: {fmtDate(n.due)}</div>}
                         </div>
                         <button className="text-slate-300 hover:text-red-500" title={tr('Remove link', 'जोडणी काढा', 'जुड़ाव हटाएँ')} onClick={() => unlinkPaper(r.id, 'rti')}><Unlink size={14} /></button>
                       </li>
@@ -572,7 +597,7 @@ function AddUpdate({ project, letters, onDone }: { project: Row; letters: Row[];
   async function save(e: React.FormEvent) {
     e.preventDefault();
     const l = sent.find((x) => x.id === letterId);
-    const text = note.trim() || (l ? `Reply received to letter ${l.ref_no ? `No. ${l.ref_no} ` : ''}"${l.subject}"` : '');
+    const text = note.trim() || (l ? replyNote(l, L) : '');
     if (!text) return;
     setBusy(true);
     try {

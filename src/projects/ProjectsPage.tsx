@@ -3,13 +3,14 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { AlertTriangle, CalendarClock, ChevronRight, CircleCheckBig, HardHat, Hourglass, IndianRupee } from 'lucide-react';
 import { RecordPage } from '../components/RecordPage';
 import { Stat, Tabs } from '../components/ui';
-import { api, fmtDate, inr } from '../lib/api';
+import { api, inr } from '../lib/api';
 import { useOffice, useSession } from '../lib/session';
 import { useMembers } from '../lib/members';
 import { useDepartments } from '../lib/departments';
 import { daysBetween, todayIso } from '../lib/format';
 import { CLOSED, KINDS, SIDE_STAGES, SUBJECT_STAGES, WORK_STAGES, fyList, isClosed, stageLabel } from './stages';
 import { StageChip, fundName, uiLang, useFunds } from './common';
+import { dateIn } from './dates';
 import { ProjectForm } from './ProjectForm';
 import { T } from '../../shared/library/types';
 import { PRIORITY_W, wordsOf } from '../lib/words';
@@ -23,6 +24,7 @@ export function ProjectsPage() {
   const { lang, t } = useSession();
   const L = uiLang(lang);
   const tr = (en: string, mr: string, hi: string) => T(en, mr, hi)[L];
+  const dt = (v: unknown) => dateIn(v, L);
   const [sp, setSp] = useSearchParams();
   const tab = (sp.get('tab') as Tab) || 'active';
   const stage = sp.get('stage') || '';
@@ -152,13 +154,13 @@ export function ProjectsPage() {
           { key: 'sanctioned_amount', label: tr('Amount', 'रक्कम', 'राशि'), className: 'whitespace-nowrap text-right', text: (r) => (r.sanctioned_amount ? inr(r.sanctioned_amount) : r.estimated_cost ? `${inr(r.estimated_cost)} ${tr('est.', 'अंदाजित', 'अनुमानित')}` : ''), render: (r) => (
             r.sanctioned_amount ? <span>{inr(r.sanctioned_amount)}</span> : r.estimated_cost ? <span className="text-slate-500">{inr(r.estimated_cost)} <span className="text-[11px]">{tr('est.', 'अंदाजित', 'अनुमानित')}</span></span> : null
           ) },
-          { key: 'next_followup', label: tr('Next follow-up', 'पुढील पाठपुरावा', 'अगला अनुवर्तन'), text: (r) => fmtDate(r.next_followup), render: (r) => {
+          { key: 'next_followup', label: tr('Next follow-up', 'पुढील पाठपुरावा', 'अगला अनुवर्तन'), text: (r) => dt(r.next_followup), render: (r) => {
             if (!r.next_followup || isClosed(r.status)) return null;
             const late = String(r.next_followup) <= today;
-            return <span className={late ? 'font-medium text-red-600' : 'text-slate-700'}>{late && String(r.next_followup) < today ? `${tr('Overdue', 'मुदत उलटली', 'समय निकला')} · ` : String(r.next_followup) === today ? `${tr('Today', 'आज', 'आज')} · ` : ''}{fmtDate(r.next_followup)}</span>;
+            return <span className={late ? 'font-medium text-red-600' : 'text-slate-700'}>{late && String(r.next_followup) < today ? `${tr('Overdue', 'मुदत उलटली', 'समय निकला')} · ` : String(r.next_followup) === today ? `${tr('Today', 'आज', 'आज')} · ` : ''}{dt(r.next_followup)}</span>;
           } },
           { key: 'stage_changed_at', label: tr('In this stage', 'या टप्प्यात', 'इस चरण में'), text: (r) => (r.stage_changed_at ? `${Math.max(0, daysBetween(String(r.stage_changed_at), today))} ${tr('days', 'दिवस', 'दिन')}` : ''), render: (r) => {
-            if (isClosed(r.status)) return r.completed_date ? <span className="inline-flex items-center gap-1 text-xs text-emerald-700"><CircleCheckBig size={12} /> {fmtDate(r.completed_date)}</span> : null;
+            if (isClosed(r.status)) return r.completed_date ? <span className="inline-flex items-center gap-1 text-xs text-emerald-700"><CircleCheckBig size={12} /> {dt(r.completed_date)}</span> : null;
             const d = Math.max(0, daysBetween(String(r.stage_changed_at || r.created_at), today));
             return <span className={d > 60 ? 'font-medium text-amber-700' : 'text-slate-500'}>{d} {tr('d', 'दि.', 'दि.')}</span>;
           } },

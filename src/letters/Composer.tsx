@@ -18,7 +18,7 @@ import { downloadWord, inlineImages } from './word';
 import { sheetToPdf, safeFileName } from '../lib/pdf';
 import { WaIcon, WhatsAppShare } from '../components/WhatsApp';
 import { T, type L3 } from '../../shared/library/types';
-import { dateIn, dateTimeIn } from '../projects/common';
+import { dateIn, dateTimeIn } from '../projects/dates';
 import { LETTER_W, word } from '../lib/words';
 
 export const LANGS: { k: Lang; l: string }[] = [{ k: 'mr', l: 'मराठी' }, { k: 'hi', l: 'हिंदी' }, { k: 'en', l: 'English' }];
