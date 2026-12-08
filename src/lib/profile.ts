@@ -1,6 +1,7 @@
 import type { Lang } from './format';
 import type { OfficeRef } from './api';
 import { partyByName } from '../../shared/library/parties';
+import { positionsOf, type Paper, type Position } from '../../shared/positions';
 
 // Letterhead, signature and branding for an office. Stored as JSON on the office.
 export type LhLines = { name?: string; designation?: string; line2?: string; address?: string };
@@ -23,7 +24,25 @@ export type OfficeProfile = {
   greeting_sign?: string;
   /** Id of the office's party from the ready list (shared/library/parties.ts), when one was picked (or, from parseProfile, when the typed name matches one). The party's name stays in `office.party`. */
   party_id?: string;
+  /** The leader's posts (Round 5, positions part; at most 5). Absent: one post made from the office columns (positionsOf). */
+  positions?: Position[];
+  /** The printed letterhead paper, by post id (Round 5, positions part). */
+  paper?: Record<string, Paper>;
 };
+
+/** The office's main post: the post marked main, else the first one that is not removed (shared/positions.ts positionsOf). */
+export function mainPosition(office: Pick<OfficeRef, 'level' | 'constituency' | 'district'>, profile?: OfficeProfile | null): Position {
+  const posts = positionsOf(office, profile);
+  return posts.find((p) => p.main && !p.archived) ?? posts.find((p) => !p.archived) ?? posts[0];
+}
+
+/**
+ * The name of the leader's area (constituency, ward or village) in a language, for headings like "Works in <area>".
+ * For now the office's constituency as typed, or ''; the positions part fills in the ready-list names per language.
+ */
+export function areaName(office: Pick<OfficeRef, 'constituency'>, _profile?: OfficeProfile | null, _lang?: Lang): string {
+  return office.constituency ?? '';
+}
 
 /**
  * The office profile. When the office typed its party before the ready list existed (no `party_id` saved), `party_id` is

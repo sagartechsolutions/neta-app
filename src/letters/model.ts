@@ -3,6 +3,13 @@ import type { OfficeRef } from '../lib/api';
 import { lhFor, type OfficeProfile } from '../lib/profile';
 import { PARTS, fill, tplById, type Template, type TplKind } from './templates';
 
+/**
+ * An earlier letter or paper a letter refers to (Round 5, work part). `src`: one of our letters, a paper in the inward /
+ * outward register, or typed by hand; `ours`: we sent it; `date` ISO; `step`: 0 = first letter, 1 to 4 = position in the
+ * follow-up sequence.
+ */
+export type LetterRef = { id?: string; src: 'letter' | 'paper' | 'typed'; ours: boolean; no: string; date: string; subject?: string; from?: string; step?: number };
+
 // Everything on a letter is editable. Parts marked *_auto follow the template until the user edits them by hand.
 export type LetterDoc = {
   template_id: string | null;
@@ -32,6 +39,15 @@ export type LetterDoc = {
   issue_id?: string | null;
   project_id?: string | null;
   department?: string | null;
+  // Round 5 (optional; old letters have none of them and print exactly as before):
+  /** Posts this letter is written as (ids of shared/positions.ts). Absent = the office's main post, as before (positions part). */
+  post_ids?: string[];
+  /** Earlier letters or papers this letter refers to (work part). Old letters: []. */
+  refs?: LetterRef[];
+  /** The `reference` text follows `refs` until edited by hand. Old letters: false, so a typed reference stays as typed (work part). */
+  reference_auto?: boolean;
+  /** The letter this one follows up (the immediate earlier one), or null (work part). */
+  follow_of?: string | null;
 };
 
 export type CustomTpl = { id: string; name: string; category?: string | null; lang?: string | null; subject?: string | null; body: string };
@@ -129,6 +145,9 @@ export function parseDoc(row: Record<string, unknown>, office: OfficeRef, profil
     issue_id: (row.issue_id as string) ?? saved.issue_id ?? null,
     project_id: (row.project_id as string) ?? saved.project_id ?? null,
     department: (row.department as string) ?? saved.department ?? null,
+    // Round 5 fields: old letters get no references and keep their typed reference text; post_ids stays as saved (absent = main post).
+    refs: Array.isArray(saved.refs) ? saved.refs : [],
+    reference_auto: saved.reference_auto === true,
   };
   if (!row.data) {
     // Letter made before the letter studio: keep its text exactly.
