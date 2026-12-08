@@ -79,6 +79,7 @@ Validator for doc keys / keywords: see scratchpad vcheck.ts (not committed); `np
 - women.ts ladki_bahin: re-check note added (Navbharat 4 Dec 2026: still Rs 1,500; Oct 2026 instalment funds GR 2 Dec 2026)
 - students.ts: nmmss added (PIB PRID=2305633 1 Sep 2026: Rs 12,000/yr, income 3.5 lakh, 55%, NSP)
 - farmers.ts: pm_kisan_maandhan added (DD News 16 Sep 2026: 18-40, 2 ha, Rs 3,000 after 60, spouse Rs 1,500, CSC); pm_kisan comment: continued 2026-27 to 2030-31
+- health.ts: rbsk added (PIB PRID=2257617 3 May 2026 + RBSK 2.0 guidelines 2026 on nhm.gov.in); DOCS birth_child
 
 ## Next
 Swadhar / minority scholarship if an official page opens; then disability (UDID), youth (Yuva Karya Prashikshan), more farmers / women / health (JSSK/JSY zpsatara pages).
