@@ -8,7 +8,7 @@ import { RecordPage, greetMsgs, type Field } from '../components/RecordPage';
 import { WaQuick } from '../components/WhatsApp';
 import { VoiceAddButton } from '../components/Voice';
 import { Chip, Segmented, Spinner, Stat, Tabs, printContent, toast } from '../components/ui';
-import { api, fileUrl, fmtDate, fmtDateTime, inr, label, today, type Row } from '../lib/api';
+import { CHANGED_EVENT, api, fileUrl, fmtDate, inr, today, type Row } from '../lib/api';
 import { useOffice, useSession } from '../lib/session';
 import { useBrand } from '../lib/brand';
 import { useMembers } from '../lib/members';
@@ -22,6 +22,7 @@ import { CATEGORIES as ISSUE_CATS } from './Issues';
 import { T } from '../../shared/library/types';
 import { BOOK_W, DOC_W, ISSUE_STATUS_W, DONE_W, EVENT_W, GENDER_W, MODE_W, MONEY_DIR_W, PRIORITY_W, VISIT_CAT_W, VISIT_STATUS_W, word, wordsOf } from '../lib/words';
 import { chipCol } from '../lib/chips';
+import { dateL, dateTimeL, timeL } from './screenWords';
 
 const uiL = (lang: string): Lang => (lang === 'mr' || lang === 'hi' ? lang : 'en');
 const useTr = () => { const { lang } = useSession(); const L = uiL(lang); return { L, tr: (en: string, mr: string, hi: string) => T(en, mr, hi)[L] }; };
@@ -61,7 +62,7 @@ export function DarbarPage() {
           }) } : null}
           filters={[{ key: 'visit_status', label: tr('Status', 'स्थिती', 'स्थिति'), options: ['waiting', 'meeting', 'done', 'left'], labels: wordsOf(VISIT_STATUS_W, L) }]}
           columns={[
-            { key: 'visit_date', label: tr('Date', 'दिनांक', 'दिनांक'), text: (r) => fmtDate(r.visit_date) },
+            { key: 'visit_date', label: tr('Date', 'दिनांक', 'दिनांक'), text: (r) => dateL(r.visit_date, L) },
             { key: 'name', label: tr('Visitor', 'भेट', 'आगंतुक'), render: (r) => <div><div className="font-medium">{r.token_no ? <span className="mr-1 text-xs text-slate-400">#{String(r.token_no)}</span> : null}{String(r.name)}</div><div className="text-xs text-slate-500">{String(r.village_ward ?? '')}</div></div>, text: (r) => String(r.name) },
             { key: 'phone', label: tr('Mobile', 'मोबाईल', 'मोबाइल'), render: PHONE, text: (r) => String(r.phone ?? '') },
             { key: 'purpose', label: tr('Purpose', 'उद्देश', 'उद्देश्य'), className: 'max-w-sm' },
@@ -261,7 +262,7 @@ function CitizenHistory({ phone }: { phone?: string }) {
       <h4 className="mb-2 text-sm font-semibold text-slate-700">{tr('History', 'इतिहास', 'इतिहास')}</h4>
       <ul className="space-y-1.5 text-sm">
         {h.issues.map((i) => <li key={i.id}><button className="text-left hover:text-brand-700" onClick={() => nav(`${base}/issues/${i.id}`)}><span className="font-mono text-xs text-slate-400">{String(i.ref_no)}</span> {String(i.title)} <Chip value={i.status} text={word(ISSUE_STATUS_W, i.status, L)} /></button></li>)}
-        {h.visits.slice(0, 5).map((v) => <li key={v.id} className="text-xs text-slate-500">{tr('Darbar visit', 'दरबार भेट', 'दरबार भेंट')} {fmtDate(v.visit_date)}: {String(v.purpose ?? '')}</li>)}
+        {h.visits.slice(0, 5).map((v) => <li key={v.id} className="text-xs text-slate-500">{tr('Darbar visit', 'दरबार भेट', 'दरबार भेंट')} {dateL(v.visit_date, L)}: {String(v.purpose ?? '')}</li>)}
       </ul>
     </div>
   );
@@ -356,7 +357,7 @@ export function DocumentsPage() {
       fields={docFields(depts, true, L)}
       columns={[
         { key: 'reg_no', label: tr('Register no.', 'नोंद क्रमांक', 'रजिस्टर क्रमांक'), text: (r) => String(r.reg_no ?? ''), render: (r) => r.reg_no ? <span className={`font-mono text-xs font-medium ${r.status === 'cancelled' ? 'text-slate-400 line-through' : r.direction === 'inward' ? 'text-sky-700' : 'text-violet-700'}`}>{String(r.reg_no)}</span> : null },
-        { key: 'doc_date', label: tr('Date', 'दिनांक', 'दिनांक'), text: (r) => fmtDate(r.doc_date) },
+        { key: 'doc_date', label: tr('Date', 'दिनांक', 'दिनांक'), text: (r) => dateL(r.doc_date, L) },
         chipCol('direction', tr('Type', 'प्रकार', 'प्रकार'), DOC_W, L),
         { key: 'subject', label: tr('Subject', 'विषय', 'विषय'), render: (r) => <div><div className="font-medium">{String(r.subject)}</div><div className="text-xs text-slate-500">{[r.from_to, r.ref_no, r.category].filter(Boolean).join(' · ')}</div></div>, text: (r) => String(r.subject) },
         chipCol('status', tr('Status', 'स्थिती', 'स्थिति'), DOC_W, L),
@@ -414,7 +415,7 @@ export function TasksPage() {
           </div>
         ), text: (r) => `${r.title}${r.link_title ? ` (${r.link_title})` : ''}` },
         chipCol('priority', tr('Priority', 'प्राधान्य', 'प्राथमिकता'), PRIORITY_W, L),
-        { key: 'due_date', label: tr('Due', 'अंतिम तारीख', 'नियत तिथि'), text: (r) => fmtDate(r.due_date), render: (r) => <span className={!Number(r.done) && r.due_date && String(r.due_date) < today() ? 'font-medium text-red-600' : ''}>{fmtDate(r.due_date)}</span> },
+        { key: 'due_date', label: tr('Due', 'अंतिम तारीख', 'नियत तिथि'), text: (r) => dateL(r.due_date, L), render: (r) => <span className={!Number(r.done) && r.due_date && String(r.due_date) < today() ? 'font-medium text-red-600' : ''}>{dateL(r.due_date, L)}</span> },
       ]}
       rowActions={(r, reload) => (
         <button className={Number(r.done) ? 'btn-ghost btn-sm' : 'btn-outline btn-sm'} onClick={async () => { await api.patch(`${base}/r/tasks/${r.id}`, { done: Number(r.done) ? 0 : 1 }); reload(); }}>
@@ -468,7 +469,7 @@ export function EventsPage() {
             } };
           }}
           columns={[
-            { key: 'starts_at', label: tr('When', 'केव्हा', 'कब'), text: (r) => fmtDateTime(r.starts_at) },
+            { key: 'starts_at', label: tr('When', 'केव्हा', 'कब'), text: (r) => dateTimeL(r.starts_at, L) },
             { key: 'title', label: tr('Event', 'कार्यक्रम', 'कार्यक्रम'), render: (r) => <div><div className="font-medium">{String(r.title)}</div><div className="text-xs text-slate-500">{[r.place, r.host_name].filter(Boolean).join(' · ')}</div></div>, text: (r) => String(r.title) },
             chipCol('kind', tr('Type', 'प्रकार', 'प्रकार'), EVENT_W, L),
             { key: 'gift_note', label: tr('Gift', 'भेट', 'भेंट') },
@@ -495,6 +496,12 @@ function MonthCalendar({ onAdd }: { onAdd: () => void }) {
     api.get<{ items: Row[] }>(`${base}/r/events?from=${from}&to=${to}&limit=500`).then((r) => setRows(r.items)).catch(() => setRows([]));
   }, [base, month, days]);
   useEffect(() => { load(); }, [load]);
+  // An event saved elsewhere (voice entry, a form, upload after reconnect) shows here without a reload.
+  useEffect(() => {
+    const h = (e: Event) => { if ((e as CustomEvent<{ resource?: string }>).detail?.resource === 'events') load(); };
+    window.addEventListener(CHANGED_EVENT, h);
+    return () => window.removeEventListener(CHANGED_EVENT, h);
+  }, [load]);
   const shift = (d: number) => { const dt = new Date(Date.UTC(y, m - 1 + d, 1)); setMonth(dt.toISOString().slice(0, 7)); };
   const byDay = (d: number) => (rows ?? []).filter((r) => new Date(String(r.starts_at)).getDate() === d && new Date(String(r.starts_at)).getMonth() === m - 1);
   const t0 = today();
@@ -525,7 +532,7 @@ function MonthCalendar({ onAdd }: { onAdd: () => void }) {
                   <div className={`mb-1 flex h-6 w-6 items-center justify-center rounded-full text-xs ${iso === t0 ? 'bg-brand-600 font-semibold text-white' : 'text-slate-600'}`}>{d}</div>
                   <div className="space-y-0.5">
                     {ev.slice(0, 3).map((e) => (
-                      <div key={e.id} className="flex items-center gap-1 truncate text-[11px] text-slate-700"><span className={`h-1.5 w-1.5 shrink-0 rounded-full ${KIND_TONE[String(e.kind)] ?? 'bg-slate-400'}`} /><span className="hidden sm:inline">{new Date(String(e.starts_at)).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })}</span> <span className="truncate">{String(e.title)}</span></div>
+                      <div key={e.id} className="flex items-center gap-1 truncate text-[11px] text-slate-700"><span className={`h-1.5 w-1.5 shrink-0 rounded-full ${KIND_TONE[String(e.kind)] ?? 'bg-slate-400'}`} /><span className="hidden sm:inline">{timeL(new Date(String(e.starts_at)), L)}</span> <span className="truncate">{String(e.title)}</span></div>
                     ))}
                     {ev.length > 3 && <div className="text-[10px] text-slate-400">+{ev.length - 3} {tr('more', 'आणखी', 'और')}</div>}
                   </div>
@@ -542,7 +549,7 @@ function MonthCalendar({ onAdd }: { onAdd: () => void }) {
             <ul className="divide-y divide-slate-100">
               {byDay(Number(pick.slice(8))).map((e) => (
                 <li key={e.id} className="flex items-center justify-between gap-2 py-2 text-sm">
-                  <span><b>{String(e.title)}</b> <span className="text-slate-500">{fmtDateTime(e.starts_at)}{e.place ? ` · ${e.place}` : ''}</span></span>
+                  <span><b>{String(e.title)}</b> <span className="text-slate-500">{timeL(new Date(String(e.starts_at)), L)}{e.place ? ` · ${e.place}` : ''}</span></span>
                   <Chip value={e.kind} text={word(EVENT_W, e.kind, L)} />
                 </li>
               ))}
@@ -556,9 +563,14 @@ function MonthCalendar({ onAdd }: { onAdd: () => void }) {
 }
 
 // ---------- Officers ----------
+const DESIGNATIONS: Record<Lang, string[]> = {
+  en: ['Collector', 'CEO, Zilla Parishad', 'Tahsildar', 'BDO', 'Executive Engineer, PWD', 'Deputy Engineer', 'Police Inspector', 'SDO', 'Gram Sevak', 'Talathi', 'Municipal Commissioner', 'Medical Officer'],
+  mr: ['जिल्हाधिकारी', 'मुख्य कार्यकारी अधिकारी, जिल्हा परिषद', 'तहसीलदार', 'गटविकास अधिकारी', 'कार्यकारी अभियंता, सार्वजनिक बांधकाम', 'उप अभियंता', 'पोलीस निरीक्षक', 'उपविभागीय अधिकारी', 'ग्रामसेवक', 'तलाठी', 'महापालिका आयुक्त', 'वैद्यकीय अधिकारी'],
+  hi: ['ज़िलाधिकारी', 'मुख्य कार्यपालन अधिकारी, ज़िला परिषद', 'तहसीलदार', 'खंड विकास अधिकारी', 'कार्यपालक अभियंता, PWD', 'उप अभियंता', 'पुलिस निरीक्षक', 'उपविभागीय अधिकारी', 'ग्राम सेवक', 'पटवारी / तलाठी', 'नगर आयुक्त', 'चिकित्सा अधिकारी'],
+};
 export function OfficersPage() {
   const { t } = useSession();
-  const { tr } = useTr();
+  const { L, tr } = useTr();
   return (
     <RecordPage
       resource="officers" emptyText={tr('No officers yet.', 'अजून अधिकारी नोंदलेले नाहीत.', 'अभी कोई अधिकारी दर्ज नहीं.')} title={t('Officer contacts')} singular={tr('Officer', 'अधिकारी', 'अधिकारी')} icon={<Briefcase size={22} />}
@@ -572,7 +584,7 @@ export function OfficersPage() {
       importable
       fields={[
         { key: 'name', label: tr('Name', 'नाव', 'नाम'), required: true },
-        { key: 'designation', label: tr('Designation', 'पद', 'पद'), suggest: ['Collector', 'CEO, Zilla Parishad', 'Tahsildar', 'BDO', 'Executive Engineer, PWD', 'Deputy Engineer', 'Police Inspector', 'SDO', 'Gram Sevak', 'Talathi', 'Municipal Commissioner', 'Medical Officer'] },
+        { key: 'designation', label: tr('Designation', 'पद', 'पद'), suggest: DESIGNATIONS[L] },
         { key: 'department', label: tr('Department / office', 'विभाग / कार्यालय', 'विभाग / कार्यालय') },
         { key: 'phone', label: tr('Phone', 'फोन', 'फोन'), type: 'tel' },
         { key: 'email', label: tr('Email', 'ईमेल', 'ईमेल'), type: 'email' },
@@ -590,7 +602,11 @@ export function OfficersPage() {
 
 // ---------- Cash book (tracker only) ----------
 const BOOKS = ['office', 'events', 'social', 'donations', 'karyakarta', 'vehicles', 'election', 'personal', 'other'];
-const LEDGER_CATS = ['Office rent', 'Electricity / phone', 'Stationery & printing', 'Fuel & travel', 'Staff', 'Tea & refreshments', 'Programme expenses', 'Social help', 'Donation received', 'Advertisement', 'Repairs', 'Other'];
+const LEDGER_CATS: Record<Lang, string[]> = {
+  en: ['Office rent', 'Electricity / phone', 'Stationery & printing', 'Fuel & travel', 'Staff', 'Tea & refreshments', 'Programme expenses', 'Social help', 'Donation received', 'Advertisement', 'Repairs', 'Other'],
+  mr: ['कार्यालय भाडे', 'वीज / फोन', 'स्टेशनरी व छपाई', 'इंधन व प्रवास', 'कर्मचारी पगार', 'चहा-नाश्ता', 'कार्यक्रम खर्च', 'सामाजिक मदत', 'मिळालेली देणगी', 'जाहिरात', 'दुरुस्ती', 'इतर'],
+  hi: ['कार्यालय किराया', 'बिजली / फोन', 'स्टेशनरी व छपाई', 'ईंधन व यात्रा', 'कर्मचारी वेतन', 'चाय-नाश्ता', 'कार्यक्रम खर्च', 'सामाजिक सहायता', 'प्राप्त दान', 'विज्ञापन', 'मरम्मत', 'अन्य'],
+};
 export function LedgerPage() {
   const { t } = useSession();
   const { L, tr } = useTr();
@@ -601,17 +617,17 @@ export function LedgerPage() {
       <div className="sheet" style={{ minHeight: 0, fontFamily: 'var(--font-sans)', fontSize: '11pt' }}>
         <div style={{ border: '1.5px solid #333', borderRadius: 6, padding: 16 }}>
           <ReportHeader office={office} center />
-          <div style={{ textAlign: 'center', fontWeight: 700, fontSize: '14pt', letterSpacing: 1, margin: '4px 0 12px' }}>{isIn ? 'RECEIPT VOUCHER' : 'PAYMENT VOUCHER'}</div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 10 }}><span>No. <b>{String(r.voucher_no ?? '')}</b></span><span>Date: <b>{formatDate(String(r.entry_date), 'en', 'dmy_slash')}</b></span></div>
+          <div style={{ textAlign: 'center', fontWeight: 700, fontSize: '14pt', letterSpacing: L === 'en' ? 1 : 0, margin: '4px 0 12px' }}>{isIn ? tr('RECEIPT VOUCHER', 'जमा पावती', 'रसीद वाउचर') : tr('PAYMENT VOUCHER', 'खर्च व्हाउचर', 'भुगतान वाउचर')}</div>
+          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 10 }}><span>{tr('No.', 'क्र.', 'क्र.')} <b>{String(r.voucher_no ?? '')}</b></span><span>{tr('Date:', 'दिनांक:', 'दिनांक:')} <b>{formatDate(String(r.entry_date), L, 'dmy_slash')}</b></span></div>
           <table style={{ width: '100%', borderCollapse: 'collapse' }}>
             <tbody>
-              {[[isIn ? 'Received from' : 'Paid to', r.party], ['Towards', [r.category, r.note].filter(Boolean).join(', ')], ['Book', label(r.book)], ['Mode', label(r.mode)], ['Amount', inr(r.amount)], ['In words', rupeesInWords(Number(r.amount))]].map(([k, v]) => (
+              {[[isIn ? tr('Received from', 'कोणाकडून मिळाले', 'किससे मिला') : tr('Paid to', 'कोणाला दिले', 'किसे दिया'), r.party], [tr('Towards', 'कशासाठी', 'किस मद में'), [r.category, r.note].filter(Boolean).join(', ')], [tr('Book', 'खाते', 'खाता'), word(BOOK_W, r.book, L)], [tr('Mode', 'पद्धत', 'तरीका'), word(MODE_W, r.mode, L)], [tr('Amount', 'रक्कम', 'राशि'), inr(r.amount)], [tr('In words', 'अक्षरी', 'शब्दों में'), rupeesInWords(Number(r.amount))]].map(([k, v]) => (
                 <tr key={String(k)}><td style={{ padding: '6px 8px', border: '1px solid #ccc', width: '30%', color: '#444' }}>{String(k)}</td><td style={{ padding: '6px 8px', border: '1px solid #ccc', fontWeight: 600 }}>{String(v ?? '')}</td></tr>
               ))}
             </tbody>
           </table>
-          <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 46, fontSize: '10pt' }}><span>{isIn ? "Payer's signature" : "Receiver's signature"}</span><span>Prepared by</span><span>Authorised signatory</span></div>
-          <p style={{ marginTop: 12, fontSize: '8.5pt', color: '#666' }}>Office record only. {office.name}.</p>
+          <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 46, fontSize: '10pt' }}><span>{isIn ? tr("Payer's signature", 'देणाऱ्याची सही', 'देने वाले के हस्ताक्षर') : tr("Receiver's signature", 'घेणाऱ्याची सही', 'लेने वाले के हस्ताक्षर')}</span><span>{tr('Prepared by', 'तयार करणार', 'तैयार करने वाले')}</span><span>{tr('Authorised signatory', 'अधिकृत सही', 'अधिकृत हस्ताक्षर')}</span></div>
+          <p style={{ marginTop: 12, fontSize: '8.5pt', color: '#666' }}>{tr('Office record only.', 'फक्त कार्यालयीन नोंदीसाठी.', 'केवल कार्यालय के रिकॉर्ड के लिए.')} {office.name}.</p>
         </div>
       </div>,
     );
@@ -648,13 +664,13 @@ export function LedgerPage() {
         { key: 'amount', label: tr('Amount (₹)', 'रक्कम (₹)', 'राशि (₹)'), type: 'number', required: true },
         { key: 'mode', label: tr('Cash or bank', 'रोख की बँक', 'नकद या बैंक'), type: 'select', options: ['cash', 'bank'], optionLabels: wordsOf(MODE_W, L), required: true, default: () => 'cash' },
         { key: 'party', label: tr('Paid to / received from', 'कोणाला दिले / कोणाकडून आले', 'किसे दिया / किससे मिला') },
-        { key: 'category', label: tr('Head / category', 'खर्चाचा प्रकार', 'मद / श्रेणी'), suggest: LEDGER_CATS },
+        { key: 'category', label: tr('Head / category', 'खर्चाचा प्रकार', 'मद / श्रेणी'), suggest: LEDGER_CATS[L] },
         { key: 'book', label: tr('Book', 'खाते', 'खाता'), type: 'select', options: BOOKS, optionLabels: wordsOf(BOOK_W, L), required: true, default: () => 'office' },
         { key: 'voucher_no', label: tr('Voucher no.', 'व्हाउचर क्र.', 'वाउचर नं.'), placeholder: tr('Given automatically', 'आपोआप दिला जातो', 'अपने आप मिलता है') },
         { key: 'note', label: tr('Note', 'टीप', 'टिप्पणी'), type: 'textarea' },
       ]}
       columns={[
-        { key: 'entry_date', label: tr('Date', 'दिनांक', 'दिनांक'), text: (r) => fmtDate(r.entry_date) },
+        { key: 'entry_date', label: tr('Date', 'दिनांक', 'दिनांक'), text: (r) => dateL(r.entry_date, L) },
         { key: 'party', label: tr('Party / head', 'व्यक्ती / प्रकार', 'पक्ष / मद'), render: (r) => <div><div>{String(r.party ?? '')}</div><div className="text-xs text-slate-500">{[r.voucher_no, r.category, r.note].filter(Boolean).join(' · ')}</div></div>, text: (r) => `${r.party ?? ''} ${r.category ?? ''}` },
         { key: 'book', label: tr('Book', 'खाते', 'खाता'), text: (r) => word(BOOK_W, r.book, L) },
         chipCol('mode', tr('Mode', 'पद्धत', 'तरीका'), MODE_W, L),
