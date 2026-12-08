@@ -24,7 +24,7 @@ const LEVEL_W: Record<string, L3> = {
 const levelL = (v: unknown, L: Lang) => LEVEL_W[String(v ?? '')]?.[L] ?? label(v);
 
 /** The department form in the person's language. */
-export function deptFields(L: Lang): Field[] {
+function deptFields(L: Lang): Field[] {
   const tr = (en: string, mr: string, hi: string) => T(en, mr, hi)[L];
   return [
     { key: 'name', label: tr('Department / office name', 'विभाग / कार्यालयाचे नाव', 'विभाग / कार्यालय का नाम'), required: true, full: true, placeholder: tr('e.g. Public Works Department (PWD), Nashik East division', 'उदा. सार्वजनिक बांधकाम विभाग, नाशिक पूर्व', 'जैसे लोक निर्माण विभाग (PWD), नाशिक पूर्व संभाग') },
