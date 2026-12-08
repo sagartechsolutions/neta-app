@@ -5,7 +5,8 @@ Started fresh (no earlier commits). Plan: 4 docs in shared/library/rights/ impor
 - municipal_council_member: DONE (session 2), shared/library/rights/municipal_council_member.ts. Draft points re-checked against sources; finished.
   Left out (single source only): monthly meeting, 1/4 requisition, quorum fractions, 10-day motion notice, budget dates (31 Dec/15 Jan/31 Jan/28 Feb),
   6-month absence, 15-day appeal (s44), years of bar after s42 removal (s42 says 5, s16(1)(b) says 6 on IK: conflict).
-- municipal_council_president: IN PROGRESS (session 2): sections 1-2 written (unverified-by-check WIP), rest to add.
+- municipal_council_president: DONE (session 2), shared/library/rights/municipal_council_president.ts. Check passes.
+  Left out: VP removal 2/3 and 6-month bar (IK only), absence numbers (s56, IK only), honorarium amounts, removal rule for directly elected NP presidents (not found).
 
 ## Sources found (opened this session)
 - MMC Act 1949 official Govt Press print (as modified to 8 June 2018), TOC gives section numbers/titles (body text truncated by fetch):
@@ -105,3 +106,4 @@ Started fresh (no earlier commits). Plan: 4 docs in shared/library/rights/ impor
   for rest of term), s51A IK (VP elected by councillors at special meeting, Collector presides, lots on tie, 6A five years co-terminus; Ord IV 2022 SOR also 5 yrs),
   s59 IK (VP presides in absence, acts during absence, deputed fns), s56 IK (absence from town w/o leave: numbers single-source, left out), s51A-1A(2) IK: anyone qualified as councillor
   may contest (Bill I 2026 SOR agrees). Act XXXI 2025 (official): s341B-5 2/3 removal only for NP president elected under 341B-1 (by councillors).
+- Next: final review of all four docs (corporator, mayor kept as committed by session 1), then delete this note in last commit.

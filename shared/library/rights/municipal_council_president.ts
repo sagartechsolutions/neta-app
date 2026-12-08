@@ -97,10 +97,218 @@ export const MUNICIPAL_COUNCIL_PRESIDENT: RightsDoc = {
         ),
       ],
     },
-    // PART2_SECTIONS
+    {
+      heading: T('Running the council', 'परिषदेचे कामकाज', 'परिषद का संचालन'),
+      points: [
+        T(
+          'It is your duty to fix the dates of the ordinary meetings and call them on time. If you do not, the Collector can call the meeting (Section 81).',
+          'सर्वसाधारण सभांच्या तारखा ठरवून त्या वेळेवर बोलावणे हे तुमचे कर्तव्य आहे. तुम्ही न बोलावल्यास जिल्हाधिकारी सभा बोलावू शकतात (कलम 81).',
+          'साधारण बैठकों की तारीखें तय करके उन्हें समय पर बुलाना आपका कर्तव्य है। आप न बुलाएँ तो कलेक्टर बैठक बुला सकते हैं (धारा 81)।',
+        ),
+        T(
+          'When the number of councillors fixed in the Act ask in writing, you must call a special meeting within the time in the Act. Otherwise they can go to the Collector (Section 81).',
+          'अधिनियमात ठरलेल्या संख्येतील नगरसेवकांनी लेखी मागणी केल्यास अधिनियमातील मुदतीत तुम्हाला विशेष सभा बोलवावी लागते. नाहीतर ते जिल्हाधिकाऱ्यांकडे जाऊ शकतात (कलम 81).',
+          'अधिनियम में तय संख्या में पार्षद लिखित माँग करें तो अधिनियम की अवधि में आपको विशेष बैठक बुलानी होती है। वरना वे कलेक्टर के पास जा सकते हैं (धारा 81)।',
+        ),
+        T(
+          'In an emergency you can call a meeting at short notice, recording the reasons in writing (Section 81).',
+          'आपत्कालीन परिस्थितीत लेखी कारणे नोंदवून तुम्ही कमी मुदतीच्या सूचनेवर सभा बोलावू शकता (कलम 81).',
+          'आपात स्थिति में लिखित कारण दर्ज करके आप कम समय की सूचना पर बैठक बुला सकते हैं (धारा 81)।',
+        ),
+        T(
+          'Decisions are by majority of members present and voting. On a tie, the person presiding has a casting vote (Section 81).',
+          'निर्णय उपस्थित राहून मतदान करणाऱ्या सदस्यांच्या बहुमताने होतात. मते समान पडल्यास अध्यक्षस्थानी असलेल्या व्यक्तीला निर्णायक मत असते (कलम 81).',
+          'निर्णय उपस्थित और मत देने वाले सदस्यों के बहुमत से होते हैं। मत बराबर हों तो अध्यक्षता करने वाले को निर्णायक मत होता है (धारा 81)।',
+        ),
+        T(
+          'You are not a member of the subjects committees, but you may speak at their meetings without a vote (Section 63).',
+          'तुम्ही विषय समित्यांचे सदस्य नसता, पण त्यांच्या सभांमध्ये मतदानाचा हक्क न घेता बोलू शकता (कलम 63).',
+          'आप विषय समितियों के सदस्य नहीं होते, पर उनकी बैठकों में बिना मत के बोल सकते हैं (धारा 63)।',
+        ),
+        T(
+          'Every council resolution is published on the council website, and the minutes are open to any resident. Sign the minutes on time (Section 81).',
+          'परिषदेचा प्रत्येक ठराव संकेतस्थळावर प्रसिद्ध होतो आणि इतिवृत्त कोणत्याही रहिवाशाला पाहता येते. इतिवृत्तावर वेळेत स्वाक्षरी करा (कलम 81).',
+          'परिषद का हर प्रस्ताव वेबसाइट पर प्रकाशित होता है और कार्यवृत्त कोई भी निवासी देख सकता है। कार्यवृत्त पर समय पर हस्ताक्षर करें (धारा 81)।',
+        ),
+      ],
+    },
+    {
+      heading: T('Money, budget and the Chief Officer', 'निधी, अर्थसंकल्प आणि मुख्याधिकारी', 'धन, बजट और मुख्य अधिकारी'),
+      points: [
+        T(
+          'The Chief Officer prepares the yearly budget estimates. You place them before the Standing Committee, which sends them to the council for adoption (Section 101).',
+          'मुख्याधिकारी दरवर्षी अर्थसंकल्पीय अंदाज तयार करतात. ते तुम्ही स्थायी समितीपुढे ठेवता आणि स्थायी समिती ते मंजुरीसाठी परिषदेकडे पाठवते (कलम 101).',
+          'मुख्य अधिकारी हर वर्ष बजट अनुमान तैयार करते हैं। आप उन्हें स्थायी समिति के सामने रखते हैं और स्थायी समिति उन्हें मंज़ूरी के लिए परिषद को भेजती है (धारा 101)।',
+        ),
+        T(
+          'The Act fixes a date for each step. If the Standing Committee is late, you place the estimates before the council directly. If the council does not adopt the budget in time, you must send it to the Collector for approval (Section 101).',
+          'प्रत्येक टप्प्याची तारीख अधिनियमात ठरलेली आहे. स्थायी समितीला उशीर झाल्यास तुम्ही अंदाज थेट परिषदेपुढे ठेवता. परिषदेने वेळेत अर्थसंकल्प मंजूर न केल्यास तो मंजुरीसाठी जिल्हाधिकाऱ्यांकडे पाठवावा लागतो (कलम 101).',
+          'हर चरण की तारीख अधिनियम में तय है। स्थायी समिति देर करे तो आप अनुमान सीधे परिषद के सामने रखते हैं। परिषद समय पर बजट मंज़ूर न करे तो उसे मंज़ूरी के लिए कलेक्टर को भेजना होता है (धारा 101)।',
+        ),
+        T(
+          'The Act sets limits on how much the committees and the council can sanction (Section 72).',
+          'समित्या आणि परिषद किती रकमेपर्यंत मंजुरी देऊ शकतात याच्या मर्यादा अधिनियमात ठरलेल्या आहेत (कलम 72).',
+          'समितियाँ और परिषद कितनी राशि तक मंज़ूरी दे सकती हैं, इसकी सीमाएँ अधिनियम में तय हैं (धारा 72)।',
+        ),
+        T(
+          'The Chief Officer runs the financial and executive administration. Since 2018 this is no longer subject to the President\'s control, and the Chief Officer is also the Government\'s representative (Section 77).',
+          'वित्तीय व कार्यकारी प्रशासन मुख्याधिकारी चालवतात. 2018 पासून हे नगराध्यक्षांच्या नियंत्रणाखाली राहिलेले नाही आणि मुख्याधिकारी हे शासनाचे प्रतिनिधीही आहेत (कलम 77).',
+          'वित्तीय और कार्यकारी प्रशासन मुख्य अधिकारी चलाते हैं। 2018 से यह अध्यक्ष के नियंत्रण में नहीं रहा और मुख्य अधिकारी सरकार के प्रतिनिधि भी हैं (धारा 77)।',
+        ),
+        T(
+          'A council resolution that breaks the law or Government policy must be sent by the Chief Officer to the Collector within three days (Sections 77 and 308).',
+          'कायदा किंवा शासन धोरणाविरुद्ध असलेला परिषदेचा ठराव मुख्याधिकाऱ्यांनी तीन दिवसांत जिल्हाधिकाऱ्यांकडे पाठवावा लागतो (कलम 77 व 308).',
+          'कानून या सरकारी नीति के विरुद्ध परिषद का प्रस्ताव मुख्य अधिकारी को तीन दिनों में कलेक्टर को भेजना होता है (धारा 77 और 308)।',
+        ),
+        T(
+          'Work with the Chief Officer through written notes and council resolutions, and keep copies.',
+          'मुख्याधिकाऱ्यांशी लेखी टिपणी आणि परिषदेच्या ठरावांद्वारे काम करा आणि त्यांच्या प्रती ठेवा.',
+          'मुख्य अधिकारी के साथ लिखित टिप्पणियों और परिषद के प्रस्तावों के ज़रिए काम करें और उनकी प्रतियाँ रखें।',
+        ),
+      ],
+    },
+    {
+      heading: T('What can cost you the post', 'पद कशामुळे जाऊ शकते', 'पद किन कारणों से जा सकता है'),
+      points: [
+        T(
+          'At least half of all councillors can send the Collector a requisition with charges of misconduct against a directly elected President. No such requisition can be sent within two and a half years of the election (Section 55-1).',
+          'थेट निवडून आलेल्या नगराध्यक्षांविरुद्ध गैरवर्तनाचे आरोप असलेली मागणी एकूण नगरसेवकांपैकी किमान निम्मे नगरसेवक जिल्हाधिकाऱ्यांकडे पाठवू शकतात. निवडीपासून अडीच वर्षांच्या आत अशी मागणी पाठवता येत नाही (कलम 55-1).',
+          'सीधे चुने गए अध्यक्ष के विरुद्ध दुराचार के आरोपों वाली माँग कुल पार्षदों में से कम से कम आधे पार्षद कलेक्टर को भेज सकते हैं। चुनाव से ढाई वर्ष के भीतर ऐसी माँग नहीं भेजी जा सकती (धारा 55-1)।',
+        ),
+        T(
+          'The Collector inquires within one month (at most three months) and reports to the Government. The Government decides within six months of the report (Sections 55-1 and 55A).',
+          'जिल्हाधिकारी एका महिन्यात (जास्तीत जास्त तीन महिन्यांत) चौकशी करून शासनाला अहवाल देतात. अहवाल मिळाल्यापासून सहा महिन्यांत शासन निर्णय घेते (कलम 55-1 व 55A).',
+          'कलेक्टर एक महीने में (अधिकतम तीन महीने में) जाँच करके सरकार को रिपोर्ट देते हैं। रिपोर्ट मिलने से छह महीने में सरकार निर्णय लेती है (धारा 55-1 और 55A)।',
+        ),
+        T(
+          'The Government can remove a President or Vice-President for misconduct, neglect of duty or disgraceful conduct, after giving a chance to explain. The person cannot be elected to that post again for the rest of the term (Section 55A).',
+          'गैरवर्तन, कर्तव्यात कसूर किंवा लज्जास्पद वर्तनासाठी, खुलासा करण्याची संधी देऊन, शासन नगराध्यक्ष किंवा उपनगराध्यक्षांना पदावरून दूर करू शकते. उरलेल्या मुदतीत ती व्यक्ती त्या पदावर पुन्हा निवडली जाऊ शकत नाही (कलम 55A).',
+          'दुराचार, कर्तव्य में लापरवाही या लज्जाजनक आचरण के लिए, सफ़ाई का अवसर देकर, सरकार अध्यक्ष या उपाध्यक्ष को पद से हटा सकती है। शेष अवधि में वह व्यक्ति उस पद पर फिर नहीं चुना जा सकता (धारा 55A)।',
+        ),
+        T(
+          'A person found guilty of misconduct as President or Vice-President can also be barred from being a councillor (Sections 16 and 55B).',
+          'नगराध्यक्ष किंवा उपनगराध्यक्ष म्हणून गैरवर्तनासाठी दोषी ठरलेली व्यक्ती नगरसेवक होण्यासही अपात्र ठरू शकते (कलम 16 व 55B).',
+          'अध्यक्ष या उपाध्यक्ष के रूप में दुराचार का दोषी पाया गया व्यक्ति पार्षद बनने के लिए भी अयोग्य हो सकता है (धारा 16 और 55B)।',
+        ),
+        T(
+          'Staying away from the town without the council\'s leave beyond the period in the Act can end your post. The Collector decides after hearing you (Section 56).',
+          'परिषदेच्या रजेशिवाय अधिनियमातील कालावधीपेक्षा जास्त काळ शहराबाहेर राहिल्यास पद जाऊ शकते. जिल्हाधिकारी तुमची सुनावणी घेऊन निर्णय देतात (कलम 56).',
+          'परिषद की छुट्टी के बिना अधिनियम में तय अवधि से अधिक समय शहर से बाहर रहने पर पद जा सकता है। कलेक्टर आपकी सुनवाई करके निर्णय देते हैं (धारा 56)।',
+        ),
+        T(
+          'Keep clear of the grounds that disqualify a councillor, such as illegal construction, interest in council contracts, unpaid council dues and more than two children. The Supreme Court upheld the disqualification of a councillor who was council President, for her husband\'s unauthorised construction (Sections 16 and 44).',
+          'अनधिकृत बांधकाम, परिषदेच्या कंत्राटातील हितसंबंध, परिषदेची थकबाकी, दोनपेक्षा जास्त अपत्ये अशा नगरसेवक अपात्रतेच्या कारणांपासून दूर राहा. पतीच्या अनधिकृत बांधकामामुळे नगराध्यक्ष असलेल्या नगरसेविकेची अपात्रता सर्वोच्च न्यायालयाने कायम ठेवली आहे (कलम 16 व 44).',
+          'अनधिकृत निर्माण, परिषद के ठेकों में हित, परिषद का बकाया, दो से अधिक संतान जैसे पार्षद अयोग्यता के कारणों से दूर रहें। पति के अनधिकृत निर्माण के कारण अध्यक्ष रहीं पार्षद की अयोग्यता को सर्वोच्च न्यायालय ने सही ठहराया है (धारा 16 और 44)।',
+        ),
+        T(
+          'In a nagar panchayat whose President was elected by the councillors under the earlier system, two-thirds of all councillors can remove the President at a special meeting, but not within one year of the election (Section 341B-5).',
+          'ज्या नगरपंचायतीत पूर्वीच्या पद्धतीने नगरसेवकांनी नगराध्यक्ष निवडले आहेत, तेथे एकूण नगरसेवकांपैकी दोन-तृतीयांश नगरसेवक विशेष सभेत नगराध्यक्षांना पदावरून दूर करू शकतात, पण निवडीपासून एका वर्षाच्या आत नाही (कलम 341B-5).',
+          'जिस नगर पंचायत में पुरानी व्यवस्था से पार्षदों ने अध्यक्ष चुना है, वहाँ कुल पार्षदों में से दो तिहाई पार्षद विशेष बैठक में अध्यक्ष को हटा सकते हैं, पर चुनाव से एक वर्ष के भीतर नहीं (धारा 341B-5)।',
+        ),
+      ],
+    },
+    {
+      heading: T('The Vice-President', 'उपनगराध्यक्ष', 'उपाध्यक्ष'),
+      points: [
+        T(
+          'The elected councillors choose the Vice-President from among themselves at a special meeting. The Collector or an officer named by him presides and does not vote (Section 51A).',
+          'निवडून आलेले नगरसेवक विशेष सभेत आपल्यातून उपनगराध्यक्षांची निवड करतात. त्या सभेचे अध्यक्षस्थान जिल्हाधिकारी किंवा त्यांनी नेमलेले अधिकारी भूषवतात आणि ते मतदान करत नाहीत (कलम 51A).',
+          'चुने गए पार्षद विशेष बैठक में अपने में से उपाध्यक्ष चुनते हैं। उस बैठक की अध्यक्षता कलेक्टर या उनके द्वारा नामित अधिकारी करते हैं और वे मत नहीं देते (धारा 51A)।',
+        ),
+        T(
+          'Where the President is directly elected, the Vice-President\'s term is also five years, ending with the council\'s term (Section 51A).',
+          'नगराध्यक्ष थेट निवडले जात असल्यास उपनगराध्यक्षांचा कार्यकाळही पाच वर्षांचा असतो आणि तो परिषदेच्या मुदतीसोबत संपतो (कलम 51A).',
+          'जहाँ अध्यक्ष सीधे चुने जाते हैं, वहाँ उपाध्यक्ष का कार्यकाल भी पाँच वर्ष का होता है और परिषद की अवधि के साथ समाप्त होता है (धारा 51A)।',
+        ),
+        T(
+          'The Vice-President presides over council meetings when the President is absent, acts for the President during absence, and does the work the President deputes (Section 59).',
+          'नगराध्यक्ष गैरहजर असताना उपनगराध्यक्ष परिषदेच्या सभेचे अध्यक्षस्थान भूषवतात, त्यांच्या गैरहजेरीत त्यांचे काम पाहतात आणि नगराध्यक्षांनी सोपवलेली कामे करतात (कलम 59).',
+          'अध्यक्ष की अनुपस्थिति में उपाध्यक्ष परिषद की बैठक की अध्यक्षता करते हैं, उनकी अनुपस्थिति में उनका काम देखते हैं और अध्यक्ष द्वारा सौंपे गए काम करते हैं (धारा 59)।',
+        ),
+        T(
+          'The Vice-President is the ex officio chairman of one subjects committee and so sits on the Standing Committee (Sections 63 and 64).',
+          'उपनगराध्यक्ष एका विषय समितीचे पदसिद्ध सभापती असतात आणि त्यामुळे स्थायी समितीचे सदस्य असतात (कलम 63 व 64).',
+          'उपाध्यक्ष एक विषय समिति के पदेन अध्यक्ष होते हैं और इसलिए स्थायी समिति के सदस्य होते हैं (धारा 63 और 64)।',
+        ),
+        T(
+          'The councillors can remove the Vice-President by the special majority laid down in the Act, at a special meeting, but not soon after the election (Section 55-1A). The Government can also remove the Vice-President (Section 55A).',
+          'अधिनियमात ठरलेल्या विशेष बहुमताने, विशेष सभेत, नगरसेवक उपनगराध्यक्षांना पदावरून दूर करू शकतात, पण निवडीनंतर लगेच नाही (कलम 55-1A). शासनही उपनगराध्यक्षांना पदावरून दूर करू शकते (कलम 55A).',
+          'अधिनियम में तय विशेष बहुमत से, विशेष बैठक में, पार्षद उपाध्यक्ष को हटा सकते हैं, पर चुनाव के तुरंत बाद नहीं (धारा 55-1A)। सरकार भी उपाध्यक्ष को हटा सकती है (धारा 55A)।',
+        ),
+      ],
+    },
+    {
+      heading: T('Pay, allowances and facilities', 'मानधन, भत्ते आणि सुविधा', 'मानदेय, भत्ते और सुविधाएँ'),
+      points: [
+        T(
+          'The President gets the honorarium and allowances fixed by order of the State Government (Section 61).',
+          'नगराध्यक्षांना राज्य शासनाच्या आदेशाने ठरलेले मानधन व भत्ते मिळतात (कलम 61).',
+          'अध्यक्ष को राज्य सरकार के आदेश से तय मानदेय और भत्ते मिलते हैं (धारा 61)।',
+        ),
+        T(
+          'Like every councillor, the President also gets the meeting allowance for council and committee meetings attended (Section 61).',
+          'प्रत्येक नगरसेवकाप्रमाणे नगराध्यक्षांनाही परिषद व समित्यांच्या सभांना हजर राहिल्याबद्दल सभा भत्ता मिळतो (कलम 61).',
+          'हर पार्षद की तरह अध्यक्ष को भी परिषद और समितियों की बैठकों में उपस्थित रहने पर बैठक भत्ता मिलता है (धारा 61)।',
+        ),
+        T(
+          'Receiving these allowances does not disqualify you (Section 61).',
+          'हे भत्ते घेतल्याने तुम्ही अपात्र ठरत नाही (कलम 61).',
+          'ये भत्ते लेने से आप अयोग्य नहीं होते (धारा 61)।',
+        ),
+        T(
+          'Amounts are fixed by Government order and change from time to time. Check the current order with the Chief Officer.',
+          'रक्कम शासन आदेशाने ठरते आणि वेळोवेळी बदलते. सध्याचा आदेश मुख्याधिकाऱ्यांकडून तपासा.',
+          'राशि सरकारी आदेश से तय होती है और समय समय पर बदलती है। वर्तमान आदेश मुख्य अधिकारी से देखें।',
+        ),
+      ],
+    },
+    {
+      heading: T('Your duties and good practice', 'तुमची कर्तव्ये आणि चांगल्या सवयी', 'आपके कर्तव्य और अच्छी आदतें'),
+      points: [
+        T(
+          'Act as the head of the whole town and the whole council, not only of your party.',
+          'फक्त तुमच्या पक्षाचे नव्हे तर संपूर्ण शहराचे आणि संपूर्ण परिषदेचे प्रमुख म्हणून वागा.',
+          'केवल अपने दल के नहीं, पूरे शहर और पूरी परिषद के प्रमुख के रूप में व्यवहार करें।',
+        ),
+        T(
+          'See that the budget is taken up and adopted in time, so that town works do not stop.',
+          'शहरातील कामे थांबू नयेत म्हणून अर्थसंकल्पावर वेळेत चर्चा होऊन तो मंजूर होईल याची काळजी घ्या.',
+          'शहर के काम न रुकें, इसलिए बजट पर समय पर चर्चा होकर वह मंज़ूर हो, इसका ध्यान रखें।',
+        ),
+        T(
+          'Record the reasons for every emergency order and report it at the next meetings of the Standing Committee and the council.',
+          'प्रत्येक आपत्कालीन आदेशाची कारणे नोंदवा आणि स्थायी समिती व परिषदेच्या पुढील सभेत त्याचा अहवाल द्या.',
+          'हर आपात आदेश के कारण दर्ज करें और स्थायी समिति व परिषद की अगली बैठक में उसकी रिपोर्ट दें।',
+        ),
+        T(
+          'Declare your interest openly and stay out of any decision where you, your family or your business gains.',
+          'तुमचे हितसंबंध उघडपणे जाहीर करा आणि ज्या निर्णयात तुमचा, कुटुंबाचा किंवा व्यवसायाचा फायदा आहे त्यापासून दूर राहा.',
+          'अपना हित खुलकर बताएँ और जिस निर्णय में आपका, परिवार का या व्यवसाय का लाभ हो, उससे दूर रहें।',
+        ),
+        T(
+          'File your election expense account within the time fixed by the State Election Commission.',
+          'तुमचा निवडणूक खर्चाचा हिशेब राज्य निवडणूक आयोगाने ठरवलेल्या मुदतीत सादर करा.',
+          'अपना चुनाव खर्च का हिसाब राज्य निर्वाचन आयोग द्वारा तय समय सीमा में जमा करें।',
+        ),
+        T(
+          'When you leave the post, hand over charge and records to your successor (Section 57).',
+          'पद सोडताना कार्यभार आणि नोंदी तुमच्या उत्तराधिकाऱ्याकडे सुपूर्द करा (कलम 57).',
+          'पद छोड़ते समय कार्यभार और रिकॉर्ड अपने उत्तराधिकारी को सौंपें (धारा 57)।',
+        ),
+      ],
+    },
   ],
   sources: [
-    // SOURCES
+    { label: 'Maharashtra Municipal Councils, Nagar Panchayats and Industrial Townships Act, 1965 (India Code, text as on 4 April 2025, arrangement of sections)', url: 'https://www.indiacode.nic.in/bitstream/123456789/16073/3/maharashtra_municipa.pdf' },
+    { label: 'Mah. Ordinance IV of 2022: direct election of President of councils and nagar panchayats, five-year term (Sections 51A-1A, 52, 341B-1A)', url: 'https://prsindia.org/files/bills_acts/bills_states/maharashtra/2022/Ordinance%20No.%204%20of%202022%20MH.pdf' },
+    { label: 'Mah. Ordinance IV of 2018: removal of directly elected President (Section 55-1), Government decision (Section 55A), President\'s financial sanction (Section 58), Chief Officer (Section 77)', url: 'https://cdnbbsr.s3waas.gov.in/s36a4cbdaedcbda0fa8ddc7ea32073c475/uploads/2025/02/2025021129727850.pdf' },
+    { label: 'L.A. Bill I of 2026: President also elected as councillor holds both posts, one vote, casting vote (Sections 51A-1A and 341B-1A); passed by both Houses in February 2026', url: 'https://prsindia.org/files/bills_acts/bills_states/maharashtra/2026/Bill1of2026MH.pdf' },
+    { label: 'L.C. Bill XIV of 2025: caste validity certificate within six months (Section 51-1B)', url: 'https://prsindia.org/files/bills_acts/bills_states/maharashtra/2025/LCBill14of2025MH.pdf' },
+    { label: 'L.A. Bill XXXVIII of 2026 (Maharashtra Municipal Laws (Amendment)): twelve months for those elected from 2 December 2025; passed by both Houses in June and July 2026', url: 'https://prsindia.org/files/bills_acts/bills_states/maharashtra/2026/Bill38of2026MH.pdf' },
+    { label: 'Mah. Act XXXI of 2025: removal of nagar panchayat President elected by councillors (Section 341B-5)', url: 'https://cdnbbsr.s3waas.gov.in/s36a4cbdaedcbda0fa8ddc7ea32073c475/uploads/2025/07/20250722296416833.pdf' },
+    { label: 'All India Radio News, 9 November 2025: 246 councils and 42 nagar panchayats to elect members and Presidents on 2 December 2025', url: 'https://newsonair.gov.in/mr/nagarparishad-election/' },
+    { label: 'Supreme Court judgment of 22 April 2019 (Civil Appeal 4056 of 2019): disqualification of councillor and President for spouse\'s unauthorised construction', url: 'https://api.sci.gov.in/supremecourt/2018/17505/17505_2018_Judgement_22-Apr-2019.pdf' },
+    { label: 'Constitution (Seventy-fourth Amendment) Act, 1992: Article 243T (Ministry of Housing and Urban Affairs)', url: 'https://mohua.gov.in/upload/uploadfiles/files/ConsAct74.pdf' },
   ],
   checkedOn: '2026-12-04',
 };
