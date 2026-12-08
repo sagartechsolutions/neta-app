@@ -19,5 +19,12 @@
   - Ads/social media: News On AIR 21-3-2026, 6-4-2026; PIB 19-4-2026 (AI labels, 48-hour silence on social media).
   - Useful for party_office_bearer: ECI letter 2-4-2026 (ceodelhi 2026 PDF): party expenditure statement within 75 days (Assembly) / 90 days (Lok Sabha), part statement 30 days.
 
+- party_office_bearer.ts + party_office_bearer_more.ts: VERIFIED (2026-12-08).
+  - RP Act s.29A(5),(9), 29B, 29C (India Code). IT Act 2025 Schedule VIII (Taxsutra) + News On AIR (in force 1-4-2026).
+  - ECI 2014 guidelines + 4-10-2014 letter (ceogoa merged PDF): accounts at lower levels, cash deposit in a week, no cash payment > Rs 20,000/day, audited accounts by 31 Oct.
+  - ECI letter 2-4-2026 (75/90/30 days). Electoral bonds struck down 15-2-2024 (SC Observer).
+  - Noise Rules r.5 (ueppcb.uk.gov.in) + SC 2005 judgment (dpcc). Bombay HC Suo Motu PIL 1/2026 order 22-9-2026 (LiveLaw copy).
+  - BNS mapping: UP Police table (official) 196, 170-177, 298, 299, 353, 356, 189, 223. Religious Institutions Act s.3,5,6,7 (India Code). PC Act s.7A, 8 (India Code, as on 21-5-2025). RTI s.3,6,7,19 (mahagst copy).
+
 ## Next
-party_office_bearer, then public_conduct (only if well sourced).
+public_conduct (only if well sourced): PC Act already opened (s.2(c)(viii), 7, 7A, 8, 13, 17A, 19). Still to check: Lokayukta law in Maharashtra (2023 Act status), office of profit, asset declarations, Sita Soren 2024.
