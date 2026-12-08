@@ -35,6 +35,13 @@ self.addEventListener('install', (event) => {
     const cache = await caches.open(SHELL);
     // The page itself and what it needs to start must all be saved, or this version is not installed.
     await Promise.all(BUILD.core.map((u) => fetchKeep(cache, u, true)));
+    // The page saved must be this version's own: one from a newer deploy (published meanwhile) would name scripts this
+    // version does not have, and open blank without network. Then do not install; the newer version comes next.
+    const saved = BUILD.core.length ? await cache.match('/') : null;
+    if (saved) {
+      const named = [...(await saved.text()).matchAll(/(?:src|href)="(\/assets\/[^"]+)"/g)].map((m) => m[1]);
+      if (named.some((u) => !BUILD.core.includes(u))) throw new Error('page of another version');
+    }
     // The other screens' scripts and the fonts: best effort, the rest is saved when first used (or by topUp).
     await Promise.allSettled(BUILD.rest.map((u) => fetchKeep(cache, u)));
   })());
