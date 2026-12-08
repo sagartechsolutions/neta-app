@@ -11,11 +11,24 @@ Temporary notes so a colleague can pick up if I am cut off. Deleted in the last 
 - Port 8823 for the screen check.
 
 ## Status
-- [ ] 150+ citizen cases in scripts/finder-cases.ts (table CITIZEN, section 9b)
-- [ ] all green
+- [x] 150+ citizen cases in scripts/finder-cases.ts (table CITIZEN, section 9b): 230
+- [x] all green (2497 checks) after first tuning pass
+- [ ] review all top-4 answers by eye, add harder cases
 - [ ] screen check (390 px, Marathi, sarpanch + corporator)
 - [ ] final checks, delete this file
 
 ## Findings so far
 - "मुलीच्या शिक्षणासाठी मदत" gave rbsk only: rbsk keyword "lahan mul" becomes "मुल" (लहान is a stop word), and "मुली" is a form of "मुल".
   The students word "शिक्षण" lost 15% for "साठी" and fell under the 55% cut.
+
+## Changes made (first pass)
+- finder.ts citizen side: (1) Lexicon flag keepEnds for citizens: a word typed exactly as a keyword ("छतावर") is not a place mark;
+  (2) a citizen match inside a longer public-work phrase counts 0.25 (not for work types housing / medical_help);
+  (3) schemes tagged with a locality (from hint words in their own keywords / name, weight 2 only) get x1.5 when that locality is
+  chosen or read from the words (Ramai for "दलित ... घरकुल"); cut-off uses the score before this boost;
+  (4) tally(..., fair=true) for citizens: a match is not "inside" another scheme's phrase when its own scheme has that phrase too;
+  (5) WHO_STOP: generic child words, खर्च; NAME_STOP: family, लाभ; CAT_WORDS for disability, seniors, youth, documents.
+- Keywords: rbsk and pmndp_dialysis lost the generic hospital list (they tied with PM-JAY on "free treatment"); rbsk lost
+  "लहान मूल" (became "मूल", and "मुली" is a form of it) and "अंगणवाडी"; divyang_vivah lost the generic disability words and bare
+  "लग्न"/"विवाह" (it came up for any disabled person or any marriage); udid / pmndp lost "जिल्हा रुग्णालय"; jsy lost "phc".
+  Many additions (see git diff).

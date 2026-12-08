@@ -23,7 +23,7 @@ export const WOMEN: Scheme[] = [
       '1 एप्रिल 2023 रोजी किंवा नंतर जन्मलेल्या, पिवळे किंवा केशरी रेशन कार्ड व ₹ 1 लाखापर्यंत उत्पन्न असलेल्या कुटुंबातील मुलींना टप्प्याटप्प्याने ₹ 1,01,000: जन्मानंतर ₹ 5,000, पहिलीत ₹ 6,000, सहावीत ₹ 7,000, अकरावीत ₹ 8,000 व 18 वर्षे पूर्ण झाल्यावर (अविवाहित असल्यास) ₹ 75,000.',
       '1 अप्रैल 2023 या उसके बाद जन्मी, पीले या केसरी राशन कार्ड व ₹ 1 लाख तक आय वाले परिवारों की बेटियों को चरणों में ₹ 1,01,000: जन्म पर ₹ 5,000, पहली कक्षा में ₹ 6,000, छठी में ₹ 7,000, ग्यारहवीं में ₹ 8,000 और 18 वर्ष पर (अविवाहित हो तो) ₹ 75,000.'),
     docs: ['birth_girl', 'aadhaar', 'ration', 'income', 'domicile', 'bank', 'family_planning', 'photo'], where: T('Anganwadi Sevika; checked by the supervisor and Child Development Project Officer (CDPO)', 'अंगणवाडी सेविका; पर्यवेक्षिका व बालविकास प्रकल्प अधिकारी तपासणी करतात', 'आंगनवाड़ी सेविका; पर्यवेक्षिका व बाल विकास परियोजना अधिकारी जांच करते हैं'), url: 'https://www.zpsatara.gov.in/?p=8588',
-    keywords: ['lek ladki', 'लेक लाडकी', 'lek ladaki', 'mulgi yojana', 'मुलगी योजना', 'मुलींसाठी योजना', 'beti yojana', 'बेटी योजना', '101000', '1 lakh 1 hajar', 'एक लाख एक हजार', 'mazi kanya bhagyashree', 'माझी कन्या भाग्यश्री', 'kanya', 'कन्या'] },
+    keywords: ['lek ladki', 'लेक लाडकी', 'lek ladaki', 'mulgi yojana', 'मुलगी योजना', 'मुलींसाठी योजना', 'beti yojana', 'बेटी योजना', '101000', '1 lakh 1 hajar', 'एक लाख एक हजार', 'mazi kanya bhagyashree', 'माझी कन्या भाग्यश्री', 'kanya', 'कन्या', 'मुलगी', 'मुलगी जन्मली', 'मुलीचा जन्म', 'मुलीच्या जन्मानंतर', 'mulgi janmali', 'mulicha janma', 'बेटी का जन्म', 'बेटी पैदा', 'girl child birth', 'birth of a girl', 'कन्या जन्म', 'kanya janma'] },
 
   // Source: Nanded district page https://nanded.gov.in/?p=36021 (PMMVY: ₹ 5,000 for the first living child in two instalments; ₹ 6,000 for a second child if a girl, Mission Shakti;
   // Aadhaar, pregnancy proof, bank; Anganwadi or pmmvy.wcd.gov.in). Checked 2026-12-04.
@@ -32,7 +32,7 @@ export const WOMEN: Scheme[] = [
       'गर्भवती व स्तनदा मातांना पहिल्या जिवंत अपत्यासाठी ₹ 5,000 दोन हप्त्यांत, व दुसरे अपत्य मुलगी असल्यास ₹ 6,000. रक्कम बँक खात्यात.',
       'गर्भवती व धात्री माताओं को पहले जीवित बच्चे के लिए ₹ 5,000 दो किस्तों में, और दूसरा बच्चा बेटी हो तो ₹ 6,000. राशि बैंक खाते में.'),
     docs: ['aadhaar', 'mcp_card', 'bank', 'mobile'], where: T('Anganwadi centre or government health centre; or the PMMVY portal', 'अंगणवाडी केंद्र किंवा शासकीय आरोग्य केंद्र; किंवा पीएमएमव्हीवाय पोर्टल', 'आंगनवाड़ी केंद्र या सरकारी स्वास्थ्य केंद्र; या PMMVY पोर्टल'), url: 'https://nanded.gov.in/?p=36021',
-    keywords: ['matru vandana', 'मातृ वंदना', 'pmmvy', 'garbhavati', 'गर्भवती', 'pregnant', 'pregnancy', 'गरोदर', 'garodar', 'maternity', 'प्रसूती', 'prasuti', 'delivery paise', '5000', 'बाळंतपण', 'janani', 'स्तनदा माता'] },
+    keywords: ['matru vandana', 'मातृ वंदना', 'pmmvy', 'garbhavati', 'गर्भवती', 'pregnant', 'pregnancy', 'गरोदर', 'garodar', 'maternity', 'प्रसूती', 'prasuti', 'delivery paise', '5000', 'बाळंतपण', 'janani', 'स्तनदा माता', 'गरोदरपण', 'गरोदरपणात', 'गरोदर महिला', 'गर्भवती महिला', 'pregnancy money', 'पहिले बाळंतपण'] },
 
   // Source: https://www.pmuy.gov.in (adult woman of a poor household with no LPG connection in the house; deposit-free connection, first refill and stove free;
   // KYC form, Aadhaar, ration card, bank details, deprivation declaration; apply at LPG distributor or OMC portals; 2026 extension of 25 lakh connections running). Checked 2026-12-04.
