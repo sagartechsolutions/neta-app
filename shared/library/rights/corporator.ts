@@ -41,9 +41,9 @@ export const CORPORATOR: RightsDoc = {
           'अनुसूचित जाति, जनजाति या पिछड़ा वर्ग के लिए आरक्षित सीट पर जाति वैधता प्रमाणपत्र के बिना चुने गए हों, तो वचनपत्र की अवधि में उसे देना होगा, वरना आपका चुनाव समाप्त हो जाता है (धारा 5B)।',
         ),
         T(
-          'The general rule is six months from the result. A 2026 amendment gave twelve months to those elected in the corporation elections held from 15 January 2026. Confirm your own date with the corporation office.',
-          'सर्वसाधारण नियम निकालापासून सहा महिन्यांचा आहे. 2026 च्या सुधारणेने 15 जानेवारी 2026 पासून झालेल्या महानगरपालिका निवडणुकीत निवडून आलेल्यांना बारा महिने दिले. तुमची नेमकी मुदत महानगरपालिका कार्यालयाकडून खात्री करून घ्या.',
-          'सामान्य नियम परिणाम से छह महीने का है। 2026 के संशोधन ने 15 जनवरी 2026 से हुए नगर निगम चुनाव में चुने गए लोगों को बारह महीने दिए। अपनी सही तारीख नगर निगम कार्यालय से पक्की कर लें।',
+          'The general rule is six months from the result. A 2026 amendment gave twelve months to those elected in corporation elections held between 15 January 2026 and 17 June 2026. Confirm your own date with the corporation office.',
+          'सर्वसाधारण नियम निकालापासून सहा महिन्यांचा आहे. 2026 च्या सुधारणेने 15 जानेवारी 2026 ते 17 जून 2026 या काळात झालेल्या महानगरपालिका निवडणुकीत निवडून आलेल्यांना बारा महिने दिले. तुमची नेमकी मुदत महानगरपालिका कार्यालयाकडून खात्री करून घ्या.',
+          'सामान्य नियम परिणाम से छह महीने का है। 2026 के संशोधन ने 15 जनवरी 2026 से 17 जून 2026 के बीच हुए नगर निगम चुनाव में चुने गए लोगों को बारह महीने दिए। अपनी सही तारीख नगर निगम कार्यालय से पक्की कर लें।',
         ),
         T(
           'To resign, write to the Municipal Commissioner (Section 7).',

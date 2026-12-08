@@ -27,7 +27,7 @@ export const MUNICIPAL_COUNCIL_MEMBER: RightsDoc = {
         ),
         T(
           'You are elected by the voters of your ward (prabhag). The council and your term last five years from its first meeting, unless it is dissolved earlier (Article 243U; Sections 40 and 41).',
-          'तुम्ही तुमच्या प्रभागातील मतदारांकडून निवडून आला आहात. परिषदेची आणि तुमची मुदत पहिल्या सभेपासून पाच वर्षे असते, ती आधी विसर्जित झाली नाही तर (अनुच्छेद 243U; कलम 40 व 41).',
+          'तुम्ही तुमच्या प्रभागातील मतदारांकडून निवडून आला आहात. परिषद आधी विसर्जित झाली नाही तर परिषदेची आणि तुमची मुदत पहिल्या सभेपासून पाच वर्षांची असते (अनुच्छेद 243U; कलम 40 व 41).',
           'आप अपने वार्ड (प्रभाग) के मतदाताओं द्वारा चुने गए हैं। परिषद की और आपकी अवधि पहली बैठक से पाँच वर्ष होती है, जब तक उसे पहले भंग न किया जाए (अनुच्छेद 243U; धारा 40 और 41)।',
         ),
         T(
@@ -41,13 +41,13 @@ export const MUNICIPAL_COUNCIL_MEMBER: RightsDoc = {
           'आरक्षित सीट पर जाति वैधता प्रमाणपत्र के बिना चुने गए हों, तो वचनपत्र की अवधि में उसे देना होगा, वरना आपका चुनाव समाप्त हो जाता है (धारा 9A)।',
         ),
         T(
-          'The general rule is six months from the result. A 2026 amendment gave twelve months to those elected in the council elections held from 2 December 2025. Confirm your own date with the council office.',
-          'सर्वसाधारण नियम निकालापासून सहा महिन्यांचा आहे. 2026 च्या सुधारणेने 2 डिसेंबर 2025 पासून झालेल्या नगरपरिषद निवडणुकीत निवडून आलेल्यांना बारा महिने दिले. तुमची नेमकी मुदत नगरपरिषद कार्यालयाकडून खात्री करून घ्या.',
-          'सामान्य नियम परिणाम से छह महीने का है। 2026 के संशोधन ने 2 दिसंबर 2025 से हुए परिषद चुनाव में चुने गए लोगों को बारह महीने दिए। अपनी सही तारीख परिषद कार्यालय से पक्की कर लें।',
+          'The general rule is six months from the result. A 2026 amendment gave twelve months to those elected in council elections held between 2 December 2025 and 17 June 2026. Confirm your own date with the council office.',
+          'सर्वसाधारण नियम निकालापासून सहा महिन्यांचा आहे. 2026 च्या सुधारणेने 2 डिसेंबर 2025 ते 17 जून 2026 या काळात झालेल्या निवडणुकीत निवडून आलेल्यांना बारा महिने दिले. तुमची नेमकी मुदत नगरपरिषद कार्यालयाकडून खात्री करून घ्या.',
+          'सामान्य नियम परिणाम से छह महीने का है। 2026 के संशोधन ने 2 दिसंबर 2025 से 17 जून 2026 के बीच हुए चुनाव में चुने गए लोगों को बारह महीने दिए। अपनी सही तारीख परिषद कार्यालय से पक्की कर लें।',
         ),
         T(
           'The President (नगराध्यक्ष) is now elected directly by the voters, along with the councillors. The Vice-President is elected by the councillors from among themselves (Sections 51A-1A and 51A).',
-          'नगराध्यक्षांची निवड आता नगरसेवकांसोबत थेट मतदारांकडून होते. उपनगराध्यक्षांची निवड नगरसेवक आपल्यातून करतात (कलम 51A-1A व 51A).',
+          'नगराध्यक्षांची निवड आता नगरसेवकांच्या निवडणुकीसोबतच थेट मतदारांमधून होते. उपनगराध्यक्षांची निवड नगरसेवक आपल्यातून करतात (कलम 51A-1A व 51A).',
           'अध्यक्ष (नगराध्यक्ष) का चुनाव अब पार्षदों के साथ सीधे मतदाताओं द्वारा होता है। उपाध्यक्ष को पार्षद अपने में से चुनते हैं (धारा 51A-1A और 51A)।',
         ),
         T(
@@ -77,7 +77,7 @@ export const MUNICIPAL_COUNCIL_MEMBER: RightsDoc = {
         ),
         T(
           'You can be nominated to the subjects committees (विषय समित्या) and the Standing Committee. Seats are shared in proportion to party strength (Sections 62 to 66).',
-          'तुमची विषय समित्या आणि स्थायी समितीवर नियुक्ती होऊ शकते. समित्यांमधील जागा पक्षांच्या संख्याबळाच्या प्रमाणात वाटल्या जातात (कलम 62 ते 66).',
+          'तुमची विषय समित्यांवर आणि स्थायी समितीवर नियुक्ती होऊ शकते. समित्यांमधील जागा पक्षांच्या संख्याबळाच्या प्रमाणात वाटल्या जातात (कलम 62 ते 66).',
           'आपको विषय समितियों और स्थायी समिति में नियुक्त किया जा सकता है। समितियों की सीटें दलों की संख्या के अनुपात में बँटती हैं (धारा 62 से 66)।',
         ),
         T(
@@ -106,9 +106,9 @@ export const MUNICIPAL_COUNCIL_MEMBER: RightsDoc = {
           'निर्णय उपस्थित और मत देने वाले सदस्यों के बहुमत से होते हैं। मत बराबर हों तो अध्यक्षता करने वाले को निर्णायक मत होता है। कोरम न हो तो बैठक स्थगित होती है (धारा 81)।',
         ),
         T(
-          'The President chairs the Standing Committee. Its members include the chairmen of the subjects committees (Section 64).',
-          'स्थायी समितीचे अध्यक्ष नगराध्यक्ष असतात. विषय समित्यांचे सभापती या समितीचे सदस्य असतात (कलम 64).',
-          'स्थायी समिति के अध्यक्ष नगराध्यक्ष होते हैं। विषय समितियों के अध्यक्ष इस समिति के सदस्य होते हैं (धारा 64)।',
+          'The President chairs the Standing Committee. Its members include the chairmen of the subjects committees (Sections 64 and 66).',
+          'स्थायी समितीचे अध्यक्ष नगराध्यक्ष असतात. विषय समित्यांचे सभापती या समितीचे सदस्य असतात (कलम 64 व 66).',
+          'स्थायी समिति के अध्यक्ष नगराध्यक्ष होते हैं। विषय समितियों के अध्यक्ष इस समिति के सदस्य होते हैं (धारा 64 और 66)।',
         ),
         T(
           'Each subjects committee elects its own chairman (सभापती), except the one the Vice-President chairs. A councillor can chair only one subjects committee (Section 63).',
@@ -142,7 +142,7 @@ export const MUNICIPAL_COUNCIL_MEMBER: RightsDoc = {
         ),
         T(
           'The council can change the sanctioned budget later in the year when needed (Section 101).',
-          'गरज पडल्यास वर्षाच्या मधेही परिषद मंजूर अर्थसंकल्पात बदल करू शकते (कलम 101).',
+          'गरज पडल्यास वर्षादरम्यानही परिषद मंजूर अर्थसंकल्पात बदल करू शकते (कलम 101).',
           'ज़रूरत हो तो साल के बीच में भी परिषद मंज़ूर बजट में बदलाव कर सकती है (धारा 101)।',
         ),
         T(
@@ -157,8 +157,8 @@ export const MUNICIPAL_COUNCIL_MEMBER: RightsDoc = {
         ),
         T(
           'For a work, follow it through these steps: budget provision, estimate (अंदाजपत्रक), technical sanction, administrative approval, tender, and work order (कार्यारंभ आदेश).',
-          'कामासाठी हे टप्पे पाठपुरावा करा: अर्थसंकल्पीय तरतूद, अंदाजपत्रक, तांत्रिक मान्यता, प्रशासकीय मान्यता, निविदा आणि कार्यारंभ आदेश.',
-          'काम के लिए ये चरण देखें: बजट प्रावधान, अनुमान पत्र, तकनीकी मंज़ूरी, प्रशासकीय मंज़ूरी, निविदा और कार्य आदेश।',
+          'कामाचा पाठपुरावा या टप्प्यांनी करा: अर्थसंकल्पीय तरतूद, अंदाजपत्रक, तांत्रिक मान्यता, प्रशासकीय मान्यता, निविदा आणि कार्यारंभ आदेश.',
+          'काम के लिए ये चरण देखें: बजट प्रावधान, प्राक्कलन (एस्टिमेट), तकनीकी स्वीकृति, प्रशासकीय स्वीकृति, निविदा और कार्य आदेश।',
         ),
       ],
     },
@@ -188,7 +188,7 @@ export const MUNICIPAL_COUNCIL_MEMBER: RightsDoc = {
         T(
           'Take citizens\' complaints to the Chief Officer in writing and follow them up. Use the council\'s Citizen\'s Charter (नागरिकांची सनद) of services when you do (Section 78A).',
           'नागरिकांच्या तक्रारी लेखी स्वरूपात मुख्याधिकाऱ्यांकडे द्या आणि पाठपुरावा करा. त्यासाठी परिषदेच्या सेवांविषयीच्या नागरिकांच्या सनदेचा आधार घ्या (कलम 78A).',
-          'नागरिकों की शिकायतें लिखित में मुख्य अधिकारी को दें और पीछा करें। इसके लिए परिषद की सेवाओं के नागरिक घोषणापत्र का सहारा लें (धारा 78A)।',
+          'नागरिकों की शिकायतें लिखित में मुख्य अधिकारी को दें और उन पर हुई कार्रवाई की जानकारी लेते रहें। इसके लिए परिषद की सेवाओं के नागरिक घोषणापत्र का सहारा लें (धारा 78A)।',
         ),
         T(
           'Before any building work at your home or your family\'s, get the council\'s building permission.',
@@ -308,7 +308,7 @@ export const MUNICIPAL_COUNCIL_MEMBER: RightsDoc = {
         T(
           'Keep a file of every letter, motion and resolution you move, with dates and the replies received.',
           'तुम्ही दिलेले प्रत्येक पत्र, प्रस्ताव आणि ठराव, तारखा व आलेल्या उत्तरांसह एका फाईलमध्ये ठेवा.',
-          'आपके हर पत्र, प्रस्ताव और संकल्प को तारीख और मिले उत्तरों के साथ एक फ़ाइल में रखें।',
+          'अपने हर पत्र, प्रस्ताव और संकल्प को तारीख और मिले उत्तरों के साथ एक फ़ाइल में रखें।',
         ),
         T(
           'Declare your interest openly and stay out of any decision where you, your family or your business gains.',
@@ -337,8 +337,8 @@ export const MUNICIPAL_COUNCIL_MEMBER: RightsDoc = {
     { label: 'Maharashtra Municipal Councils, Nagar Panchayats and Industrial Townships Act, 1965 (India Code, text as on 4 April 2025, arrangement of sections)', url: 'https://www.indiacode.nic.in/bitstream/123456789/16073/3/maharashtra_municipa.pdf' },
     { label: 'Mah. Ordinance IV of 2022: direct election of President of councils and nagar panchayats, five-year term', url: 'https://prsindia.org/files/bills_acts/bills_states/maharashtra/2022/Ordinance%20No.%204%20of%202022%20MH.pdf' },
     { label: 'Mah. Ordinance IV of 2018: President\'s financial sanction (Section 58) and Chief Officer\'s duties (Section 77)', url: 'https://cdnbbsr.s3waas.gov.in/s36a4cbdaedcbda0fa8ddc7ea32073c475/uploads/2025/02/2025021129727850.pdf' },
-    { label: 'L.C. Bill XIV of 2025: caste validity certificate within six months (Sections 9A and 51-1B)', url: 'https://prsindia.org/files/bills_acts/bills_states/maharashtra/2025/LCBill14of2025MH.pdf' },
-    { label: 'L.A. Bill XXXVIII of 2026 (Maharashtra Municipal Laws (Amendment)): twelve months for those elected from 2 December 2025; passed by both Houses in June and July 2026', url: 'https://prsindia.org/files/bills_acts/bills_states/maharashtra/2026/Bill38of2026MH.pdf' },
+    { label: 'Mah. Act XLIX of 2025 (Gazette, 26 December 2025): caste validity certificate within six months of being declared elected (Sections 9A and 51-1B)', url: 'https://cdnbbsr.s3waas.gov.in/s36a4cbdaedcbda0fa8ddc7ea32073c475/uploads/2026/02/202602251022334960.pdf' },
+    { label: 'L.A. Bill XXXVIII of 2026 (Maharashtra Municipal Laws (Amendment)), replacing Ordinance IX of 2026: twelve months for those elected between 2 December 2025 and 17 June 2026; passed by both Houses on 29 June and 7 July 2026', url: 'https://prsindia.org/files/bills_acts/bills_states/maharashtra/2026/Bill38of2026MH.pdf' },
     { label: 'Supreme Court judgment of 22 April 2019 (Civil Appeal 4056 of 2019): disqualification for unauthorised construction by spouse (Section 44(1)(e))', url: 'https://api.sci.gov.in/supremecourt/2018/17505/17505_2018_Judgement_22-Apr-2019.pdf' },
     { label: 'Maharashtra Local Authority Members\' Disqualification Act, 1986 (India Code)', url: 'https://www.indiacode.nic.in/bitstream/123456789/21409/1/maharashtra_local_authority.pdf' },
     { label: 'Constitution (Seventy-fourth Amendment) Act, 1992: Part IX-A and Twelfth Schedule (Ministry of Housing and Urban Affairs)', url: 'https://mohua.gov.in/upload/uploadfiles/files/ConsAct74.pdf' },
