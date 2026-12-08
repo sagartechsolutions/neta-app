@@ -43,5 +43,8 @@ Found:
 21. A version could be installed with the page of a newer deploy (published during install): blank without network. (minor)
 22. Refused entries showed the server's English words in Marathi and Hindi (mobile number, missing details). (minor)
 23. Opened files kept on the phone were capped by count only (80 files of up to 15 MB each); now also 100 MB in all. (minor)
-Fixed so far: 13 to 23 (commits 9abbe0c, 2dca8cb and the next). Checked: manifest-only deploy reaches the phone after one
+24. An entry was marked "sent" only when sending failed: if the app was closed while it was on its way (it may have
+    arrived), a later change merged into it and was lost (the office answers "already have it"). Now marked before it goes,
+    unmarked when the office refuses it (so a correction still goes into it). (major)
+Fixed so far: 13 to 24 (commits 9abbe0c, 2dca8cb and the next). Checked: manifest-only deploy reaches the phone after one
 reload (quiet switch); OFF switch removes the worker after one open and the app keeps working; switching back on works.

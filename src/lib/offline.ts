@@ -565,9 +565,11 @@ async function run(): Promise<number> {
       if (held.has(target)) continue;
       let res: Response;
       inFlight.add(e.id);
+      // Marked as sent before it goes: if the app is closed before the answer comes, the office may have it already, so a
+      // later change becomes its own entry and is never merged into this one (the office would answer "already have it").
+      if (!e.tried) { e.tried = true; await put(e).catch(() => {}); }
       try { res = await send(e); } catch {
         reachable = false;
-        if (!e.tried) { e.tried = true; await put(e).catch(() => {}); }
         break;
       } finally { inFlight.delete(e.id); }
       reachable = true;
@@ -594,6 +596,7 @@ async function run(): Promise<number> {
       e.error = d.error || `Not accepted (${res.status})`;
       e.status = res.status;
       e.code = d.code;
+      e.tried = false; // the office did not take it and forgot its key: a correction may go into this entry and be sent again
       await put(e).catch(() => {});
       changed.add(e.kind === 'file' ? '' : e.resource); // lists show it as not accepted
     }
