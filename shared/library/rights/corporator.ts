@@ -41,9 +41,9 @@ export const CORPORATOR: RightsDoc = {
           'अनुसूचित जाति, जनजाति या पिछड़ा वर्ग के लिए आरक्षित सीट पर जाति वैधता प्रमाणपत्र के बिना चुने गए हों, तो वचनपत्र की अवधि में उसे देना होगा, वरना आपका चुनाव समाप्त हो जाता है (धारा 5B)।',
         ),
         T(
-          'The general rule is six months from the result. A 2026 amendment gave twelve months to those elected in the 2025-26 corporation elections. Confirm your own date with the corporation office.',
-          'सर्वसाधारण नियम निकालापासून सहा महिन्यांचा आहे. 2026 च्या सुधारणेने 2025-26 च्या महानगरपालिका निवडणुकीत निवडून आलेल्यांना बारा महिने दिले. तुमची नेमकी मुदत महानगरपालिका कार्यालयाकडून खात्री करून घ्या.',
-          'सामान्य नियम परिणाम से छह महीने का है। 2026 के संशोधन ने 2025-26 के नगर निगम चुनाव में चुने गए लोगों को बारह महीने दिए। अपनी सही तारीख नगर निगम कार्यालय से पक्की कर लें।',
+          'The general rule is six months from the result. A 2026 amendment gave twelve months to those elected in the corporation elections held from 15 January 2026. Confirm your own date with the corporation office.',
+          'सर्वसाधारण नियम निकालापासून सहा महिन्यांचा आहे. 2026 च्या सुधारणेने 15 जानेवारी 2026 पासून झालेल्या महानगरपालिका निवडणुकीत निवडून आलेल्यांना बारा महिने दिले. तुमची नेमकी मुदत महानगरपालिका कार्यालयाकडून खात्री करून घ्या.',
+          'सामान्य नियम परिणाम से छह महीने का है। 2026 के संशोधन ने 15 जनवरी 2026 से हुए नगर निगम चुनाव में चुने गए लोगों को बारह महीने दिए। अपनी सही तारीख नगर निगम कार्यालय से पक्की कर लें।',
         ),
         T(
           'To resign, write to the Municipal Commissioner (Section 7).',
@@ -157,8 +157,8 @@ export const CORPORATOR: RightsDoc = {
         ),
         T(
           'For a work, follow it through these steps: budget provision, estimate (अंदाजपत्रक), technical sanction, administrative approval, tender, and work order (कार्यारंभ आदेश).',
-          'कामासाठी हे टप्पे पाठपुरावा करा: अर्थसंकल्पीय तरतूद, अंदाजपत्रक, तांत्रिक मान्यता, प्रशासकीय मान्यता, निविदा आणि कार्यारंभ आदेश.',
-          'काम के लिए ये चरण देखें: बजट प्रावधान, अनुमान पत्र, तकनीकी मंज़ूरी, प्रशासकीय मंज़ूरी, निविदा और कार्य आदेश।',
+          'कामाचा पाठपुरावा या टप्प्यांनी करा: अर्थसंकल्पीय तरतूद, अंदाजपत्रक, तांत्रिक मान्यता, प्रशासकीय मान्यता, निविदा आणि कार्यारंभ आदेश.',
+          'काम के लिए ये चरण देखें: बजट प्रावधान, प्राक्कलन (एस्टिमेट), तकनीकी स्वीकृति, प्रशासकीय स्वीकृति, निविदा और कार्य आदेश।',
         ),
       ],
     },
@@ -193,7 +193,7 @@ export const CORPORATOR: RightsDoc = {
         T(
           'Take citizens\' complaints to the ward committee and the ward officer, and follow them up in writing.',
           'नागरिकांच्या तक्रारी प्रभाग समिती आणि प्रभाग अधिकाऱ्यांकडे न्या आणि लेखी पाठपुरावा करा.',
-          'नागरिकों की शिकायतें वार्ड समिति और वार्ड अधिकारी तक ले जाएँ और लिखित में पीछा करें।',
+          'नागरिकों की शिकायतें वार्ड समिति और वार्ड अधिकारी तक ले जाएँ और लिखित में उनकी प्रगति पूछते रहें।',
         ),
       ],
     },
@@ -201,9 +201,9 @@ export const CORPORATOR: RightsDoc = {
       heading: T('What can cost you the seat', 'पद कशामुळे जाऊ शकते', 'पद किन कारणों से जा सकता है'),
       points: [
         T(
-          'An illegal or unauthorised construction by you, your spouse or your dependant, helping one as a councillor, or obstructing its demolition (Section 10(1D)). Courts have held that construction made before your election also counts.',
-          'तुम्ही, तुमचा पती/पत्नी किंवा तुमच्यावर अवलंबून असलेल्या व्यक्तीने केलेले बेकायदा किंवा अनधिकृत बांधकाम, नगरसेवक म्हणून त्याला मदत, किंवा ते पाडण्यात अडथळा (कलम 10(1D)). निवडणुकीपूर्वी केलेले बांधकामही यात येते, असे न्यायालयाने म्हटले आहे.',
-          'आपके, आपके पति/पत्नी या आश्रित द्वारा किया गया अवैध या अनधिकृत निर्माण, पार्षद के रूप में उसमें मदद, या उसे गिराने में बाधा (धारा 10(1D))। अदालत ने माना है कि चुनाव से पहले किया गया निर्माण भी इसमें आता है।',
+          'An illegal or unauthorised construction by you, your spouse or your dependant, helping one as a councillor, or obstructing its demolition (Section 10(1D)). The Bombay High Court has held that such construction made before your election also counts.',
+          'तुम्ही, तुमचा पती/पत्नी किंवा तुमच्यावर अवलंबून असलेल्या व्यक्तीने केलेले बेकायदा किंवा अनधिकृत बांधकाम, नगरसेवक म्हणून त्याला मदत, किंवा ते पाडण्यात अडथळा (कलम 10(1D)). निवडणुकीपूर्वी केलेले असे बांधकामही यात येते, असे मुंबई उच्च न्यायालयाने म्हटले आहे.',
+          'आपके, आपके पति/पत्नी या आश्रित द्वारा किया गया अवैध या अनधिकृत निर्माण, पार्षद के रूप में उसमें मदद, या उसे गिराने में बाधा (धारा 10(1D))। बॉम्बे उच्च न्यायालय ने माना है कि चुनाव से पहले किया गया ऐसा निर्माण भी इसमें आता है।',
         ),
         T(
           'A direct or indirect share or interest in a contract or employment with the corporation (Section 10).',
@@ -251,9 +251,9 @@ export const CORPORATOR: RightsDoc = {
           'राज्य सरकार की पूर्व मंज़ूरी से नगर निगम अपने नियमों के अनुसार पार्षदों को मानदेय, शुल्क या भत्ते देता है (धारा 19A)।',
         ),
         T(
-          'The amount differs by class of corporation and is revised by the Government from time to time. Ask your corporation secretary for the current rate.',
-          'ही रक्कम महानगरपालिकेच्या वर्गानुसार वेगळी असते आणि शासन वेळोवेळी तिच्यात बदल करते. सध्याचा दर नगरसचिवांकडून जाणून घ्या.',
-          'यह राशि नगर निगम की श्रेणी के अनुसार अलग होती है और सरकार समय समय पर बदलती है। वर्तमान दर नगर सचिव से पूछें।',
+          'The amount is fixed under Government orders and changes from time to time. Ask your corporation secretary for the current rate.',
+          'ही रक्कम शासन आदेशानुसार ठरते आणि वेळोवेळी बदलते. सध्याचा दर नगरसचिवांकडून जाणून घ्या.',
+          'यह राशि सरकारी आदेशों के अनुसार तय होती है और समय समय पर बदलती है। वर्तमान दर नगर सचिव से पूछें।',
         ),
         T(
           'Receiving this honorarium does not disqualify you (Section 19A).',
@@ -293,7 +293,7 @@ export const CORPORATOR: RightsDoc = {
         T(
           'The corporation must keep a Citizens\' Charter of its services. Use it when you follow up complaints (Section 72A).',
           'महानगरपालिकेने आपल्या सेवांची नागरिकांची सनद ठेवणे आवश्यक आहे. तक्रारींचा पाठपुरावा करताना तिचा आधार घ्या (कलम 72A).',
-          'नगर निगम को अपनी सेवाओं का नागरिक घोषणापत्र रखना होता है। शिकायतों का पीछा करते समय उसका सहारा लें (धारा 72A)।',
+          'नगर निगम को अपनी सेवाओं का नागरिक घोषणापत्र रखना होता है। शिकायतों पर कार्रवाई करवाते समय उसका सहारा लें (धारा 72A)।',
         ),
         T(
           'The State Government can suspend or cancel a resolution of the corporation that breaks the law, and in serious cases can dissolve the corporation (Sections 451 and 452).',
@@ -336,7 +336,8 @@ export const CORPORATOR: RightsDoc = {
   sources: [
     { label: 'Maharashtra Municipal Corporations Act, 1949, Government print as modified up to 8 June 2018 (arrangement of sections)', url: 'https://cdnbbsr.s3waas.gov.in/s36a4cbdaedcbda0fa8ddc7ea32073c475/uploads/2025/02/2025021039910564.pdf' },
     { label: 'Mah. Act XLIX of 2025: caste validity certificate within six months (Mumbai, Corporations and Councils Acts)', url: 'https://cdnbbsr.s3waas.gov.in/s36a4cbdaedcbda0fa8ddc7ea32073c475/uploads/2026/02/202602251022334960.pdf' },
-    { label: 'Mah. Ordinance IX of 2026 (17 June 2026): twelve months for those elected in 2025-26 (Gazette copy)', url: 'https://prsindia.org/files/bills_acts/bills_states/maharashtra/2026/Ord9of2026MH.pdf' },
+    { label: 'Mah. Ordinance IX of 2026 (17 June 2026): twelve months for those elected in corporation elections from 15 January 2026 and council elections from 2 December 2025 (Gazette copy)', url: 'https://prsindia.org/files/bills_acts/bills_states/maharashtra/2026/Ord9of2026MH.pdf' },
+    { label: 'L.A. Bill XXXVIII of 2026 (Maharashtra Municipal Laws (Amendment)), replacing Ordinance IX of 2026; passed by both Houses on 29 June and 7 July 2026', url: 'https://prsindia.org/files/bills_acts/bills_states/maharashtra/2026/Bill38of2026MH.pdf' },
     { label: 'Mah. Bill LVIII of 2018: Standing Committee approval of contracts above the limit notified by Government (Section 73)', url: 'https://prsindia.org/files/bills_acts/bills_states/maharashtra/2018/Bill%20no%2058%20of%202018%20MH.pdf' },
     { label: 'Maharashtra Local Authority Members\' Disqualification Act, 1986 (India Code)', url: 'https://www.indiacode.nic.in/bitstream/123456789/21409/1/maharashtra_local_authority.pdf' },
     { label: 'Constitution (Seventy-fourth Amendment) Act, 1992: Part IX-A and Twelfth Schedule (Ministry of Housing and Urban Affairs)', url: 'https://mohua.gov.in/upload/uploadfiles/files/ConsAct74.pdf' },

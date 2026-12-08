@@ -26,9 +26,9 @@ export const MAYOR: RightsDoc = {
           'आम चुनाव के बाद पहली बैठक में नगर निगम एक पार्षद को महापौर और दूसरे को उप महापौर चुनता है (धारा 19)। महापौर का चुनाव सीधे जनता से नहीं होता।',
         ),
         T(
-          'The term of the Mayor and Deputy Mayor is two and a half years. So there are two Mayors in one five-year term of the corporation (Section 19).',
-          'महापौर व उपमहापौरांचा कार्यकाळ अडीच वर्षांचा असतो. त्यामुळे महानगरपालिकेच्या पाच वर्षांच्या मुदतीत दोन महापौर होतात (कलम 19).',
-          'महापौर और उप महापौर का कार्यकाल ढाई वर्ष होता है। इसलिए नगर निगम के पाँच वर्ष के कार्यकाल में दो महापौर होते हैं (धारा 19)।',
+          'The term of the Mayor and Deputy Mayor is two and a half years. So the Mayor is elected twice in one five-year term of the corporation (Section 19).',
+          'महापौर व उपमहापौरांचा कार्यकाळ अडीच वर्षांचा असतो. त्यामुळे महानगरपालिकेच्या पाच वर्षांच्या मुदतीत महापौरपदाची निवडणूक दोनदा होते (कलम 19).',
+          'महापौर और उप महापौर का कार्यकाल ढाई वर्ष होता है। इसलिए नगर निगम के पाँच वर्ष के कार्यकाल में महापौर का चुनाव दो बार होता है (धारा 19)।',
         ),
         T(
           'The office of Mayor is reserved by rotation for Scheduled Castes, Scheduled Tribes, women and Backward Classes, as prescribed by the Government (Section 19; Article 243T).',
@@ -176,9 +176,9 @@ export const MAYOR: RightsDoc = {
       heading: T('What can cost you the post', 'पद कशामुळे जाऊ शकते', 'पद किन कारणों से जा सकता है'),
       points: [
         T(
-          'The State Government can remove the Mayor or Deputy Mayor who fails to call the meetings required by the Act, after giving a fair chance to explain. The person cannot be elected to that office again in the same term, but stays a councillor (Section 19).',
-          'अधिनियमानुसार आवश्यक सभा न बोलावणाऱ्या महापौर किंवा उपमहापौरांना, खुलासा करण्याची योग्य संधी देऊन, राज्य शासन पदावरून दूर करू शकते. त्याच मुदतीत ती व्यक्ती पुन्हा त्या पदावर निवडली जाऊ शकत नाही, पण नगरसेवक म्हणून कायम राहते (कलम 19).',
-          'अधिनियम के अनुसार ज़रूरी बैठकें न बुलाने वाले महापौर या उप महापौर को, सफ़ाई का उचित अवसर देकर, राज्य सरकार पद से हटा सकती है। उसी अवधि में वह व्यक्ति फिर उस पद पर नहीं चुना जा सकता, पर पार्षद बना रहता है (धारा 19)।',
+          'The State Government can remove the Mayor or Deputy Mayor who fails to call two meetings in a row that the Act requires, after giving a fair chance to explain. The person cannot be elected to that office again in the same term, but stays a councillor (Section 19).',
+          'अधिनियमानुसार आवश्यक असलेल्या लागोपाठच्या दोन सभा न बोलावणाऱ्या महापौर किंवा उपमहापौरांना, खुलासा करण्याची योग्य संधी देऊन, राज्य शासन पदावरून दूर करू शकते. त्याच मुदतीत ती व्यक्ती पुन्हा त्या पदावर निवडली जाऊ शकत नाही, पण नगरसेवक म्हणून कायम राहते (कलम 19).',
+          'अधिनियम के अनुसार ज़रूरी लगातार दो बैठकें न बुलाने वाले महापौर या उप महापौर को, सफ़ाई का उचित अवसर देकर, राज्य सरकार पद से हटा सकती है। उसी अवधि में वह व्यक्ति फिर उस पद पर नहीं चुना जा सकता, पर पार्षद बना रहता है (धारा 19)।',
         ),
         T(
           'If found guilty of misconduct or disgraceful conduct as Mayor or Deputy Mayor, after a hearing, the State Government can disqualify the person from being a councillor (Section 10).',
@@ -203,7 +203,7 @@ export const MAYOR: RightsDoc = {
         T(
           'The corporation pays the Mayor a sumptuary allowance of the amount fixed by State Government order (Section 19A).',
           'महानगरपालिका महापौरांना राज्य शासनाच्या आदेशाने ठरलेल्या रकमेचा सत्कार भत्ता देते (कलम 19A).',
-          'नगर निगम महापौर को राज्य सरकार के आदेश से तय राशि का सत्कार (सम्प्चुअरी) भत्ता देता है (धारा 19A)।',
+          'नगर निगम महापौर को राज्य सरकार के आदेश से तय राशि का सत्कार भत्ता देता है (धारा 19A)।',
         ),
         T(
           'You also get the councillor honorarium fixed with the sanction of the State Government (Section 19A).',
@@ -211,9 +211,9 @@ export const MAYOR: RightsDoc = {
           'राज्य सरकार की मंज़ूरी से तय पार्षद मानदेय भी आपको मिलता है (धारा 19A)।',
         ),
         T(
-          'Amounts and facilities (office, vehicle, staff) differ by class of corporation and change from time to time. Check the current Government order with the corporation secretary.',
-          'रक्कम आणि सुविधा (कार्यालय, वाहन, कर्मचारी) महानगरपालिकेच्या वर्गानुसार वेगळ्या असतात आणि वेळोवेळी बदलतात. सध्याचा शासन आदेश नगरसचिवांकडून तपासा.',
-          'राशि और सुविधाएँ (कार्यालय, वाहन, कर्मचारी) नगर निगम की श्रेणी के अनुसार अलग होती हैं और समय समय पर बदलती हैं। वर्तमान सरकारी आदेश नगर सचिव से देखें।',
+          'Amounts and facilities (office, vehicle, staff) are fixed by Government orders and corporation rules, and change from time to time. Check the current order with the corporation secretary.',
+          'रक्कम आणि सुविधा (कार्यालय, वाहन, कर्मचारी) शासन आदेश व महानगरपालिकेच्या नियमांनुसार ठरतात आणि वेळोवेळी बदलतात. सध्याचा आदेश नगरसचिवांकडून तपासा.',
+          'राशि और सुविधाएँ (कार्यालय, वाहन, कर्मचारी) सरकारी आदेशों और नगर निगम के नियमों से तय होती हैं और समय समय पर बदलती हैं। वर्तमान आदेश नगर सचिव से देखें।',
         ),
       ],
     },
@@ -248,6 +248,7 @@ export const MAYOR: RightsDoc = {
     { label: 'CAG Report No. 3 of 2022: implementation of the 74th Amendment in Maharashtra (Mayor: term, election, no executive powers)', url: 'https://cag.gov.in/en/audit-report/details/117101' },
     { label: 'Mah. Act XLIX of 2025: caste validity certificate for reserved Mayor office (Section 19(1B); Mumbai Section 37(2A))', url: 'https://cdnbbsr.s3waas.gov.in/s36a4cbdaedcbda0fa8ddc7ea32073c475/uploads/2026/02/202602251022334960.pdf' },
     { label: 'Mah. Ordinance IX of 2026: twelve months for Mayors elected from 15 January 2026 (Gazette copy)', url: 'https://prsindia.org/files/bills_acts/bills_states/maharashtra/2026/Ord9of2026MH.pdf' },
+    { label: 'L.A. Bill XXXVIII of 2026 (Maharashtra Municipal Laws (Amendment)), replacing Ordinance IX of 2026; passed by both Houses on 29 June and 7 July 2026', url: 'https://prsindia.org/files/bills_acts/bills_states/maharashtra/2026/Bill38of2026MH.pdf' },
     { label: 'Mah. Bill LVIII of 2018: Standing Committee approval of contracts (Section 73)', url: 'https://prsindia.org/files/bills_acts/bills_states/maharashtra/2018/Bill%20no%2058%20of%202018%20MH.pdf' },
     { label: 'Constitution (Seventy-fourth Amendment) Act, 1992 (Ministry of Housing and Urban Affairs)', url: 'https://mohua.gov.in/upload/uploadfiles/files/ConsAct74.pdf' },
   ],
