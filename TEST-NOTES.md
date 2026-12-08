@@ -6,6 +6,9 @@ Port 8817. Scratch: /tmp/claude-0/r4/b-library/t-* (t-setup.mjs makes admin, off
 - Admin routes: head, staff, associate get 403, signed-out 401 on GET/POST/PATCH/DELETE (t-api.mjs, all ok). Validation ok.
 - Phone screens in mr/hi/en with 35 GRs, 77 schemes, rights fixtures: look fine.
 
+## Fixed
+- 1, 2, 3, 4, 6 (commit f159d7a). 5: Roman words per category in the guide search. GR number hint was English-only.
+
 ## Found
 1. BLOCKER: one broken admin row (only English, wrong types) blanks GR library, scheme guide, rights and scheme finder
    for every office; the copy kept on the phone keeps it broken. Fix: client checks admin rows with the server rules.

@@ -42,6 +42,7 @@ const W = {
   subjectPh: T('e.g. Guidelines for MLA local development programme 2024-25', 'उदा. आमदार स्थानिक विकास कार्यक्रम 2024-25 मार्गदर्शक सूचना', 'जैसे विधायक स्थानीय विकास कार्यक्रम 2024-25 के दिशानिर्देश'),
   type: T('Type', 'प्रकार', 'प्रकार'),
   number: T('GR / order number', 'शासन निर्णय / आदेश क्रमांक', 'शासन निर्णय / आदेश क्रमांक'),
+  numberPh: T('e.g. स्थाविका-2024/प्र.क्र.12/का.1481', 'उदा. स्थाविका-2024/प्र.क्र.12/का.1481', 'जैसे स्थाविका-2024/प्र.क्र.12/का.1481'),
   date: T('Date', 'दिनांक', 'दिनांक'),
   dept: T('Department', 'विभाग', 'विभाग'),
   scheme: T('Scheme / topic', 'योजना / विषय', 'योजना / विषय'),
@@ -234,7 +235,7 @@ export function GrsPage() {
   const fields: Field[] = [
     { key: 'subject', label: W.subject[UL], required: true, full: true, placeholder: W.subjectPh[UL] },
     { key: 'doc_type', label: W.type[UL], type: 'select', options: TYPES, optionLabels: typeL, default: () => 'gr' },
-    { key: 'gr_no', label: W.number[UL], placeholder: 'e.g. स्थाविका-2024/प्र.क्र.12/का.1481' },
+    { key: 'gr_no', label: W.number[UL], placeholder: W.numberPh[UL] },
     { key: 'gr_date', label: W.date[UL], type: 'date' },
     { key: 'department', label: W.dept[UL], suggest: depts },
     { key: 'scheme', label: W.scheme[UL], placeholder: W.schemePh[UL] },
