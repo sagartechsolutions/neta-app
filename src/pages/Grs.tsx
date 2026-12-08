@@ -101,7 +101,6 @@ const W = {
   save: T('Save to our GRs', 'आपल्या GR मध्ये जतन करा', 'हमारे GR में सहेजें'),
   saved: T('Saved', 'जतन केला', 'सहेजा गया'),
   savedToast: T('Saved to our GRs', 'आपल्या GR मध्ये जतन झाला', 'हमारे GR में सहेजा गया'),
-  savedPhone: T('Saved on this phone. It will be added to our GRs when there is network.', 'या फोनवर जतन झाले. नेटवर्क आल्यावर आपल्या GR मध्ये जोडले जाईल.', 'इस फोन पर सहेजा गया. नेटवर्क आने पर हमारे GR में जुड़ जाएगा.'),
   share: T('Share', 'पाठवा', 'भेजें'),
   wa: T('Send on WhatsApp', 'WhatsApp वर पाठवा', 'WhatsApp पर भेजें'),
   copyText: T('Copy text', 'मजकूर कॉपी करा', 'पाठ कॉपी करें'),
@@ -159,7 +158,7 @@ function LinkedTo({ gr, L }: { gr: Row; L: Lang }) {
           <li key={String(l.id)} className="flex items-center gap-2 text-sm">
             <HardHat size={14} className="text-slate-400" />
             <button className="min-w-0 flex-1 truncate py-2 text-left hover:text-brand-700" onClick={() => nav(`${base}/${to(l)}`)}>{String(l.title ?? W.record[L])}</button>
-            <button className="btn-ghost h-10 w-10 p-0 text-slate-300 hover:text-red-500" title={W.unlink[L]} aria-label={W.unlink[L]} onClick={async () => { await api.del(`${base}/gr-links/${l.id}`).catch((e) => toast((e as Error).message, 'error')); load(); }}><Unlink size={14} /></button>
+            {can(['leader', 'pa', 'staff']) && <button className="btn-ghost h-10 w-10 p-0 text-slate-300 hover:text-red-500" title={W.unlink[L]} aria-label={W.unlink[L]} onClick={async () => { await api.del(`${base}/gr-links/${l.id}`).catch((e) => toast((e as Error).message, 'error')); load(); }}><Unlink size={14} /></button>}
           </li>
         ))}
       </ul>
@@ -387,7 +386,8 @@ function ReadyLibrary({ grs, saved, writable, onSaved }: { grs: LibGr[]; saved: 
         tags: topicName(g.topic, L), valid: g.amendedNote ? 'amended' : 'in_force', notes: W.fromLib[L].replace('{d}', formatDate(g.checkedOn, L)),
       });
       onSaved({ id: r.id, gr_no: g.gr_no ?? null, url: g.url });
-      toast(r._queued ? W.savedPhone[UL] : W.savedToast[UL]);
+      // Saved with no network: the app already says "saved on this phone" for every waiting entry.
+      if (!r._queued) toast(W.savedToast[UL]);
     } catch (e) { toast((e as Error).message, 'error'); } finally { setBusyId(null); }
   }
 
