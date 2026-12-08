@@ -10,6 +10,8 @@ import { INSURANCE } from './schemes/insurance';
 import { STUDENTS } from './schemes/students';
 import { BUSINESS } from './schemes/business';
 import { WORKERS } from './schemes/workers';
+import { DOCUMENTS } from './schemes/documents';
+import { DISABILITY } from './schemes/disability';
 
 export const DOCS: Record<string, L3> = {
   aadhaar: T('Aadhaar card', 'आधार कार्ड', 'आधार कार्ड'),
@@ -48,9 +50,11 @@ export const DOCS: Record<string, L3> = {
   accident_papers: T('Police FIR / panchnama and post-mortem report (for accidental death)', 'पोलीस एफआयआर / पंचनामा व शवविच्छेदन अहवाल (अपघाती मृत्यूसाठी)', 'पुलिस FIR / पंचनामा व पोस्टमार्टम रिपोर्ट (दुर्घटना में मृत्यु हेतु)'),
   bpl: T('Extract showing the family in the BPL list', 'दारिद्र्यरेषेखालील (बीपीएल) यादीतील नावाचा उतारा', 'बीपीएल सूची में नाम का उद्धरण'),
   e_peek: T('e-Pik Pahani crop entry for the season', 'हंगामाची ई-पीक पाहणी नोंद', 'मौसम की ई-पीक पाहणी (फसल) प्रविष्टि'),
+  address: T('Address proof (electricity bill, rent agreement or similar)', 'पत्त्याचा पुरावा (वीज बिल, भाडेकरार इ.)', 'पते का प्रमाण (बिजली बिल, किराया अनुबंध आदि)'),
+  rc_removal: T('Proof that names were removed from any old ration card', 'जुन्या शिधापत्रिकेतून नाव कमी केल्याचा दाखला (असल्यास)', 'पुराने राशन कार्ड से नाम हटाने का प्रमाण (यदि हो)'),
 };
 
-export type SchemeCat = 'farmers' | 'housing' | 'health' | 'women' | 'pension' | 'insurance' | 'students' | 'business' | 'workers';
+export type SchemeCat = 'farmers' | 'housing' | 'health' | 'women' | 'pension' | 'insurance' | 'students' | 'business' | 'workers' | 'disability' | 'seniors' | 'youth' | 'documents';
 export const SCHEME_CATS: { k: SchemeCat; t: L3 }[] = [
   { k: 'farmers', t: T('Farmers', 'शेतकरी', 'किसान') },
   { k: 'housing', t: T('Housing', 'घरकुल', 'आवास') },
@@ -61,6 +65,10 @@ export const SCHEME_CATS: { k: SchemeCat; t: L3 }[] = [
   { k: 'students', t: T('Students', 'विद्यार्थी', 'विद्यार्थी') },
   { k: 'business', t: T('Self-employment', 'स्वयंरोजगार', 'स्वरोजगार') },
   { k: 'workers', t: T('Workers', 'कामगार', 'श्रमिक') },
+  { k: 'disability', t: T('Persons with disability', 'दिव्यांग', 'दिव्यांगजन') },
+  { k: 'seniors', t: T('Senior citizens', 'ज्येष्ठ नागरिक', 'वरिष्ठ नागरिक') },
+  { k: 'youth', t: T('Youth & skills', 'युवक व कौशल्य', 'युवा व कौशल') },
+  { k: 'documents', t: T('Ration & documents', 'रेशन व दाखले', 'राशन व दस्तावेज') },
 ];
 
 export type Scheme = {
@@ -70,7 +78,7 @@ export type Scheme = {
 };
 
 export const SCHEMES: Scheme[] = [
-  ...FARMERS, ...HOUSING, ...HEALTH, ...WOMEN, ...PENSION, ...INSURANCE, ...STUDENTS, ...BUSINESS, ...WORKERS,
+  ...FARMERS, ...HOUSING, ...HEALTH, ...WOMEN, ...PENSION, ...INSURANCE, ...STUDENTS, ...BUSINESS, ...WORKERS, ...DISABILITY, ...DOCUMENTS,
 ];
 
 /** The checklist as plain text for WhatsApp. */

@@ -48,5 +48,10 @@ Validator for doc keys / keywords: see scratchpad vcheck.ts (not committed); `np
   shahu_fee_reimbursement + punjabrao_hostel_allowance (dhepune scholarshipinfon.pdf; hostel amounts illegible -> left out)
 - Swadhar: only news (Navbharat 9 Jan 2026) found so far; official page not opened.
 
+- Session 3: new cats appended (disability, seniors, youth, documents); new DOCS keys address, rc_removal.
+- documents.ts verified: pmgkay (PIB PRID=2210211 31 Dec 2025 + PRID=1980689; dfpd NFS Amendment Bill 2026 notice: AAY 35 kg/household now, draft 7 kg/person capped 35 -> text "up to 35 kg"),
+  ration_card (mahafood.gov.in/?p=291 services page -> RCMS; CSR Journal 19 Nov 2026 for papers; card types / income limits left out)
+- disability.ts verified: udid (depwd UDID page + swavlambancard + newsonair 9 Dec 2025 Maharashtra mandate), adip (adip.depwd.gov.in FAQ + ADIP pdf + DMEO 2026-27 outlay)
+
 ## Next
 Swadhar / minority scholarship if an official page opens; then disability (UDID), youth (Yuva Karya Prashikshan), more farmers / women / health (JSSK/JSY zpsatara pages).

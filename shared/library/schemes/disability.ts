@@ -1,0 +1,34 @@
+// Citizen schemes: Persons with disability. Each entry has a comment with the official source opened and the date it was checked.
+import { T } from '../types';
+import type { Scheme } from '../citizenSchemes';
+
+const DIVYANG_WORDS = ['divyang', 'दिव्यांग', 'divyangjan', 'दिव्यांगजन', 'apang', 'अपंग', 'viklang', 'विकलांग', 'handicapped', 'disabled', 'disability', 'अपंगत्व', 'apangatva', 'udid', 'यूडीआयडी', 'यूडीआईडी'];
+
+export const DISABILITY: Scheme[] = [
+  // Source: Department of Empowerment of Persons with Disabilities https://depwd.gov.in/unique-disability-id-udid/ (national database, UDID card; portal
+  // https://www.swavlambancard.gov.in/ ; CMO offices and medical boards issue certificate and card electronically; district welfare officers help).
+  // https://services.india.gov.in/service/detail/apply-for-unique-disability-id-udid-card (issued through medical authorities notified by the State).
+  // News On AIR 9 Dec 2025 https://www.newsonair.gov.in/maharashtra-mandates-udid-card-for-all-persons-with-disabilities-for-government-benefits (Maharashtra made UDID
+  // mandatory in government offices from 9 Oct 2025 for reservation, promotion and benefits; district hospitals to keep two days a week for certificate checks).
+  // Documents (photo, ID and address proof, old certificate if any) from the Nagaland Social Welfare UDID note https://dsw.nagaland.gov.in/wp-content/uploads/2023/12/What-is-UDID.pdf
+  // (national process). Checked 2026-12-04.
+  { id: 'udid', cat: 'disability', scope: 'central', name: T('Disability certificate and UDID card', 'दिव्यांग प्रमाणपत्र व यूडीआयडी कार्ड (वैश्विक ओळखपत्र)', 'दिव्यांग प्रमाणपत्र व UDID कार्ड'),
+    who: T('Any person with a disability can get a disability certificate and a Unique Disability ID (UDID) card, valid all over India. In Maharashtra the UDID card is needed for reservation, promotion and government benefits for persons with disability.',
+      'कोणत्याही दिव्यांग व्यक्तीला दिव्यांग प्रमाणपत्र व देशभर चालणारे वैश्विक ओळखपत्र (यूडीआयडी कार्ड) मिळते. महाराष्ट्रात दिव्यांगांसाठीचे आरक्षण, पदोन्नती व शासकीय योजनांचे लाभ घेण्यासाठी यूडीआयडी कार्ड आवश्यक आहे.',
+      'किसी भी दिव्यांग व्यक्ति को दिव्यांग प्रमाणपत्र और पूरे देश में मान्य विशिष्ट दिव्यांगता पहचान पत्र (UDID कार्ड) मिलता है. महाराष्ट्र में दिव्यांगों के आरक्षण, पदोन्नति व सरकारी योजनाओं के लाभ के लिए UDID कार्ड आवश्यक है.'),
+    docs: ['aadhaar', 'photo', 'address', 'disability'], where: T('Apply online on the Swavlamban card (UDID) portal, then go for the medical check at the government district hospital (Civil Surgeon) on the given date. Help at the district hospital', 'स्वावलंबन कार्ड (यूडीआयडी) पोर्टलवर ऑनलाईन अर्ज, नंतर दिलेल्या तारखेला शासकीय जिल्हा रुग्णालयात (जिल्हा शल्यचिकित्सक) वैद्यकीय तपासणी. मदत: जिल्हा रुग्णालय', 'स्वावलंबन कार्ड (UDID) पोर्टल पर ऑनलाइन आवेदन, फिर दी गई तारीख पर सरकारी जिला अस्पताल (सिविल सर्जन) में चिकित्सा जांच. मदद: जिला अस्पताल'), url: 'https://www.swavlambancard.gov.in/',
+    keywords: [...DIVYANG_WORDS, 'udid card', 'यूडीआयडी कार्ड', 'udid card kase kadhave', 'divyang praman patra', 'दिव्यांग प्रमाणपत्र', 'अपंग प्रमाणपत्र', 'apang certificate', 'disability certificate', 'विकलांग प्रमाण पत्र', 'swavlamban', 'स्वावलंबन', 'swavlamban card', 'civil surgeon', 'सिव्हिल सर्जन', 'जिल्हा रुग्णालय', '40 takke', '40%', 'andh', 'अंध', 'karna badhir', 'कर्णबधिर', 'mukbadhir', 'मूकबधिर'] },
+
+  // Source: ADIP FAQ of the Department of Empowerment of Persons with Disabilities https://adip.depwd.gov.in/files/FAQ_English.pdf (revised ADIP scheme of 26.09.2024:
+  // Indian citizen, 40% disability, income up to ₹ 30,000 a month; full cost up to ₹ 22,500, 50% above that; not helped for the same aid in last 3 years, 1 year for children;
+  // motorised tricycle / wheelchair for 80%+ and age 16+, once in 5 years, up to ₹ 50,000; apply to ALIMCO, national institutes, CRC, DDRC or camps, register on ARJUN portal;
+  // documents: UDID, Aadhaar, address proof, income certificate, undertaking; ALIMCO toll free 1800-180-5129). DMEO outcome framework 2026-27
+  // https://dmeo.gov.in/sites/default/files/2026-05/Final%20OOMF%20%282026-27%29_%20DEPwD%20English.pdf lists ADIP with a 2026-27 outlay (scheme running).
+  // ADIP scheme document https://adip.depwd.gov.in/files/ADIP_English.pdf (from 1 Apr 2022) lists hearing aids, prostheses, calipers and braille devices. Checked 2026-12-04.
+  { id: 'adip', cat: 'disability', scope: 'central', name: T('Free aids and appliances for persons with disability (ADIP)', 'दिव्यांगांना मोफत सहाय्यक साधने (एडीआयपी योजना)', 'दिव्यांगजनों को मुफ्त सहायक उपकरण (ADIP योजना)'),
+    who: T('Persons with 40% or more disability whose income is up to ₹ 30,000 a month get modern aids such as hearing aids, artificial limbs and calipers, and braille devices for blind students. Full cost if income is up to ₹ 22,500 a month, half above that. Motorised tricycle or wheelchair: 80% disability, age 16 and above, once in 5 years. Not if the same aid was given in the last 3 years (1 year for children).',
+      '40% किंवा अधिक दिव्यांगत्व असलेल्या व मासिक उत्पन्न ₹ 30,000 पर्यंत असलेल्या व्यक्तींना श्रवणयंत्र, कृत्रिम अवयव व कॅलिपर, अंध विद्यार्थ्यांसाठी ब्रेल साधने अशी आधुनिक सहाय्यक साधने. मासिक उत्पन्न ₹ 22,500 पर्यंत असल्यास पूर्ण खर्च, त्यापेक्षा जास्त असल्यास निम्मा. मोटार तीनचाकी किंवा व्हीलचेअर: 80% दिव्यांगत्व, वय 16 वर्षे व त्यावरील, 5 वर्षांतून एकदा. मागील 3 वर्षांत (मुलांसाठी 1 वर्ष) तेच साधन मिळाले असल्यास लाभ नाही.',
+      '40% या अधिक दिव्यांगता वाले और मासिक आय ₹ 30,000 तक वाले व्यक्तियों को श्रवण यंत्र, कृत्रिम अंग व कैलिपर, दृष्टिबाधित विद्यार्थियों के लिए ब्रेल उपकरण जैसे आधुनिक सहायक उपकरण. मासिक आय ₹ 22,500 तक हो तो पूरा खर्च, उससे अधिक हो तो आधा. मोटर ट्राइसाइकिल या व्हीलचेयर: 80% दिव्यांगता, आयु 16 वर्ष या अधिक, 5 वर्ष में एक बार. पिछले 3 वर्ष में (बच्चों के लिए 1 वर्ष) वही उपकरण मिला हो तो लाभ नहीं.'),
+    docs: ['disability', 'aadhaar', 'address', 'income', 'declaration'], where: T('Assessment and distribution camps of ALIMCO and other agencies, District Disability Rehabilitation Centre, or register on the ARJUN portal. ALIMCO toll-free 1800-180-5129', 'अलिम्को व इतर संस्थांची तपासणी व वाटप शिबिरे, जिल्हा दिव्यांग पुनर्वसन केंद्र, किंवा अर्जुन पोर्टलवर नोंदणी. अलिम्को टोल फ्री 1800-180-5129', 'ALIMCO व अन्य संस्थाओं के जांच व वितरण शिविर, जिला दिव्यांग पुनर्वास केंद्र, या ARJUN पोर्टल पर पंजीकरण. ALIMCO टोल फ्री 1800-180-5129'), url: 'https://adip.depwd.gov.in/files/FAQ_English.pdf',
+    keywords: [...DIVYANG_WORDS, 'adip', 'एडीआयपी', 'alimco', 'अलिम्को', 'tricycle', 'तीनचाकी', 'ट्राइसाइकिल', 'teen chaki cycle', 'wheelchair', 'व्हीलचेअर', 'व्हीलचेयर', 'hearing aid', 'श्रवणयंत्र', 'कान मशीन', 'kaan machine', 'kutrim pay', 'कृत्रिम पाय', 'jaipur foot', 'sahayak sadhan', 'सहाय्यक साधने', 'सहायक उपकरण', 'motor tricycle', 'battery tricycle', 'shibir', 'शिबिर'] },
+];
