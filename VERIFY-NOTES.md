@@ -20,3 +20,8 @@ Entries checked (done):
 - gem_purchase_2017 (kept)
 - dongri_vikas_2024 (kept)
 - matoshree_panand_raste_2021 (corrected: dropped unclear approval line; added MGNREGA repeal from 1 July 2026)
+- tanda_samruddhi_2024 (kept)
+- jansuvidha_grant_2018 (kept)
+- nagari_suvidha_large_gp_2016 (kept)
+- dpc_rural_roads_3054_5054_2016 (link changed to 29 Oct 2016 order that carries the content)
+- dap_women_child_3_percent_2022 (kept)
