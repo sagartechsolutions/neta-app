@@ -25,3 +25,5 @@ Entries checked (done):
 - nagari_suvidha_large_gp_2016 (kept)
 - dpc_rural_roads_3054_5054_2016 (link changed to 29 Oct 2016 order that carries the content)
 - dap_women_child_3_percent_2022 (kept)
+- infra_unique_id_2025 (corrected: example wording, added 13 characters and 1 Oct 2025 start from newsonair)
+- nagarotthan_mahabhiyan_2024 (corrected: unverified 4 May 2018 GR date removed from note)
