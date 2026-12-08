@@ -4,13 +4,16 @@ import { Activity, Building2, Camera, Check, FileSignature, Hash, ImagePlus, Key
 import { api, ApiError, fmtDateTime, label, uploadFile, type Row } from '../lib/api';
 import { useOffice, useSession } from '../lib/session';
 import { useBrand } from '../lib/brand';
-import { LEVELS, STATES } from '../config';
 import { PALETTES, applyTheme } from '../lib/theme';
-import { levelTitle, parseProfile, stateName, type OfficeProfile } from '../lib/profile';
+import { areaLine, levelTitle, livePosts, parseProfile, mainPosition, paperOf, postTitle, postsOf, type OfficeProfile } from '../lib/profile';
+import { placeError } from '../lib/area';
+import type { Paper, Position } from '../../shared/positions';
+import { PaperCard } from './settings/Paper';
+import { OfficeAndPosts } from './settings/Posts';
 import { DATE_STYLES, formatDate, type Lang } from '../lib/format';
 import { resourceName } from '../lib/offline';
 import { ErrorNote, Modal, Note, PageHeader, Segmented, Spinner, Tabs, toast } from '../components/ui';
-import { Avatar, PartyPicker } from '../components/Avatar';
+import { Avatar } from '../components/Avatar';
 import { Letterhead } from '../letters/Sheet';
 import { Scaled, LANGS } from '../letters/Composer';
 import { formatOutwardPreview } from './settingsUtil';
@@ -41,10 +44,6 @@ const ACTION_W: Record<string, [string, string, string]> = {
   create: ['added', 'जोडले', 'जोड़ा'], update: ['changed', 'बदलले', 'बदला'], delete: ['deleted', 'काढून टाकले', 'हटाया'], cancel: ['cancelled', 'रद्द केले', 'रद्द किया'],
   finalize: ['finalised', 'अंतिम केले', 'अंतिम किया'], stage: ['moved to a new stage', 'पुढच्या टप्प्यावर नेले', 'अगले चरण में ले गए'], attach: ['added a file to', 'फाईल जोडली', 'फ़ाइल जोड़ी'],
 };
-const STATUS_W: Record<string, [string, string, string]> = {
-  pending: ['Pending', 'प्रलंबित', 'लंबित'], verified: ['Verified', 'पडताळले', 'सत्यापित'], rejected: ['Not accepted', 'स्वीकारले नाही', 'स्वीकार नहीं'],
-  pilot: ['Pilot', 'पायलट', 'पायलट'], free: ['Free', 'मोफत', 'मुफ़्त'], basic: ['Basic', 'बेसिक', 'बेसिक'], pro: ['Pro', 'प्रो', 'प्रो'],
-};
 const wordOf = (m: Record<string, string[]>, v: unknown, L: Lang) => m[String(v ?? '')]?.[L === 'mr' ? 1 : L === 'hi' ? 2 : 0] ?? label(v);
 const levelName = (l: string, L: Lang) => levelTitle(l, L) || T('Other', 'इतर', 'अन्य')[L];
 
@@ -53,7 +52,7 @@ type Tab = 'theme' | 'letterhead' | 'numbers' | 'office' | 'me' | 'activity' | '
 export function SettingsPage() {
   const { mayDo } = useOffice();
   const { t } = useSession();
-  const { tr } = useL();
+  const { L, tr } = useL();
   const [sp, setSp] = useSearchParams();
   const tab = (sp.get('tab') as Tab) || (mayDo('office.settings') ? 'theme' : 'me');
   const setTab = (k: Tab) => { sp.set('tab', k); setSp(sp, { replace: true }); };
@@ -65,7 +64,7 @@ export function SettingsPage() {
     ...(mayDo('papers.numbering') ? [
       { k: 'numbers' as Tab, l: <><Hash size={15} /> {tr('Inward / outward numbers', 'आवक / जावक क्रमांक', 'आवक / जावक क्रमांक')}</> },
     ] : []),
-    { k: 'office', l: <><Building2 size={15} /> {tr('Office details', 'कार्यालयाची माहिती', 'कार्यालय की जानकारी')}</> },
+    { k: 'office', l: <><Building2 size={15} /> {tr('Office and posts', 'कार्यालय व पदे', 'कार्यालय और पद')}</> },
     { k: 'me', l: <><UserRound size={15} /> {tr('My profile', 'माझी माहिती', 'मेरी प्रोफ़ाइल')}</> },
     { k: 'device', l: <><Smartphone size={15} /> {tr('This phone', 'हा फोन', 'यह फ़ोन')}</> },
     ...(mayDo('office.activity') ? [{ k: 'activity' as Tab, l: <><Activity size={15} /> {tr('Activity log', 'कामकाजाची नोंद', 'गतिविधि रिकॉर्ड')}</> }] : []),
@@ -77,7 +76,7 @@ export function SettingsPage() {
       {tab === 'theme' && mayDo('office.settings') && <ThemeSettings />}
       {tab === 'letterhead' && mayDo('office.settings') && <LetterheadSettings />}
       {tab === 'numbers' && mayDo('papers.numbering') && <NumberSettings />}
-      {tab === 'office' && <OfficeSettings />}
+      {tab === 'office' && <OfficeAndPosts L={L} />}
       {tab === 'me' && <MySettings />}
       {tab === 'device' && <DeviceSettings />}
       {tab === 'activity' && mayDo('office.activity') && <ActivityLog />}
@@ -105,40 +104,113 @@ function LetterheadSettings() {
   const [lang, setLang] = useState<Lang>(saved.default_lang ?? 'mr');
   const [busy, setBusy] = useState(false);
   const [upl, setUpl] = useState<string | null>(null);
+  const [sp, setSp] = useSearchParams();
   const { L, tr } = useL();
   const dirty = JSON.stringify(p) !== JSON.stringify(saved);
   useEffect(() => { applyTheme(p.theme); return () => applyTheme(saved.theme); }, [p.theme, saved.theme]);
+  // After a save the server's copy (cleaned) is what is shown.
+  const savedJson = JSON.stringify(saved);
+  const [shown, setShown] = useState(savedJson);
+  if (shown !== savedJson) { setShown(savedJson); setP(saved); }
+
+  // The post whose letterhead and paper are shown (with 2+ posts, chips; ?post= from Office and posts).
+  const posts = livePosts(office, p);
+  const post = posts.find((x) => x.id === sp.get('post')) ?? mainPosition(office, p);
+  const pickPost = (id: string) => { sp.set('post', id); setSp(sp, { replace: true }); };
+  const paper = paperOf(p, post.id);
+  const setPaper = (np: Paper) => setP({ ...p, paper: { ...(p.paper ?? {}), [post.id]: np } });
+  const plh = post.lh?.[lang] ?? {};
+  const setPost = (patch: (x: Position) => Position) => setP({ ...p, positions: postsOf(office, p).map((x) => (x.id === post.id ? patch(x) : x)) });
+  const setPostLh = (k: 'designation' | 'line2' | 'address', v: string) => setPost((x) => {
+    const lines = { ...(x.lh?.[lang] ?? {}), [k]: v };
+    if (!v) delete lines[k];
+    const lh = { ...(x.lh ?? {}), [lang]: lines };
+    if (!Object.keys(lines).length) delete lh[lang];
+    return { ...x, lh };
+  });
 
   const lh = p.lh?.[lang] ?? {};
   const setLh = (k: string, v: string) => setP({ ...p, lh: { ...(p.lh ?? {}), [lang]: { ...lh, [k]: v } } });
 
   async function save() {
     setBusy(true);
-    try { await api.patch(`${base}/info`, { profile: p }); await refresh(); toast(tr('Letterhead saved', 'लेटरहेड जतन केले', 'लेटरहेड सहेजा गया')); } catch (e) { toast((e as Error).message, 'error'); } finally { setBusy(false); }
+    try { await api.patch(`${base}/info`, { profile: p }); await refresh(); toast(tr('Letterhead saved', 'लेटरहेड जतन केले', 'लेटरहेड सहेजा गया')); } catch (e) { toast(placeError(e, L), 'error'); } finally { setBusy(false); }
   }
-  async function upload(kind: 'logo_key' | 'photo_key' | 'signature_key' | 'stamp_key', file: File | undefined, clean: boolean) {
+  async function upload(kind: 'logo_key' | 'photo_key' | 'signature_key' | 'stamp_key' | 'post_logo', file: File | undefined, clean: boolean) {
     if (!file) return;
     setUpl(kind);
     try {
       const blob = clean ? await removeWhite(file) : file;
       const up = await uploadFile(base, blob, `${kind.replace('_key', '')}.${clean ? 'png' : (file.name.split('.').pop() || 'png')}`, { keep: true });
-      setP((x) => ({ ...x, [kind]: up.file_key }));
+      if (kind === 'post_logo') setPost((x) => ({ ...x, logo_key: up.file_key }));
+      else setP((x) => ({ ...x, [kind]: up.file_key }));
     } catch (e) { toast((e as Error).message, 'error'); } finally { setUpl(null); }
   }
 
   const ph = {
     name: office.leader_name,
-    designation: levelTitle(office.level, lang) || tr('e.g. MLA', 'उदा. आमदार', 'जैसे विधायक'),
-    line2: [office.constituency, office.district].filter(Boolean).join(', ') || tr('Constituency, district', 'मतदारसंघ, जिल्हा', 'निर्वाचन क्षेत्र, जिला'),
+    designation: postTitle(post, lang) || tr('e.g. MLA', 'उदा. आमदार', 'जैसे विधायक'),
+    line2: areaLine(post, lang) || tr('Constituency, district', 'मतदारसंघ, जिल्हा', 'निर्वाचन क्षेत्र, जिला'),
   };
+  const postName = postTitle(post, L) || levelName(post.kind, L);
+  const postText = (
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="text-xs text-slate-500">{tr('Empty lines use the post and its area.', 'रिकाम्या ओळींसाठी पद व त्याचे क्षेत्र वापरले जाते.', 'खाली पंक्तियों में पद और उसका क्षेत्र लिया जाता है.')}</span>
+        <Segmented value={lang} onChange={setLang} items={LANGS} size="sm" />
+      </div>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div><label className="label" htmlFor="lh-desig">{tr('Designation', 'पद', 'पद')}</label><input id="lh-desig" className="input" maxLength={150} value={plh.designation ?? ''} placeholder={ph.designation} onChange={(e) => setPostLh('designation', e.target.value)} /></div>
+        <div><label className="label" htmlFor="lh-line2">{tr('Second line (constituency, party…)', 'दुसरी ओळ (मतदारसंघ, पक्ष…)', 'दूसरी पंक्ति (क्षेत्र, पार्टी…)')}</label><input id="lh-line2" className="input" maxLength={150} value={plh.line2 ?? ''} placeholder={ph.line2} onChange={(e) => setPostLh('line2', e.target.value)} /></div>
+      </div>
+      <div><label className="label" htmlFor="lh-paddr">{tr('Address for this post (optional)', 'या पदाचा पत्ता (हवा असल्यास)', 'इस पद का पता (चाहें तो)')}</label><input id="lh-paddr" className="input" maxLength={150} value={plh.address ?? ''} placeholder={lh.address || undefined} onChange={(e) => setPostLh('address', e.target.value)} /></div>
+      <div className="max-w-[12rem]">
+        <ImageSlot label={tr('Logo for this post (optional, e.g. party symbol)', 'या पदाचा लोगो (हवा असल्यास, उदा. पक्ष चिन्ह)', 'इस पद का लोगो (चाहें तो, जैसे पार्टी चिह्न)')} src={img(post.logo_key)} busy={upl === 'post_logo'} removeLabel={tr('Remove', 'काढा', 'हटाएँ')}
+          onPick={(f) => upload('post_logo', f, false)} onClear={() => setPost((x) => { const y = { ...x }; delete y.logo_key; return y; })} />
+      </div>
+    </div>
+  );
 
   return (
     <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-      <div className="space-y-5">
-        <div className="flex items-start gap-2 rounded-xl border border-sky-200 bg-sky-50 px-3 py-2.5 text-xs text-sky-900"><ShieldCheck size={15} className="mt-px shrink-0" /> {tr('To protect the letterhead, signature and stamp, saving asks you to confirm it is you (a code on WhatsApp or SMS, or your password until codes are set up).', 'लेटरहेड, सही आणि शिक्का सुरक्षित ठेवण्यासाठी, जतन करताना तुम्हीच आहात याची खात्री विचारली जाते (WhatsApp किंवा SMS वर कोड, किंवा कोड सुरू होईपर्यंत तुमचा पासवर्ड).', 'लेटरहेड, हस्ताक्षर और मुहर सुरक्षित रखने के लिए, सहेजते समय पूछा जाता है कि आप ही हैं (WhatsApp या SMS पर कोड, या कोड शुरू होने तक आपका पासवर्ड).')}</div>
-        <div className="card space-y-4 p-5">
+      <div className="min-w-0 space-y-5">
+        <div className="flex items-start gap-2 rounded-xl border border-sky-200 bg-sky-50 px-3 py-2.5 text-xs text-sky-900"><ShieldCheck size={15} className="mt-px shrink-0" /> {tr('To protect the letterhead, signature and stamp, saving them asks you to confirm it is you (a code on WhatsApp or SMS, or your password until codes are set up). The paper needs no code.', 'लेटरहेड, सही आणि शिक्का सुरक्षित ठेवण्यासाठी, ते जतन करताना तुम्हीच आहात याची खात्री विचारली जाते (WhatsApp किंवा SMS वर कोड, किंवा कोड सुरू होईपर्यंत तुमचा पासवर्ड). कागदासाठी कोड लागत नाही.', 'लेटरहेड, हस्ताक्षर और मुहर सुरक्षित रखने के लिए, इन्हें सहेजते समय पूछा जाता है कि आप ही हैं (WhatsApp या SMS पर कोड, या कोड शुरू होने तक आपका पासवर्ड). काग़ज़ के लिए कोड नहीं लगता.')}</div>
+        {posts.length > 1 && (
           <div>
-            <h3 className="mb-2 font-semibold">{tr('Letterhead style', 'लेटरहेडची रचना', 'लेटरहेड की बनावट')}</h3>
+            <div className="label">{tr('Letterhead for', 'लेटरहेड कोणत्या पदाचे', 'लेटरहेड किस पद का')}</div>
+            <div className="flex flex-wrap gap-2" role="tablist">
+              {posts.map((x) => (
+                <button key={x.id} role="tab" aria-selected={x.id === post.id} onClick={() => pickPost(x.id)}
+                  className={`min-h-10 rounded-full border px-3.5 py-1.5 text-sm font-medium ${x.id === post.id ? 'border-brand-600 bg-brand-600 text-white' : 'border-slate-300 bg-white text-slate-700 hover:border-slate-400'}`}>
+                  {postTitle(x, L) || levelName(x.kind, L)}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+        <PaperCard paper={paper} onChange={setPaper} L={L} title={posts.length > 1 ? postName : undefined} />
+
+        <div className="card space-y-3 p-4 sm:p-5">
+          {paper.printed ? (
+            <details>
+              <summary className="flex min-h-11 cursor-pointer items-center font-semibold">{tr('Letterhead the app prints (for plain paper and PDF copies)', 'ॲप छापत असलेले लेटरहेड (साध्या कागदासाठी व PDF प्रतींसाठी)', 'ऐप जो लेटरहेड छापता है (सादे काग़ज़ और PDF प्रतियों के लिए)')}</summary>
+              <div className="pt-2">{postText}</div>
+            </details>
+          ) : (
+            <>
+              <h3 className="font-semibold">{tr('Letterhead text for this post', 'या पदाचा लेटरहेड मजकूर', 'इस पद का लेटरहेड पाठ')}{posts.length > 1 ? <span className="font-normal text-slate-500"> · {postName}</span> : null}</h3>
+              {postText}
+            </>
+          )}
+        </div>
+
+        <div className="card space-y-4 p-4 sm:p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="font-semibold">{tr('Same on every letterhead', 'प्रत्येक लेटरहेडवर सारखे', 'हर लेटरहेड पर एक जैसा')}</h3>
+            <Segmented value={lang} onChange={setLang} items={LANGS} size="sm" />
+          </div>
+          <div>
+            <div className="label">{tr('Letterhead style', 'लेटरहेडची रचना', 'लेटरहेड की बनावट')}</div>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
               {(['classic', 'band', 'modern', 'minimal'] as const).map((s) => (
                 <button key={s} onClick={() => setP({ ...p, letterhead_style: s })}
@@ -149,76 +221,64 @@ function LetterheadSettings() {
               ))}
             </div>
           </div>
-        </div>
-
-        <div className="card space-y-3 p-5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="font-semibold">{tr('Letterhead text', 'लेटरहेडवरील मजकूर', 'लेटरहेड का पाठ')}</h3>
-            <Segmented value={lang} onChange={setLang} items={LANGS} size="sm" />
-          </div>
           <p className="text-xs text-slate-500">{tr('Write the letterhead in each language you send letters in. Empty lines use your office details.', 'ज्या ज्या भाषेत पत्रे पाठवता त्या प्रत्येक भाषेत लेटरहेड लिहा. रिकाम्या ओळींसाठी कार्यालयाची माहिती वापरली जाते.', 'जिस भी भाषा में पत्र भेजते हैं, उसमें लेटरहेड लिखें. खाली पंक्तियों में कार्यालय की जानकारी ली जाती है.')}</p>
-          <div><label className="label">{tr('Name on letterhead', 'लेटरहेडवरील नाव', 'लेटरहेड पर नाम')}</label><input className="input" value={lh.name ?? ''} placeholder={ph.name} onChange={(e) => setLh('name', e.target.value)} /></div>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div><label className="label">{tr('Designation', 'पद', 'पद')}</label><input className="input" value={lh.designation ?? ''} placeholder={ph.designation} onChange={(e) => setLh('designation', e.target.value)} /></div>
-            <div><label className="label">{tr('Second line (constituency, party…)', 'दुसरी ओळ (मतदारसंघ, पक्ष…)', 'दूसरी पंक्ति (क्षेत्र, पार्टी…)')}</label><input className="input" value={lh.line2 ?? ''} placeholder={ph.line2} onChange={(e) => setLh('line2', e.target.value)} /></div>
-          </div>
-          <div><label className="label">{tr('Office address', 'कार्यालयाचा पत्ता', 'कार्यालय का पता')}</label><input className="input" value={lh.address ?? ''} onChange={(e) => setLh('address', e.target.value)} placeholder={tr('Office address for the letterhead', 'लेटरहेडसाठी कार्यालयाचा पत्ता', 'लेटरहेड के लिए कार्यालय का पता')} /></div>
+          <div><label className="label" htmlFor="lh-name">{tr('Name on letterhead', 'लेटरहेडवरील नाव', 'लेटरहेड पर नाम')}</label><input id="lh-name" className="input" value={lh.name ?? ''} placeholder={ph.name} onChange={(e) => setLh('name', e.target.value)} /></div>
+          <div><label className="label" htmlFor="lh-addr">{tr('Office address', 'कार्यालयाचा पत्ता', 'कार्यालय का पता')}</label><input id="lh-addr" className="input" value={lh.address ?? ''} onChange={(e) => setLh('address', e.target.value)} placeholder={tr('Office address for the letterhead', 'लेटरहेडसाठी कार्यालयाचा पत्ता', 'लेटरहेड के लिए कार्यालय का पता')} /></div>
           <div className="grid gap-3 sm:grid-cols-3">
-            <div><label className="label">{tr('Phone', 'फोन', 'फ़ोन')}</label><input className="input" value={p.phone ?? ''} onChange={(e) => setP({ ...p, phone: e.target.value })} /></div>
-            <div><label className="label">{tr('Email', 'ईमेल', 'ईमेल')}</label><input className="input" value={p.email ?? ''} onChange={(e) => setP({ ...p, email: e.target.value })} /></div>
-            <div><label className="label">{tr('Website / social', 'वेबसाइट / सोशल मीडिया', 'वेबसाइट / सोशल मीडिया')}</label><input className="input" value={p.website ?? ''} onChange={(e) => setP({ ...p, website: e.target.value })} /></div>
+            <div><label className="label" htmlFor="lh-phone">{tr('Phone', 'फोन', 'फ़ोन')}</label><input id="lh-phone" className="input" value={p.phone ?? ''} onChange={(e) => setP({ ...p, phone: e.target.value })} /></div>
+            <div><label className="label" htmlFor="lh-email">{tr('Email', 'ईमेल', 'ईमेल')}</label><input id="lh-email" className="input" value={p.email ?? ''} onChange={(e) => setP({ ...p, email: e.target.value })} /></div>
+            <div><label className="label" htmlFor="lh-web">{tr('Website / social', 'वेबसाइट / सोशल मीडिया', 'वेबसाइट / सोशल मीडिया')}</label><input id="lh-web" className="input" value={p.website ?? ''} onChange={(e) => setP({ ...p, website: e.target.value })} /></div>
           </div>
-          <div><label className="label">{tr('Footer line (optional)', 'तळटीप (हवी असल्यास)', 'नीचे की पंक्ति (चाहें तो)')}</label><input className="input" value={p.footer ?? ''} onChange={(e) => setP({ ...p, footer: e.target.value })} placeholder={tr('e.g. Jansampark office: open Mon to Sat, 10 am to 6 pm', 'उदा. जनसंपर्क कार्यालय: सोमवार ते शनिवार, सकाळी 10 ते सायं. 6', 'जैसे जनसंपर्क कार्यालय: सोमवार से शनिवार, सुबह 10 से शाम 6')} /></div>
+          <div><label className="label" htmlFor="lh-footer">{tr('Footer line (optional)', 'तळटीप (हवी असल्यास)', 'नीचे की पंक्ति (चाहें तो)')}</label><input id="lh-footer" className="input" value={p.footer ?? ''} onChange={(e) => setP({ ...p, footer: e.target.value })} placeholder={tr('e.g. Jansampark office: open Mon to Sat, 10 am to 6 pm', 'उदा. जनसंपर्क कार्यालय: सोमवार ते शनिवार, सकाळी 10 ते सायं. 6', 'जैसे जनसंपर्क कार्यालय: सोमवार से शनिवार, सुबह 10 से शाम 6')} /></div>
+          <div>
+            <div className="label">{tr('Logo, photo, signature and stamp', 'लोगो, फोटो, सही आणि शिक्का', 'लोगो, फ़ोटो, हस्ताक्षर और मुहर')}</div>
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              {([
+                ['logo_key', tr('Logo / party symbol', 'लोगो / पक्ष चिन्ह', 'लोगो / पार्टी चिह्न'), false],
+                ['photo_key', tr('Leader photo', 'नेत्यांचा फोटो', 'नेता की फ़ोटो'), false],
+                ['signature_key', tr('Signature', 'सही', 'हस्ताक्षर'), true],
+                ['stamp_key', tr('Office stamp', 'कार्यालयाचा शिक्का', 'कार्यालय की मुहर'), true],
+              ] as const).map(([k, l, clean]) => (
+                <ImageSlot key={k} label={l} src={img(p[k])} busy={upl === k} hint={clean ? tr('White background is removed', 'पांढरी पार्श्वभूमी काढली जाते', 'सफ़ेद पृष्ठभूमि हटाई जाती है') : undefined} removeLabel={tr('Remove', 'काढा', 'हटाएँ')}
+                  onPick={(f) => upload(k, f, clean)} onClear={() => setP({ ...p, [k]: undefined })} />
+              ))}
+            </div>
+            <p className="mt-3 text-xs text-slate-500">{tr('For the signature, sign in dark ink on plain white paper and take a clear photo. The signature is printed only when you tick “Add signature image” on a letter.', 'सहीसाठी साध्या पांढऱ्या कागदावर गडद शाईने सही करून स्पष्ट फोटो काढा. पत्रावर “सहीचे चित्र जोडा” निवडल्यावरच सही छापली जाते.', 'हस्ताक्षर के लिए सादे सफ़ेद काग़ज़ पर गहरी स्याही से हस्ताक्षर करके साफ़ फ़ोटो लें. पत्र पर “हस्ताक्षर की छवि जोड़ें” चुनने पर ही हस्ताक्षर छपता है.')}</p>
+          </div>
         </div>
 
-        <div className="card p-5">
-          <h3 className="mb-3 font-semibold">{tr('Logo, photo, signature and stamp', 'लोगो, फोटो, सही आणि शिक्का', 'लोगो, फ़ोटो, हस्ताक्षर और मुहर')}</h3>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {([
-              ['logo_key', tr('Logo / party symbol', 'लोगो / पक्ष चिन्ह', 'लोगो / पार्टी चिह्न'), false],
-              ['photo_key', tr('Leader photo', 'नेत्यांचा फोटो', 'नेता की फ़ोटो'), false],
-              ['signature_key', tr('Signature', 'सही', 'हस्ताक्षर'), true],
-              ['stamp_key', tr('Office stamp', 'कार्यालयाचा शिक्का', 'कार्यालय की मुहर'), true],
-            ] as const).map(([k, l, clean]) => (
-              <ImageSlot key={k} label={l} src={img(p[k])} busy={upl === k} hint={clean ? tr('White background is removed', 'पांढरी पार्श्वभूमी काढली जाते', 'सफ़ेद पृष्ठभूमि हटाई जाती है') : undefined} removeLabel={tr('Remove', 'काढा', 'हटाएँ')}
-                onPick={(f) => upload(k, f, clean)} onClear={() => setP({ ...p, [k]: undefined })} />
-            ))}
-          </div>
-          <p className="mt-3 text-xs text-slate-500">{tr('For the signature, sign in dark ink on plain white paper and take a clear photo. The signature is printed only when you tick “Add signature image” on a letter.', 'सहीसाठी साध्या पांढऱ्या कागदावर गडद शाईने सही करून स्पष्ट फोटो काढा. पत्रावर “सहीचे चित्र जोडा” निवडल्यावरच सही छापली जाते.', 'हस्ताक्षर के लिए सादे सफ़ेद काग़ज़ पर गहरी स्याही से हस्ताक्षर करके साफ़ फ़ोटो लें. पत्र पर “हस्ताक्षर की छवि जोड़ें” चुनने पर ही हस्ताक्षर छपता है.')}</p>
-        </div>
-
-        <div className="card space-y-3 p-5">
+        <div className="card space-y-3 p-4 sm:p-5">
           <h3 className="font-semibold">{tr('Letter defaults', 'पत्रांसाठी नेहमीची निवड', 'पत्रों की सामान्य पसंद')}</h3>
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <label className="label">{tr('Default letter language', 'पत्राची नेहमीची भाषा', 'पत्र की सामान्य भाषा')}</label>
-              <select className="input" value={p.default_lang ?? 'mr'} onChange={(e) => setP({ ...p, default_lang: e.target.value as Lang })}>
+              <label className="label" htmlFor="lh-lang">{tr('Default letter language', 'पत्राची नेहमीची भाषा', 'पत्र की सामान्य भाषा')}</label>
+              <select id="lh-lang" className="input" value={p.default_lang ?? 'mr'} onChange={(e) => setP({ ...p, default_lang: e.target.value as Lang })}>
                 {LANGS.map((l) => <option key={l.k} value={l.k}>{l.l}</option>)}
               </select>
             </div>
             <div>
-              <label className="label">{tr('Date style', 'तारखेची पद्धत', 'तारीख़ का ढंग')}</label>
-              <select className="input" value={p.date_style ?? 'dmy_slash'} onChange={(e) => setP({ ...p, date_style: e.target.value })}>
+              <label className="label" htmlFor="lh-date">{tr('Date style', 'तारखेची पद्धत', 'तारीख़ का ढंग')}</label>
+              <select id="lh-date" className="input" value={p.date_style ?? 'dmy_slash'} onChange={(e) => setP({ ...p, date_style: e.target.value })}>
                 {DATE_STYLES.map((s) => <option key={s.k} value={s.k}>{formatDate('2026-12-04', p.default_lang ?? 'mr', s.k, !!p.dev_digits)}</option>)}
               </select>
             </div>
           </div>
-          <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={!!p.dev_digits} onChange={(e) => setP({ ...p, dev_digits: e.target.checked })} /> {tr('Use Devanagari digits (०१२३) in Marathi and Hindi dates', 'मराठी व हिंदी तारखांमध्ये देवनागरी अंक (०१२३) वापरा', 'मराठी और हिंदी तारीख़ों में देवनागरी अंक (०१२३) लिखें')}</label>
-          <label className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-1" checked={p.print_letterhead !== false} onChange={(e) => setP({ ...p, print_letterhead: e.target.checked })} />
-            <span>{tr('Print the letterhead on new letters', 'नवीन पत्रांवर लेटरहेड छापा', 'नए पत्रों पर लेटरहेड छापें')}<span className="block text-xs text-slate-500">{tr('Untick if the office prints on pre-printed letterhead paper. It can still be changed on each letter. Lists, reports and scheme sheets never use the letterhead.', 'कार्यालय छापील लेटरहेड कागदावर छापत असल्यास हे काढा. प्रत्येक पत्रावर नंतरही बदलता येते. याद्या, अहवाल आणि योजना पत्रकांवर लेटरहेड कधीच येत नाही.', 'अगर कार्यालय छपे हुए लेटरहेड काग़ज़ पर छापता है तो इसे हटाएँ. हर पत्र पर बाद में भी बदला जा सकता है. सूचियों, रिपोर्ट और योजना पत्रकों पर लेटरहेड कभी नहीं आता.')}</span></span></label>
+          <label className="flex min-h-10 items-center gap-2 text-sm"><input type="checkbox" checked={!!p.dev_digits} onChange={(e) => setP({ ...p, dev_digits: e.target.checked })} /> {tr('Use Devanagari digits (०१२३) in Marathi and Hindi dates', 'मराठी व हिंदी तारखांमध्ये देवनागरी अंक (०१२३) वापरा', 'मराठी और हिंदी तारीख़ों में देवनागरी अंक (०१२३) लिखें')}</label>
           <p className="text-xs text-slate-500">{tr('Outward and inward number formats are under', 'आवक व जावक क्रमांकांची पद्धत येथे आहे:', 'आवक और जावक क्रमांक का ढंग यहाँ है:')} <b>{tr('Inward / outward numbers', 'आवक / जावक क्रमांक', 'आवक / जावक क्रमांक')}</b>.</p>
         </div>
       </div>
 
-      <div className="xl:sticky xl:top-4 xl:self-start">
-        <div className="mb-2 flex items-center justify-between">
+      <div className="min-w-0 xl:sticky xl:top-4 xl:self-start">
+        <div className="mb-2 flex items-center justify-between gap-2">
           <h3 className="font-semibold">{tr('Preview', 'नमुना', 'नमूना')}</h3>
-          <button className="btn-primary" onClick={save} disabled={busy || !dirty}>{busy ? <Loader2 size={16} className="animate-spin" /> : <Check size={16} />} {dirty ? tr('Save letterhead', 'लेटरहेड जतन करा', 'लेटरहेड सहेजें') : tr('Saved', 'जतन केले', 'सहेजा गया')}</button>
+          <button className="btn-primary min-h-11" onClick={save} disabled={busy || !dirty}>{busy ? <Loader2 size={16} className="animate-spin" /> : <Check size={16} />} {dirty ? tr('Save letterhead', 'लेटरहेड जतन करा', 'लेटरहेड सहेजें') : tr('Saved', 'जतन केले', 'सहेजा गया')}</button>
         </div>
         <div className="overflow-hidden rounded-xl bg-slate-200/70">
           <Scaled>
             <div className="sheet" style={{ minHeight: 420 }}>
-              <Letterhead profile={p} office={office} lang={lang} img={img} />
+              {paper.printed
+                ? <div style={{ height: `${paper.top_mm - 14}mm`, margin: '0 -18mm', background: 'repeating-linear-gradient(135deg,#e2e8f0 0 8px,#f1f5f9 8px 16px)', display: 'flex', alignItems: 'flex-end', justifyContent: 'center', paddingBottom: '3mm', color: '#64748b', fontSize: '11pt', fontFamily: 'var(--font-sans)' }}>{tr('Your printed letterhead', 'तुमचे छापील लेटरहेड', 'आपका छपा लेटरहेड')} ({(paper.top_mm / 10).toFixed(1)} {tr('cm', 'सेमी', 'सेमी')})</div>
+                : <Letterhead profile={p} office={office} lang={lang} img={img} postIds={[post.id]} />}
               <div style={{ fontSize: '12pt', lineHeight: 1.7, color: '#555', fontFamily: 'var(--font-serif)' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>{lang === 'en' ? 'Ref. No.' : lang === 'hi' ? 'पत्रांक' : 'जा.क्र.'}: {formatOutwardPreview(p.outward_format)}</span><span>{lang === 'en' ? 'Date' : 'दिनांक'}: {formatDate('2026-12-04', lang, (p.date_style as 'dmy_slash') ?? 'dmy_slash', !!p.dev_digits)}</span></div>
                 <div style={{ marginTop: 24, height: 10, background: '#eef2f7', borderRadius: 4, width: '70%' }} />
@@ -229,6 +289,7 @@ function LetterheadSettings() {
             </div>
           </Scaled>
         </div>
+        {paper.printed && paper.pdf_lh !== false && <p className="mt-2 text-xs text-slate-500">{tr('PDF and WhatsApp copies get the letterhead the app prints.', 'PDF व WhatsApp प्रतींवर ॲप छापत असलेले लेटरहेड येते.', 'PDF और WhatsApp प्रतियों पर ऐप वाला लेटरहेड आता है.')}</p>}
         {dirty && <div className="mt-3"><Note tone="warn">{tr('You have changes that are not saved yet.', 'काही बदल अजून जतन केलेले नाहीत.', 'कुछ बदलाव अभी सहेजे नहीं गए हैं.')}</Note></div>}
       </div>
     </div>
@@ -297,63 +358,6 @@ async function removeWhite(file: File): Promise<Blob> {
   out.width = w; out.height = h;
   out.getContext('2d')!.drawImage(c, maxX > minX ? minX - pad : 0, maxY > minY ? minY - pad : 0, w, h, 0, 0, w, h);
   return new Promise((res, rej) => out.toBlob((b) => (b ? res(b) : rej(new Error('Image error'))), 'image/png'));
-}
-
-function OfficeSettings() {
-  const { base, mayDo } = useOffice();
-  const { refresh } = useSession();
-  const { L, tr } = useL();
-  const [o, setO] = useState<Row | null>(null);
-  const [partyId, setPartyId] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  useEffect(() => {
-    api.get<{ office: Row }>(`${base}/info`).then((r) => { setO(r.office); setPartyId(parseProfile({ profile: r.office.profile as string | null }).party_id ?? null); /* as saved: a typed party stays as typed */ }).catch((e) => setError(e.message));
-  }, [base]);
-  async function saveOffice(e: React.FormEvent) {
-    e.preventDefault();
-    const keys = ['name', 'leader_name', 'level', 'state', 'district', 'constituency', 'party', 'phone'];
-    setBusy(true); setError(null);
-    try {
-      // The party picked from the list goes with the office details, so both follow the same confirmation rule.
-      await api.patch(`${base}/info`, { ...Object.fromEntries(keys.map((k) => [k, o?.[k] ?? null])), party_id: partyId });
-      await refresh();
-      toast(tr('Office details saved', 'कार्यालयाची माहिती जतन केली', 'कार्यालय की जानकारी सहेजी गई'));
-    } catch (err) { setError((err as Error).message); } finally { setBusy(false); }
-  }
-  if (!o) return error ? <ErrorNote error={error} /> : <Spinner />;
-  const lead = mayDo('office.details');
-  const field = (k: string, l: string, type = 'text') => (
-    <div><label className="label">{l}</label><input className="input" type={type} disabled={!lead} value={String(o?.[k] ?? '')} onChange={(e) => setO({ ...o!, [k]: e.target.value })} /></div>
-  );
-  return (
-    <form onSubmit={saveOffice} className="card grid max-w-3xl grid-cols-1 gap-3 p-4 sm:grid-cols-2 sm:p-5">
-      <div className="sm:col-span-2"><ErrorNote error={error} /></div>
-      {!lead && <p className="text-xs text-slate-500 sm:col-span-2">{tr('Only the leader can change office details.', 'कार्यालयाची माहिती फक्त नेतेच बदलू शकतात.', 'कार्यालय की जानकारी केवल नेता ही बदल सकते हैं.')}</p>}
-      {lead && <div className="flex items-start gap-2 rounded-xl border border-sky-200 bg-sky-50 px-3 py-2.5 text-xs text-sky-900 sm:col-span-2"><ShieldCheck size={15} className="mt-px shrink-0" /> {tr('Changing office details asks you to confirm it is you.', 'कार्यालयाची माहिती बदलताना तुम्हीच आहात याची खात्री विचारली जाते.', 'कार्यालय की जानकारी बदलते समय पूछा जाता है कि आप ही हैं.')}</div>}
-      <div className="sm:col-span-2">{field('name', tr('Office name', 'कार्यालयाचे नाव', 'कार्यालय का नाम'))}</div>
-      {field('leader_name', tr("Leader's name", 'नेत्यांचे नाव', 'नेता का नाम'))}
-      <div><label className="label">{tr('Position', 'पद', 'पद')}</label>
-        <select className="input" disabled={!lead} value={String(o.level)} onChange={(e) => setO({ ...o, level: e.target.value })}>
-          {LEVELS.map((l) => <option key={l} value={l}>{levelName(l, L)}</option>)}
-        </select>
-      </div>
-      <div className="sm:col-span-2"><label className="label">{tr('Party', 'पक्ष', 'पार्टी')}</label>
-        <PartyPicker disabled={!lead} value={partyId || String(o.party ?? '')} onChange={(v) => { setPartyId(v.id); setO({ ...o, party: v.name }); }} />
-        <p className="mt-1 text-xs text-slate-500">{tr('The party badge shows as the profile picture of people who have not added their own photo.', 'ज्यांनी स्वतःचा फोटो लावलेला नाही, त्यांच्या प्रोफाइल फोटोच्या जागी पक्षाचे चिन्ह दिसते.', 'जिन्होंने अपनी फ़ोटो नहीं लगाई है, उनकी प्रोफ़ाइल फ़ोटो की जगह पार्टी का चिह्न दिखता है.')}</p>
-      </div>
-      <div><label className="label">{tr('State', 'राज्य', 'राज्य')}</label>
-        <select className="input" disabled={!lead} value={String(o.state)} onChange={(e) => setO({ ...o, state: e.target.value })}>
-          {STATES.map((st) => <option key={st} value={st}>{stateName(st, L)}</option>)}
-        </select>
-      </div>
-      {field('district', tr('District', 'जिल्हा', 'जिला'))}
-      {field('constituency', tr('Constituency / ward / village', 'मतदारसंघ / प्रभाग / गाव', 'निर्वाचन क्षेत्र / वार्ड / गाँव'))}
-      {field('phone', tr('Office phone', 'कार्यालयाचा फोन', 'कार्यालय का फ़ोन'), 'tel')}
-      <div className="text-xs text-slate-500 sm:col-span-2">{tr('Plan', 'योजना', 'प्लान')}: <b>{wordOf(STATUS_W, o.plan ?? 'pilot', L)}</b>{o.plan_until ? ` · ${tr('valid till', 'पर्यंत वैध', 'तक मान्य')} ${o.plan_until}` : ''} · {tr('Verification', 'पडताळणी', 'सत्यापन')}: <b>{wordOf(STATUS_W, o.verification_status, L)}</b></div>
-      {lead && <div className="sm:col-span-2"><button className="btn-primary" disabled={busy}>{busy ? <Loader2 size={16} className="animate-spin" /> : <Check size={16} />} {tr('Save office details', 'कार्यालयाची माहिती जतन करा', 'कार्यालय की जानकारी सहेजें')}</button></div>}
-    </form>
-  );
 }
 
 function MySettings() {
@@ -689,7 +693,7 @@ function ActivityLog() {
   const [items, setItems] = useState<Row[] | null>(null);
   useEffect(() => { api.get<{ items: Row[] }>(`${base}/activity?limit=300`).then((r) => setItems(r.items)).catch(() => setItems([])); }, [base]);
   if (!items) return <Spinner />;
-  const what = (r: unknown) => String(r) === 'office_profile' ? tr('Letterhead / office profile', 'लेटरहेड / कार्यालय माहिती', 'लेटरहेड / कार्यालय जानकारी') : resourceName(String(r ?? ''), L);
+  const what = (r: unknown) => String(r) === 'office_profile' ? tr('Letterhead / office profile', 'लेटरहेड / कार्यालय माहिती', 'लेटरहेड / कार्यालय जानकारी') : String(r) === 'area' ? tr('Constituency & area', 'मतदारसंघ व क्षेत्र', 'निर्वाचन क्षेत्र और इलाका') : resourceName(String(r ?? ''), L);
   return (
     <div className="card divide-y divide-slate-100">
       {items.length === 0 && <p className="p-6 text-center text-sm text-slate-500">{tr('No activity yet.', 'अजून काही नोंद नाही.', 'अभी कोई गतिविधि नहीं.')}</p>}
