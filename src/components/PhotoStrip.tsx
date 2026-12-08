@@ -24,7 +24,7 @@ export function PhotoStrip({ resource, recordId, tag, label, max = 3, canWrite =
   canWrite?: boolean;
   hint?: string;
 }) {
-  const { base, can } = useOffice();
+  const { base, mayDo } = useOffice();
   const { lang } = useSession();
   const L = uiL(lang);
   const [items, setItems] = useState<Row[] | null>(null);
@@ -50,7 +50,7 @@ export function PhotoStrip({ resource, recordId, tag, label, max = 3, canWrite =
   const changed = () => window.dispatchEvent(new CustomEvent(CHANGED, { detail: key }));
 
   const n = items?.length ?? 0;
-  const canRemove = canWrite && (mayRemove ?? can(['leader', 'pa', 'staff', 'accountant']));
+  const canRemove = canWrite && (mayRemove ?? mayDo('files.remove'));
 
   function choose(src: 'camera' | 'gallery', replace: string | null = null) {
     replacing.current = replace;

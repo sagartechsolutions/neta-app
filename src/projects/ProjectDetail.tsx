@@ -58,7 +58,7 @@ const placesFor = (status: string): Place[] =>
 
 export function ProjectDetail() {
   const { projectId } = useParams();
-  const { base, can } = useOffice();
+  const { base, mayRes } = useOffice();
   const { lang } = useSession();
   const L = uiLang(lang);
   const tr = (en: string, mr: string, hi: string) => T(en, mr, hi)[L];
@@ -75,8 +75,8 @@ export function ProjectDetail() {
   const [money, setMoney] = useState(false);
   const [addPaper, setAddPaper] = useState<null | 'inward' | 'outward'>(null);
   const [linking, setLinking] = useState<null | 'documents' | 'letters' | 'rti' | 'grs'>(null);
-  const writable = can(['leader', 'pa', 'staff']);
-  const office_ = can(['leader', 'pa', 'staff']);
+  const writable = mayRes('works', 'write');
+  const lettersW = mayRes('letters', 'write');
 
   const load = useCallback(async () => {
     try { setData(await api.get<Full>(`${base}/projects/${projectId}/full`)); } catch (e) { setError((e as Error).message); }
@@ -210,7 +210,7 @@ export function ProjectDetail() {
         </div>
         <div className="flex flex-wrap gap-2">
           {writable && <button className="btn-primary" onClick={() => setStageTo(next ?? status)}><ArrowRight size={16} /> {tr('Change stage', 'टप्पा बदला', 'चरण बदलें')}</button>}
-          {office_ && (
+          {lettersW && (
             <Menu button={(o) => <button className="btn-outline" onClick={o}><Mail size={16} /> {tr('Write letter', 'पत्र लिहा', 'पत्र लिखें')}</button>}>
               {(close) => (<div className="max-h-[60vh] overflow-y-auto">
                 {suggested.length > 0 && <div className="px-3 pb-1 pt-1.5 text-[11px] font-semibold uppercase tracking-wide text-brand-700">{tr('For this stage', 'या टप्प्यासाठी', 'इस चरण के लिए')}</div>}
@@ -268,7 +268,7 @@ export function ProjectDetail() {
           <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3 text-sm">
             <span className="text-slate-500">{tr('In this stage for', 'या टप्प्यात', 'इस चरण में')} <b className={inStage > 60 ? 'text-amber-700' : 'text-slate-800'}>{inStage} {tr('days', 'दिवस', 'दिन')}</b>.</span>
             {next && <span className="text-slate-500">{tr('Next:', 'पुढे:', 'अगला:')} <b className="text-slate-800">{stageLabel(next, L)}</b>.</span>}
-            {office_ && suggested.slice(0, 3).map((id) => (
+            {lettersW && suggested.slice(0, 3).map((id) => (
               <button key={id} className="btn-soft btn-sm" onClick={() => writeLetter(id)}><FileText size={14} /> {tplTitle(id, L)}</button>
             ))}
             {writable && next && <button className="btn-outline btn-sm ml-auto" onClick={() => setStageTo(next)}>{tr('Done, move to', 'झाले, पुढे:', 'हो गया, आगे:')} {stageLabel(next, L)} <ArrowRight size={14} /></button>}
@@ -389,7 +389,8 @@ export function ProjectDetail() {
           <Tabs value={tab} onChange={setTab} items={[
             { k: 'timeline', l: tr('History', 'इतिहास', 'इतिहास'), n: timeline.length },
             { k: 'papers', l: tr('Papers', 'कागदपत्रे', 'कागज़ात'), n: data.documents.length },
-            ...(office_ ? [{ k: 'letters' as DTab, l: tr('Letters', 'पत्रे', 'पत्र'), n: data.letters.length }, { k: 'rti' as DTab, l: tr('RTI', 'माहिती अधिकार', 'RTI'), n: data.rti.length }] : []),
+            ...(mayRes('letters', 'read') ? [{ k: 'letters' as DTab, l: tr('Letters', 'पत्रे', 'पत्र'), n: data.letters.length }] : []),
+            ...(mayRes('rti', 'read') ? [{ k: 'rti' as DTab, l: tr('RTI', 'माहिती अधिकार', 'RTI'), n: data.rti.length }] : []),
             { k: 'grs', l: tr('GR / orders', 'शासन निर्णय / आदेश', 'शासनादेश / आदेश'), n: data.grs.length },
             { k: 'photos', l: tr('Photos & files', 'फोटो व फाईल', 'फोटो व फ़ाइलें') },
           ]} />
@@ -432,7 +433,7 @@ export function ProjectDetail() {
                         <div className="mt-1 flex flex-wrap items-center gap-1.5">
                           <Chip value={d.status} text={word(DOC_W, d.status, L)} />
                           {d.file_key ? <a className="text-xs text-brand-700 hover:underline" href={fileUrl(base, d.file_key, true)} target="_blank" rel="noreferrer">{tr('Open file', 'फाईल उघडा', 'फ़ाइल खोलें')}</a> : null}
-                          {d.direction === 'inward' && ['open', 'pending_reply'].includes(String(d.status)) && office_ && (
+                          {d.direction === 'inward' && ['open', 'pending_reply'].includes(String(d.status)) && lettersW && (
                             <button className="text-xs font-medium text-brand-700 hover:underline" onClick={() => nav(`${base}/letters/new?tpl=reply_ack&doc=${d.id}&project=${p.id}&lang=${letterLang}`)}>{tr('Write reply', 'उत्तर लिहा', 'जवाब लिखें')}</button>
                           )}
                           {d.direction === 'inward' && ['open', 'pending_reply'].includes(String(d.status)) && writable && (

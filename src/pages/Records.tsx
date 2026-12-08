@@ -277,7 +277,6 @@ export function WorksPage() {
     <RecordPage
       resource="works" title={t('Development works')} singular="Work" icon={<HardHat size={22} />}
       subtitle="Track every road, building and scheme work from proposal to completion. Add before/after photos to each work."
-      canWrite={['leader', 'pa', 'staff']}
       filters={[{ key: 'status', label: 'Status', options: WORK_STATUS }]}
       header={(rows) => {
         const s = rows.reduce((a, r) => ({ sanc: a.sanc + Number(r.sanctioned_amount || 0), spent: a.spent + Number(r.spent_amount || 0) }), { sanc: 0, spent: 0 });
@@ -339,7 +338,7 @@ export const docFields = (depts: string[], hideProject = true, L: Lang = 'en'): 
 };
 
 export function DocumentsPage() {
-  const { base, can } = useOffice();
+  const { base, mayDo } = useOffice();
   const { t } = useSession();
   const { L, tr } = useTr();
   const nav = useNavigate();
@@ -349,8 +348,6 @@ export function DocumentsPage() {
     <RecordPage
       resource="documents" emptyText={tr('No papers yet.', 'अजून पत्रे नोंदलेली नाहीत.', 'अभी कोई पत्र दर्ज नहीं.')} title={t('Inward / outward')} singular={tr('Paper', 'पत्र', 'पत्र')} icon={<ArrowLeftRight size={22} />}
       subtitle={tr('Register of letters and papers received and sent. Scan a paper with the phone camera and its text becomes searchable.', 'आलेल्या व पाठवलेल्या पत्रांची नोंदवही. फोनच्या कॅमेऱ्याने कागद स्कॅन केल्यास त्यातील मजकूर शोधता येतो.', 'आए और भेजे गए पत्रों का रजिस्टर. फोन कैमरे से कागज़ स्कैन करें तो उसका टेक्स्ट खोजा जा सकता है.')}
-      canWrite={['leader', 'pa', 'staff']}
-      canDelete={[]}
       dateFilter="doc_date"
       extraActions={<button className="btn-outline" onClick={() => nav(`${base}/scan`)}><ScanLine size={16} /> {tr('Scan paper', 'कागद स्कॅन करा', 'कागज़ स्कैन करें')}</button>}
       filters={[{ key: 'direction', label: tr('Type', 'प्रकार', 'प्रकार'), options: ['inward', 'outward', 'internal'], labels: wordsOf(DOC_W, L) }, { key: 'status', label: tr('Status', 'स्थिती', 'स्थिति'), options: [...S, 'cancelled'], labels: wordsOf(DOC_W, L) }, { key: 'department', label: tr('Department', 'विभाग', 'विभाग'), options: depts }]}
@@ -369,7 +366,7 @@ export function DocumentsPage() {
           <button className="btn-outline btn-sm" onClick={() => nav(`${base}/letters/new?tpl=reply_ack&doc=${r.id}`)}>{tr('Write reply', 'उत्तर लिहा', 'जवाब लिखें')}</button>
         )}
         {r.status !== 'replied' && r.status !== 'cancelled' && r.direction === 'inward' && <button className="btn-ghost btn-sm" onClick={async () => { await api.patch(`${base}/r/documents/${r.id}`, { status: 'replied' }); reload(); }}><Check size={14} /> {tr('Mark replied', 'उत्तर दिले', 'जवाब दिया')}</button>}
-        {r.status !== 'cancelled' && can(['leader', 'pa']) && <button className="btn-ghost btn-sm text-red-600" onClick={async () => {
+        {r.status !== 'cancelled' && mayDo('papers.cancel') && <button className="btn-ghost btn-sm text-red-600" onClick={async () => {
           const reason = prompt(tr('Register entries are never deleted. Why is this entry cancelled?', 'नोंदवहीतील नोंदी कधीही पुसल्या जात नाहीत. ही नोंद रद्द का करत आहात?', 'रजिस्टर की प्रविष्टियाँ कभी नहीं मिटाई जातीं. यह प्रविष्टि क्यों रद्द कर रहे हैं?'));
           if (!reason?.trim()) return;
           try { await api.patch(`${base}/r/documents/${r.id}`, { status: 'cancelled', cancel_reason: reason.trim() }); toast(tr('Entry marked cancelled', 'नोंद रद्द केली', 'प्रविष्टि रद्द की')); reload(); } catch (e) { toast((e as Error).message, 'error'); }
@@ -454,7 +451,6 @@ export function EventsPage() {
           resource="events" emptyText={tr('No events here.', 'इथे कार्यक्रम नाहीत.', 'यहाँ कोई कार्यक्रम नहीं.')} title={t('Calendar & events')} singular={tr('Event', 'कार्यक्रम', 'कार्यक्रम')} icon={<CalendarDays size={22} />}
           subtitle={tr('Meetings, programmes and social obligations: weddings, funerals, festivals. Keep a note of gifts given.', 'बैठका, कार्यक्रम आणि सामाजिक जबाबदाऱ्या: लग्न, अंत्यविधी, सण. दिलेल्या भेटींची नोंद ठेवा.', 'बैठकें, कार्यक्रम और सामाजिक दायित्व: विवाह, अंतिम संस्कार, त्योहार. दी गई भेंटों का रिकॉर्ड रखें.')}
           photoSlots={[{ tag: 'event', label: tr('Programme photos', 'कार्यक्रमाचे फोटो', 'कार्यक्रम के फोटो'), max: 3, hint: tr('Up to 3 photos, for the record and for press notes.', 'जास्तीत जास्त 3 फोटो, नोंदीसाठी व प्रसिद्धीसाठी.', 'अधिकतम 3 फोटो, रिकॉर्ड और प्रेस नोट के लिए.') }]}
-          canWrite={['leader', 'pa', 'staff']}
           query={range === 'upcoming' ? { from: today() } : { to: today() }}
           extraActions={<><VoiceAddButton kind="event" /><Segmented value={range} onChange={setRange} items={[{ k: 'upcoming', l: tr('Upcoming', 'येणारे', 'आने वाले') }, { k: 'past', l: tr('Past', 'झालेले', 'बीते') }]} /></>}
           filters={[{ key: 'kind', label: tr('Type', 'प्रकार', 'प्रकार'), options: EVENT_KINDS, labels: wordsOf(EVENT_W, L) }]}
@@ -482,7 +478,7 @@ export function EventsPage() {
 }
 
 function MonthCalendar({ onAdd }: { onAdd: () => void }) {
-  const { base, can } = useOffice();
+  const { base, mayRes } = useOffice();
   const { L, tr } = useTr();
   const [month, setMonth] = useState(() => today().slice(0, 7));
   const [rows, setRows] = useState<Row[] | null>(null);
@@ -514,7 +510,7 @@ function MonthCalendar({ onAdd }: { onAdd: () => void }) {
           <button className="btn-ghost px-2" onClick={() => shift(1)} aria-label={tr('Next month', 'पुढील महिना', 'अगला महीना')}><ChevronRight size={18} /></button>
           <button className="btn-ghost btn-sm" onClick={() => setMonth(t0.slice(0, 7))}>{tr('Today', 'आज', 'आज')}</button>
         </div>
-        {can(['leader', 'pa', 'staff']) && <div className="flex flex-wrap gap-2"><VoiceAddButton kind="event" /><button className="btn-primary" onClick={onAdd}>{tr('Add event', 'कार्यक्रम जोडा', 'कार्यक्रम जोड़ें')}</button></div>}
+        {mayRes('events', 'write') && <div className="flex flex-wrap gap-2"><VoiceAddButton kind="event" /><button className="btn-primary" onClick={onAdd}>{tr('Add event', 'कार्यक्रम जोडा', 'कार्यक्रम जोड़ें')}</button></div>}
       </div>
       <div className="card overflow-hidden">
         <div className="grid grid-cols-7 border-b border-slate-200 bg-slate-50 text-center text-[11px] font-semibold uppercase tracking-wide text-slate-500">
@@ -575,7 +571,6 @@ export function OfficersPage() {
     <RecordPage
       resource="officers" emptyText={tr('No officers yet.', 'अजून अधिकारी नोंदलेले नाहीत.', 'अभी कोई अधिकारी दर्ज नहीं.')} title={t('Officer contacts')} singular={tr('Officer', 'अधिकारी', 'अधिकारी')} icon={<Briefcase size={22} />}
       subtitle={tr('Government officers you follow up with, by department. Pick them as the recipient when writing a letter.', 'ज्यांच्याकडे पाठपुरावा करता ते सरकारी अधिकारी, विभागानुसार. पत्र लिहिताना त्यांना प्राप्तकर्ता म्हणून निवडा.', 'जिनसे अनुवर्तन करते हैं वे सरकारी अधिकारी, विभाग के अनुसार. पत्र लिखते समय उन्हें प्राप्तकर्ता चुनें.')}
-      canWrite={['leader', 'pa', 'staff']}
       whatsapp={(r, sign) => r.phone ? { phone: String(r.phone), title: tr('Message the officer', 'अधिकाऱ्यांना संदेश', 'अधिकारी को संदेश'), messages: {
         mr: `नमस्कार ${r.designation ? `${r.designation} ` : ''}साहेब,\n\n\n\n- ${sign}`,
         hi: `नमस्कार ${r.designation ? `${r.designation} ` : ''}महोदय,\n\n\n\n- ${sign}`,
@@ -636,8 +631,6 @@ export function LedgerPage() {
     <RecordPage
       resource="ledger" emptyText={tr('No entries yet.', 'अजून नोंदी नाहीत.', 'अभी कोई प्रविष्टि नहीं.')} title={t('Cash book')} singular={tr('Entry', 'नोंद', 'प्रविष्टि')} icon={<IndianRupee size={22} />}
       subtitle={tr('Record-keeping only: no money is held or moved. Each entry gets a voucher number you can print. Visible only to the leader and accountant.', 'फक्त नोंदीसाठी: इथे पैसे ठेवले किंवा पाठवले जात नाहीत. प्रत्येक नोंदीला छापता येणारा व्हाउचर क्रमांक मिळतो. फक्त नेते व लेखापालांना दिसते.', 'केवल रिकॉर्ड के लिए: यहाँ पैसा रखा या भेजा नहीं जाता. हर प्रविष्टि को छापने योग्य वाउचर नंबर मिलता है. केवल नेता व लेखाकार को दिखता है.')}
-      canWrite={['leader', 'accountant']}
-      canDelete={['leader']}
       attachments
       dateFilter="entry_date"
       filters={[

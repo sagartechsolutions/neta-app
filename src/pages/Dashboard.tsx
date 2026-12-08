@@ -147,7 +147,7 @@ const dateTime = (s: unknown, L: Lang) => {
 };
 
 export function Dashboard() {
-  const { base, office } = useOffice();
+  const { base, office, who, mayDo } = useOffice();
   const { me, lang, t } = useSession();
   const { profile } = useBrand();
   const nav = useNavigate();
@@ -157,7 +157,7 @@ export function Dashboard() {
   useEffect(() => { api.get<Summary>(`${base}/summary`).then(setS).catch((e) => setError(e.message)); }, [base]);
 
   const L: Lang = lang === 'mr' || lang === 'hi' ? lang : 'en';
-  const shortcuts = useShortcuts(office.id, office.role, office.level);
+  const shortcuts = useShortcuts(office.id, who, office.level);
   const run = useRunShortcut();
   const n = (st: string[]) => s?.issues.filter((i) => st.includes(i.status)).reduce((a, i) => a + i.n, 0) ?? 0;
   const works = s?.works.reduce((a, w) => ({ n: a.n + w.n, sanc: a.sanc + (w.sanctioned || 0), done: a.done + (['completed', 'handed_over', 'done'].includes(w.status) ? w.n : 0) }), { n: 0, sanc: 0, done: 0 });
@@ -167,8 +167,8 @@ export function Dashboard() {
   const maxCat = Math.max(1, ...(s?.openByCategory.map((c) => c.n) ?? [1]));
   const open = n(['new', 'in_progress', 'with_department']);
   // Links only to screens this person may open (an associate does not see the inward / outward register).
-  const may = (to: string) => canOpen(to, office.role, office.level);
-  const canAddEvent = visibleCreate(office.role).some((a) => a.id === 'event');
+  const may = (to: string) => canOpen(to, who, office.level);
+  const canAddEvent = visibleCreate(who).some((a) => a.id === 'event');
 
   return (
     <div>
@@ -206,7 +206,7 @@ export function Dashboard() {
       </section>
       {editing && <ShortcutEditor all={shortcuts.all} shown={shortcuts.items} lang={L} groupName={(g) => (g === 'Add new' ? TX.edAddNew[L] : t(g))} onClose={() => setEditing(false)} onSave={(pins) => { shortcuts.setPins(pins); setEditing(false); }} />}
 
-      {office.verification_status === 'pending' && office.role === 'leader' && (
+      {office.verification_status === 'pending' && mayDo('office.details') && (
         <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">{TX.notVerified[L]}</div>
       )}
       {s?.announcements.map((a) => (
@@ -413,14 +413,14 @@ type Follow = {
 
 /** Everything whose follow-up date has come: reminders, projects, letters awaiting reply and RTI deadlines. */
 function FollowUps() {
-  const { base, office } = useOffice();
+  const { base, office, who } = useOffice();
   const { lang } = useSession();
   const L: Lang = lang === 'mr' || lang === 'hi' ? lang : 'en';
   const [f, setF] = useState<Follow | null>(null);
   const load = () => api.get<Follow>(`${base}/followups`).then(setF).catch(() => {});
   useEffect(() => { load(); }, [base]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!f) return null;
-  const may = (to: string) => canOpen(to, office.role, office.level);
+  const may = (to: string) => canOpen(to, who, office.level);
   // A reminder opens what it is about, or the reminder itself when this person may not open that screen.
   const route = (r: Follow['reminders'][number]) => {
     const to = r.link_resource === 'works' ? `projects/${r.link_id}` : r.link_resource === 'rti' ? `rti?open=${r.link_id}` : r.link_resource === 'documents' ? `documents?open=${r.link_id}` : '';

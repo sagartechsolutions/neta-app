@@ -7,10 +7,11 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType }
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
   ArrowLeftRight, BookOpenCheck, Briefcase, Building2, CalendarDays, Car, ChartColumn, ClipboardList, Contact, FileStack, Flag, Gavel, Gift,
-  HandHeart, HardHat, House, IndianRupee, Landmark, LayoutDashboard, Lightbulb, ListChecks, Lock, Mail, MessageCircle, Newspaper, QrCode, Scale,
+  HandHeart, HardHat, House, IndianRupee, Landmark, LayoutDashboard, Lightbulb, ListChecks, Lock, Mail, MapPinned, MessageCircle, Newspaper, QrCode, Scale,
   ScanLine, ScrollText, Signpost, Sparkles, Tent, Trophy, UserCheck, UserPlus, Users, UsersRound, Vote, Wallet,
 } from 'lucide-react';
 import type { Role } from './api';
+import { mayDo, mayRes, type ActionId, type Who } from '../../shared/access';
 import { getPref, setPref } from './prefs';
 import { useOffice } from './session';
 import { openAssistant } from '../components/Assistant';
@@ -19,8 +20,13 @@ import { MODULES } from '../../shared/modules';
 import { T, type L3 } from '../../shared/library/types';
 
 export type Icon = ComponentType<{ size?: number; className?: string }>;
-/** A screen in the menu. `label` is the English name, translated with t(); `short` is a shorter name for small tiles and the bottom bar. */
-export type NavItem = { to: string; label: string; icon: Icon; roles?: Role[]; levels?: string[]; short?: L3 };
+/**
+ * A screen in the menu. `label` is the English name, translated with t(); `short` is a shorter name for small tiles and the bottom bar.
+ * Who sees it: `res`, people who may read that record type; `act`, people who may do that action (shared/access.ts); neither, everyone.
+ * `levels`: only offices of these leader levels see it in the menu. `hidden`: not offered anywhere yet (menu, shortcuts, "+" sheet,
+ * search), although its address opens.
+ */
+export type NavItem = { to: string; label: string; icon: Icon; res?: string; act?: ActionId; levels?: string[]; short?: L3; hidden?: boolean };
 
 const MODULE_ICONS: Record<string, Icon> = {
   donations: Gift, payroll: Wallet, vehicles: Car, 'election-expenses': Vote, booths: Flag, surveys: ClipboardList, schemes: FileStack,
@@ -30,38 +36,40 @@ const MODULE_ICONS: Record<string, Icon> = {
 export const NAV: { group: string; items: NavItem[] }[] = [
   { group: 'Today', items: [
     { to: '', label: 'Dashboard', icon: LayoutDashboard, short: T('Home', 'मुख्यपान', 'होम') },
-    { to: 'pending', label: 'Pending subjects', icon: ClipboardList, roles: ['leader', 'pa', 'staff', 'accountant'], short: T('Pending', 'प्रलंबित', 'लंबित') },
-    { to: 'issues', label: 'Issues & grievances', icon: Flag, short: T('Issues', 'तक्रारी', 'शिकायतें') },
-    { to: 'darbar', label: 'Janata Darbar', icon: UsersRound, short: T('Darbar', 'दरबार', 'दरबार') },
-    { to: 'tasks', label: 'Tasks & reminders', icon: ListChecks, short: T('Tasks', 'कामे', 'कार्य') },
-    { to: 'events', label: 'Calendar & events', icon: CalendarDays, short: T('Calendar', 'दिनदर्शिका', 'कैलेंडर') },
+    { to: 'pending', label: 'Pending subjects', icon: ClipboardList, act: 'menu.pending', short: T('Pending', 'प्रलंबित', 'लंबित') },
+    { to: 'issues', label: 'Issues & grievances', icon: Flag, res: 'issues', short: T('Issues', 'तक्रारी', 'शिकायतें') },
+    { to: 'darbar', label: 'Janata Darbar', icon: UsersRound, res: 'visitors', short: T('Darbar', 'दरबार', 'दरबार') },
+    { to: 'tasks', label: 'Tasks & reminders', icon: ListChecks, res: 'tasks', short: T('Tasks', 'कामे', 'कार्य') },
+    { to: 'events', label: 'Calendar & events', icon: CalendarDays, res: 'events', short: T('Calendar', 'दिनदर्शिका', 'कैलेंडर') },
   ] },
   { group: 'Projects & departments', items: [
     { to: 'scheme-finder', label: 'Scheme finder', icon: Lightbulb, short: T('Which scheme?', 'कोणती योजना?', 'कौन सी योजना?') },
-    { to: 'projects', label: 'Projects', icon: HardHat, short: T('Projects', 'प्रकल्प', 'परियोजनाएँ') },
-    { to: 'departments', label: 'Departments', icon: Building2 },
-    { to: 'funds', label: 'Funds', icon: Wallet, roles: ['leader', 'pa', 'staff', 'accountant'] },
-    { to: 'grs', label: 'GR library', icon: Landmark, short: T('GR library', 'GR संग्रह', 'GR संग्रह') },
-    { to: 'rti', label: 'RTI', icon: ScrollText, roles: ['leader', 'pa', 'staff'], short: T('RTI', 'माहिती अधिकार', 'RTI') },
+    { to: 'projects', label: 'Projects', icon: HardHat, res: 'works', short: T('Projects', 'प्रकल्प', 'परियोजनाएँ') },
+    // Round 5 (positions part): hidden until the page is built; the positions part removes `hidden`.
+    { to: 'area', label: 'Constituency & area', icon: MapPinned, res: 'works', hidden: true },
+    { to: 'departments', label: 'Departments', icon: Building2, res: 'departments' },
+    { to: 'funds', label: 'Funds', icon: Wallet, res: 'funds' },
+    { to: 'grs', label: 'GR library', icon: Landmark, res: 'grs', short: T('GR library', 'GR संग्रह', 'GR संग्रह') },
+    { to: 'rti', label: 'RTI', icon: ScrollText, res: 'rti', short: T('RTI', 'माहिती अधिकार', 'RTI') },
   ] },
   { group: 'Papers & letters', items: [
-    { to: 'letters', label: 'Letters', icon: Mail, roles: ['leader', 'pa', 'staff'] },
-    { to: 'documents', label: 'Inward / outward', icon: ArrowLeftRight, roles: ['leader', 'pa', 'staff', 'accountant'] },
+    { to: 'letters', label: 'Letters', icon: Mail, res: 'letters' },
+    { to: 'documents', label: 'Inward / outward', icon: ArrowLeftRight, res: 'documents' },
     { to: 'scan', label: 'Scan papers', icon: ScanLine, short: T('Scan', 'स्कॅन', 'स्कैन') },
   ] },
   { group: 'People', items: [
-    { to: 'citizens', label: 'Citizens', icon: Contact },
-    { to: 'karyakartas', label: 'Karyakartas', icon: UserCheck, roles: ['leader', 'pa', 'staff'] },
-    { to: 'officers', label: 'Officer contacts', icon: Briefcase, short: T('Officers', 'अधिकारी', 'अधिकारी') },
+    { to: 'citizens', label: 'Citizens', icon: Contact, res: 'citizens' },
+    { to: 'karyakartas', label: 'Karyakartas', icon: UserCheck, res: 'karyakartas' },
+    { to: 'officers', label: 'Officer contacts', icon: Briefcase, res: 'officers', short: T('Officers', 'अधिकारी', 'अधिकारी') },
     { to: 'team', label: 'Team', icon: Users },
   ] },
   { group: 'Outreach', items: [
     { to: 'scheme-guide', label: 'Scheme guide', icon: BookOpenCheck },
-    { to: 'messages', label: 'Messages', icon: MessageCircle, roles: ['leader', 'pa', 'staff'] },
-    { to: 'citizen-link', label: 'Citizen complaint link', icon: QrCode, roles: ['leader', 'pa'], short: T('Complaint link', 'तक्रार लिंक', 'शिकायत लिंक') },
+    { to: 'messages', label: 'Messages', icon: MessageCircle, act: 'menu.messages' },
+    { to: 'citizen-link', label: 'Citizen complaint link', icon: QrCode, act: 'office.settings', short: T('Complaint link', 'तक्रार लिंक', 'शिकायत लिंक') },
   ] },
   { group: 'Finance', items: [
-    { to: 'ledger', label: 'Cash book', icon: IndianRupee, roles: ['leader', 'accountant'] },
+    { to: 'ledger', label: 'Cash book', icon: IndianRupee, res: 'ledger' },
     { to: 'tijori', label: 'Tijori', icon: Lock },
   ] },
   { group: 'Election', items: [] },
@@ -70,13 +78,13 @@ export const NAV: { group: string; items: NavItem[] }[] = [
   ] },
   { group: 'Personal', items: [] },
   { group: 'Tools', items: [
-    { to: 'reports', label: 'Reports', icon: ChartColumn, roles: ['leader', 'pa', 'staff'] },
+    { to: 'reports', label: 'Reports', icon: ChartColumn, act: 'report' },
     { to: 'ai', label: 'AI assistant', icon: Sparkles },
   ] },
 ];
 for (const m of MODULES) {
   const g = NAV.find((x) => x.group === m.group) ?? NAV.find((x) => x.group === 'Tools')!;
-  const item: NavItem = { to: `m/${m.id}`, label: m.title, icon: MODULE_ICONS[m.id] ?? Building2, roles: m.read === 'all' ? undefined : m.read, levels: m.levels };
+  const item: NavItem = { to: `m/${m.id}`, label: m.title, icon: MODULE_ICONS[m.id] ?? Building2, res: m.id, levels: m.levels };
   if (m.group === 'Finance') g.items.splice(g.items.length - 1, 0, item); else g.items.push(item);
 }
 
@@ -87,59 +95,64 @@ const GROUP_TONE: Record<string, string> = {
   'Election': 'from-orange-400 to-red-500', 'Assembly & party': 'from-indigo-400 to-indigo-600', 'Personal': 'from-rose-400 to-pink-600', 'Tools': 'from-fuchsia-500 to-purple-600',
 };
 
-/** An "add new" action. `to` is the link under the office; `fresh` marks screens that only look at `?new=1` when they first open. */
-export type CreateAction = { id: string; to: string; label: L3; icon: Icon; roles?: Role[]; group: CreateGroup; tone: string; fresh?: boolean };
+/**
+ * An "add new" action. `to` is the link under the office; `fresh` marks screens that only look at `?new=1` when they first open.
+ * Who sees it: `res`, people who may write that record type; `act`, people who may do that action; neither, everyone.
+ */
+export type CreateAction = { id: string; to: string; label: L3; icon: Icon; res?: string; act?: ActionId; group: CreateGroup; tone: string; fresh?: boolean };
 export type CreateGroup = 'people' | 'work' | 'papers';
 export const CREATE_GROUPS: { id: CreateGroup; label: L3 }[] = [
   { id: 'people', label: T('People and complaints', 'लोक व तक्रारी', 'लोग व शिकायतें') },
   { id: 'work', label: T('Works and follow-up', 'कामे व पाठपुरावा', 'काम व फॉलो-अप') },
   { id: 'papers', label: T('Letters, papers and accounts', 'पत्रे, कागदपत्रे व हिशोब', 'पत्र, कागज़ात व हिसाब') },
 ];
-const OFFICE: Role[] = ['leader', 'pa', 'staff'];
 export const CREATE: CreateAction[] = [
-  { id: 'issue', to: 'issues?new=1', label: T('New issue', 'नवीन तक्रार', 'नई शिकायत'), icon: Flag, group: 'people', tone: 'from-rose-400 to-red-500' },
-  { id: 'darbar', to: 'darbar?new=1', label: T('Darbar visitor', 'दरबार अभ्यागत', 'दरबार आगंतुक'), icon: UsersRound, group: 'people', tone: 'from-sky-400 to-blue-600' },
-  { id: 'citizen', to: 'citizens?new=1', label: T('Add citizen', 'नागरिक जोडा', 'नागरिक जोड़ें'), icon: Contact, group: 'people', tone: 'from-emerald-400 to-teal-600' },
-  { id: 'karyakarta', to: 'karyakartas?new=1', label: T('Add karyakarta', 'कार्यकर्ता जोडा', 'कार्यकर्ता जोड़ें'), icon: UserPlus, roles: OFFICE, group: 'people', tone: 'from-teal-400 to-cyan-600' },
-  { id: 'task', to: 'tasks?new=1', label: T('Task / reminder', 'काम / स्मरण', 'कार्य / रिमाइंडर'), icon: ListChecks, group: 'work', tone: 'from-indigo-400 to-indigo-600' },
-  { id: 'event', to: 'events?new=1', label: T('Event / meeting', 'कार्यक्रम / बैठक', 'कार्यक्रम / बैठक'), icon: CalendarDays, roles: OFFICE, group: 'work', tone: 'from-cyan-400 to-sky-600', fresh: true },
-  { id: 'project', to: 'projects?new=1', label: T('Project / work', 'प्रकल्प / काम', 'परियोजना / काम'), icon: HardHat, roles: OFFICE, group: 'work', tone: 'from-amber-400 to-orange-500' },
-  { id: 'rti', to: 'rti?new=1', label: T('RTI application', 'माहिती अधिकार अर्ज', 'RTI आवेदन'), icon: ScrollText, roles: OFFICE, group: 'work', tone: 'from-orange-400 to-amber-600' },
+  { id: 'issue', to: 'issues?new=1', label: T('New issue', 'नवीन तक्रार', 'नई शिकायत'), icon: Flag, res: 'issues', group: 'people', tone: 'from-rose-400 to-red-500' },
+  { id: 'darbar', to: 'darbar?new=1', label: T('Darbar visitor', 'दरबार अभ्यागत', 'दरबार आगंतुक'), icon: UsersRound, res: 'visitors', group: 'people', tone: 'from-sky-400 to-blue-600' },
+  { id: 'citizen', to: 'citizens?new=1', label: T('Add citizen', 'नागरिक जोडा', 'नागरिक जोड़ें'), icon: Contact, res: 'citizens', group: 'people', tone: 'from-emerald-400 to-teal-600' },
+  { id: 'karyakarta', to: 'karyakartas?new=1', label: T('Add karyakarta', 'कार्यकर्ता जोडा', 'कार्यकर्ता जोड़ें'), icon: UserPlus, res: 'karyakartas', group: 'people', tone: 'from-teal-400 to-cyan-600' },
+  { id: 'task', to: 'tasks?new=1', label: T('Task / reminder', 'काम / स्मरण', 'कार्य / रिमाइंडर'), icon: ListChecks, res: 'tasks', group: 'work', tone: 'from-indigo-400 to-indigo-600' },
+  { id: 'event', to: 'events?new=1', label: T('Event / meeting', 'कार्यक्रम / बैठक', 'कार्यक्रम / बैठक'), icon: CalendarDays, res: 'events', group: 'work', tone: 'from-cyan-400 to-sky-600', fresh: true },
+  { id: 'project', to: 'projects?new=1', label: T('Project / work', 'प्रकल्प / काम', 'परियोजना / काम'), icon: HardHat, res: 'works', group: 'work', tone: 'from-amber-400 to-orange-500' },
+  { id: 'rti', to: 'rti?new=1', label: T('RTI application', 'माहिती अधिकार अर्ज', 'RTI आवेदन'), icon: ScrollText, res: 'rti', group: 'work', tone: 'from-orange-400 to-amber-600' },
   { id: 'scheme', to: 'scheme-finder', label: T('Which scheme?', 'कोणत्या योजनेतून काम?', 'किस योजना से काम?'), icon: Lightbulb, group: 'work', tone: 'from-yellow-400 to-amber-500' },
-  { id: 'letter', to: 'letters/new', label: T('Write a letter', 'पत्र लिहा', 'पत्र लिखें'), icon: Mail, roles: OFFICE, group: 'papers', tone: 'from-violet-400 to-purple-600' },
-  { id: 'inward', to: 'documents?new=1', label: T('Inward / outward entry', 'आवक / जावक नोंद', 'आवक / जावक दर्ज करें'), icon: ArrowLeftRight, roles: OFFICE, group: 'papers', tone: 'from-purple-400 to-fuchsia-600' },
+  { id: 'letter', to: 'letters/new', label: T('Write a letter', 'पत्र लिहा', 'पत्र लिखें'), icon: Mail, res: 'letters', group: 'papers', tone: 'from-violet-400 to-purple-600' },
+  { id: 'inward', to: 'documents?new=1', label: T('Inward / outward entry', 'आवक / जावक नोंद', 'आवक / जावक दर्ज करें'), icon: ArrowLeftRight, res: 'documents', group: 'papers', tone: 'from-purple-400 to-fuchsia-600' },
   { id: 'scan', to: 'scan', label: T('Scan a paper', 'कागद स्कॅन करा', 'कागज़ स्कैन करें'), icon: ScanLine, group: 'papers', tone: 'from-emerald-400 to-teal-600' },
-  { id: 'cash', to: 'ledger?new=1', label: T('Cash book entry', 'रोख वही नोंद', 'कैश बुक एंट्री'), icon: IndianRupee, roles: ['leader', 'accountant'], group: 'papers', tone: 'from-lime-500 to-green-600' },
+  { id: 'cash', to: 'ledger?new=1', label: T('Cash book entry', 'रोख वही नोंद', 'कैश बुक एंट्री'), icon: IndianRupee, res: 'ledger', group: 'papers', tone: 'from-lime-500 to-green-600' },
 ];
 
 /** One shortcut tile: a screen, an add action, or the assistant. Ids: `s:<screen>`, `c:<add action>`, `a:<assistant task>`. */
 export type Shortcut = { id: string; kind: 'screen' | 'create' | 'ai'; to?: string; ai?: string; label: L3; icon: Icon; tone: string; fresh?: boolean; group: string };
 
-const allowed = (i: { roles?: Role[]; levels?: string[] }, role: Role, level: string) => (!i.roles || i.roles.includes(role)) && (!i.levels || i.levels.includes(level));
-export const visibleNav = (role: Role, level: string) => NAV.map((g) => ({ group: g.group, items: g.items.filter((i) => allowed(i, role, level)) })).filter((g) => g.items.length);
-export const visibleCreate = (role: Role) => CREATE.filter((a) => !a.roles || a.roles.includes(role));
+/** May this person open this screen (`res`: read that record type; `act`: do that action; neither: everyone)? Levels and `hidden` aside. */
+export const navAllowed = (i: Pick<NavItem, 'res' | 'act'>, who: Who) => (!i.res || mayRes(who, i.res, 'read')) && (!i.act || mayDo(who, i.act));
+/** Is this screen offered to this person in an office of this level (menu, shortcuts, search)? */
+export const navVisible = (i: NavItem, who: Who, level: string) => !i.hidden && navAllowed(i, who) && (!i.levels || i.levels.includes(level));
+export const visibleNav = (who: Who, level: string) => NAV.map((g) => ({ group: g.group, items: g.items.filter((i) => navVisible(i, who, level)) })).filter((g) => g.items.length);
+export const visibleCreate = (who: Who) => CREATE.filter((a) => (!a.res || mayRes(who, a.res, 'write')) && (!a.act || mayDo(who, a.act)));
 
 /**
  * Screens that an add action already opens (Scan a paper, Which scheme?): shortcut lists show such a place once, as the
  * add action, and the screen's own id (from older pins and visit counts) counts for it.
  */
-function sameAs(role: Role): Record<string, string> {
+function sameAs(who: Who): Record<string, string> {
   const screens = new Set(NAV.flatMap((g) => g.items.map((i) => `s:${i.to}`)));
-  return Object.fromEntries(visibleCreate(role).map((a) => [`s:${a.to}`, `c:${a.id}`]).filter(([sid]) => screens.has(sid)));
+  return Object.fromEntries(visibleCreate(who).map((a) => [`s:${a.to}`, `c:${a.id}`]).filter(([sid]) => screens.has(sid)));
 }
 
 /** The name of a screen in three languages: the short one when there is one. */
 export const navName = (i: NavItem, short = true): L3 => (short && i.short) || { en: i.label, mr: translate('mr', i.label), hi: translate('hi', i.label) };
 
 /** Everything this person may put in their shortcuts. */
-export function allShortcuts(role: Role, level: string): Shortcut[] {
+export function allShortcuts(who: Who, level: string): Shortcut[] {
   const name = (i: NavItem) => navName(i);
-  const twin = sameAs(role);
+  const twin = sameAs(who);
   return [
-    ...visibleCreate(role).map((a): Shortcut => ({ id: `c:${a.id}`, kind: 'create', to: a.to, label: a.label, icon: a.icon, tone: a.tone, fresh: a.fresh, group: 'Add new' })),
+    ...visibleCreate(who).map((a): Shortcut => ({ id: `c:${a.id}`, kind: 'create', to: a.to, label: a.label, icon: a.icon, tone: a.tone, fresh: a.fresh, group: 'Add new' })),
     { id: 'a:whatsapp', kind: 'ai', ai: 'whatsapp', label: T('WhatsApp message', 'WhatsApp संदेश', 'WhatsApp संदेश'), icon: MessageCircle, tone: 'from-green-400 to-emerald-600', group: 'Add new' },
     { id: 'a:ai', kind: 'ai', ai: '', label: T('Ask AI', 'AI ला विचारा', 'AI से पूछें'), icon: Sparkles, tone: 'from-fuchsia-500 via-pink-500 to-orange-400', group: 'Add new' },
-    ...visibleNav(role, level).flatMap((g) => g.items.filter((i) => i.to !== '' && !twin[`s:${i.to}`]).map((i): Shortcut => ({ id: `s:${i.to}`, kind: 'screen', to: i.to, label: name(i), icon: i.icon, tone: GROUP_TONE[g.group] ?? GROUP_TONE.Tools, group: g.group }))),
+    ...visibleNav(who, level).flatMap((g) => g.items.filter((i) => i.to !== '' && !twin[`s:${i.to}`]).map((i): Shortcut => ({ id: `s:${i.to}`, kind: 'screen', to: i.to, label: name(i), icon: i.icon, tone: GROUP_TONE[g.group] ?? GROUP_TONE.Tools, group: g.group }))),
   ];
 }
 
@@ -228,10 +241,10 @@ const OPEN_BY_LINK = new Set(['pending', 'messages', 'citizen-link']);
  * read, so a screen is never closed to someone who can use it. Places that are not in the menu are open to everyone.
  * The office level only trims the menu (a level-based screen still opens by link, the server does not check levels).
  */
-export function canOpen(rest: string, role: Role, _level?: string) {
+export function canOpen(rest: string, who: Who, _level?: string) {
   const id = screenIdOf(rest.split('?')[0]);
   const item = id ? NAV.flatMap((g) => g.items).find((i) => `s:${i.to}` === id) : null;
-  return !item || OPEN_BY_LINK.has(item.to) || !item.roles || item.roles.includes(role);
+  return !item || OPEN_BY_LINK.has(item.to) || navAllowed(item, who);
 }
 function readUse(officeId: string): { pins: string[] | null; n: Record<string, number> } {
   const u = read()[officeId] ?? {};
@@ -250,12 +263,12 @@ export function savePins(officeId: string, pins: string[] | null) {
   window.dispatchEvent(new Event(PINS_EVENT));
 }
 
-/** Pinned first (in the person's order), then the most used, then the defaults for the role. */
-export function pickShortcuts(all: Shortcut[], role: Role, use: { pins: string[] | null; n: Record<string, number> }, max = MAX_SHORTCUTS): Shortcut[] {
+/** Pinned first (in the person's order), then the most used, then the defaults for the person's role. */
+export function pickShortcuts(all: Shortcut[], who: Who, use: { pins: string[] | null; n: Record<string, number> }, max = MAX_SHORTCUTS): Shortcut[] {
   const byId = new Map(all.map((s) => [s.id, s]));
-  const defaults = [...(DEFAULTS[role] ?? []), ...COMMON];
+  const defaults = [...(DEFAULTS[who.role] ?? []), ...COMMON];
   // A screen that is the same place as an add action counts as that add action.
-  const twin = sameAs(role);
+  const twin = sameAs(who);
   const n: Record<string, number> = {};
   for (const [id, c] of Object.entries(use.n)) n[twin[id] ?? id] = (n[twin[id] ?? id] ?? 0) + c;
   use = { pins: use.pins ? [...new Set(use.pins.map((id) => twin[id] ?? id))] : null, n };
@@ -273,8 +286,8 @@ export function pickShortcuts(all: Shortcut[], role: Role, use: { pins: string[]
  * The person's shortcuts for this office. The list is worked out when the screen opens and stays put while it is open
  * (tiles must not jump under a finger); it changes at once only when the person edits their pins.
  */
-export function useShortcuts(officeId: string, role: Role, level: string) {
-  const all = useMemo(() => allShortcuts(role, level), [role, level]);
+export function useShortcuts(officeId: string, who: Who, level: string) {
+  const all = useMemo(() => allShortcuts(who, level), [who, level]);
   const [version, setVersion] = useState(0);
   const use = useMemo(() => readUse(officeId), [officeId, version]); // eslint-disable-line react-hooks/exhaustive-deps
   const pinsNow = useRef('');
@@ -287,7 +300,7 @@ export function useShortcuts(officeId: string, role: Role, level: string) {
     window.addEventListener(PINS_EVENT, again);
     return () => { window.removeEventListener('neta:prefs', prefs); window.removeEventListener(PINS_EVENT, again); };
   }, [officeId]);
-  const items = useMemo(() => pickShortcuts(all, role, use), [all, role, use]);
+  const items = useMemo(() => pickShortcuts(all, who, use), [all, who, use]);
   const pinned = !!use.pins;
   const setPins = useCallback((pins: string[] | null) => savePins(officeId, pins), [officeId]);
   return { items, all, pinned, setPins };

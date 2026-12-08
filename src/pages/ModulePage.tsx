@@ -1,7 +1,7 @@
 import { useParams, Navigate } from 'react-router-dom';
 import { RecordPage, type Column, type Field, type PhotoSlot } from '../components/RecordPage';
 import { Chip, Stat } from '../components/ui';
-import { inr, today, type Row, type Role } from '../lib/api';
+import { inr, today, type Row } from '../lib/api';
 import { useOffice, useSession } from '../lib/session';
 import { MODULES, type ModuleDef } from '../../shared/modules';
 import { T, type Lang } from '../../shared/library/types';
@@ -19,12 +19,12 @@ const PHOTO_SLOTS: Record<string, { tag: string; t: ReturnType<typeof T>; hint: 
 export function ModuleRoute() {
   const { moduleId } = useParams();
   const m = MODULES.find((x) => x.id === moduleId);
-  const { can } = useOffice();
+  const { mayRes } = useOffice();
   const { t, lang } = useSession();
   if (!m) return <Navigate to=".." replace />;
   const L = uiL(lang);
   const title = L !== 'en' && t(m.title) === m.title ? modText(m.title, L) : t(m.title);
-  if (m.read !== 'all' && !can(m.read)) return <div className="card p-8 text-center text-sm text-slate-500">{T(`Your role does not have access to ${title}.`, `तुमच्या भूमिकेला ${title} पाहता येत नाही.`, `आपकी भूमिका को ${title} देखने की अनुमति नहीं है.`)[L]}</div>;
+  if (!mayRes(m.id, 'read')) return <div className="card p-8 text-center text-sm text-slate-500">{T(`Your role does not have access to ${title}.`, `तुमच्या भूमिकेला ${title} पाहता येत नाही.`, `आपकी भूमिका को ${title} देखने की अनुमति नहीं है.`)[L]}</div>;
   return <ModulePage key={m.id} m={m} />;
 }
 
@@ -73,8 +73,6 @@ export function ModulePage({ m }: { m: ModuleDef }) {
       resource={m.id} title={title} singular={modText(m.singular, L)} subtitle={modText(m.subtitle, L)}
       emptyText={L === 'en' ? undefined : T('', 'इथे अजून काही नोंदलेले नाही.', 'यहाँ अभी कुछ दर्ज नहीं है.')[L]}
       photoSlots={photoSlots}
-      canWrite={m.write === 'all' ? undefined : (m.write as Role[])}
-      canDelete={m.remove}
       fields={fields}
       columns={columns}
       filters={filters}

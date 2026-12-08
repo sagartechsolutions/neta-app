@@ -57,7 +57,7 @@ const spentSoFar = (v: string, L: Lang) => T(`Spent so far ${v}`, `आताप�
 const worksN = (n: number, done: number, L: Lang) => T(`${n} work${n === 1 ? '' : 's'}${done ? `, ${done} completed` : ''}`, `${n} कामे${done ? `, ${done} पूर्ण` : ''}`, `${n} कार्य${done ? `, ${done} पूर्ण` : ''}`)[L];
 
 export function FundsPage() {
-  const { base, can } = useOffice();
+  const { base, mayRes } = useOffice();
   const { lang } = useSession();
   const L = uiLang(lang);
   const nav = useNavigate();
@@ -69,7 +69,7 @@ export function FundsPage() {
     api.get<Summary>(`${base}/funds/summary${fy ? `?fy=${fy}` : ''}`).then(setData).catch((e) => setError((e as Error).message));
   }, [base, fy]);
   useEffect(() => { load(); }, [load]);
-  const writable = can(['leader', 'pa', 'staff']);
+  const writable = mayRes('funds', 'write');
   const tr = (en: string, mr: string, hi: string) => T(en, mr, hi)[L];
   const fields: Field[] = [
     { key: 'name', label: FW.fundHead[L], required: true, full: true, suggest: FUND_TYPES.map((f) => FUND_TYPE[f][L]), placeholder: tr('e.g. MLA local development fund', 'उदा. आमदार स्थानिक विकास निधी', 'जैसे विधायक स्थानीय विकास निधि') },
@@ -176,7 +176,7 @@ export function FundsPage() {
       </>)}
       {editing && (
         <RecordForm resource="funds" title={'id' in editing ? FW.edit[L] : FW.add[L]} fields={fields} row={'id' in editing ? (editing as Row) : null}
-          initial={'id' in editing ? undefined : editing} canDelete={can(['leader', 'pa'])}
+          initial={'id' in editing ? undefined : editing} canDelete={mayRes('funds', 'remove')}
           onClose={() => setEditing(null)} onSaved={(_, deleted) => { setEditing(null); clearFundCache(); load(); toast(deleted ? FW.deleted[L] : FW.saved[L]); }} />
       )}
     </div>

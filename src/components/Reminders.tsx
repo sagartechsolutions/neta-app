@@ -33,7 +33,7 @@ const doneText = (show: boolean, n: number, L: Lang) => (show ? T(`Hide ${n} don
 export function Reminders({ resource, recordId, recordTitle, suggest, onChange, compact }: {
   resource: string; recordId: string; recordTitle: string; suggest?: string; onChange?: () => void; compact?: boolean;
 }) {
-  const { base, can } = useOffice();
+  const { base, mayRes } = useOffice();
   const { lang } = useSession();
   const L: Lang = lang === 'mr' || lang === 'hi' ? lang : 'en';
   const members = useMembers();
@@ -92,7 +92,7 @@ export function Reminders({ resource, recordId, recordTitle, suggest, onChange, 
                   {late ? `${RX.overdue[L]} · ` : isToday ? `${RX.today[L]} · ` : ''}{dateIn(t.due_date, L)}{name(t.assigned_to) ? ` · ${name(t.assigned_to)}` : ''}
                 </div>
               </div>
-              {can(['leader', 'pa']) && <button className="-my-2.5 hidden h-10 w-10 shrink-0 items-center justify-center text-slate-400 hover:text-red-500 group-hover:flex pointer-coarse:flex" onClick={() => remove(t)} aria-label={RX.del[L]} title={RX.del[L]}><Trash2 size={14} /></button>}
+              {mayRes('tasks', 'remove') && <button className="-my-2.5 hidden h-10 w-10 shrink-0 items-center justify-center text-slate-400 hover:text-red-500 group-hover:flex pointer-coarse:flex" onClick={() => remove(t)} aria-label={RX.del[L]} title={RX.del[L]}><Trash2 size={14} /></button>}
             </li>
           );
         })}

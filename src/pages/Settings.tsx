@@ -51,34 +51,36 @@ const levelName = (l: string, L: Lang) => levelTitle(l, L) || T('Other', 'इत
 type Tab = 'theme' | 'letterhead' | 'numbers' | 'office' | 'me' | 'activity' | 'device';
 
 export function SettingsPage() {
-  const { can } = useOffice();
+  const { mayDo } = useOffice();
   const { t } = useSession();
   const { tr } = useL();
   const [sp, setSp] = useSearchParams();
-  const tab = (sp.get('tab') as Tab) || (can(['leader', 'pa']) ? 'theme' : 'me');
+  const tab = (sp.get('tab') as Tab) || (mayDo('office.settings') ? 'theme' : 'me');
   const setTab = (k: Tab) => { sp.set('tab', k); setSp(sp, { replace: true }); };
   const items: { k: Tab; l: React.ReactNode }[] = [
-    ...(can(['leader', 'pa']) ? [
+    ...(mayDo('office.settings') ? [
       { k: 'theme' as Tab, l: <><Palette size={15} /> {tr('Theme & colours', 'रंग व थीम', 'थीम और रंग')}</> },
       { k: 'letterhead' as Tab, l: <><FileSignature size={15} /> {tr('Letterhead', 'लेटरहेड', 'लेटरहेड')}</> },
+    ] : []),
+    ...(mayDo('papers.numbering') ? [
       { k: 'numbers' as Tab, l: <><Hash size={15} /> {tr('Inward / outward numbers', 'आवक / जावक क्रमांक', 'आवक / जावक क्रमांक')}</> },
     ] : []),
     { k: 'office', l: <><Building2 size={15} /> {tr('Office details', 'कार्यालयाची माहिती', 'कार्यालय की जानकारी')}</> },
     { k: 'me', l: <><UserRound size={15} /> {tr('My profile', 'माझी माहिती', 'मेरी प्रोफ़ाइल')}</> },
     { k: 'device', l: <><Smartphone size={15} /> {tr('This phone', 'हा फोन', 'यह फ़ोन')}</> },
-    ...(can(['leader', 'pa']) ? [{ k: 'activity' as Tab, l: <><Activity size={15} /> {tr('Activity log', 'कामकाजाची नोंद', 'गतिविधि रिकॉर्ड')}</> }] : []),
+    ...(mayDo('office.activity') ? [{ k: 'activity' as Tab, l: <><Activity size={15} /> {tr('Activity log', 'कामकाजाची नोंद', 'गतिविधि रिकॉर्ड')}</> }] : []),
   ];
   return (
     <div>
       <PageHeader icon={<SettingsIcon size={22} />} title={t('Settings')} />
       <Tabs value={tab} onChange={setTab} items={items} />
-      {tab === 'theme' && can(['leader', 'pa']) && <ThemeSettings />}
-      {tab === 'letterhead' && can(['leader', 'pa']) && <LetterheadSettings />}
-      {tab === 'numbers' && can(['leader', 'pa']) && <NumberSettings />}
+      {tab === 'theme' && mayDo('office.settings') && <ThemeSettings />}
+      {tab === 'letterhead' && mayDo('office.settings') && <LetterheadSettings />}
+      {tab === 'numbers' && mayDo('papers.numbering') && <NumberSettings />}
       {tab === 'office' && <OfficeSettings />}
       {tab === 'me' && <MySettings />}
       {tab === 'device' && <DeviceSettings />}
-      {tab === 'activity' && can(['leader', 'pa']) && <ActivityLog />}
+      {tab === 'activity' && mayDo('office.activity') && <ActivityLog />}
     </div>
   );
 }
@@ -298,7 +300,7 @@ async function removeWhite(file: File): Promise<Blob> {
 }
 
 function OfficeSettings() {
-  const { base, can } = useOffice();
+  const { base, mayDo } = useOffice();
   const { refresh } = useSession();
   const { L, tr } = useL();
   const [o, setO] = useState<Row | null>(null);
@@ -320,7 +322,7 @@ function OfficeSettings() {
     } catch (err) { setError((err as Error).message); } finally { setBusy(false); }
   }
   if (!o) return error ? <ErrorNote error={error} /> : <Spinner />;
-  const lead = can(['leader']);
+  const lead = mayDo('office.details');
   const field = (k: string, l: string, type = 'text') => (
     <div><label className="label">{l}</label><input className="input" type={type} disabled={!lead} value={String(o?.[k] ?? '')} onChange={(e) => setO({ ...o!, [k]: e.target.value })} /></div>
   );

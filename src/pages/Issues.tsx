@@ -107,7 +107,7 @@ export function IssuesPage() {
 
 export function IssueDetail() {
   const { issueId } = useParams();
-  const { base, can } = useOffice();
+  const { base, mayRes } = useOffice();
   const { lang } = useSession();
   const { profile, office } = useBrand();
   const members = useMembers();
@@ -128,7 +128,7 @@ export function IssueDetail() {
   const tr = (en: string, mr: string, hi: string) => T(en, mr, hi)[UL];
   const issueForm = useMemo(() => issueFields(UL), [UL]);
 
-  const canLetters = can(['leader', 'pa', 'staff']); // letters are not shown to associates and the accountant
+  const canLetters = mayRes('letters', 'read'); // letters are not shown to associates and the accountant
   const load = useCallback(async () => {
     try {
       const [i, u] = await Promise.all([
@@ -211,7 +211,7 @@ export function IssueDetail() {
               <a className="btn-outline px-2.5" href={`tel:${issue.citizen_phone}`} title={`${tr('Call', 'फोन करा', 'फोन करें')} ${issue.citizen_phone}`} aria-label={`${tr('Call', 'फोन करा', 'फोन करें')} ${issue.citizen_phone}`}><Phone size={16} /></a>
             </>
           ) : null}
-          {can(['leader', 'pa', 'staff']) && (
+          {mayRes('letters', 'write') && (
             <Menu button={(o) => <button className="btn-outline" onClick={o}><Mail size={16} /> {tr('Write letter', 'पत्र लिहा', 'पत्र लिखें')}</button>}>
               {(close) => ['forward_complaint', 'recommend_work', 'reminder', 'road_repair', 'water_supply', 'electricity', 'police', 'medical_help', 'scheme_benefit'].map((id) => (
                 <MenuItem key={id} onClick={() => { close(); nav(`${base}/letters/new?tpl=${id}&issue=${issue.id}`); }}>{TEMPLATES.find((x) => x.id === id)!.title[lang === 'mr' || lang === 'hi' ? lang : 'en']}</MenuItem>
@@ -219,7 +219,7 @@ export function IssueDetail() {
             </Menu>
           )}
           <button className="btn-outline" onClick={printAck}><Printer size={16} /> {tr('Receipt', 'पोच पावती', 'पावती')}</button>
-          {can(['leader', 'pa', 'staff']) && <button className="btn-outline" onClick={() => setToProject(true)} title={tr('Follow it up as a development work or a subject with the department', 'विकासकाम किंवा विभागाकडील विषय म्हणून पाठपुरावा करा', 'विकास कार्य या विभाग के विषय के रूप में अनुवर्तन करें')}><HardHat size={16} /> {tr('Make a project', 'प्रकल्प बनवा', 'परियोजना बनाएँ')}</button>}
+          {mayRes('works', 'write') && <button className="btn-outline" onClick={() => setToProject(true)} title={tr('Follow it up as a development work or a subject with the department', 'विकासकाम किंवा विभागाकडील विषय म्हणून पाठपुरावा करा', 'विकास कार्य या विभाग के विषय के रूप में अनुवर्तन करें')}><HardHat size={16} /> {tr('Make a project', 'प्रकल्प बनवा', 'परियोजना बनाएँ')}</button>}
           <button className="btn-outline" onClick={() => setEditing(true)}><Pencil size={16} /> {tr('Edit', 'बदला', 'बदलें')}</button>
         </div>
       </div>
@@ -320,7 +320,7 @@ export function IssueDetail() {
           }} />
       )}
       {editing && (
-        <RecordForm resource="issues" title={tr('Edit issue', 'तक्रार बदला', 'समस्या बदलें')} fields={issueForm} row={issue} canDelete={can(['leader', 'pa'])}
+        <RecordForm resource="issues" title={tr('Edit issue', 'तक्रार बदला', 'समस्या बदलें')} fields={issueForm} row={issue} canDelete={mayRes('issues', 'remove')}
           onClose={() => setEditing(false)}
           onSaved={(_, deleted) => { setEditing(false); if (deleted) nav(`${base}/issues`); else load(); }} />
       )}

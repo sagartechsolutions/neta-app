@@ -23,7 +23,7 @@ const GROUP_W: Record<string, L3> = {
 
 // ---------- Messages: WhatsApp one by one, or export the list ----------
 export function MessagesPage() {
-  const { base, can } = useOffice();
+  const { base, mayRes } = useOffice();
   const { t } = useSession();
   const [source, setSource] = useState<'citizens' | 'karyakartas'>('citizens');
   const [rows, setRows] = useState<Row[] | null>(null);
@@ -72,7 +72,7 @@ export function MessagesPage() {
             <label className="label">{tr('Send to', 'कोणाला पाठवायचे', 'किसे भेजें')}</label>
             <select className="input" value={source} onChange={(e) => { setSource(e.target.value as 'citizens' | 'karyakartas'); setArea(''); setSent(new Set()); }}>
               <option value="citizens">{tr('Citizens', 'नागरिक', 'नागरिक')}</option>
-              {can(['leader', 'pa', 'staff']) && <option value="karyakartas">{tr('Karyakartas', 'कार्यकर्ते', 'कार्यकर्ता')}</option>}
+              {mayRes('karyakartas', 'read') && <option value="karyakartas">{tr('Karyakartas', 'कार्यकर्ते', 'कार्यकर्ता')}</option>}
             </select>
           </div>
           <div>

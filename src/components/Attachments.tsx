@@ -13,7 +13,7 @@ type Job = { id: number; name: string; step: 'wait' | 'shrink' | 'send' };
 
 /** Photos, scans and files attached to any record. Named photo places (PhotoStrip) are kept apart from this list. */
 export function Attachments({ resource, recordId, canWrite = true, title }: { resource: string; recordId: string; canWrite?: boolean; title?: string }) {
-  const { base, can } = useOffice();
+  const { base, mayDo } = useOffice();
   const { lang } = useSession();
   const L = uiL(lang);
   const nav = useNavigate();
@@ -33,7 +33,7 @@ export function Attachments({ resource, recordId, canWrite = true, title }: { re
   }, [base, resource, recordId]);
   useEffect(() => { load(); }, [load]);
   const busy = jobs.length > 0;
-  const canRemove = canWrite && (mayRemove ?? can(['leader', 'pa', 'staff', 'accountant']));
+  const canRemove = canWrite && (mayRemove ?? mayDo('files.remove'));
 
   async function add(list: FileList | null) {
     const files = Array.from(list ?? []);

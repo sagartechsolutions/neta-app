@@ -66,7 +66,7 @@ function aiErrorText(err: unknown, L: Lang): string {
 export const openAssistant = (task?: string) => window.dispatchEvent(new CustomEvent('neta:ai', { detail: { task } }));
 
 export function AssistantPanel({ onClose, task: task0 }: { onClose: () => void; task?: string }) {
-  const { base, can } = useOffice();
+  const { base, mayRes } = useOffice();
   const { lang: ui } = useSession();
   const L: Lang = ui === 'mr' || ui === 'hi' ? ui : 'en';
   const nav = useNavigate();
@@ -179,7 +179,7 @@ export function AssistantPanel({ onClose, task: task0 }: { onClose: () => void; 
                     <SpeakButton text={t.content} lang={lang} auto={readAloud && i === fresh} className="btn-ghost btn-sm text-violet-700" />
                     <button className="btn-ghost btn-sm" onClick={() => { navigator.clipboard?.writeText(t.content).then(() => toast(X3.copied[L]), () => {}); }}><Copy size={13} /> {X3.copy[L]}</button>
                     <button className="btn-ghost btn-sm text-emerald-700" onClick={() => setShare(t.content)}><WaIcon size={14} /> WhatsApp</button>
-                    {can(['leader', 'pa', 'staff']) && (t.task === 'letter' || /(?:Subject|विषय)\s*[:：-]/.test(t.content)) && <button className="btn-ghost btn-sm text-violet-700" onClick={() => saveLetter(t.content)}><FileText size={13} /> {X3.saveLetter[L]}</button>}
+                    {mayRes('letters', 'write') && (t.task === 'letter' || /(?:Subject|विषय)\s*[:：-]/.test(t.content)) && <button className="btn-ghost btn-sm text-violet-700" onClick={() => saveLetter(t.content)}><FileText size={13} /> {X3.saveLetter[L]}</button>}
                   </div>
                 )}
               </div>

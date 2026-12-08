@@ -265,8 +265,8 @@ function summaryOf(d: Draft, L: Lang, members: Row[]): string {
 /** A ready button that opens "speak to add". */
 export function VoiceAddButton({ kind = 'any', className, label }: { kind?: VoiceKind; className?: string; label?: string }) {
   const L = useL();
-  const office = useContext(OfficeContext) as { can?: (r: ('leader' | 'pa' | 'staff')[]) => boolean } | null;
-  if (kind === 'event' && office?.can && !office.can(['leader', 'pa', 'staff'])) return null;
+  const office = useContext(OfficeContext) as { mayRes?: (res: string, op: 'write') => boolean } | null;
+  if (kind === 'event' && office?.mayRes && !office.mayRes('events', 'write')) return null;
   return (
     <button type="button" className={className ?? 'btn-outline min-h-10'} onClick={() => openVoiceAdd(kind)} title={V.button[L]}>
       <Mic size={16} className="text-brand-600" /> {label ?? V.button[L]}
@@ -288,12 +288,12 @@ export function VoiceAddHost() {
 
 type Step = 'speak' | 'check' | 'saved';
 function VoiceAddSheet({ kind, onClose }: { kind: VoiceKind; onClose: () => void }) {
-  const office = useContext(OfficeContext) as { base: string; can: (r: ('leader' | 'pa' | 'staff')[]) => boolean };
-  const { base, can } = office;
+  const office = useContext(OfficeContext) as { base: string; mayRes: (res: string, op: 'write') => boolean };
+  const { base, mayRes } = office;
   const L = useL();
   const nav = useNavigate();
   const members = useMembers();
-  const allowEvents = can(['leader', 'pa', 'staff']);
+  const allowEvents = mayRes('events', 'write');
   const [lang, setLang] = useState<Lang>(L);
   const [step, setStep] = useState<Step>('speak');
   const [heard, setHeard] = useState('');

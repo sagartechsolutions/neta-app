@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
 import { api, type Me, type OfficeRef, type Role } from './api';
 import { t as translate } from './i18n';
 import { loadAccountPrefs } from './prefs';
+import type { ActionId, Op, Who } from '../../shared/access';
 
 type Session = {
   me: Me | null;
@@ -49,6 +50,16 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
 export const useSession = () => useContext(Ctx);
 
-type OfficeCtx = { office: OfficeRef; role: Role; base: string; can: (roles: Role[]) => boolean };
+type OfficeCtx = {
+  office: OfficeRef; role: Role; base: string;
+  /** The person in this office, as shared/access.ts sees them. */
+  who: Who;
+  /** May this person read / write / remove this record type (`/r/<resource>`, a module id)? */
+  mayRes: (resource: string, op: Op) => boolean;
+  /** May this person do this action (ACTIONS in shared/access.ts)? */
+  mayDo: (action: ActionId) => boolean;
+  /** @deprecated old, role list only: use mayRes / mayDo. Kept for one round so parallel work still builds. */
+  can: (roles: Role[]) => boolean;
+};
 export const OfficeContext = createContext<OfficeCtx>(null as unknown as OfficeCtx);
 export const useOffice = () => useContext(OfficeContext);

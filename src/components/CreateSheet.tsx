@@ -22,17 +22,17 @@ export function ShortcutTile({ s, lang, onClick, className = '' }: { s: Shortcut
 }
 
 export function CreateSheet({ onClose }: { onClose: () => void }) {
-  const { office } = useOffice();
+  const { office, who } = useOffice();
   const { lang } = useSession();
   const L: Lang = lang === 'mr' || lang === 'hi' ? lang : 'en';
-  const { items } = useShortcuts(office.id, office.role, office.level);
+  const { items } = useShortcuts(office.id, who, office.level);
   const run = useRunShortcut();
   useBackClose(onClose);
   useEscape(onClose);
 
   // The sheet added one step to the history (so Back closes it); the screen we go to takes that step's place.
   const choose = (s: Runnable) => { run(s, { replace: backStepOnTop() }); onClose(); };
-  const actions = visibleCreate(office.role);
+  const actions = visibleCreate(who);
   const title = T('Add new', 'नवीन जोडा', 'नया जोड़ें')[L];
   const head = 'mb-1.5 mt-3 px-1 text-[11px] font-semibold uppercase tracking-wide text-slate-500';
 

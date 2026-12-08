@@ -142,13 +142,14 @@ export function printAgenda(items: PendingItem[], dept: string, brand: ReturnTyp
 
 /** One list of pending items with the action that fits each. */
 export function PendingList({ items, onChange, showDept = true }: { items: PendingItem[]; onChange: () => void; showDept?: boolean }) {
-  const { base, can } = useOffice();
+  const { base, mayRes } = useOffice();
   const { lang } = useSession();
   const L = uiLang(lang);
   const nav = useNavigate();
   const today = todayIso();
   const letterLang = useBrand().profile.default_lang || 'mr';
-  const writable = can(['leader', 'pa', 'staff']);
+  // The follow-up menu (write a reply or a reminder, later, done) is for the office people who follow works up.
+  const writable = mayRes('works', 'write');
 
   async function later(i: PendingItem, days = 7) {
     const d = addDays(today, days);

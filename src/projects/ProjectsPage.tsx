@@ -116,7 +116,6 @@ export function ProjectsPage() {
         key={tab + stage + fund}
         resource="works" title={t('Projects')} singular={tr('Project', 'प्रकल्प', 'परियोजना')} icon={<HardHat size={22} />}
         subtitle={tr('Every development work and every subject you pursue with a department: papers, letters, replies, reminders and money in one place.', 'प्रत्येक विकास काम आणि विभागाकडे पाठपुरावा करत असलेला प्रत्येक विषय: कागदपत्रे, पत्रे, उत्तरे, आठवणी आणि रक्कम एकाच ठिकाणी.', 'हर विकास कार्य और विभाग से आगे बढ़ाया जा रहा हर विषय: कागज़ात, पत्र, जवाब, रिमाइंडर और राशि एक जगह.')}
-        canWrite={['leader', 'pa', 'staff']}
         query={query}
         onAdd={() => setAdding(true)}
         onRowClick={(r) => nav(`${base}/projects/${r.id}`)}

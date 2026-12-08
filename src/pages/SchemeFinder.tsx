@@ -144,7 +144,7 @@ type AiAnswer = { picks: { id: string; why: string }[]; advice: string; left?: n
 // ---------------------------------------------------------------------------------------------------------------------
 
 export function SchemeFinderPage() {
-  const { base, office, can } = useOffice();
+  const { base, office, mayRes } = useOffice();
   const { lang } = useSession();
   const lib = useLibrary();
   const nav = useNavigate();
@@ -251,7 +251,7 @@ export function SchemeFinderPage() {
   const funds = res.funds;
   const visible = showAll ? funds : funds.slice(0, 6);
   const workName = text.trim().length > 0 && text.trim().length <= 90 ? text.trim() : res.works[0] ? shortWorkName(res.works[0], L) : text.trim().slice(0, 90);
-  const writable = can(['leader', 'pa', 'staff']);
+  const writable = mayRes('letters', 'write'); // writes a recommendation or request letter
   const writeLetter = (h: FundHit) => {
     const scheme = h.fund.short?.[L] || h.fund.name[L];
     // The recommendation letter (to the Collector) is for an MLA / MP fund of one's own; any other fund gets a request letter.

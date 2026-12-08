@@ -43,7 +43,7 @@ function thumbOf(c: HTMLCanvasElement) {
 }
 
 export function ScanPage() {
-  const { base, can } = useOffice();
+  const { base, mayRes } = useOffice();
   const { L, tr } = useTr();
   const nav = useNavigate();
   const [sp] = useSearchParams();
@@ -366,9 +366,9 @@ export function ScanPage() {
                 {attach ? (
                   <button className="btn-primary w-full" onClick={saveAttachment} disabled={!!busy}><Upload size={16} /> {tr('Attach scan', 'स्कॅन जोडा', 'स्कैन जोड़ें')}</button>
                 ) : (
-                  can(['leader', 'pa', 'staff']) && <>
+                  mayRes('documents', 'write') && <>
                     <button className="btn-primary w-full" onClick={saveToRegister} disabled={!!busy}><Check size={16} /> {project ? tr('Save to the project', 'प्रकल्पात जतन करा', 'परियोजना में सहेजें') : tr('Save to Inward / outward', 'आवक / जावक मध्ये जतन करा', 'आवक / जावक में सहेजें')}</button>
-                    {!project && <button className="btn-outline w-full" onClick={saveToGr} disabled={!!busy}><Landmark size={16} /> {tr('Save to GR library', 'शासन निर्णय संग्रहात जतन करा', 'शासन निर्णय संग्रह में सहेजें')}</button>}
+                    {!project && mayRes('grs', 'write') && <button className="btn-outline w-full" onClick={saveToGr} disabled={!!busy}><Landmark size={16} /> {tr('Save to GR library', 'शासन निर्णय संग्रहात जतन करा', 'शासन निर्णय संग्रह में सहेजें')}</button>}
                   </>
                 )}
                 <button className="btn-outline w-full" onClick={downloadPdf} disabled={!!busy}><Download size={16} /> {tr('Download PDF', 'PDF डाउनलोड करा', 'PDF डाउनलोड करें')}</button>

@@ -48,7 +48,7 @@ const X = {
 };
 
 export function AiPage() {
-  const { base, can } = useOffice();
+  const { base, mayRes } = useOffice();
   const { lang: uiLang } = useSession();
   const L: Lang = uiLang === 'mr' || uiLang === 'hi' ? uiLang : 'en';
   const nav = useNavigate();
@@ -137,7 +137,7 @@ export function AiPage() {
               <div className="flex flex-wrap gap-2">
                 <SpeakButton key={round} text={out} lang={lang} auto={voicePrefs().read && round > 0} className="btn-outline text-xs" />
                 <button className="btn-outline text-xs" onClick={() => { navigator.clipboard?.writeText(out).then(() => toast(X.copied[L]), () => {}); }}>{X.copy[L]}</button>
-                {can(['leader', 'pa', 'staff']) && (saved
+                {mayRes('letters', 'write') && (saved
                   ? <button className="btn-ghost text-xs" onClick={() => nav(`${base}/letters`)}>{X.saved[L]}</button>
                   : <button className="btn-outline text-xs" onClick={saveLetter}>{X.save[L]}</button>)}
               </div>

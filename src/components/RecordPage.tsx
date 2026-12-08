@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { AlertTriangle, Camera, Download, FileUp, ImagePlus, Pencil, Plus, Printer, Search, SlidersHorizontal, Trash2, X } from 'lucide-react';
-import { api, ApiError, CHANGED_EVENT, fileUrl, fmtDate, fmtDateTime, inr, label, uploadFile, type Row, type Role } from '../lib/api';
+import { api, ApiError, CHANGED_EVENT, fileUrl, fmtDate, fmtDateTime, inr, label, uploadFile, type Row } from '../lib/api';
 import { useOffice, useSession } from '../lib/session';
 import { useBrand } from '../lib/brand';
 import { downloadText, formatDate, parseCsv, toCsv, todayIso } from '../lib/format';
@@ -56,8 +56,6 @@ export type RecordPageProps = {
   fields: Field[];
   columns: Column[];
   filters?: { key: string; label: string; options: string[]; labels?: Record<string, string> }[];
-  canWrite?: Role[];
-  canDelete?: Role[];
   extraActions?: ReactNode;
   rowActions?: (row: Row, reload: () => void) => ReactNode;
   onRowClick?: (row: Row) => void;
@@ -190,7 +188,7 @@ export function fmtValue(f: Field | undefined, v: unknown, L: Lang = 'en'): Reac
 }
 
 export function RecordPage(p: RecordPageProps) {
-  const { base, can } = useOffice();
+  const { base, mayRes } = useOffice();
   const { lang } = useSession();
   const L = lx(lang);
   const one = nameIn(p.singular, L);
@@ -255,8 +253,9 @@ export function RecordPage(p: RecordPageProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sp]);
 
-  const writable = !p.canWrite || can(p.canWrite);
-  const deletable = can(p.canDelete ?? ['leader', 'pa']);
+  // Add, edit and delete buttons follow what the server lets this person do with this record type (shared/access.ts).
+  const writable = mayRes(p.resource, 'write');
+  const deletable = mayRes(p.resource, 'remove');
   const reload = () => { load(); if (viewing) api.get<{ item: Row }>(`${base}/r/${p.resource}/${viewing.id}`).then((r) => setViewing(r.item)).catch(() => setViewing(null)); };
   const activeFilters = Object.values(filter).filter(Boolean).length + (range.from || range.to ? 1 : 0);
 

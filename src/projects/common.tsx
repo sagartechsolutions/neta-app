@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { api, type Role, type Row } from '../lib/api';
+import { api, type Row } from '../lib/api';
 import { useOffice } from '../lib/session';
 import type { Lang } from '../lib/format';
 import { STAGE, stageLabel } from './stages';
@@ -12,12 +12,10 @@ export function StageChip({ stage, lang }: { stage: unknown; lang: Lang }) {
 }
 
 let fundCache: { base: string; p: Promise<Row[]> } | null = null;
-/** Roles that may read fund heads (the same as `RESOURCES.funds.read` in worker/resources.ts). */
-const FUND_READERS: Role[] = ['leader', 'pa', 'staff', 'accountant'];
-/** Fund heads (MLA fund, DPDC…) of this office. Empty for roles that cannot see funds (they are not even asked for). */
+/** Fund heads (MLA fund, DPDC…) of this office. Empty for people who may not read funds (they are not even asked for). */
 export function useFunds(reload?: unknown) {
-  const { base, role } = useOffice();
-  const may = FUND_READERS.includes(role);
+  const { base, mayRes } = useOffice();
+  const may = mayRes('funds', 'read');
   const [items, setItems] = useState<Row[]>([]);
   useEffect(() => {
     if (!may) return;

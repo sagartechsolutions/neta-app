@@ -119,7 +119,7 @@ const D = {
 const noL = (v: unknown, L: Lang) => `${T('No.', 'क्र.', 'क्र.')[L]} ${v}`;
 
 export function DepartmentsPage() {
-  const { base, can } = useOffice();
+  const { base, mayRes } = useOffice();
   const { lang } = useSession();
   const L = uiLang(lang);
   const nav = useNavigate();
@@ -137,7 +137,7 @@ export function DepartmentsPage() {
   const shown = useMemo(() => (items ?? [])
     .filter((d) => !q || `${d.name} ${d.short_name ?? ''} ${d.head_designation ?? ''}`.toLowerCase().includes(q.toLowerCase()))
     .sort((a, b) => (sort === 'name' ? a.name.localeCompare(b.name) : pending(b) - pending(a) || a.name.localeCompare(b.name))), [items, q, sort]);
-  const writable = can(['leader', 'pa', 'staff']);
+  const writable = mayRes('departments', 'write');
   const listed = (items ?? []).filter((d) => d.listed).length;
 
   return (
@@ -243,7 +243,7 @@ type View = { department: Row | null; officers: Row[]; projects: Row[]; document
 type VTab = 'pending' | 'projects' | 'officers' | 'papers' | 'letters' | 'rti' | 'grs' | 'issues';
 
 export function DepartmentView() {
-  const { base, can } = useOffice();
+  const { base, mayRes } = useOffice();
   const { lang } = useSession();
   const L = uiLang(lang);
   const brand = useBrand();
@@ -260,7 +260,7 @@ export function DepartmentView() {
     api.get<View>(`${base}/departments/view?name=${encodeURIComponent(name)}`).then(setV).catch((e) => setError((e as Error).message));
   }, [base, name]);
   useEffect(() => { load(); }, [load]);
-  const writable = can(['leader', 'pa', 'staff']);
+  const writable = mayRes('departments', 'write');
   const today = todayIso();
   const letterLang = brand.profile.default_lang || 'mr';
 
@@ -387,7 +387,7 @@ export function DepartmentView() {
       {d && (d.notes ? <div className="card mt-4 p-4"><KV k={D.notes[L]} v={String(d.notes)} /></div> : null)}
 
       {editing && <RecordForm resource="departments" title={editing === 'new' ? D.add[L] : D.edit[L]} fields={deptFields(L)} row={editing === 'new' ? null : editing}
-        initial={editing === 'new' ? { name } : undefined} canDelete={can(['leader', 'pa'])}
+        initial={editing === 'new' ? { name } : undefined} canDelete={mayRes('departments', 'remove')}
         onClose={() => setEditing(null)} onSaved={(_, deleted) => { setEditing(null); refreshDepartments(); if (deleted) nav(`${base}/departments`); else load(); }} />}
       {addOfficer && <RecordForm resource="officers" title={D.addOfficer[L]} row={null} initial={{ department: name }} onClose={() => setAddOfficer(false)}
         fields={[

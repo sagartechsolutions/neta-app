@@ -170,7 +170,7 @@ export function LetterComposer() {
   const created = useRef<string | null>(null);
   const [sp] = useSearchParams();
   const nav = useNavigate();
-  const { base, can } = useOffice();
+  const { base, mayDo } = useOffice();
   const { lang: ui } = useSession();
   const L = uiLang(ui);
   const { profile, img, office } = useBrand();
@@ -491,7 +491,7 @@ export function LetterComposer() {
               <MenuItem icon={<BookmarkPlus size={16} />} onClick={() => { close(); saveAsFormat(); }}>{CX.saveFormat[L]}</MenuItem>
               <MenuItem icon={<Sparkles size={16} />} onClick={() => { close(); improve(); }}>{CX.improveMenu[L]}</MenuItem>
               {id && <MenuItem icon={<History size={16} />} onClick={() => { close(); setHistory(true); }}>{CX.history[L]}</MenuItem>}
-              {id && status !== 'cancelled' && can(['leader', 'pa']) && <MenuItem danger icon={<Ban size={16} />} onClick={() => { close(); setCancelling(true); }}>{CX.cancelLetter[L]}</MenuItem>}
+              {id && status !== 'cancelled' && mayDo('papers.cancel') && <MenuItem danger icon={<Ban size={16} />} onClick={() => { close(); setCancelling(true); }}>{CX.cancelLetter[L]}</MenuItem>}
             </>
           )}
         </Menu>

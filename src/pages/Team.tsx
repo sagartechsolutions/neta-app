@@ -22,7 +22,7 @@ const ROLES = ['pa', 'staff', 'associate', 'accountant'];
 const idx = (L: Lang) => (L === 'mr' ? 1 : L === 'hi' ? 2 : 0);
 
 export function TeamPage() {
-  const { base, can, office } = useOffice();
+  const { base, mayDo, office } = useOffice();
   const { me, t, lang } = useSession();
   const { profile } = useBrand();
   const L: Lang = lang === 'mr' || lang === 'hi' ? lang : 'en';
@@ -32,9 +32,9 @@ export function TeamPage() {
   const [code, setCode] = useState<string | null>(null);
   const [pick, setPick] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
-  const manage = can(['leader', 'pa']);
+  const manage = mayDo('team.manage');
   // Only the leader gives or changes the accountant role (the server refuses it from the PA).
-  const roles = can(['leader']) ? ROLES : ROLES.filter((r) => r !== 'accountant');
+  const roles = mayDo('team.accountant') ? ROLES : ROLES.filter((r) => r !== 'accountant');
 
   const load = useCallback(async () => {
     try {
@@ -81,7 +81,7 @@ export function TeamPage() {
           </div>
           <div className="flex flex-wrap gap-2">
             <button className="btn-outline min-h-10" onClick={copyInvite}><Copy size={15} /> {tr('Copy invite message', 'आमंत्रण संदेश कॉपी करा', 'आमंत्रण संदेश कॉपी करें')}</button>
-            {can(['leader']) && <button className="btn-ghost min-h-10" onClick={newCode}><RefreshCw size={15} /> {tr('New code', 'नवीन कोड', 'नया कोड')}</button>}
+            {mayDo('team.full') && <button className="btn-ghost min-h-10" onClick={newCode}><RefreshCw size={15} /> {tr('New code', 'नवीन कोड', 'नया कोड')}</button>}
           </div>
         </div>
       )}
@@ -139,7 +139,7 @@ export function TeamPage() {
                       ? <input className="input w-full" defaultValue={String(m.area ?? '')} placeholder={tr('e.g. Ward 4', 'उदा. प्रभाग 4', 'जैसे वार्ड 4')} aria-label={tr('Area', 'भाग', 'क्षेत्र')} onBlur={(e) => e.target.value !== String(m.area ?? '') && update(id, { area: e.target.value }, tr('Saved', 'जतन केले', 'सहेजा गया'))} />
                       : <span className="text-slate-600">{String(m.area ?? '')}</span>}
                   </div>
-                  <div className={`text-right ${editable && can(['leader']) ? '' : 'hidden sm:block'}`}>{editable && can(['leader']) && <button className="btn-danger btn-sm" onClick={() => remove(id, tr('Remove this person from the office? They will lose access immediately.', 'या व्यक्तीला कार्यालयातून काढायचे? त्यांचा प्रवेश लगेच बंद होईल.', 'इस व्यक्ति को कार्यालय से हटाएँ? उनका प्रवेश तुरंत बंद होगा.'))}>{tr('Remove', 'काढा', 'हटाएँ')}</button>}</div>
+                  <div className={`text-right ${editable && mayDo('team.full') ? '' : 'hidden sm:block'}`}>{editable && mayDo('team.full') && <button className="btn-danger btn-sm" onClick={() => remove(id, tr('Remove this person from the office? They will lose access immediately.', 'या व्यक्तीला कार्यालयातून काढायचे? त्यांचा प्रवेश लगेच बंद होईल.', 'इस व्यक्ति को कार्यालय से हटाएँ? उनका प्रवेश तुरंत बंद होगा.'))}>{tr('Remove', 'काढा', 'हटाएँ')}</button>}</div>
                 </div>
               );
             })}

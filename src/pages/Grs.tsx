@@ -139,7 +139,7 @@ export function citeGr(g: Row, L: Lang) {
 }
 
 function LinkedTo({ gr, L }: { gr: Row; L: Lang }) {
-  const { base, can } = useOffice();
+  const { base, mayRes } = useOffice();
   const nav = useNavigate();
   const [items, setItems] = useState<Row[] | null>(null);
   const [pick, setPick] = useState(false);
@@ -150,7 +150,7 @@ function LinkedTo({ gr, L }: { gr: Row; L: Lang }) {
     <div>
       <div className="mb-2 flex items-center justify-between">
         <h3 className="text-sm font-semibold">{W.used[L]}</h3>
-        {can(['leader', 'pa', 'staff']) && <button className="btn-ghost btn-sm" onClick={() => setPick(true)}><Link2 size={14} /> {W.linkProject[L]}</button>}
+        {mayRes('grs', 'write') && <button className="btn-ghost btn-sm" onClick={() => setPick(true)}><Link2 size={14} /> {W.linkProject[L]}</button>}
       </div>
       {items && items.length === 0 && <p className="text-xs text-slate-500">{W.notLinked[L]}</p>}
       <ul className="space-y-1">
@@ -158,7 +158,7 @@ function LinkedTo({ gr, L }: { gr: Row; L: Lang }) {
           <li key={String(l.id)} className="flex items-center gap-2 text-sm">
             <HardHat size={14} className="text-slate-400" />
             <button className="min-w-0 flex-1 truncate py-2 text-left hover:text-brand-700" onClick={() => nav(`${base}/${to(l)}`)}>{String(l.title ?? W.record[L])}</button>
-            {can(['leader', 'pa', 'staff']) && <button className="btn-ghost h-10 w-10 p-0 text-slate-300 hover:text-red-500" title={W.unlink[L]} aria-label={W.unlink[L]} onClick={async () => { await api.del(`${base}/gr-links/${l.id}`).catch((e) => toast((e as Error).message, 'error')); load(); }}><Unlink size={14} /></button>}
+            {mayRes('grs', 'write') && <button className="btn-ghost h-10 w-10 p-0 text-slate-300 hover:text-red-500" title={W.unlink[L]} aria-label={W.unlink[L]} onClick={async () => { await api.del(`${base}/gr-links/${l.id}`).catch((e) => toast((e as Error).message, 'error')); load(); }}><Unlink size={14} /></button>}
           </li>
         ))}
       </ul>
@@ -201,7 +201,7 @@ type Saved = { id: string; gr_no: string | null; url: string | null };
 type Tab = 'ours' | 'library';
 
 export function GrsPage() {
-  const { base, office, can } = useOffice();
+  const { base, office, mayRes } = useOffice();
   const { lang } = useSession();
   const { profile } = useBrand();
   const nav = useNavigate();
@@ -214,7 +214,7 @@ export function GrsPage() {
   const UL = uiLang(lang);
   const L: Lang = profile.default_lang || 'mr';
   const mh = /maharashtra/i.test(String(office.state ?? ''));
-  const writable = can(['leader', 'pa', 'staff']);
+  const writable = mayRes('grs', 'write');
 
   // The tab to open with: "Our GRs", or the ready library while the office has saved none. Chosen once, so saving a GR
   // from the library does not jump to the other tab.
@@ -276,7 +276,6 @@ export function GrsPage() {
       {tab === 'ours' && (
         <RecordPage
           resource="grs" title={W.title[UL]} singular={W.singular[UL]} icon={<Landmark size={22} />} hideHeader reloadKey={reloadKey}
-          canWrite={['leader', 'pa', 'staff']}
           dateFilter="gr_date"
           onChanged={loadSaved}
           filters={[{ key: 'department', label: W.dept[UL], options: depts }, { key: 'doc_type', label: W.type[UL], options: TYPES, labels: typeL }, { key: 'valid', label: W.validity[UL], options: VALID, labels: validL }]}

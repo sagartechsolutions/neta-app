@@ -9,7 +9,8 @@ import { OfficeContext, useSession } from '../lib/session';
 import { APP_NAME } from '../config';
 import { applyTheme } from '../lib/theme';
 import { parseProfile } from '../lib/profile';
-import { FRESH_EVENT, NAV, canOpen, countUse, navName, onOpenCreateSheet, screenIdOf, visibleCreate, type Icon, type NavItem } from '../lib/shortcuts';
+import { FRESH_EVENT, NAV, canOpen, countUse, navName, navVisible, onOpenCreateSheet, screenIdOf, visibleCreate, type Icon, type NavItem } from '../lib/shortcuts';
+import { mayDo, mayRes, type ActionId, type Op, type Who } from '../../shared/access';
 import { backStepOnTop, useBackClose } from '../lib/layers';
 import { T, type L3, type Lang } from '../../shared/library/types';
 import { Empty, Menu, MenuItem } from './ui';
@@ -125,9 +126,15 @@ export function Layout() {
   }, []);
   const groups = useOpenGroups();
   const office = me?.offices?.find((o) => o.id === officeId && o.active);
-  const ctx = useMemo(() => office && {
-    office, role: office.role, base: `/o/${office.id}`,
-    can: (roles: Role[]) => roles.includes(office.role),
+  const ctx = useMemo(() => {
+    if (!office) return undefined;
+    const who: Who = { role: office.role };
+    return {
+      office, role: office.role, base: `/o/${office.id}`, who,
+      mayRes: (resource: string, op: Op) => mayRes(who, resource, op),
+      mayDo: (action: ActionId) => mayDo(who, action),
+      can: (roles: Role[]) => roles.includes(office.role),
+    };
   }, [office]);
   const profile = useMemo(() => parseProfile(office), [office]);
 
@@ -145,23 +152,23 @@ export function Layout() {
   // Remember which screens this person opens (counts only), for their shortcuts. Opening a screen through an
   // "add new" link is counted as that add action, not as a visit.
   const lastScreen = useRef<string | null>(null);
-  const role = office?.role, level = office?.level;
+  const who = ctx?.who, level = office?.level;
   useEffect(() => {
-    if (!officeId || !role) return;
+    if (!officeId || !who) return;
     const id = screenIdOf(loc.pathname.slice(`/o/${officeId}`.length));
     const item = id && NAV.flatMap((g) => g.items).find((i) => `s:${i.to}` === id);
     const adding = /[?&]new=1\b/.test(loc.search) || /\/letters\/new$/.test(loc.pathname);
-    if (id && item && id !== lastScreen.current && !adding && (!item.roles || item.roles.includes(role)) && (!item.levels || item.levels.includes(level ?? ''))) countUse(officeId, id);
+    if (id && item && id !== lastScreen.current && !adding && navVisible(item, who, level ?? '')) countUse(officeId, id);
     lastScreen.current = id;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [loc.pathname, officeId, role, level]);
+  }, [loc.pathname, officeId, who, level]);
 
   if (!office || !ctx) return <Navigate to="/" replace />;
   const L: Lang = lang === 'mr' || lang === 'hi' ? lang : 'en';
   const active = me!.offices!.filter((o) => o.active);
   const base = ctx.base;
   const logo = profile.logo_key ? fileUrl(base, profile.logo_key, true) : null;
-  const visible = (i: { roles?: Role[]; levels?: string[] }) => (!i.roles || i.roles.includes(office.role)) && (!('levels' in i) || !i.levels || i.levels.includes(office.level));
+  const visible = (i: NavItem) => navVisible(i, ctx.who, office.level);
   const roleName = ROLE_NAMES[office.role]?.[L] ?? office.role;
   const verified = office.verification_status === 'verified';
   const wide = /\/letters\/(new|[\w-]{8,})/.test(loc.pathname);
@@ -344,7 +351,7 @@ export function Layout() {
           <main className="pb-bar flex-1 overflow-y-auto lg:pb-0">
             <div className={wide ? 'p-4 sm:p-6' : 'mx-auto max-w-7xl p-4 sm:p-6'}>
               {/* A screen hidden from this role in the menu shows a kind note when its address is typed (the server refuses it anyway). */}
-              {canOpen(loc.pathname.slice(base.length), office.role, office.level) ? <Outlet key={fresh} /> : (
+              {canOpen(loc.pathname.slice(base.length), ctx.who, office.level) ? <Outlet key={fresh} /> : (
                 <Empty icon={<Lock size={22} />} action={<Link to={base} replace className="btn-primary"><House size={16} /> {TX.home[L]}</Link>}>
                   <p className="text-base font-semibold text-slate-800">{TX.closed[L]}</p>
                   <p className="mt-1">{TX.closedAsk[L]}</p>
@@ -372,7 +379,7 @@ export function Layout() {
       {creating && <CreateSheet onClose={() => setCreating(false)} />}
       {assistant && <AssistantPanel key={assistant.task ?? "-"} task={assistant.task} onClose={() => setAssistant(false)} />}
       <VoiceAddHost />
-      {search && <SearchPalette base={base} lang={L} onClose={() => setSearch(false)} nav={NAV.flatMap((g) => g.items.filter(visible))} quick={visibleCreate(office.role)} t={t} />}
+      {search && <SearchPalette base={base} lang={L} onClose={() => setSearch(false)} nav={NAV.flatMap((g) => g.items.filter(visible))} quick={visibleCreate(ctx.who)} t={t} />}
     </OfficeContext.Provider>
   );
 }

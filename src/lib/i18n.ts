@@ -56,6 +56,7 @@ const dict: Record<string, { mr: string; hi: string }> = {
   Tools: { mr: 'साधने', hi: 'साधन' },
   Projects: { mr: 'प्रकल्प व पाठपुरावा', hi: 'परियोजनाएँ व अनुवर्तन' },
   Departments: { mr: 'विभाग', hi: 'विभाग' },
+  'Constituency & area': { mr: 'मतदारसंघ व क्षेत्र', hi: 'निर्वाचन क्षेत्र और इलाका' },
   Funds: { mr: 'निधी', hi: 'निधि' },
   'GR library': { mr: 'शासन निर्णय (GR) संग्रह', hi: 'शासन निर्णय (GR) संग्रह' },
   RTI: { mr: 'माहितीचा अधिकार', hi: 'सूचना का अधिकार' },
