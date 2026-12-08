@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { ChevronDown, ChevronUp, UserSearch } from 'lucide-react';
-import { ErrorNote, Modal } from '../components/ui';
+import { ErrorNote, Modal, Segmented } from '../components/ui';
 import { PickModal } from '../components/Pickers';
 import { api, type Row } from '../lib/api';
 import { useOffice, useSession } from '../lib/session';
@@ -8,7 +8,7 @@ import { useMembers } from '../lib/members';
 import { useDepartments } from '../lib/departments';
 import { todayIso } from '../lib/format';
 import { addDays } from '../../shared/rti';
-import { FUND_TYPE, FUND_TYPES, GROUP_WORDS, KINDS, fyList, fyOf, sideStagesFor, stageLabel, stagePicker, stagesFor, type Kind } from './stages';
+import { ANNOUNCED_HINT, ESCALATE_TO, ESC_W, FUND_TYPE, FUND_TYPES, GROUP_WORDS, KINDS, WHOSE, WHOSE_NAME, WHOSE_NAME_EG, WHOSE_Q, WHOSE_W, fyList, fyOf, sideStagesFor, stageLabel, stagePicker, stagesFor, type Kind } from './stages';
 import { fundName, uiLang, useFunds } from './common';
 import { stageError } from './stageApi';
 import { T } from '../../shared/library/types';
@@ -43,6 +43,9 @@ export function ProjectForm({ row, onClose, onSaved, initial }: { row: Row | nul
   const [error, setError] = useState<string | null>(null);
   const kind = (d.kind === 'subject' ? 'subject' : 'work') as Kind;
   const work = kind === 'work';
+  // Whose work (development works only): an opponent's or anyone else's work never uses our fund list.
+  const others = work && d.whose === 'others';
+  const escalating = ['to_escalate', 'escalated'].includes(String(d.status));
   const set = (k: string, v: unknown) => setD((x) => ({ ...x, [k]: v }));
   const v = (k: string) => (d[k] === null || d[k] === undefined ? '' : String(d[k]));
 
@@ -51,7 +54,8 @@ export function ProjectForm({ row, onClose, onSaved, initial }: { row: Row | nul
     setBusy(true); setError(null);
     try {
       const keys = ['title', 'kind', 'description', 'location', 'village_ward', 'department', 'fund_source', 'fund_id', 'financial_year', 'estimated_cost', 'sanctioned_amount', 'released_amount', 'spent_amount',
-        'status', 'progress', 'priority', 'contractor', 'sanction_no', 'sanction_date', 'work_order_no', 'work_order_date', 'officer_name', 'officer_phone', 'officer_email', 'start_date', 'end_date', 'completed_date', 'next_followup', 'assigned_to', 'notes'];
+        'status', 'progress', 'priority', 'contractor', 'sanction_no', 'sanction_date', 'work_order_no', 'work_order_date', 'officer_name', 'officer_phone', 'officer_email', 'start_date', 'end_date', 'completed_date', 'next_followup', 'assigned_to', 'notes',
+        'whose_name', ...(escalating || d.escalated_to ? ['escalated_to'] : [])];
       const p: Record<string, unknown> = {};
       for (const k of keys) {
         let x = d[k];
@@ -59,6 +63,9 @@ export function ProjectForm({ row, onClose, onSaved, initial }: { row: Row | nul
         if (x !== null && NUM.includes(k)) x = Number(x);
         p[k] = x;
       }
+      p.whose = others ? 'others' : 'ours';
+      if (others) p.fund_id = null;
+      else p.whose_name = null;
       if (p.fund_id) p.fund_source = funds.find((f) => f.id === p.fund_id)?.name ?? p.fund_source;
       if (row) { await api.patch(`${base}/r/works/${row.id}`, p); onSaved(row.id); }
       else { const r = await api.post<{ id: string }>(`${base}/r/works`, p); onSaved(r.id); }
@@ -91,7 +98,20 @@ export function ProjectForm({ row, onClose, onSaved, initial }: { row: Row | nul
             </button>
           ))}
         </div>
+        {work && (
+          <div className="mt-3">
+            <label className="label">{WHOSE_Q[L]}</label>
+            <Segmented value={others ? 'others' : 'ours'} onChange={(k) => set('whose', k)} items={WHOSE.map((k) => ({ k, l: WHOSE_W[k][L] }))} />
+          </div>
+        )}
         <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+          {others && (
+            <div className="sm:col-span-2">
+              <label className="label">{WHOSE_NAME[L]}</label>
+              <input className="input" value={v('whose_name')} maxLength={200} onChange={(e) => set('whose_name', e.target.value)} placeholder={WHOSE_NAME_EG[L]} />
+              <p className="mt-1 text-xs text-slate-500">{ANNOUNCED_HINT[L]}</p>
+            </div>
+          )}
           <div className="sm:col-span-2">
             <label className="label">{work ? tr('Name of the work', 'कामाचे नाव', 'कार्य का नाम') : tr('Subject', 'विषय', 'विषय')} <span className="text-red-500">*</span></label>
             <input className="input" required autoFocus={!row} value={v('title')} onChange={(e) => set('title', e.target.value)}
@@ -107,10 +127,11 @@ export function ProjectForm({ row, onClose, onSaved, initial }: { row: Row | nul
             </select>
           </div>
           {In({ k: "next_followup", l: tr('Next follow-up', 'पुढील पाठपुरावा', 'अगला अनुवर्तन'), type: "date" })}
+          {escalating && In({ k: 'escalated_to', l: d.status === 'escalated' ? ESC_W.to[L] : ESC_W.plan[L], full: true, list: ESCALATE_TO.map((x) => x[L]) })}
           {work && (<>
             <div>
               <label className="label">{tr('Fund / scheme', 'निधी / योजना', 'निधि / योजना')}</label>
-              {funds.length ? (
+              {funds.length && !others ? (
                 <select className="input" value={v('fund_id')} onChange={(e) => set('fund_id', e.target.value)}>
                   <option value="">{tr('Not decided / other', 'ठरले नाही / इतर', 'तय नहीं / अन्य')}</option>
                   {funds.map((f) => <option key={f.id} value={f.id}>{fundName(f)}</option>)}
@@ -133,7 +154,7 @@ export function ProjectForm({ row, onClose, onSaved, initial }: { row: Row | nul
           <button type="button" className="mt-3 flex min-h-10 items-center gap-1 text-left text-sm font-medium text-brand-700" onClick={() => setMore(true)}><ChevronDown size={16} className="shrink-0" /> {tr('More details (sanction, work order, officer, money)', 'अधिक तपशील (मंजुरी, कार्यारंभ आदेश, अधिकारी, रक्कम)', 'अधिक विवरण (स्वीकृति, कार्यादेश, अधिकारी, राशि)')}</button>
         ) : (<>
           {!row && <button type="button" className="mt-3 flex min-h-10 items-center gap-1 text-sm font-medium text-slate-500" onClick={() => setMore(false)}><ChevronUp size={16} /> {tr('Fewer details', 'कमी तपशील', 'कम विवरण')}</button>}
-          {work && funds.length > 0 && !d.fund_id && (
+          {work && !others && funds.length > 0 && !d.fund_id && (
             <Section title={tr('Fund', 'निधी', 'निधि')}>
               <In k="fund_source" l={tr('Fund source (if not in the list)', 'निधीचा स्रोत (यादीत नसल्यास)', 'निधि का स्रोत (सूची में न हो तो)')} list={FUND_TYPES.map((f) => FUND_TYPE[f][L])} />
             </Section>

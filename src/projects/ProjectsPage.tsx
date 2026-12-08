@@ -1,14 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { AlertTriangle, CalendarClock, ChevronRight, CircleCheckBig, HardHat, Hourglass, IndianRupee } from 'lucide-react';
+import { AlertTriangle, CalendarClock, ChevronRight, CircleCheckBig, HardHat, Hourglass, IndianRupee, MessageCircleQuestion, X } from 'lucide-react';
 import { RecordPage } from '../components/RecordPage';
-import { Stat, Tabs, toast } from '../components/ui';
+import { Segmented, Stat, Tabs, toast } from '../components/ui';
 import { api, inr, type Row } from '../lib/api';
 import { useOffice, useSession } from '../lib/session';
 import { useMembers } from '../lib/members';
 import { useDepartments } from '../lib/departments';
 import { daysBetween, todayIso } from '../lib/format';
-import { CLOSED, KINDS, MARK_NO_REPLY, STUCK, SUBJECT_STAGES, WORK_STAGES, fyList, isClosed, noReplyDays, stageAs, stageGroup, stageLabel, stageSince } from './stages';
+import { CLOSED, KINDS, MARK_NO_REPLY, STUCK, SUBJECT_STAGES, WORK_STAGES, fyList, isClosed, noReplyDays, stageAs, stageGroup, stageLabel, stageSince, whoseText } from './stages';
 import { NoReplyChip, StageChip, fundName, uiLang, useFunds } from './common';
 import { moveStage, stageError } from './stageApi';
 import { dateIn } from './dates';
@@ -17,7 +17,14 @@ import { T } from '../../shared/library/types';
 import { PRIORITY_W, wordsOf } from '../lib/words';
 
 type Tab = 'active' | 'due' | 'works' | 'subjects' | 'completed' | 'all';
-type Stats = { stages: { k: string; kind: string; n: number; est: number; sanc: number; rel: number; spent: number }[]; due: number; stuck: number; today: string };
+type Stats = {
+  stages: { k: string; kind: string; n: number; est: number; sanc: number; rel: number; spent: number }[]; due: number; stuck: number; today: string;
+  // Round 5: both sides' totals, projects waiting for a reply and with an inquiry not answered (null: may not read inquiries).
+  sides?: { ours: number; others: number }; noReply?: number; openInquiries?: number | null;
+};
+// Shown in the stage chips row instead of the stage of the same name: "No reply yet" there finds every project waiting
+// for a reply (the stage, a subject raised 15+ days ago, or a sent letter past its reply-by date).
+const CHIP_STAGES = [...STUCK.filter((s) => s !== 'no_reply'), 'cancelled'];
 
 export function ProjectsPage() {
   const nav = useNavigate();
@@ -30,6 +37,13 @@ export function ProjectsPage() {
   const tab = (sp.get('tab') as Tab) || 'active';
   const stage = sp.get('stage') || '';
   const fund = sp.get('fund') || '';
+  // Round 5: our works or others' works (kept in the address), and filters the home screen opens with.
+  const side = sp.get('side') === 'others' ? 'others' : 'ours';
+  const stagesQ = (sp.get('stages') || '').split(',').filter((x) => /^[a-z_]+$/.test(x)).join(',');
+  const kindQ = ['work', 'subject'].includes(sp.get('kind') || '') ? String(sp.get('kind')) : '';
+  const noreply = sp.get('noreply') === '1';
+  const inq = sp.get('inq') === '1';
+  const special = !!(stagesQ || noreply || inq);
   const depts = useDepartments();
   const funds = useFunds();
   const members = useMembers();
@@ -38,7 +52,7 @@ export function ProjectsPage() {
   // Subjects marked "No reply yet" from this list (the list itself is not loaded again).
   const [marked, setMarked] = useState<Record<string, string>>({});
   const [statsAt, setStatsAt] = useState(0);
-  useEffect(() => { api.get<Stats>(`${base}/projects/stats`).then(setStats).catch(() => {}); }, [base, statsAt]);
+  useEffect(() => { api.get<Stats>(`${base}/projects/stats?side=${side}`).then(setStats).catch(() => {}); }, [base, statsAt, side]);
   const writable = mayRes('works', 'write');
   async function markNoReply(r: Row) {
     try {
@@ -50,8 +64,11 @@ export function ProjectsPage() {
   }
 
   const query = useMemo(() => {
-    const q: Record<string, string> = {};
+    const q: Record<string, string> = { side };
     if (fund) q.fund_id = fund;
+    if (kindQ) q.kind = kindQ;
+    // Chips and home-screen links: several stages, waiting for a reply, an inquiry not answered.
+    if (special) { if (stagesQ) q.stages = stagesQ; if (noreply) q.noreply = '1'; if (inq) q.inq = '1'; return q; }
     // "Raised" also finds subjects saved as "With department" by an older app version.
     if (stage) { if (stageGroup(stage).length > 1) q.stages = stageGroup(stage).join(','); else q.status = stage; return q; }
     if (tab === 'active') q.open = '1';
@@ -60,7 +77,7 @@ export function ProjectsPage() {
     if (tab === 'subjects') { q.kind = 'subject'; q.open = '1'; }
     if (tab === 'completed') q.closed = '1';
     return q;
-  }, [tab, stage, fund]);
+  }, [tab, stage, fund, side, kindQ, special, stagesQ, noreply, inq]);
 
   const by = useMemo(() => {
     const m: Record<string, number> = {};
@@ -74,6 +91,24 @@ export function ProjectsPage() {
   const subjects = sum((s) => s.kind === 'subject', 'n');
   const today = todayIso();
   const setParam = (k: string, v: string | null) => { if (v) sp.set(k, v); else sp.delete(k); setSp(sp, { replace: true }); };
+  // `?new=1` (the home screen's "Add a work") opens the form once.
+  useEffect(() => {
+    if (sp.get('new') !== '1') return;
+    if (writable) setAdding(true);
+    sp.delete('new'); setSp(sp, { replace: true });
+  }, [sp, setSp, writable]);
+  /** Clears the stage, chip and home-screen filters (the side stays), then sets `k`. */
+  const only = (k: string | null, v: string | null) => {
+    for (const x of ['stage', 'stages', 'noreply', 'inq', 'kind']) sp.delete(x);
+    if (k) setParam(k, v); else setSp(sp, { replace: true });
+  };
+  const showSides = !!stats?.sides?.others || side === 'others';
+  const others = side === 'others';
+  const specialText = [
+    stagesQ ? stagesQ.split(',').map((x) => stageLabel(x, L)).join(', ') : '',
+    noreply ? stageLabel('no_reply', L) : '',
+    inq ? tr('Inquiry awaiting answer', 'चौकशीचे उत्तर बाकी', 'पूछताछ का जवाब बाकी') : '',
+  ].filter(Boolean).join(' · ');
   const fundMap = useMemo(() => Object.fromEntries(funds.map((f) => [f.id, fundName(f)])), [funds]);
   const memberMap = useMemo(() => Object.fromEntries(members.map((m) => [String(m.user_id), String(m.full_name)])), [members]);
 
@@ -82,7 +117,7 @@ export function ProjectsPage() {
       {list.map((s, i) => (
         <div key={s} className="flex shrink-0 items-center gap-1">
           {i > 0 && <ChevronRight size={14} className="text-slate-300" />}
-          <button onClick={() => setParam('stage', stage === s ? null : s)}
+          <button onClick={() => only('stage', stage === s ? null : s)}
             className={`flex min-h-10 items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition ${stage === s ? 'border-brand-600 bg-brand-600 text-white' : 'border-slate-200 bg-white text-slate-700 hover:border-brand-300'}`}>
             {stageLabel(s, L)}
             <span className={`rounded-full px-1.5 text-[11px] ${stage === s ? 'bg-white/25' : by[s] ? 'bg-brand-50 text-brand-800' : 'bg-slate-100 text-slate-400'}`}>{by[s] ?? 0}</span>
@@ -94,11 +129,19 @@ export function ProjectsPage() {
 
   return (
     <div>
+      {showSides && (
+        <div className="no-scrollbar mb-3 overflow-x-auto">
+          <Segmented value={side} onChange={(k) => { sp.delete('tab'); only(null, null); setParam('side', k === 'others' ? 'others' : null); }} items={[
+            { k: 'ours', l: `${tr('Our works', 'आपली कामे', 'हमारे कार्य')}${stats?.sides ? ` (${stats.sides.ours})` : ''}` },
+            { k: 'others', l: `${tr("Others' works", 'इतरांची कामे', 'दूसरों के कार्य')}${stats?.sides ? ` (${stats.sides.others})` : ''}` },
+          ]} />
+        </div>
+      )}
       <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat icon={<HardHat size={18} />} label={tr('Active projects & subjects', 'चालू प्रकल्प व विषय', 'चालू परियोजनाएँ व विषय')} value={active} hint={subjects ? T(`${subjects} follow-up subject${subjects > 1 ? 's' : ''}`, `${subjects} पाठपुरावा विषय`, `${subjects} अनुवर्तन विषय`)[L] : tr('Works and subjects being followed', 'पाठपुरावा सुरू असलेली कामे व विषय', 'अनुवर्तन में कार्य व विषय')} onClick={() => { sp.delete('stage'); setParam('tab', 'active'); }} />
-        <Stat icon={<CalendarClock size={18} />} tone={stats?.due ? 'red' : 'green'} label={tr('Follow-up due today or earlier', 'आज किंवा आधी पाठपुरावा बाकी', 'आज या पहले अनुवर्तन बाकी')} value={stats?.due ?? 0} hint={tr('Call or write to the department', 'विभागाला फोन करा किंवा लिहा', 'विभाग को फोन करें या लिखें')} onClick={() => { sp.delete('stage'); setParam('tab', 'due'); }} />
+        <Stat icon={<HardHat size={18} />} label={tr('Active projects & subjects', 'चालू प्रकल्प व विषय', 'चालू परियोजनाएँ व विषय')} value={active} hint={subjects ? T(`${subjects} follow-up subject${subjects > 1 ? 's' : ''}`, `${subjects} पाठपुरावा विषय`, `${subjects} अनुवर्तन विषय`)[L] : tr('Works and subjects being followed', 'पाठपुरावा सुरू असलेली कामे व विषय', 'अनुवर्तन में कार्य व विषय')} onClick={() => { only(null, null); setParam('tab', 'active'); }} />
+        <Stat icon={<CalendarClock size={18} />} tone={stats?.due ? 'red' : 'green'} label={tr('Follow-up due today or earlier', 'आज किंवा आधी पाठपुरावा बाकी', 'आज या पहले अनुवर्तन बाकी')} value={stats?.due ?? 0} hint={tr('Call or write to the department', 'विभागाला फोन करा किंवा लिहा', 'विभाग को फोन करें या लिखें')} onClick={() => { only(null, null); setParam('tab', 'due'); }} />
         <Stat icon={<Hourglass size={18} />} tone={stats?.stuck ? 'amber' : 'green'} label={tr('No movement for 60+ days', '60+ दिवस हालचाल नाही', '60+ दिन से कोई प्रगति नहीं')} value={stats?.stuck ?? 0} hint={tr('Same stage for two months', 'दोन महिने एकाच टप्प्यावर', 'दो महीने से एक ही चरण पर')} />
-        <Stat icon={<IndianRupee size={18} />} tone="violet" label={tr('Sanctioned (all works)', 'मंजूर (सर्व कामे)', 'स्वीकृत (सभी कार्य)')} value={inr(sanc)} hint={T(`${done} completed`, `${done} पूर्ण`, `${done} पूर्ण`)[L]} onClick={() => { sp.delete('stage'); setParam('tab', 'completed'); }} />
+        <Stat icon={<IndianRupee size={18} />} tone="violet" label={others ? tr('Sanctioned as announced', 'जाहीर केल्याप्रमाणे मंजूर', 'घोषणा के अनुसार स्वीकृत') : showSides ? tr('Sanctioned (our works)', 'मंजूर (आपली कामे)', 'स्वीकृत (हमारे कार्य)') : tr('Sanctioned (all works)', 'मंजूर (सर्व कामे)', 'स्वीकृत (सभी कार्य)')} value={inr(sanc)} hint={T(`${done} completed`, `${done} पूर्ण`, `${done} पूर्ण`)[L]} onClick={() => { only(null, null); setParam('tab', 'completed'); }} />
       </div>
 
       <div className="card mb-4 space-y-2 p-3">
@@ -111,24 +154,44 @@ export function ProjectsPage() {
           <div className="pt-1 text-xs font-semibold uppercase tracking-wide text-slate-500">{tr('Follow-up subjects', 'पाठपुरावा विषय', 'अनुवर्तन विषय')}</div>
           {strip(SUBJECT_STAGES)}
         </>)}
-        {/* Stuck ones together (No reply yet, Need to escalate, Escalated, Stalled), then Cancelled; only those with projects. */}
-        {[...STUCK, 'cancelled'].some((s) => by[s] || stage === s) ? <div className="flex flex-wrap gap-2 pt-1">{[...STUCK, 'cancelled'].filter((s) => by[s] || stage === s).map((s) => (
-          <button key={s} onClick={() => setParam('stage', stage === s ? null : s)} className={`chip min-h-10 cursor-pointer px-3 ${stage === s ? 'bg-brand-600 text-white' : STUCK.includes(s) ? 'bg-red-50 text-red-700' : 'bg-slate-100 text-slate-600'}`}>
-            {STUCK.includes(s) && <AlertTriangle size={12} />} {stageLabel(s, L)}: {by[s] ?? 0}
-          </button>
-        ))}</div> : null}
+        {/* Waiting for a reply, then the stuck ones (Need to escalate, Escalated, Stalled), Cancelled and inquiries not
+            answered; only those with projects. */}
+        {(stats?.noReply || noreply || CHIP_STAGES.some((s) => by[s] || stage === s) || stats?.openInquiries || inq) ? <div className="flex flex-wrap gap-2 pt-1">
+          {(stats?.noReply || noreply) ? (
+            <button onClick={() => only('noreply', noreply ? null : '1')} className={`chip min-h-10 cursor-pointer px-3 ${noreply ? 'bg-brand-600 text-white' : 'bg-orange-50 text-orange-800'}`}>
+              <AlertTriangle size={12} /> {stageLabel('no_reply', L)}: {stats?.noReply ?? 0}
+            </button>
+          ) : null}
+          {CHIP_STAGES.filter((s) => by[s] || stage === s).map((s) => (
+            <button key={s} onClick={() => only('stage', stage === s ? null : s)} className={`chip min-h-10 cursor-pointer px-3 ${stage === s ? 'bg-brand-600 text-white' : STUCK.includes(s) ? 'bg-red-50 text-red-700' : 'bg-slate-100 text-slate-600'}`}>
+              {STUCK.includes(s) && <AlertTriangle size={12} />} {stageLabel(s, L)}: {by[s] ?? 0}
+            </button>
+          ))}
+          {(stats?.openInquiries || inq) ? (
+            <button onClick={() => only('inq', inq ? null : '1')} className={`chip min-h-10 cursor-pointer px-3 ${inq ? 'bg-brand-600 text-white' : 'bg-sky-50 text-sky-800'}`}>
+              <MessageCircleQuestion size={12} /> {tr('Inquiry awaiting answer', 'चौकशीचे उत्तर बाकी', 'पूछताछ का जवाब बाकी')}: {stats?.openInquiries ?? 0}
+            </button>
+          ) : null}
+        </div> : null}
       </div>
 
       {fund && <div className="mb-2 text-sm text-slate-600">{tr('Works under', 'या निधीतील कामे:', 'इस निधि के कार्य:')} <b>{fundMap[fund] ?? tr('this fund', 'हा निधी', 'यह निधि')}</b> · <button className="min-h-10 text-brand-700 hover:underline" onClick={() => setParam('fund', null)}>{tr('show all funds', 'सर्व निधी दाखवा', 'सभी निधि दिखाएँ')}</button></div>}
-      {!stage && (
-        <Tabs value={tab} onChange={(k) => setParam('tab', k)} items={[
-          { k: 'active', l: tr('Active', 'चालू', 'चालू') }, { k: 'due', l: tr('Follow-up due', 'पाठपुरावा बाकी', 'अनुवर्तन बाकी'), n: stats?.due || undefined }, { k: 'works', l: tr('Works', 'कामे', 'कार्य') }, { k: 'subjects', l: tr('Subjects', 'विषय', 'विषय') },
+      {special && (
+        <div className="mb-2 flex flex-wrap items-center gap-2 text-sm text-slate-600">
+          <span>{tr('Showing:', 'दाखवत आहे:', 'दिखा रहे हैं:')} <b>{specialText}</b></span>
+          <button className="inline-flex min-h-10 items-center gap-1 text-brand-700 hover:underline" onClick={() => only(null, null)}><X size={14} /> {tr('Show all', 'सर्व दाखवा', 'सभी दिखाएँ')}</button>
+        </div>
+      )}
+      {!stage && !special && (
+        <Tabs value={tab} onChange={(k) => { sp.delete('kind'); setParam('tab', k); }} items={[
+          { k: 'active', l: tr('Active', 'चालू', 'चालू') }, { k: 'due', l: tr('Follow-up due', 'पाठपुरावा बाकी', 'अनुवर्तन बाकी'), n: stats?.due || undefined },
+          ...(others ? [] : [{ k: 'works' as Tab, l: tr('Works', 'कामे', 'कार्य') }, { k: 'subjects' as Tab, l: tr('Subjects', 'विषय', 'विषय') }]),
           { k: 'completed', l: tr('Completed', 'पूर्ण', 'पूर्ण') }, { k: 'all', l: tr('All', 'सर्व', 'सभी') },
         ]} />
       )}
 
       <RecordPage
-        key={tab + stage + fund}
+        key={[tab, stage, fund, side, stagesQ, kindQ, noreply, inq].join('|')}
         resource="works" title={t('Projects')} singular={tr('Project', 'प्रकल्प', 'परियोजना')} icon={<HardHat size={22} />}
         subtitle={tr('Every development work and every subject you pursue with a department: papers, letters, replies, reminders and money in one place.', 'प्रत्येक विकास काम आणि विभागाकडे पाठपुरावा करत असलेला प्रत्येक विषय: कागदपत्रे, पत्रे, उत्तरे, आठवणी आणि रक्कम एकाच ठिकाणी.', 'हर विकास कार्य और विभाग से आगे बढ़ाया जा रहा हर विषय: कागज़ात, पत्र, जवाब, रिमाइंडर और राशि एक जगह.')}
         query={query}
@@ -162,6 +225,7 @@ export function ProjectsPage() {
                 <div className="text-xs text-slate-500">
                   <span className="font-mono">{String(r.ref_no ?? '')}</span>
                   {r.kind === 'subject' ? <span className="ml-1 rounded bg-sky-50 px-1 text-sky-700">{KINDS[1].t[L]}</span> : null}
+                  {r.whose === 'others' ? <span className="ml-1 rounded bg-slate-100 px-1 text-slate-600">{whoseText(r, L)}</span> : null}
                   {[r.village_ward || r.location, r.department].filter(Boolean).map((x) => ` · ${x}`).join('')}
                 </div>
                 {/* A subject raised 15+ days ago with no reply: a hint, and one tap to record it. */}
@@ -191,7 +255,7 @@ export function ProjectsPage() {
         ]}
         emptyText={tr('No projects here yet. Add a development work or a subject you are following up.', 'इथे अजून प्रकल्प नाहीत. विकास काम किंवा पाठपुरावा करत असलेला विषय जोडा.', 'यहाँ अभी कोई परियोजना नहीं. विकास कार्य या अनुवर्तन का विषय जोड़ें.')}
       />
-      {adding && <ProjectForm row={null} onClose={() => setAdding(false)} onSaved={(id) => { setAdding(false); nav(`${base}/projects/${id}`); }} />}
+      {adding && <ProjectForm row={null} initial={others ? { whose: 'others' } : undefined} onClose={() => setAdding(false)} onSaved={(id) => { setAdding(false); nav(`${base}/projects/${id}`); }} />}
     </div>
   );
 }

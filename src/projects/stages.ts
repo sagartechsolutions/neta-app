@@ -13,7 +13,7 @@ export const KINDS: { k: Kind; t: L3; hint: L3 }[] = [
 // The stages a person can pick, by kind (the server checks the same lists: worker/projects.ts). Steps come in order;
 // the "if stuck" ones are kept apart in every picker.
 export const WORK_STAGES = ['proposal', 'recommended', 'estimate', 'technical_sanction', 'admin_approval', 'tender', 'work_order', 'in_progress', 'completed', 'handed_over'] as const;
-export const WORK_SIDE = ['stalled', 'cancelled'] as const;
+export const WORK_SIDE = ['stalled', 'escalated', 'cancelled'] as const;
 export const SUBJECT_STAGES = ['raised', 'reply_received', 'under_process', 'done'] as const;
 export const SUBJECT_STUCK = ['no_reply', 'to_escalate', 'escalated', 'cancelled'] as const;
 /** Stages that mean "stuck, push it". They are counted and filtered together. */
@@ -127,8 +127,8 @@ export const STAGE_LETTERS: Record<string, string[]> = {
   raised: ['forward_complaint', 'meeting_request'],
   with_department: ['reminder', 'meeting_request'],
   no_reply: ['reminder', 'meeting_request'],
-  to_escalate: ['meeting_request', 'reminder'],
-  escalated: ['reminder'],
+  to_escalate: ['escalation', 'reminder_final'],
+  escalated: ['reminder', 'meeting_request'],
   under_process: ['reminder'],
   reply_received: ['action_taken', 'thank_you'],
   done: ['action_taken', 'thank_you'],
@@ -181,4 +181,61 @@ export const UPDATE_KIND: Record<string, L3> = {
   letter_sent: T('Letter sent', 'पत्र पाठवले', 'पत्र भेजा'),
   reply_received: T('Reply received', 'उत्तर मिळाले', 'जवाब मिला'),
   stage: T('Stage changed', 'टप्पा बदलला', 'चरण बदला'),
+};
+
+// ---------- Whose work, escalation and inquiries (Round 5) ----------
+/** Whose work a project is: ours (the default) or an opponent's, the government's own or anyone else's that the office watches. */
+export const WHOSE = ['ours', 'others'] as const;
+export type Whose = (typeof WHOSE)[number];
+export const whoseOf = (r: Record<string, unknown>): Whose => (r.whose === 'others' ? 'others' : 'ours');
+export const WHOSE_W: Record<Whose, L3> = {
+  ours: T('Ours', 'आपले', 'हमारा'),
+  others: T("Opponent's or others'", 'विरोधकांचे किंवा इतरांचे', 'विपक्ष या अन्य का'),
+};
+export const WHOSE_Q = T('Whose work?', 'काम कोणाचे?', 'काम किसका?');
+export const WHOSE_NAME = T('Done or announced by (name and post)', 'कोणी केले किंवा जाहीर केले (नाव व पद)', 'किसने किया या घोषित किया (नाम व पद)');
+export const WHOSE_NAME_EG = T("e.g. MP Shri ..., or Government's own (PWD)", 'उदा. खासदार श्री. ..., किंवा शासनाचे (सार्वजनिक बांधकाम)', 'जैसे सांसद श्री. ..., या सरकार का (लोक निर्माण)');
+export const ANNOUNCED_HINT = T('Only announced? Keep the stage at Proposal.', 'फक्त जाहीर झाले आहे? टप्पा "प्रस्ताव" ठेवा.', 'केवल घोषित हुआ है? चरण "प्रस्ताव" रखें.');
+/** The grey chip on an others' work: "Opponent's or others' · MP Shri ...". */
+export const whoseText = (r: Record<string, unknown>, lang: Lang) => [WHOSE_W.others[lang], r.whose_name ? String(r.whose_name) : ''].filter(Boolean).join(' · ');
+/** Letters that fit a work that is not ours (asking, not claiming). */
+export const OTHERS_LETTERS = ['work_inquiry', 'quality_complaint', 'meeting_request'];
+
+/** Senior officers and authorities a matter is usually escalated to (suggestions; anything can be typed). */
+export const ESCALATE_TO: L3[] = [
+  T('Collector', 'जिल्हाधिकारी', 'जिलाधिकारी'),
+  T('CEO, Zilla Parishad', 'मुख्य कार्यकारी अधिकारी, जिल्हा परिषद', 'मुख्य कार्यपालन अधिकारी, जिला परिषद'),
+  T('Superintending Engineer', 'अधीक्षक अभियंता', 'अधीक्षण अभियंता'),
+  T('Divisional Commissioner', 'विभागीय आयुक्त', 'संभागीय आयुक्त'),
+  T('Secretary of the department', 'विभागाचे सचिव', 'विभाग के सचिव'),
+  T('Minister of the department', 'विभागाचे मंत्री', 'विभाग के मंत्री'),
+  T('Guardian Minister', 'पालकमंत्री', 'प्रभारी मंत्री'),
+];
+export const ESC_W = {
+  plan: T('To whom? (officer or authority, optional)', 'कोणाकडे? (अधिकारी किंवा प्राधिकारी, ऐच्छिक)', 'किसके पास? (अधिकारी या प्राधिकारी, वैकल्पिक)'),
+  to: T('Escalated to (officer or authority, optional)', 'कोणाकडे पाठवले (अधिकारी किंवा प्राधिकारी, ऐच्छिक)', 'किसको भेजा (अधिकारी या प्राधिकारी, वैकल्पिक)'),
+  on: T('Escalated on', 'पाठवल्याचा दिनांक', 'भेजने की तारीख'),
+  write: T('Write the escalation letter', 'वरिष्ठांकडे पत्र लिहा', 'वरिष्ठ को पत्र लिखें'),
+  writeTo: T('Write to them', 'त्यांना पत्र लिहा', 'उन्हें पत्र लिखें'),
+  wasAt: T('Was at', 'आधी होते', 'पहले था'),
+  saved: T('Stage saved.', 'टप्पा जतन केला.', 'चरण सहेजा गया.'),
+  later: T('Later', 'नंतर', 'बाद में'),
+};
+/** "Escalated to Collector, Nashik on 2 Dec 2026." / planned: "To escalate to Collector." */
+export function escalationText(r: Record<string, unknown>, lang: Lang, date: (v: unknown) => string) {
+  const to = String(r.escalated_to ?? '').trim();
+  if (r.status === 'escalated') {
+    const on = r.escalated_on ? date(r.escalated_on) : '';
+    if (!to && !on) return '';
+    return T(`Escalated${to ? ` to ${to}` : ''}${on ? ` on ${on}` : ''}.`, `${to ? `${to} यांच्याकडे ` : 'वरिष्ठांकडे '}${on ? `${on} रोजी ` : ''}पाठवले.`, `${to ? `${to} को ` : 'वरिष्ठ को '}${on ? `${on} को ` : ''}भेजा.`)[lang];
+  }
+  if (r.status === 'to_escalate' && to) return T(`To escalate to ${to}.`, `${to} यांच्याकडे पाठवायचे.`, `${to} को भेजना है.`)[lang];
+  return '';
+}
+
+/** How an inquiry was made. */
+export const INQUIRY_MODES = ['visit', 'call', 'letter', 'rti', 'meeting'] as const;
+export const INQUIRY_MODE_W: Record<string, L3> = {
+  visit: T('Visit', 'स्थळ भेट', 'स्थल दौरा'), call: T('Call', 'फोन', 'फोन'), letter: T('Letter', 'पत्र', 'पत्र'),
+  rti: T('RTI', 'माहिती अधिकार', 'RTI'), meeting: T('Meeting', 'बैठक', 'बैठक'),
 };
