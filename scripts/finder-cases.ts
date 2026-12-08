@@ -974,6 +974,31 @@ const CITIZEN: CitCase[] = [
   ['berojgar mulana naukri', 'pm_internship|pmkvy', 'pm_internship pmkvy'],
   ['ITI zalelya mulana apprentice', 'pm_internship', 'pmkvy'],
   ['घर पाहिजे', 'pmay_g', 'ramai shabari modi_awas', 'sarpanch'],
+  ['माझ्या आजीला पेन्शन मिळत नाही', 'shravanbal', OLD_AGE],
+  ['वडील 72 वर्षांचे आहेत, दवाखान्यासाठी मदत', 'ayushman_vay_vandana', HEALTH_ALL],
+  ['आदिवासी विद्यार्थ्यांना वसतिगृह', 'post_matric', ''],
+  ['मुलाला इंजिनिअरिंगसाठी कर्ज', 'pm_vidyalaxmi'],
+  ['शेतकऱ्याच्या मुलाला शिष्यवृत्ती', 'punjabrao_hostel_allowance', STUDY],
+  ['गरीब महिलेला शिलाई मशीन', 'vishwakarma'],
+  ['पीक विम्याचे पैसे आले नाहीत', 'pmfby'],
+  ['विजेचा शॉक लागून मृत्यू', 'gopinath_munde_accident', 'pmsby nfbs'],
+  ['कुक्कुटपालन व्यवसाय कर्ज', 'mudra'],
+  ['बेरोजगार भत्ता', 'vb_g_ram_g', 'pm_internship pmkvy'],
+  ['कोरोनामध्ये आई वडील गेले', 'bal_sangopan'],
+  ['कर्करोगाचा उपचार', 'cm_relief_fund'],
+  ['हृदयरोग उपचार मोफत', 'pmjay|mjpjay', HEALTH_ALL],
+  ['गर्भवती महिलांना पोषण आहार', 'pmmvy', 'jsy_jssk'],
+  ['lahan mulanna mofat upchar', 'rbsk', HEALTH_ALL],
+  ['aajobanna pension', 'shravanbal', OLD_AGE],
+  ['mulinsathi yojana', 'lek_ladki', 'sukanya girls_free_higher_education'],
+  ['widow ko pension kaise milegi', 'sgnay', WIDOW],
+  ['महिलाओं के लिए योजना', 'ladki_bahin|lek_ladki|pmmvy|ujjwala', 'ladki_bahin lek_ladki pmmvy ujjwala sukanya st_mahila_sanman umed_shg'],
+  ['मजदूरों के लिए योजना', 'bocw|eshram|pm_sym', 'bocw eshram pm_sym vb_g_ram_g'],
+  ['pension scheme for old parents', 'shravanbal|indira_gandhi_pensions', OLD_AGE + ' sgnay !bal_sangopan'],
+  ['loan for girls education', 'girls_free_higher_education|pm_vidyalaxmi', 'girls_free_higher_education pm_vidyalaxmi'],
+  ['free gas for poor women', 'ujjwala'],
+  ['my father died in accident', 'nfbs|pmsby', 'nfbs pmsby'],
+  ['ration card name delete', 'ration_card'],
   // --- a public work for some people: the work, not a scheme for a person ---
   ['शेतकऱ्यांसाठी शेत रस्ता', ''], ['महिलांसाठी सार्वजनिक शौचालय', ''], ['विद्यार्थ्यांसाठी अभ्यासिका', ''], ['ज्येष्ठ नागरिकांसाठी विरंगुळा केंद्र', ''],
   ['दिव्यांगांसाठी रॅम्प', ''], ['दलित वस्तीत रस्ता', ''], ['आदिवासी पाड्यात पाणी', ''], ['तांड्यावर रस्ता', ''], ['प्राथमिक आरोग्य केंद्राची इमारत', ''],
@@ -983,7 +1008,7 @@ const CITIZEN: CitCase[] = [
   ['घर घर नल से जल', ''], ['नवबौद्ध समाजासाठी सभागृह', ''], ['धनगर वाड्यात रस्ता', ''],
   // places and statues named after leaders are not the schemes named after them
   ['संजय गांधी नगरात रस्ता', ''], ['इंदिरा नगर मध्ये गटार', ''], ['महात्मा फुले उद्यान', ''], ['शिवाजी महाराज पुतळा', ''], ['छत्रपती शिवाजी महाराज', ''],
-  ['डॉ. बाबासाहेब आंबेडकर पुतळा', ''], ['अहिल्यादेवी होळकर स्मारक', ''],
+  ['डॉ. बाबासाहेब आंबेडकर पुतळा', ''], ['अहिल्यादेवी होळकर स्मारक', ''], ['राम मंदिर', ''], ['गावात सार्वजनिक विहीर', ''], ['पालक सभा', ''],
   // a work and a person in one request: both
   ['गावात रस्ता आणि घरकुल', 'pmay_g', 'ramai shabari modi_awas', 'sarpanch'],
   // --- public works only, greetings and plain requests: no scheme for a person ---
@@ -1256,7 +1281,8 @@ function main() {
 
   // 10. Odd input never breaks it
   {
-    const odd = ['', '   ', '!!!???', 'रस्ता '.repeat(400), 'a'.repeat(5000), '🙏🙏🙏', 'रस्ता\n\n\tगटार', '१२३', 'ROAD ROAD ROAD', 'र', 'x'];
+    const odd = ['', '   ', '!!!???', 'रस्ता '.repeat(400), 'a'.repeat(5000), '🙏🙏🙏', 'रस्ता\n\n\tगटार', '१२३', 'ROAD ROAD ROAD', 'र', 'x',
+      'near water', 'in house', 'at river', 'in study'];
     for (const text of odd) {
       let fine = true;
       try { const r = run(text, { level: 'sarpanch' }); fine = Array.isArray(r.funds) && r.funds.length > 0; } catch { fine = false; }

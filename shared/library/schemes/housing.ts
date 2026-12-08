@@ -77,7 +77,7 @@ export const HOUSING: Scheme[] = [
       'केंद्र किंवा राज्य घरकुल योजनेत मंजूर पण स्वतःची जागा नसलेल्या ग्रामीण लाभार्थ्यांना घरासाठी लहान जागा खरेदीसाठी शासनाने ठरवलेल्या मर्यादेत अर्थसहाय्य.',
       'केंद्र या राज्य आवास योजना में स्वीकृत पर अपनी जमीन न रखने वाले ग्रामीण लाभार्थियों को मकान के लिए छोटा भूखंड खरीदने हेतु सरकार द्वारा तय सीमा तक सहायता.'),
     docs: ['aadhaar', 'income', 'property', 'gram_sabha', 'bank'], where: RURAL_WHERE, url: 'https://www.zpsatara.gov.in/en/scheme/pandit-deendayal-upadhyay-assisted-in-the-purchase-of-shelter-space/',
-    keywords: [...GHARKUL_WORDS, 'jaga kharedi', 'जागा खरेदी', 'plot kharedi', 'प्लॉट खरेदी', 'deendayal', 'दीनदयाळ', 'दीनदयाल', 'gharkul jaga', 'घरकुल जागा', 'jamin nahi', 'जमीन नाही', 'bhumihin', 'भूमिहीन'] },
+    keywords: [...GHARKUL_WORDS, 'jaga kharedi', 'जागा खरेदी', 'plot kharedi', 'प्लॉट खरेदी', 'deendayal', 'दीनदयाळ', 'दीनदयाल', 'gharkul jaga', 'घरकुल जागा', 'bhumihin', 'भूमिहीन', 'घरकुल जमीन', 'gharkul jamin', 'घरासाठी जागा', 'gharasathi jaga', 'घर बांधायला जागा'] },
 
   // Source: New India Samachar (PIB) 1-15 Feb 2026 https://newindiasamachar.pib.gov.in/WriteReadData/flipbook/2026/Feb/1st/English/files/basic-html/page35.html
   // (₹ 30,000 per kW for the first 2 kW, ₹ 18,000 for each further kW, limited to 3 kW per household; apply on https://pmsuryaghar.gov.in with consumer number and mobile;

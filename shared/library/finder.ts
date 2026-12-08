@@ -495,7 +495,7 @@ const CAT_WORDS: Record<string, string> = {
   farmers: 'शेतकरी|शेतकऱ्यांसाठी योजना|शेती अनुदान|किसान|farmer|farmers|shetkari|kisan|कृषी अनुदान|subsidy for farmers',
   housing: 'घरकुल|घरकुल योजना|आवास योजना|बेघर|पक्के घर|gharkul|awas yojana|avas yojna|housing scheme|house for poor|pakka ghar|घर नाही|मकान नहीं|आवास|beghar|homeless',
   health: 'मोफत उपचार|उपचार|ऑपरेशन|शस्त्रक्रिया|आरोग्य कार्ड|आरोग्य योजना|वैद्यकीय मदत|इलाज|मुफ्त इलाज|free treatment|treatment|operation|surgery|health card|medical help|upchar|ilaj|hospital bill|कॅशलेस उपचार|cashless',
-  women: 'महिला योजना|महिलांसाठी योजना|महिला|मुलगी|मुलींसाठी योजना|women scheme|scheme for women|girl child|mahila yojana|महिला योजना|बेटी|लड़की',
+  women: 'महिला योजना|महिलांसाठी योजना|महिला|मुलगी|मुलींसाठी योजना|women scheme|scheme for women|girl child|mahila yojana|महिला योजना|बेटी|लड़की|mulgi|muli|mahila',
   pension: 'पेन्शन|निवृत्तिवेतन|निवृत्ती वेतन|अनुदान योजना|पेंशन|pension|penshan|monthly pension|दरमहा मदत|मासिक मदत',
   insurance: 'विमा|विमा योजना|बीमा|बीमा योजना|insurance|vima|bima',
   students: 'शिष्यवृत्ती|विद्यार्थी|विद्यार्थ्यांसाठी योजना|छात्रवृत्ति|scholarship|student|students|shishyavrutti|chhatravritti|fee concession|फी सवलत|शैक्षणिक मदत',
@@ -529,12 +529,12 @@ const SCHEME_WORDS: Record<string, string> = {
   vishwakarma: 'विश्वकर्मा|पीएम विश्वकर्मा|कारागीर|कारीगर|सुतार|लोहार|कुंभार|चांभार|शिंपी|नाभिक|सोनार|vishwakarma|pm vishwakarma|artisan|artisans|karagir|karigar|carpenter|blacksmith|potter|tailor|barber|toolkit|अवजारे संच',
   bocw: 'बांधकाम कामगार|बांधकाम कामगार नोंदणी|इमारत बांधकाम कामगार|गवंडी|मिस्त्री|बिगारी|निर्माण श्रमिक|भवन निर्माण श्रमिक|मजदूर कार्ड|construction worker|construction workers|bandhkam kamgar|bocw|labour card|mason|kamgar nondani|कामगार कार्ड|कामगार नोंदणी',
 };
-const NAME_STOP = new Set(words('योजना yojana yojna scheme schemes pm प्रधानमंत्री पीएम pradhan mantri मुख्यमंत्री mukhyamantri cm chief minister state राज्य maharashtra महाराष्ट्र sarkar government सरकार national राष्ट्रीय mission मिशन abhiyan अभियान programme program कार्यक्रम etc इ आदि seva सेवा support income help helps aid assistance madat मदत सहायता sahayata सहाय्य please kripya कृपया family परिवार कुटुंब parivar kutumb benefit लाभ labh विकसित viksit developed भारत bharat india इंडिया विकास vikas development निधी निधि nidhi fund गरीब garib poor डॉ dr भारतरत्न bharatratna पुण्यश्लोक punyashlok राजर्षी rajarshi छत्रपती chhatrapati क्रांतिज्योती krantijyoti पंडित pandit महाराज maharaj श्री shri'));
+const NAME_STOP = new Set(words('योजना yojana yojna scheme schemes pm प्रधानमंत्री पीएम pradhan mantri मुख्यमंत्री mukhyamantri cm chief minister state राज्य maharashtra महाराष्ट्र sarkar government सरकार national राष्ट्रीय mission मिशन abhiyan अभियान programme program कार्यक्रम etc इ आदि seva सेवा support income help helps aid assistance madat मदत सहायता sahayata सहाय्य please kripya कृपया family परिवार कुटुंब parivar kutumb benefit लाभ labh विकसित viksit developed भारत bharat india इंडिया विकास vikas development निधी निधि nidhi fund गरीब garib poor डॉ dr भारतरत्न bharatratna पुण्यश्लोक punyashlok राजर्षी rajarshi छत्रपती chhatrapati क्रांतिज्योती krantijyoti पंडित pandit महाराज maharaj श्री shri मोफत मुफ्त free mofat muft अनुदान anudan'));
 const WHO_STOP = new Set(words(`family families people persons person eligible within income limit limits age aged years year account accounts bank holder holders get gets monthly help money listed list above below their they them from into
 through other others also must make made card advance treatment loans loan cover low cost yearly paid auto debit linked based opened parent child girl women woman house houses living poor adult adults small higher timely repayment
 कुटुंब कुटुंबे कुटुंबांना पात्र उत्पन्न मर्यादेतील मर्यादा वय वर्षे वर्षांखालील खाते खात्यात बँक मदत रक्कम थेट इतर व्यक्ती असलेली असलेले असलेल्या नसलेली नसलेल्या घेणारे करणारे महाराष्ट्रातील देशात कोठेही यादीतील यादीनुसार
 परिवार परिवारों पात्र आय सीमा भीतर आयु वर्ष खाता खाते बैंक सहायता राशि सीधे अन्य वाले वाली वालों हेतु करने द्वारा
-children boys boy son sons daughter daughters मुले मुलांना मुलांची मुलांचे मुलगा मुलगी मुली मुलींना बच्चे बच्चों बच्चा लड़की लड़कियों लड़के खर्च costs cost`));
+children boys boy son sons daughter daughters मुले मुलांना मुलांची मुलांचे मुलगा मुलगी मुली मुलींना बच्चे बच्चों बच्चा लड़की लड़कियों लड़के खर्च costs cost parents parent पालक आई वडील माता पिता`));
 
 /**
  * Words that only say who: kinds of people, and the names of leaders that schemes, places and statues are named after
@@ -636,6 +636,8 @@ function understandTokens(q: QTok[]): Understood[] {
   const ref = all.find((x) => !UMBRELLA.has(x.work.id) && !x.inside)?.score ?? all[0].score;
   const floor = Math.max(1, Math.min(ref * 0.5, 4.5));
   const keep = all.filter((x) => x.score >= floor);
+  // Only faint matches ("died in accident": a weak word after a place mark): nothing understood (this used to throw)
+  if (!keep.length) return [];
   // "दलित वस्तीत रस्ता": the road is the work, the locality says where
   const i = UMBRELLA.has(keep[0].work.id) ? keep.findIndex((x) => !UMBRELLA.has(x.work.id)) : -1;
   if (i > 0) keep.unshift(...keep.splice(i, 1));
@@ -768,8 +770,9 @@ export function findSchemes(input: FinderInput, data: FinderData = {}): FinderRe
       // "घरकुल" in a village points to the rural scheme first, in a city to the urban one
       const side = /\b(urban)\b/i.test(sch.name.en) ? 'urban' : /\b(gramin|rural)\b/i.test(sch.name.en) ? 'rural' : undefined;
       const base = area && side && side !== area ? score * 0.5 : score;
-      // "दलित कुटुंबाला घरकुल": among the schemes that fit the words, the one made for that kind of locality comes first
-      return { scheme: sch, base, score: comm && comms[i].has(comm) ? base * 1.5 : base };
+      // "दलित कुटुंबाला घरकुल": among the schemes that fit the words, the one made for that kind of locality comes first,
+      // and one made only for another kind comes later ("आदिवासी विद्यार्थ्यांना वसतिगृह" is not Swadhar, which is for SC students)
+      return { scheme: sch, base, score: !comm || !comms[i].size ? base : comms[i].has(comm) ? base * 1.5 : base * 0.6 };
     }).filter((x) => x.base >= 2.2).sort((a, b) => b.score - a.score).map(({ scheme, score }) => ({ scheme, score }));
     if (all.length) citizen.push(...all.filter((x) => x.score >= all[0].score * 0.55).slice(0, 4));
   }
