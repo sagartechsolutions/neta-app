@@ -1,0 +1,43 @@
+# Official raw data for Maharashtra places. Files are byte-for-byte as served by the source; nothing was edited.
+# Columns (tab separated): file name, source URL, downloaded at (UTC), size in bytes, sha256
+# Not yet included: Local Government Directory (lgdirectory.gov.in) village, sub-district and district lists - the download needs a captcha typed by a person.
+# Note: Delimitation_Order_2008.pdf - India Code moved from indiacode.nic.in to indiacode.gov.in; the old upload.indiacode.nic.in link no longer connects. The served copy carries an IndiaCode stamp, so its size differs from the 1340728 bytes the site lists for the stored original.
+# Note: CEO_MH_*.pdf were fetched over plain http because the site's https would not connect from command-line tools.
+PCA_TV_2701.xlsx	https://censusindia.gov.in/nada/index.php/catalog/6688/download/9765	2026-12-08T19:04:38Z	537166	2464ade2c14b80a9c9014aace578c3616ea202bdb0f757127ed04ddd82abb7a1
+PCA_TV_2702.xlsx	https://censusindia.gov.in/nada/index.php/catalog/6689/download/9766	2026-12-08T19:04:40Z	425353	adb376aeaf0715d6afdbb0a92c4c83dbcde6a0f3dbf175a557c5e5a710121feb
+PCA_TV_2703.xlsx	https://censusindia.gov.in/nada/index.php/catalog/6690/download/9767	2026-12-08T19:04:44Z	1000424	48bd349e6d4f16839be12e4ccd9ececccf9489227b4dc10afc9fb508762fa66d
+PCA_TV_2704.xlsx	https://censusindia.gov.in/nada/index.php/catalog/6691/download/9768	2026-12-08T19:04:47Z	846857	ac6d5edbfe7e7c4e8d51c09344d605cbeefc620b431354c9756bcc2c8f30bd52
+PCA_TV_2705.xlsx	https://censusindia.gov.in/nada/index.php/catalog/6692/download/9769	2026-12-08T19:04:50Z	579509	35cd5fb7450a155750c006a829c615c0a748e1be503cad854b7e3fc8ca0b3b7a
+PCA_TV_2706.xlsx	https://censusindia.gov.in/nada/index.php/catalog/6693/download/9770	2026-12-08T19:04:52Z	439461	57ace71d2576de03026a22d8d9b6679bdd6d89b3489255f79d6ae5aa34078bd1
+PCA_TV_2707.xlsx	https://censusindia.gov.in/nada/index.php/catalog/6694/download/9771	2026-12-08T19:04:55Z	1101306	a696750ea6bd7b95ac7dbfa31bdb3e878cdfb14ad7b2f603fd0a572fc57de7cb
+PCA_TV_2708.xlsx	https://censusindia.gov.in/nada/index.php/catalog/6695/download/9772	2026-12-08T19:04:58Z	712193	2ecf49bf66b989d28751a833065fe3227eec98299723019ba88ae0760e262e7c
+PCA_TV_2709.xlsx	https://censusindia.gov.in/nada/index.php/catalog/6696/download/9773	2026-12-08T19:05:02Z	1103446	cb41c1e14f67245368a16b7cdecebf40fa83fcb30ee02778499aa84604e76ff2
+PCA_TV_2710.xlsx	https://censusindia.gov.in/nada/index.php/catalog/6697/download/9774	2026-12-08T19:05:05Z	488666	2c7d2975900d69d499ca457fb4ff44a4a6591fc001e4933f4ebff1496445e9bf
+PCA_TV_2711.xlsx	https://censusindia.gov.in/nada/index.php/catalog/6698/download/9775	2026-12-08T19:05:07Z	529019	518c1e651bf78e3392ab2240640244e2e30072d9c9f06052196ba650d796c2b1
+PCA_TV_2712.xlsx	https://censusindia.gov.in/nada/index.php/catalog/6699/download/9776	2026-12-08T19:05:10Z	832634	8b25fe9f837be98f7c5a01ce88bc671ceded8eb1a1a412165682564b0e0f939a
+PCA_TV_2713.xlsx	https://censusindia.gov.in/nada/index.php/catalog/6700/download/9777	2026-12-08T19:05:14Z	994023	e5cf774a602f94be52130737d252b3c73f83bead8916eb79588069528f65150a
+PCA_TV_2714.xlsx	https://censusindia.gov.in/nada/index.php/catalog/6701/download/9778	2026-12-08T19:05:17Z	1149277	ce09f05511f7cd74f3386a62fac5cf8c146801817ad478803743260d2ad14eae
+PCA_TV_2715.xlsx	https://censusindia.gov.in/nada/index.php/catalog/6702/download/9779	2026-12-08T19:05:20Z	977130	e97bfb6c96d64769949d8bbfeddaf02be35d10322dca7fc3d56772b2514f9ca6
+PCA_TV_2716.xlsx	https://censusindia.gov.in/nada/index.php/catalog/6703/download/9780	2026-12-08T19:05:23Z	397428	521ae2534ad4a0465011753b27a903ad9a949896b2ec7a68f7e661f6ce0fd2e1
+PCA_TV_2717.xlsx	https://censusindia.gov.in/nada/index.php/catalog/6704/download/9781	2026-12-08T19:05:26Z	533090	5cc03032eb64cda0384bbad568c0c2a9df8cb91a22a44f2f2a1d57beabb86cb5
+PCA_TV_2718.xlsx	https://censusindia.gov.in/nada/index.php/catalog/6705/download/9782	2026-12-08T19:05:29Z	552801	1094d3025ecb166c2db87fa7f85aaf2d768146fd8954d0b93a5da44843449a35
+PCA_TV_2719.xlsx	https://censusindia.gov.in/nada/index.php/catalog/6706/download/9783	2026-12-08T19:05:32Z	806070	f6563fc4baa3e1bae60f596499f0dad85283d82c9dbb215588d5e04ce25e54aa
+PCA_TV_2720.xlsx	https://censusindia.gov.in/nada/index.php/catalog/6707/download/9784	2026-12-08T19:05:35Z	1189101	7b3de9d0401583dbdde6ff23be3c1274bdcc9e9bc27f8627eba80d48707a49d4
+PCA_TV_2721.xlsx	https://censusindia.gov.in/nada/index.php/catalog/6708/download/9785	2026-12-08T19:05:38Z	1366076	30c08b5f5686962847b9f52a11dff6be922fb4d4da8926c0b3ee4cc90c8a5fde
+PCA_TV_2722.xlsx	https://censusindia.gov.in/nada/index.php/catalog/6709/download/9786	2026-12-08T19:05:40Z	50832	4bee46e9b2086a78b6c1faefac96fbdd181d2e5f11b6eeea6a0535212fadf641
+PCA_TV_2723.xlsx	https://censusindia.gov.in/nada/index.php/catalog/6710/download/9787	2026-12-08T19:05:43Z	39531	56e378aeda1353b23482945b38e4707e21741ab9ae990f30be7bc4fdf19e7ba1
+PCA_TV_2724.xlsx	https://censusindia.gov.in/nada/index.php/catalog/6711/download/9788	2026-12-08T19:05:47Z	1092951	7061f588a5eda42aee5bb7395c29809770126e044892e9296e421147fc649d47
+PCA_TV_2725.xlsx	https://censusindia.gov.in/nada/index.php/catalog/6712/download/9789	2026-12-08T19:05:50Z	1234720	04916943f8c0cd42c6d6802b852dbdd7022323f267cca478d16da55dc9bb6036
+PCA_TV_2726.xlsx	https://censusindia.gov.in/nada/index.php/catalog/6713/download/9790	2026-12-08T19:05:54Z	974166	0678827ae95cff1302928f882f5ec313121ff0bd7aa814922319bc51ac505ace
+PCA_TV_2727.xlsx	https://censusindia.gov.in/nada/index.php/catalog/6714/download/9791	2026-12-08T19:05:59Z	786118	d2a8eb662ac2f858f590b1960177451dd78549eba457e6a29a8c1441ed8d70ed
+PCA_TV_2728.xlsx	https://censusindia.gov.in/nada/index.php/catalog/6715/download/9792	2026-12-08T19:06:01Z	573710	c74372a872979fe427500b72c6c5c7a56d56d014fe82d3080ecc263db3cc5b94
+PCA_TV_2729.xlsx	https://censusindia.gov.in/nada/index.php/catalog/6716/download/9793	2026-12-08T19:06:04Z	466321	85d0f54b7d81f238b14921a6c0d21e9b706f3c8c857ef50eaf7ccf9825d9b539
+PCA_TV_2730.xlsx	https://censusindia.gov.in/nada/index.php/catalog/6717/download/9794	2026-12-08T19:06:07Z	768280	1bddd6a1224c4d9dc824c553e4d8ebc10fbb6b58fd69edb114e4093ec44fa5f9
+PCA_TV_2731.xlsx	https://censusindia.gov.in/nada/index.php/catalog/6718/download/9795	2026-12-08T19:06:10Z	991001	b6b70972a08f0a29ff18a70fbb0f6c179a001935ee95d80a37a3324d1f900977
+PCA_TV_2732.xlsx	https://censusindia.gov.in/nada/index.php/catalog/6719/download/9796	2026-12-08T19:06:13Z	824429	2a05dc478f67d31b3e679ccad835c72a99845a6dbe5bf80f60ebabc761386eaa
+PCA_TV_2733.xlsx	https://censusindia.gov.in/nada/index.php/catalog/6720/download/9797	2026-12-08T19:06:15Z	428726	495c93fd629d9216a2f2532a7bfff154551d2ff728ef0765cd1dc0922aae98da
+PCA_TV_2734.xlsx	https://censusindia.gov.in/nada/index.php/catalog/6721/download/9798	2026-12-08T19:06:18Z	778100	714fd789d914c8bb008d423a4dc574b77412be8438cbd7bd9d142821110b77fe
+PCA_TV_2735.xlsx	https://censusindia.gov.in/nada/index.php/catalog/6722/download/9799	2026-12-08T19:06:21Z	484628	3713bab8f23bbfbda0752024013ca5002db82494b2d5c90ff984f860bd881521
+Delimitation_Order_2008.pdf	https://indiacode.gov.in/server/api/core/bitstreams/db2c5971-31e6-440e-ac00-be1426d106fe/content (item page https://indiacode.gov.in/items/587acc38-093b-4f88-98f7-65f02abdbe00)	2026-12-08T19:08:47Z	1594054	645608e2d629f93a6f65017dde2af7d2bcad736ae6a589f7ffb607bd259a9431
+CEO_MH_ACs.pdf	http://ceoelection.maharashtra.gov.in/Downloads/PDF/ACs.pdf	2026-12-08T19:14:50Z	69315	a755e61ceeb6560d8d4f870857f1a357b0e2d77f5923d129839a4ca2843e9f25
+CEO_MH_PCs.pdf	http://ceoelection.maharashtra.gov.in/Downloads/PDF/PCs.pdf	2026-12-08T19:14:50Z	29409	ce584af93d9b86fcbc7330cdf3ff60b06a924dfecc0799d10785b25a50c98210
