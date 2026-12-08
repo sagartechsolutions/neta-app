@@ -6,3 +6,6 @@ maratha_demands_kunbi_gr_2025, sebc_reservation_act_2024
 ladki_bahin_gr_2024, sanjay_gandhi_shravan_bal, mjpjay_ab_pmjay_gr_2023, lek_ladki_gr_2023,
 girls_free_higher_education_gr_2024, namo_shetkari_mahasanman_gr_2023, vayoshri_gr_2024,
 nfsa_ration_maharashtra_2013, gharkul_jaga_kharedi_landless
+village_panchayats_act_1959, zp_ps_act_1961, sarpanch_honorarium_gr_2019, municipal_councils_act_1965,
+municipal_corporations_act_1949
+Remaining: language read-through of all files, check:library, final commit (delete this note).

@@ -1,4 +1,4 @@
-// Local-body laws: Village Panchayats, Zilla Parishads and Panchayat Samitis.
+// Local-body laws: Village Panchayats, Zilla Parishads, Panchayat Samitis, Municipal Councils and Corporations.
 // Every entry was checked against the source named in `verifiedFrom`.
 import { T, type LibGr } from '../types';
 
@@ -20,7 +20,7 @@ export const GRS_WELFARE_LOCALBODY: LibGr[] = [
     ),
     url: 'https://www.indiacode.nic.in/bitstream/123456789/19645/1/village.pdf',
     verifiedFrom:
-      'Consolidated Act text (as on 4 April 2025) opened on indiacode.nic.in; sections 1, 7 and 8 read there. Amendment Act XLII of 2022 opened on a district website file store (cdnbbsr.s3waas.gov.in).',
+      'Consolidated Act text (as on 4 April 2025) opened on indiacode.nic.in; sections 1, 7 and 8 read there. Amendment Act XLII of 2022 opened on a district website file store (cdnbbsr.s3waas.gov.in): three-fourths majority, special Gram Sabha within 15 days, vacancy filled within 6 months, in force from 27 July 2022.',
     checkedOn: '2026-12-04',
     amendedNote: T(
       'Maharashtra Act XLII of 2022 (in force from 27 July 2022) made the Sarpanch directly elected by the voters. A no-confidence motion against such a Sarpanch needs a three-fourths majority of members and must then be confirmed by a special Gram Sabha called within 15 days. A vacancy of the Sarpanch post is filled by election within 6 months.',
@@ -38,6 +38,7 @@ export const GRS_WELFARE_LOCALBODY: LibGr[] = [
       'महाराष्ट्र जिल्हा परिषदा व पंचायत समित्या अधिनियम, 1961',
       'महाराष्ट्र जिला परिषद और पंचायत समिति अधिनियम, 1961',
     ),
+    gr_no: 'Maharashtra Act No. V of 1962',
     summary: T(
       'The law that sets up a Zilla Parishad for each rural district and a Panchayat Samiti for each block: their members, President and Chairman, committees, powers, staff and funds. Notifications made under it (reservation of President and Chairman posts, appointment of administrators, service rules) are listed on the same India Code page.',
       'प्रत्येक ग्रामीण जिल्ह्यासाठी जिल्हा परिषद आणि प्रत्येक तालुक्यासाठी पंचायत समिती स्थापन करणारा कायदा: सदस्य, अध्यक्ष व सभापती, समित्या, अधिकार, कर्मचारी आणि निधी. त्याखालील अधिसूचना (अध्यक्ष व सभापती पदांचे आरक्षण, प्रशासक नेमणूक, सेवा नियम) याच India Code पानावर दिल्या आहेत.',
@@ -45,12 +46,12 @@ export const GRS_WELFARE_LOCALBODY: LibGr[] = [
     ),
     url: 'https://www.indiacode.nic.in/handle/123456789/19697',
     verifiedFrom:
-      'India Code record opened: title and year of the Act, and its list of notifications (latest: 9 September 2025 reservation of President and Chairman posts; 15 April 2026 amendment on nominated members). The Act text PDF itself was not opened.',
+      'India Code record opened: list of notifications (latest: 9 September 2025 reservation of President and Chairman posts; 15 April 2026 amendment on nominated members). Act text on India Code (indiacode.nic.in/bitstream/123456789/19697/1/zila.pdf, text as on 15 April 2026) opened: Act V of 1962, section 6 (Zilla Parishad for every district), sections 42, 56, 57, 64, 79 and 80. L.A. Bill XV of 2026 (passed 17 and 23 March 2026) opened on mls.org.in.',
     checkedOn: '2026-12-04',
     amendedNote: T(
-      'The India Code record lists an amendment of 15 April 2026 on nominating members to Zilla Parishads and Panchayat Samitis. Read the amendment itself before relying on it.',
-      'India Code नोंदीत जिल्हा परिषद व पंचायत समित्यांवर सदस्य नामनिर्देशित करण्याबाबत दिनांक 15 एप्रिल 2026 ची सुधारणा नमूद आहे. त्यावर अवलंबून राहण्यापूर्वी ती सुधारणा प्रत्यक्ष वाचावी.',
-      'India Code रिकॉर्ड में जिला परिषद और पंचायत समितियों में सदस्य नामित करने के बारे में दिनांक 15 अप्रैल 2026 का संशोधन दर्ज है. उस पर भरोसा करने से पहले वह संशोधन स्वयं पढ़ें.',
+      'The Second Amendment Act of 2026 (Bill passed in March 2026, listed on India Code on 15 April 2026) lets the Collector nominate members with special knowledge of local administration: up to 10% of elected councillors (at least 5) in a Zilla Parishad and up to 20% of elected members (at least 1) in a Panchayat Samiti, in proportion to party strength. Nominated members cannot vote and cannot become President, Chairman or a committee chairperson.',
+      'सन 2026 च्या दुसऱ्या सुधारणा अधिनियमानुसार (विधेयक मार्च 2026 मध्ये संमत, India Code वर दिनांक 15 एप्रिल 2026 ला नोंद) स्थानिक प्रशासनाचे विशेष ज्ञान असलेले सदस्य जिल्हाधिकारी नामनिर्देशित करतात: जिल्हा परिषदेत निवडून आलेल्या सदस्यांच्या 10 टक्क्यांपर्यंत (किमान 5) आणि पंचायत समितीत 20 टक्क्यांपर्यंत (किमान 1), पक्षीय बलाबलानुसार. नामनिर्देशित सदस्यांना मतदानाचा अधिकार नाही आणि ते अध्यक्ष, सभापती किंवा समिती सभापती होऊ शकत नाहीत.',
+      'सन 2026 के दूसरे संशोधन अधिनियम के अनुसार (विधेयक मार्च 2026 में पारित, India Code पर दिनांक 15 अप्रैल 2026 को दर्ज) स्थानीय प्रशासन का विशेष ज्ञान रखने वाले सदस्य जिलाधिकारी नामित करते हैं: जिला परिषद में निर्वाचित सदस्यों के 10 प्रतिशत तक (कम से कम 5) और पंचायत समिति में 20 प्रतिशत तक (कम से कम 1), दलीय संख्या बल के अनुसार. नामित सदस्यों को मतदान का अधिकार नहीं है और वे अध्यक्ष, सभापति या समिति अध्यक्ष नहीं बन सकते.',
     ),
   },
   {
@@ -73,7 +74,7 @@ export const GRS_WELFARE_LOCALBODY: LibGr[] = [
     ),
     url: 'https://gr.maharashtra.gov.in/Site/Upload/Government%20Resolutions/Marathi/201907301542549220.pdf',
     verifiedFrom:
-      'GR PDF of 30 July 2019 opened on gr.maharashtra.gov.in (number, date, slabs, 75:25 share, in force from 1 July 2019). 14 August 2019 GR (online payment) opened on gr.maharashtra.gov.in (code 201907301543123320). 2024 doubling: State Cabinet decision of 23 September 2024 reported with the same slab amounts by Deshdoot (25 September 2024), Mahabharti and Majhi Grampanchayat (citing Mahasamvad); the 2024 GR itself was not found.',
+      'GR PDF of 30 July 2019 opened on gr.maharashtra.gov.in (number, date, slabs, 75:25 share, in force from 1 July 2019). 14 August 2019 GR (online payment) opened on gr.maharashtra.gov.in (code 201907301543123320). 2024 doubling: State Cabinet decision of 23 September 2024 reported by ANI (The News Mill, 23 September 2024) and Lokmat Times (24 September 2024); slab amounts in Mahabharti (24 September 2024) and Deshdoot, and they are exactly double the 2019 amounts. The 2024 GR itself was not found.',
     checkedOn: '2026-12-04',
     amendedNote: T(
       'Amounts under this GR (from 1 July 2019): Sarpanch ₹ 3,000, ₹ 4,000, ₹ 5,000 and Upa-Sarpanch ₹ 1,000, ₹ 1,500, ₹ 2,000 a month. The State Cabinet doubled them on 23 September 2024: Sarpanch ₹ 6,000, ₹ 8,000, ₹ 10,000 and Upa-Sarpanch ₹ 2,000, ₹ 3,000, ₹ 4,000 a month. Get the number and date of the 2024 GR, and the share the Gram Panchayat now pays, from the Block Development Officer before quoting it.',
@@ -100,12 +101,12 @@ export const GRS_WELFARE_LOCALBODY: LibGr[] = [
     ),
     url: 'https://www.indiacode.nic.in/handle/123456789/16073',
     verifiedFrom:
-      'India Code record opened (Act 40 of 1965, enacted 10 September 1965, Urban Development Department) and the consolidated text as on 4 April 2025 (contents list: sections 40, 51-1A, 51A-1A). 2025 and 2026 amendment Bills opened on prsindia.org.',
+      'India Code record opened (Act 40 of 1965, enacted 10 September 1965, Urban Development Department) and the consolidated text as on 4 April 2025 (contents list: sections 40, 51-1A, 51A-1A). Act XXXI of 2025 and Act XXXII of 2025 opened on a district file store (cdnbbsr.s3waas.gov.in). L.A. Bill I of 2026 and L.A. Bill XXXVIII of 2026 (Municipal Laws Amendment), as passed by both Houses, opened on mls.org.in; Bill XXXVIII also on prsindia.org.',
     checkedOn: '2026-12-04',
     amendedNote: T(
-      'An Ordinance of 30 April 2025 let a Council, with State approval, give a rebate in the 2% a month penalty on unpaid property tax (Bill LXII of 2025 to replace it). An Ordinance of 26 December 2025 lets a directly elected President also hold a councillor seat, with only one vote and a casting vote on a tie (Bill I of 2026, introduced on 24 February 2026, to replace it). Check the passed Acts before quoting.',
-      'दिनांक 30 एप्रिल 2025 च्या अध्यादेशाने थकीत मालमत्ता करावरील दरमहा 2 टक्के शास्तीत शासनाच्या मान्यतेने सूट देण्याचा अधिकार परिषदेला दिला (तो बदलण्यासाठी विधेयक क्र. 62, 2025). दिनांक 26 डिसेंबर 2025 च्या अध्यादेशानुसार थेट निवडून आलेला नगराध्यक्ष नगरसेवक पदही धारण करू शकतो, त्याला एकच मत आणि समान मते पडल्यास निर्णायक मत (तो बदलण्यासाठी विधेयक क्र. 1, 2026, दिनांक 24 फेब्रुवारी 2026 रोजी मांडले). उद्धृत करण्यापूर्वी संमत अधिनियम पाहावा.',
-      'दिनांक 30 अप्रैल 2025 के अध्यादेश ने बकाया संपत्ति कर पर हर महीने 2 प्रतिशत दंड में शासन की मंजूरी से छूट देने का अधिकार परिषद को दिया (उसे बदलने के लिए विधेयक क्र. 62, 2025). दिनांक 26 दिसंबर 2025 के अध्यादेश के अनुसार सीधे चुना गया नगराध्यक्ष पार्षद पद भी रख सकता है, उसे एक ही मत और बराबर मत होने पर निर्णायक मत (उसे बदलने के लिए विधेयक क्र. 1, 2026, दिनांक 24 फरवरी 2026 को पेश). हवाला देने से पहले पारित अधिनियम देखें.',
+      'Maharashtra Act XXXI of 2025 (in force from 15 April 2025): councillors can remove a Nagar Panchayat President by a two-thirds majority at a special meeting called by the Collector, but not in the first year. Maharashtra Act XXXII of 2025 (in force from 30 April 2025): a Council, with State approval, can give a rebate in the 2% a month penalty on unpaid property tax. Amendment Act of 2026 (passed 25 and 27 February 2026, in force from 26 December 2025): a person elected as both President and councillor holds both posts, with one vote and a casting vote on a tie. Municipal Laws (Amendment) Act 2026 (in force from 17 June 2026): a councillor or President elected on or after 2 December 2025 to a seat reserved for SC, ST or Backward Classes gets 12 months, instead of 6, to submit the caste Validity Certificate, or the election ends.',
+      'महाराष्ट्र अधिनियम क्रमांक 31, 2025 (दिनांक 15 एप्रिल 2025 पासून लागू): नगरसेवक जिल्हाधिकाऱ्यांनी बोलावलेल्या विशेष सभेत दोन तृतीयांश बहुमताने नगरपंचायत अध्यक्षाला पदावरून दूर करू शकतात, मात्र निवडीनंतर पहिल्या वर्षात नाही. महाराष्ट्र अधिनियम क्रमांक 32, 2025 (दिनांक 30 एप्रिल 2025 पासून लागू): थकीत मालमत्ता करावरील दरमहा 2 टक्के शास्तीत परिषद शासनाच्या मान्यतेने सूट देऊ शकते. सन 2026 चा सुधारणा अधिनियम (दिनांक 25 व 27 फेब्रुवारी 2026 रोजी संमत, दिनांक 26 डिसेंबर 2025 पासून लागू): नगराध्यक्ष व नगरसेवक अशा दोन्ही पदांवर निवडून आलेली व्यक्ती दोन्ही पदे धारण करते, तिला एकच मत आणि समान मते पडल्यास निर्णायक मत. नगरपालिका कायद्यांचा सन 2026 चा सुधारणा अधिनियम (Maharashtra Municipal Laws (Amendment) Act, 2026, दिनांक 17 जून 2026 पासून लागू): दिनांक 2 डिसेंबर 2025 रोजी किंवा नंतर अनुसूचित जाती, जमाती किंवा मागास प्रवर्गासाठी राखीव जागेवर निवडून आलेल्या नगरसेवक किंवा नगराध्यक्षाला जात वैधता प्रमाणपत्र सादर करण्यासाठी 6 ऐवजी 12 महिने मिळतात, अन्यथा निवड रद्द होते.',
+      'महाराष्ट्र अधिनियम क्रमांक 31, 2025 (दिनांक 15 अप्रैल 2025 से लागू): पार्षद जिलाधिकारी द्वारा बुलाई गई विशेष बैठक में दो तिहाई बहुमत से नगर पंचायत अध्यक्ष को हटा सकते हैं, लेकिन चुनाव के बाद पहले वर्ष में नहीं. महाराष्ट्र अधिनियम क्रमांक 32, 2025 (दिनांक 30 अप्रैल 2025 से लागू): बकाया संपत्ति कर पर हर महीने 2 प्रतिशत दंड में परिषद शासन की मंजूरी से छूट दे सकती है. सन 2026 का संशोधन अधिनियम (दिनांक 25 और 27 फरवरी 2026 को पारित, दिनांक 26 दिसंबर 2025 से लागू): नगराध्यक्ष और पार्षद दोनों पदों पर चुना गया व्यक्ति दोनों पद रखता है, उसे एक ही मत और बराबर मत होने पर निर्णायक मत. नगरपालिका कानूनों का सन 2026 का संशोधन अधिनियम (Maharashtra Municipal Laws (Amendment) Act, 2026, दिनांक 17 जून 2026 से लागू): दिनांक 2 दिसंबर 2025 को या उसके बाद अनुसूचित जाति, जनजाति या पिछड़ा वर्ग के लिए आरक्षित सीट पर चुने गए पार्षद या नगराध्यक्ष को जाति वैधता प्रमाणपत्र जमा करने के लिए 6 के बजाय 12 महीने मिलते हैं, अन्यथा चुनाव रद्द होता है.',
     ),
   },
   {
@@ -123,7 +124,12 @@ export const GRS_WELFARE_LOCALBODY: LibGr[] = [
     ),
     url: 'https://www.indiacode.nic.in/handle/123456789/16071',
     verifiedFrom:
-      'India Code record opened: short title, Act 59 of 1949, enacted 29 December 1949, Urban Development Department. Government text as modified up to 8 June 2018 opened on a district file store (cdnbbsr.s3waas.gov.in): old name replaced by Mah. 23 of 2012; contents list Mayor and Deputy Mayor (s. 19), Standing Committee (s. 20), Ward Committees (s. 29A), Commissioner (s. 36).',
+      'India Code record opened: short title, Act 59 of 1949, enacted 29 December 1949, Urban Development Department. Government text as modified up to 8 June 2018 opened on a district file store (cdnbbsr.s3waas.gov.in): old name replaced by Mah. 23 of 2012; contents list Mayor and Deputy Mayor (s. 19), Standing Committee (s. 20), Ward Committees (s. 29A), Commissioner (s. 36). Maharashtra Municipal Laws (Amendment) Bill XXXVIII of 2026, as passed (29 June and 7 July 2026), opened on mls.org.in and prsindia.org.',
     checkedOn: '2026-12-04',
+    amendedNote: T(
+      'Maharashtra Municipal Laws (Amendment) Act, 2026 (in force from 17 June 2026): a corporator or Mayor elected on or after 15 January 2026 to a seat reserved for SC, ST or Backward Classes gets 12 months from being declared elected, instead of 6, to submit the caste Validity Certificate from the Scrutiny Committee. If it is not submitted in time, the election ends and the person is disqualified.',
+      'नगरपालिका कायद्यांचा सन 2026 चा सुधारणा अधिनियम (Maharashtra Municipal Laws (Amendment) Act, 2026, दिनांक 17 जून 2026 पासून लागू): दिनांक 15 जानेवारी 2026 रोजी किंवा नंतर अनुसूचित जाती, जमाती किंवा मागास प्रवर्गासाठी राखीव जागेवर निवडून आलेल्या नगरसेवक किंवा महापौराला पडताळणी समितीचे जात वैधता प्रमाणपत्र सादर करण्यासाठी निवड घोषित झाल्यापासून 6 ऐवजी 12 महिने मिळतात. मुदतीत सादर न केल्यास निवड रद्द होते व ती व्यक्ती अपात्र ठरते.',
+      'नगरपालिका कानूनों का सन 2026 का संशोधन अधिनियम (Maharashtra Municipal Laws (Amendment) Act, 2026, दिनांक 17 जून 2026 से लागू): दिनांक 15 जनवरी 2026 को या उसके बाद अनुसूचित जाति, जनजाति या पिछड़ा वर्ग के लिए आरक्षित सीट पर चुने गए पार्षद या महापौर को जांच समिति का जाति वैधता प्रमाणपत्र जमा करने के लिए चुनाव घोषित होने से 6 के बजाय 12 महीने मिलते हैं. समय पर जमा न करने पर चुनाव रद्द होता है और वह व्यक्ति अयोग्य होता है.',
+    ),
   },
 ];
