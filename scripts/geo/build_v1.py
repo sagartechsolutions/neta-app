@@ -26,8 +26,8 @@ COUNT_KEYS = ['population', 'households', 'male', 'female', 'age_0_6', 'sc', 'st
 PCA_COLS = {'population': 'TOT_P', 'households': 'No_HH', 'male': 'TOT_M', 'female': 'TOT_F', 'age_0_6': 'P_06',
             'sc': 'P_SC', 'st': 'P_ST', 'literates': 'P_LIT'}
 ID_COLS = ['State', 'District', 'Subdistt', 'Town/Village', 'Ward', 'EB', 'Level', 'Name', 'TRU']
-INDEX_MAX, TALUKA_MAX = 200_000, 400_000
-DEFAULT_KEYS = ('mr_src', 'fy', 'fs', 'src')  # keys that go once per kind into `defaults` (see main)
+INDEX_MAX, TALUKA_MAX = 250_000, 400_000  # index is about 40 KB gzipped; the lead chose plain rows over row defaults
+DEFAULT_KEYS = ()  # no row defaults: every row carries its own keys, so readers need no fill-in step (lead's choice)
 problems, notes = [], []
 
 
@@ -660,7 +660,7 @@ def main(raw, out):
                     'read_on': read_on(['CEO_MH_ACs.pdf', 'CEO_MH_PCs.pdf'])}),
     ])
     index = OrderedDict([('v', 1), ('state', 'MH'), ('updated', max(s['read_on'] for s in sources.values())), ('level', 'talukas'),
-                         ('sources', sources), ('defaults', defaults), ('areas', areas)])
+                         ('sources', sources)] + ([('defaults', defaults)] if any(defaults.values()) else []) + [('areas', areas)])
 
     # ---------------------------------------------------------------- totals and sizes
     dpop = sum(r['f']['population'] for r in areas if r['k'] == 'district')

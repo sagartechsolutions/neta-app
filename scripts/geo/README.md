@@ -21,10 +21,8 @@ never runs these scripts. File contract: design REVIEW section 6.3 and `shared/g
 Rows of `index.json`: districts first, then talukas (Census order), then PCs, then ACs. Village rows: `{c: "C11-<6-digit code>",
 k: "village" | "town", p: <taluka id>, n: {en}, f}`; the source of every village row is the file's own `src` (`census2011`).
 
-`defaults` (top of `index.json`): `mr_src`, `fy`, `fs` and `src` are the same on almost every row of a kind, so each kind's value is
-written once there and a row carries the key only when its value differs (today only Thane, Palghar and their 15 talukas, whose `src`
-adds `delim2008` and `ceo_mh`). Read a row as `{ ...index.defaults[row.k], ...row }` (`geoRow()` once the types below are in). This keeps
-the index under the contract's 200 KB; the per-taluka files already work this way (`fy`, `fs`, `src` once per file).
+Every row of `index.json` carries all its own keys (`mr_src`, `fy`, `fs`, `src`); there is no defaults block, so a reader uses rows as they
+are. The per-taluka files keep `fy`, `fs` and `src` once per file.
 
 Ids (never change; a rename changes `n` only):
 - districts `MH-D-<slug of today's English name>`, for example `MH-D-chhatrapati-sambhajinagar`;
@@ -67,7 +65,7 @@ set yet. When the owner adds them to `data/census-raw`, a reader in the build wi
 1. Join on the Census 2011 codes that LGD carries for districts, sub-districts and villages: `c11` in `names_mr.csv` for districts and
    talukas, the `C11-` code of each village row.
 2. Replace `n.mr` of districts and talukas with the LGD name, set `src` to `lgd` in `names_mr.csv` (the build then writes `mr_src: "lgd"`
-   into `defaults` of districts and talukas, and `"typed"` only on a row LGD does not have), and add `n.mr` to village and town rows.
+   on those rows, and `"typed"` only on a row LGD does not have), and add `n.mr` to village and town rows.
    AC and PC names stay typed (LGD has no constituencies).
 3. Take today's English names of districts and talukas from LGD into `n.en`, moving the old name or the Census spelling to `alt`:
    Chhatrapati Sambhajinagar, Ahilyanagar, Dharashiv, and talukas such as Akole (Census "Akola"), Gaganbawada (Census "Bavda"), Beed,
@@ -78,9 +76,8 @@ set yet. When the owner adds them to `data/census-raw`, a reader in the build wi
 
 ## Known gaps
 
-- `index.json` is 194,940 bytes, about 5 KB under the 200 KB limit (with every key on every row it was 236,784). The figures (ten keys
-  on 393 rows, about 65 KB), names (37 KB), taluka links of ACs (22 KB) and `file` and `d` (14 KB each) take most of it. Room for a few
-  new talukas and LGD names; codes as attributes on every row (a later step) will need the limit raised or a second file.
+- `index.json` is 236,781 bytes raw (about 40 KB gzipped), under its 250 KB limit. The figures, names, taluka links of ACs and the
+  `file` and `d` keys take most of it. Codes as attributes on every row (a later step) may need the limit raised or a second file.
 - Talukas made after 2011 are missing until the LGD lists come (see above). Mumbai Suburban's three talukas (Andheri, Borivali, Kurla)
   are not Census sub-districts; the file has one taluka row for each Mumbai district.
 - Taluka names are the Census 2011 spellings (Bid, Talode, Nagar, Mawal, Manjlegaon, Kamptee, ...), some far from today's usage: Akola
@@ -109,9 +106,6 @@ export type GeoSource = { en: string; mr: string; hi?: string; url: string; urls
 // GeoArea, after n:
   alt?: string[];            // other names, for example today's name of a renamed district
   mr_src?: 'typed' | 'lgd';  // where n.mr came from
-// GeoIndex, after sources:
-  defaults?: Partial<Record<GeoKind, Pick<GeoArea, 'mr_src' | 'fy' | 'fs' | 'src'>>>;
-export const geoRow = (idx: GeoIndex, a: GeoArea): GeoArea => ({ ...idx.defaults?.[a.k], ...a });
 export type GeoPlace = { c: string; k: 'village' | 'town'; p: string; n: { en: string; mr?: string }; f?: GeoFigures };
 export type GeoPlacesFile = { v: 1; state: string; id: string; fy: string; fs: string; src: string[]; places: GeoPlace[] };
 ```

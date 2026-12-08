@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const DIR = process.argv[2] || join(ROOT, 'public', 'geo', 'mh')
-const INDEX_MAX = 200_000 // bytes, REVIEW section 6 (index under 200 KB raw)
+const INDEX_MAX = 250_000 // bytes (about 40 KB gzipped); REVIEW section 6 said 200 KB, raised by the lead so rows need no defaults
 const TALUKA_MAX = 400_000 // bytes per taluka file
 const STATE_POP = 112374333 // Census 2011 Maharashtra, 11,23,74,333
 const COUNT = ['population', 'households', 'male', 'female', 'age_0_6', 'sc', 'st', 'literates']
