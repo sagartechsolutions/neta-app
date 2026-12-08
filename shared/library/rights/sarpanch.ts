@@ -88,7 +88,7 @@ export const SARPANCH: RightsDoc = {
       ],
     },
     {
-      heading: T('Gram Panchayat meetings', 'ग्रामपंचायतीच्या मासिक सभा', 'ग्राम पंचायत की बैठकें'),
+      heading: T('Gram Panchayat meetings', 'ग्रामपंचायतीच्या सभा', 'ग्राम पंचायत की बैठकें'),
       points: [
         T(
           'The Gram Panchayat must meet at least once every month. (Meetings Rules rule 3)',
