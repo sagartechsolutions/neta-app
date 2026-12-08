@@ -20,6 +20,7 @@ const OCR = 'neta-ocr-' + (BUILD.ocr || 'v1');  // text-reading engine and langu
 const API = 'neta-api-v1';                   // saved copies of screens' data (wiped on log out)
 const FILES = 'neta-files-v1';               // files the person opened (wiped on log out)
 const MAX_FILES = 80;
+const MAX_FILES_BYTES = 100 * 1024 * 1024; // opened files kept in all: phones are often short of space
 const MAX_SAVED = 400;   // saved screen answers kept (every search is its own answer); the oldest go first
 const MAX_FILE_BYTES = 15 * 1024 * 1024;
 const PAGE_WAIT = 5000;  // a page load waits this long for the network before opening the saved app
@@ -227,6 +228,7 @@ async function file(event, url) {
       if (asked < wipedAt || blob.size > MAX_FILE_BYTES) return;
       const h = new Headers(copy.headers);
       h.delete('content-encoding'); h.delete('content-length');
+      h.set('X-Neta-Size', String(blob.size));
       const c = await caches.open(FILES);
       await c.put(event.request, new Response(blob, { status: 200, statusText: copy.statusText, headers: h }));
       await trim(c);
@@ -235,9 +237,15 @@ async function file(event, url) {
   return res;
 }
 
+// Keeps the newest opened files: at most MAX_FILES of them and MAX_FILES_BYTES in all.
 async function trim(cache) {
   const keys = await cache.keys();
-  for (let i = 0; i < keys.length - MAX_FILES; i++) await cache.delete(keys[i]);
+  let bytes = 0;
+  for (let i = keys.length - 1, n = 1; i >= 0; i--, n++) {
+    const r = await cache.match(keys[i]);
+    bytes += Number((r && r.headers.get('X-Neta-Size')) || 0);
+    if (n > MAX_FILES || bytes > MAX_FILES_BYTES) await cache.delete(keys[i]);
+  }
 }
 
 // A photo or file added without network: still on the phone, or already uploaded under its real name.
