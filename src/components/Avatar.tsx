@@ -85,7 +85,7 @@ const PX = {
   clearSearch: T('Clear search', 'शोध पुसा', 'खोज मिटाएँ'),
   nothing: T('No party matches. Type the name below.', 'असा पक्ष सापडला नाही. खाली नाव लिहा.', 'ऐसी कोई पार्टी नहीं मिली. नीचे नाम लिखें.'),
   symbol: T('Symbol', 'चिन्ह', 'चिह्न'),
-  note: T('Names and symbols belong to the parties. The badge is a simple drawing so your office can show its party.', 'नावे व चिन्हे त्या त्या पक्षांची आहेत. तुमच्या कार्यालयाचा पक्ष दाखवण्यासाठी हे साधे चित्र आहे.', 'नाम और चिह्न संबंधित पार्टियों के हैं. आपके कार्यालय की पार्टी दिखाने के लिए यह साधा चित्र है.'),
+  note: T('Names and symbols belong to the parties. The badge is a simple drawing so your office can show its party.', 'नावे व चिन्हे त्या त्या पक्षांची आहेत. तुमच्या कार्यालयाचा पक्ष दाखवण्यासाठी हे साधे चित्र आहे.', 'नाम और चिह्न संबंधित पार्टियों के हैं. आपके कार्यालय की पार्टी दिखाने के लिए यह सादा चित्र है.'),
 };
 const uiL = (lang: string): Lang => (lang === 'mr' || lang === 'hi' ? lang : 'en');
 

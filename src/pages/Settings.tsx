@@ -15,6 +15,7 @@ import { Letterhead } from '../letters/Sheet';
 import { Scaled, LANGS } from '../letters/Composer';
 import { formatOutwardPreview } from './settingsUtil';
 import { MobileWithCode } from '../components/Security';
+import { said } from '../lib/codeWords';
 import { InstallCard } from '../components/Offline';
 import { UploadQualityCard } from '../components/UploadSettings';
 import { VoiceSettingsCard } from '../components/Voice';
@@ -355,7 +356,7 @@ function OfficeSettings() {
 
 function MySettings() {
   const { me, refresh, lang } = useSession();
-  const { tr } = useL();
+  const { L, tr } = useL();
   const { office } = useOffice();
   const sms = !!me?.sms;
   const [name, setName] = useState(me?.user?.full_name ?? '');
@@ -367,7 +368,7 @@ function MySettings() {
   const [busy, setBusy] = useState<string | null>(null);
   async function run(k: string, fn: () => Promise<unknown>, ok: string) {
     setBusy(k);
-    try { await fn(); await refresh(); toast(ok); return true; } catch (err) { toast((err as Error).message, 'error'); return false; } finally { setBusy(null); }
+    try { await fn(); await refresh(); toast(ok); return true; } catch (err) { toast(said(err, L), 'error'); return false; } finally { setBusy(null); }
   }
   const u = me?.user;
   return (

@@ -33,6 +33,8 @@ export function TeamPage() {
   const [pick, setPick] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
   const manage = can(['leader', 'pa']);
+  // Only the leader gives or changes the accountant role (the server refuses it from the PA).
+  const roles = can(['leader']) ? ROLES : ROLES.filter((r) => r !== 'accountant');
 
   const load = useCallback(async () => {
     try {
@@ -98,7 +100,7 @@ export function TeamPage() {
                     </div>
                     <div className="flex flex-wrap gap-2">
                       <select className="input w-auto" value={pick[id] ?? 'staff'} onChange={(e) => setPick({ ...pick, [id]: e.target.value })} aria-label={tr('Role', 'भूमिका', 'भूमिका')}>
-                        {ROLES.map((r) => <option key={r} value={r}>{roleName(r)}</option>)}
+                        {roles.map((r) => <option key={r} value={r}>{roleName(r)}</option>)}
                       </select>
                       <button className="btn-primary" onClick={() => update(id, { active: true, role: pick[id] ?? 'staff' }, tr('Approved', 'मंजुरी दिली', 'मंज़ूरी दी'))}>{tr('Approve', 'मंजुरी द्या', 'मंज़ूरी दें')}</button>
                       <button className="btn-danger" onClick={() => remove(id, tr('Decline this request?', 'ही विनंती नाकारायची?', 'यह अनुरोध अस्वीकार करें?'))}>{tr('Decline', 'नाकारा', 'अस्वीकार करें')}</button>
@@ -115,7 +117,7 @@ export function TeamPage() {
             {active.map((m) => {
               const id = String(m.user_id);
               const self = id === me?.user?.id;
-              const editable = manage && m.role !== 'leader' && !self;
+              const editable = manage && m.role !== 'leader' && !self && roles.includes(String(m.role));
               return (
                 <div key={id} className="grid grid-cols-1 gap-2 px-4 py-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-center sm:gap-3">
                   <div className="flex min-w-0 items-center gap-3">
@@ -128,7 +130,7 @@ export function TeamPage() {
                   <div className="text-sm sm:pl-0 pl-14">
                     {editable ? (
                       <select className="input w-full sm:w-auto" value={String(m.role)} onChange={(e) => update(id, { role: e.target.value }, tr('Role changed', 'भूमिका बदलली', 'भूमिका बदली'))} aria-label={tr('Role', 'भूमिका', 'भूमिका')}>
-                        {ROLES.map((r) => <option key={r} value={r}>{roleName(r)}</option>)}
+                        {roles.map((r) => <option key={r} value={r}>{roleName(r)}</option>)}
                       </select>
                     ) : <span className="chip bg-slate-100 text-slate-700">{roleName(m.role)}</span>}
                   </div>
