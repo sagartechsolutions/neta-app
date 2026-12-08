@@ -92,12 +92,12 @@ export const GRS_WELFARE_OFFICE: LibGr[] = [
       'एक पद पर सामान्य कार्यकाल 3 वर्ष है (धारा 3). कोई भी फाइल कर्मचारी के पास 7 कार्य दिवस से अधिक लंबित नहीं रहनी चाहिए. निर्णय 45 दिन में, और दूसरे विभाग की राय जरूरी हो तो 3 महीने में होना चाहिए (धारा 10). जानबूझकर की गई देरी पर अनुशासनात्मक कार्रवाई हो सकती है. फाइल या आवेदन लंबित रखा जाए तब इसका आधार लें.',
     ),
     url: 'https://indiacode.nic.in/bitstream/123456789/16731/1/28._the_mah._govt._servants_regulation_of_transfers..._act%2C_2005.pdf',
-    verifiedFrom: 'India Code record (Act 21 of 2006, enacted 12 May 2006) and the Act PDF on indiacode.nic.in opened (text as modified up to 17 July 2018). Sections 3, 8 and 10 read there. 2026 Ordinance text opened on prsindia.org.',
+    verifiedFrom: 'India Code record (Act 21 of 2006, enacted 12 May 2006) and the Act PDF on indiacode.nic.in opened (text as modified up to 17 July 2018). Sections 3, 8 and 10 read there. 2026 Ordinance and L.C. Bill IX of 2026 (which replaces it) opened on prsindia.org.',
     checkedOn: '2026-12-04',
     amendedNote: T(
-      'The text on India Code is as amended up to 17 July 2018. Ordinance V of 2026 (27 May 2026) changed section 4: because of Census 2027 work, the general transfers of 2026 had to be made by 30 June 2026. The time limits in section 10 were not changed by it.',
-      'India Code वरील मजकूर 17 जुलै 2018 पर्यंतच्या सुधारणांसह आहे. सन 2026 चा अध्यादेश क्रमांक 5 (दिनांक 27 मे 2026) याने कलम 4 बदलले. जनगणना 2027 च्या कामामुळे सन 2026 च्या सर्वसाधारण बदल्या 30 जून 2026 पर्यंत करायच्या होत्या. कलम 10 मधील कालमर्यादा यामुळे बदललेल्या नाहीत.',
-      'India Code पर पाठ 17 जुलाई 2018 तक के संशोधनों के साथ है. सन 2026 के अध्यादेश क्रमांक 5 (दिनांक 27 मई 2026) ने धारा 4 बदली. जनगणना 2027 के काम के कारण सन 2026 के सामान्य तबादले 30 जून 2026 तक करने थे. धारा 10 की समय सीमा इससे नहीं बदली.',
+      'The text on India Code is as amended up to 17 July 2018. Ordinance V of 2026 (27 May 2026) changed section 4: because of Census 2027 work, the general transfers of 2026 had to be made by 30 June 2026. An amendment Bill (L.C. Bill IX of 2026) was brought to replace the Ordinance. The time limits in section 10 were not changed.',
+      'India Code वरील मजकूर 17 जुलै 2018 पर्यंतच्या सुधारणांसह आहे. सन 2026 चा अध्यादेश क्रमांक 5 (दिनांक 27 मे 2026) याने कलम 4 बदलले. जनगणना 2027 च्या कामामुळे सन 2026 च्या सर्वसाधारण बदल्या 30 जून 2026 पर्यंत करायच्या होत्या. हा अध्यादेश बदलण्यासाठी सुधारणा विधेयक (वि.प. विधेयक क्रमांक 9, 2026) आणले गेले. कलम 10 मधील कालमर्यादा बदललेल्या नाहीत.',
+      'India Code पर पाठ 17 जुलाई 2018 तक के संशोधनों के साथ है. सन 2026 के अध्यादेश क्रमांक 5 (दिनांक 27 मई 2026) ने धारा 4 बदली. जनगणना 2027 के काम के कारण सन 2026 के सामान्य तबादले 30 जून 2026 तक करने थे. इस अध्यादेश की जगह लेने के लिए संशोधन विधेयक (वि.प. विधेयक क्रमांक 9, 2026) लाया गया. धारा 10 की समय सीमा नहीं बदली.',
     ),
   },
   {
@@ -138,7 +138,7 @@ export const GRS_WELFARE_OFFICE: LibGr[] = [
     ),
     url: 'https://parbhani.gov.in/en/service/grievance-redressal-portal/',
     verifiedFrom:
-      'Service page of the Parbhani district website opened. It gives the 21 working days limit and cites the Government Resolution dated 24 August 2016, without its number. The GR PDF itself was not opened.',
+      'Service page of the Parbhani district website opened. It gives the 21 working days limit and cites the Government Resolution dated 24 August 2016, without its number. The GR PDF itself was not opened. GAD circular of 19 April 2024 (code 202404191705145407, copy on mahapolice.gov.in) confirms grievances.maharashtra.gov.in as the Aaple Sarkar grievance portal.',
     checkedOn: '2026-12-04',
   },
   {
