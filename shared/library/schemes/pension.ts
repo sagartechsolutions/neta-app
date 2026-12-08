@@ -27,19 +27,20 @@ export const PENSION: Scheme[] = [
 
   // Source: https://sas.mahait.org/ (central IGNOAPS, IGNWPS, IGNDPS for BPL families, run with the state schemes through the Tahsil). Gadchiroli page
   // https://gadchiroli.gov.in/sanjay-gandhi-yojana/ (old age 65+ BPL ₹ 1,500; widow 40 to 79 BPL ₹ 1,500; disability 80%+ age 18 to 79 BPL ₹ 2,500, certificate from Civil Surgeon). Checked 2026-12-04.
+  // Checker 2026-12-08: same page re-opened (GRs listed up to 27 Mar 2026); the monthly amounts are now given in the text.
   { id: 'indira_gandhi_pensions', cat: 'pension', scope: 'central', name: T('Indira Gandhi national pensions (old age, widow, disability)', 'इंदिरा गांधी राष्ट्रीय वृद्धापकाळ, विधवा व दिव्यांग निवृत्तिवेतन योजना', 'इंदिरा गांधी राष्ट्रीय वृद्धावस्था, विधवा व दिव्यांग पेंशन योजना'),
-    who: T('For families in the BPL list. Old age: 65 and above. Widow: widows aged 40 to 79. Disability: 80% or more disability, age 18 to 79. In Maharashtra the state adds its share, so the person gets the same monthly total as the state pension.',
-      'दारिद्र्यरेषेखालील यादीतील कुटुंबांसाठी. वृद्धापकाळ: 65 वर्षे व त्यावरील. विधवा: 40 ते 79 वयोगटातील विधवा. दिव्यांग: 80% किंवा अधिक दिव्यांगत्व, वय 18 ते 79. महाराष्ट्रात राज्य आपला हिस्सा जोडते, त्यामुळे राज्य योजनेइतकीच एकूण मासिक रक्कम मिळते.',
-      'बीपीएल सूची वाले परिवारों के लिए. वृद्धावस्था: 65 वर्ष व अधिक. विधवा: 40 से 79 आयु की विधवाएं. दिव्यांग: 80% या अधिक दिव्यांगता, आयु 18 से 79. महाराष्ट्र में राज्य अपना हिस्सा जोड़ता है, इसलिए राज्य योजना जितनी ही कुल मासिक राशि मिलती है.'),
+    who: T('For families in the BPL list. Old age: 65 and above. Widow: widows aged 40 to 79. Disability: 80% or more disability, age 18 to 79. In Maharashtra the state adds its share: ₹ 1,500 a month for old age and widow pension, ₹ 2,500 a month for disability pension.',
+      'दारिद्र्यरेषेखालील यादीतील कुटुंबांसाठी. वृद्धापकाळ: 65 वर्षे व त्यावरील. विधवा: 40 ते 79 वयोगटातील विधवा. दिव्यांग: 80% किंवा अधिक दिव्यांगत्व, वय 18 ते 79. महाराष्ट्रात राज्य आपला हिस्सा जोडते: वृद्धापकाळ व विधवा निवृत्तिवेतन दरमहा ₹ 1,500, दिव्यांग निवृत्तिवेतन दरमहा ₹ 2,500.',
+      'बीपीएल सूची वाले परिवारों के लिए. वृद्धावस्था: 65 वर्ष व अधिक. विधवा: 40 से 79 आयु की विधवाएं. दिव्यांग: 80% या अधिक दिव्यांगता, आयु 18 से 79. महाराष्ट्र में राज्य अपना हिस्सा जोड़ता है: वृद्धावस्था व विधवा पेंशन हर माह ₹ 1,500, दिव्यांग पेंशन हर माह ₹ 2,500.'),
     docs: ['aadhaar', 'age', 'bpl', 'domicile', 'bank', 'death', 'disability'], where: T('Tahsil office (Sanjay Gandhi Yojana branch) or Talathi', 'तहसील कार्यालय (संजय गांधी योजना शाखा) किंवा तलाठी', 'तहसील कार्यालय (संजय गांधी योजना शाखा) या तलाठी'), url: 'https://gadchiroli.gov.in/sanjay-gandhi-yojana/',
     keywords: [...PENSION_WORDS, 'indira gandhi', 'इंदिरा गांधी', 'indira gandhi pension', 'इंदिरा गांधी पेन्शन', 'ignoaps', 'ignwps', 'igndps', 'nsap', 'bpl pension', 'बीपीएल', 'vidhva', 'विधवा', 'widow', 'वृद्धापकाळ', 'old age', 'divyang', 'दिव्यांग', 'viklang', 'विकलांग'] },
 
   // Source: https://sas.mahait.org/ (Rashtriya Kutumb Labh Yojana: one-time ₹ 20,000) and Gadchiroli page https://gadchiroli.gov.in/sanjay-gandhi-yojana/
   // (earning member of a BPL family aged 18 to 59 dies by accident or natural cause; one-time ₹ 20,000; Tahsil / Talathi office). Checked 2026-12-04.
   { id: 'nfbs', cat: 'pension', scope: 'central', name: T('National Family Benefit Scheme', 'राष्ट्रीय कुटुंब लाभ योजना', 'राष्ट्रीय परिवार लाभ योजना'),
-    who: T('If the main earning member (age 18 to 59) of a BPL family dies, from any cause, the family gets a one-time help of ₹ 20,000.',
-      'दारिद्र्यरेषेखालील कुटुंबातील कमावत्या मुख्य व्यक्तीचा (वय 18 ते 59) कोणत्याही कारणाने मृत्यू झाल्यास कुटुंबाला एकरकमी ₹ 20,000 मदत.',
-      'बीपीएल परिवार के मुख्य कमाने वाले सदस्य (आयु 18 से 59) की किसी भी कारण से मृत्यु होने पर परिवार को एकमुश्त ₹ 20,000 सहायता.'),
+    who: T('If the main earning member (age 18 to 59) of a BPL family dies by accident or natural causes, the family gets a one-time help of ₹ 20,000.',
+      'दारिद्र्यरेषेखालील कुटुंबातील कमावत्या मुख्य व्यक्तीचा (वय 18 ते 59) अपघाती किंवा नैसर्गिक मृत्यू झाल्यास कुटुंबाला एकरकमी ₹ 20,000 अर्थसहाय्य.',
+      'बीपीएल परिवार के मुख्य कमाने वाले सदस्य (आयु 18 से 59) की दुर्घटना या प्राकृतिक कारण से मृत्यु होने पर परिवार को एकमुश्त ₹ 20,000 सहायता.'),
     docs: ['death_cert', 'age', 'bpl', 'aadhaar', 'bank', 'ration'], where: T('Tahsil office (Sanjay Gandhi Yojana branch) or Talathi', 'तहसील कार्यालय (संजय गांधी योजना शाखा) किंवा तलाठी', 'तहसील कार्यालय (संजय गांधी योजना शाखा) या तलाठी'), url: 'https://gadchiroli.gov.in/sanjay-gandhi-yojana/',
     keywords: ['kutumb labh', 'कुटुंब लाभ', 'parivar labh', 'परिवार लाभ', 'nfbs', '20000', '20 हजार', 'death help', 'मृत्यू मदत', 'कमावता व्यक्ती मृत्यू', 'kamavta', 'घरातील कर्ता मृत्यू', 'family benefit', 'अर्थसहाय्य', 'arthsahayya'] },
 
@@ -57,11 +58,12 @@ export const PENSION: Scheme[] = [
   // incurable illness; ₹ 2,500 a month, of which ₹ 2,250 for the child by DBT and ₹ 250 to the institution; contact the district Women and Child Development Officer).
   // Nagpur Today 8 Jun 2026 https://www.nagpurtoday.in/maharashtras-child-welfare-scheme-mired-in-delays-lost-files-and-red-tape/ (₹ 2,250 a month below 18; orphans,
   // children of single parents, parents in jail; Child Welfare Committee approves; income certificate asked). No official page with the rules was opened, so no url.
-  // Checked 2026-12-04.
+  // Checked 2026-12-04. Checker 2026-12-08: single-parent children and Child Welfare Committee approval rest on Nagpur Today alone (the DGIPR appeal does not list them),
+  // so the text now says "such as" and no longer names the approving body. Swarajya 22 Oct 2026: the scheme continues and will move to MahaDBT.
   { id: 'bal_sangopan', cat: 'pension', scope: 'maharashtra', name: T('Bal Sangopan Yojana (monthly help for children without parental care)', 'क्रांतिज्योती सावित्रीबाई फुले बाल संगोपन योजना', 'क्रांतिज्योति सावित्रीबाई फुले बाल संगोपन योजना'),
-    who: T('Children up to 18 years who are orphans, live with a single parent, or whose parents are in jail or have an incurable illness, and who are cared for by a family, get ₹ 2,250 a month in the bank account. The Child Welfare Committee approves each case.',
-      'अनाथ, एक पालक असलेली, किंवा पालक तुरुंगात असलेली अथवा दुर्धर आजाराने ग्रस्त असलेली व कुटुंबात सांभाळ होत असलेली 18 वर्षांपर्यंतची मुले. मुलाच्या बँक खात्यात दरमहा ₹ 2,250. प्रत्येक प्रकरणाला बाल कल्याण समिती मंजुरी देते.',
-      'अनाथ, एकल अभिभावक वाले, या जिनके माता-पिता जेल में हैं अथवा असाध्य रोग से पीड़ित हैं और जिनकी देखभाल परिवार में हो रही है, ऐसे 18 वर्ष तक के बच्चे. बच्चे के बैंक खाते में हर माह ₹ 2,250. हर मामले को बाल कल्याण समिति मंजूरी देती है.'),
+    who: T('Children up to 18 years who need care and are looked after in a family, such as orphans, destitute children, or children whose parents are in jail or have an incurable illness, get ₹ 2,250 a month in the bank account.',
+      'कुटुंबात सांभाळ होत असलेली, काळजी व संरक्षणाची गरज असलेली 18 वर्षांपर्यंतची मुले, उदा. अनाथ, निराधार, किंवा ज्यांचे पालक तुरुंगात आहेत अथवा दुर्धर आजाराने ग्रस्त आहेत. मुलाच्या बँक खात्यात दरमहा ₹ 2,250.',
+      'परिवार में पल रहे, देखभाल व संरक्षण की जरूरत वाले 18 वर्ष तक के बच्चे, जैसे अनाथ, बेसहारा, या जिनके माता-पिता जेल में हैं अथवा असाध्य रोग से पीड़ित हैं. बच्चे के बैंक खाते में हर माह ₹ 2,250.'),
     docs: ['aadhaar', 'age', 'death_cert', 'income', 'ration', 'bank', 'photo'], where: T('Office of the District Women and Child Development Officer', 'जिल्हा महिला व बाल विकास अधिकारी कार्यालय', 'जिला महिला व बाल विकास अधिकारी कार्यालय'),
     keywords: ['bal sangopan', 'बाल संगोपन', 'bal sangopan yojana', 'बाल संगोपन योजना', 'anath', 'अनाथ', 'anath mul', 'अनाथ मुले', 'orphan', 'ek palak', 'एक पालक', 'single parent', 'vidhva mulga', 'विधवेची मुले', 'balak', 'बालक', 'bachche', 'बच्चे', '2250', '2500', 'mahila bal vikas', 'महिला व बाल विकास', 'bal kalyan samiti', 'बाल कल्याण समिती', 'cwc', 'savitribai phule', 'सावित्रीबाई फुले'] },
 ];
