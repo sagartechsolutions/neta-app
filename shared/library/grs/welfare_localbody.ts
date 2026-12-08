@@ -73,7 +73,7 @@ export const GRS_WELFARE_LOCALBODY: LibGr[] = [
     ),
     url: 'https://gr.maharashtra.gov.in/Site/Upload/Government%20Resolutions/Marathi/201907301542549220.pdf',
     verifiedFrom:
-      'GR PDF of 30 July 2019 opened on gr.maharashtra.gov.in (number, date, slabs, 75:25 share, in force from 1 July 2019). 14 August 2019 GR read in a copy on a private GR website. 2024 doubling: State Cabinet decision of 23 September 2024 reported with the same slab amounts by Deshdoot (25 September 2024), Mahabharti and Majhi Grampanchayat (citing Mahasamvad); the 2024 GR itself was not found.',
+      'GR PDF of 30 July 2019 opened on gr.maharashtra.gov.in (number, date, slabs, 75:25 share, in force from 1 July 2019). 14 August 2019 GR (online payment) opened on gr.maharashtra.gov.in (code 201907301543123320). 2024 doubling: State Cabinet decision of 23 September 2024 reported with the same slab amounts by Deshdoot (25 September 2024), Mahabharti and Majhi Grampanchayat (citing Mahasamvad); the 2024 GR itself was not found.',
     checkedOn: '2026-12-04',
     amendedNote: T(
       'Amounts under this GR (from 1 July 2019): Sarpanch ₹ 3,000, ₹ 4,000, ₹ 5,000 and Upa-Sarpanch ₹ 1,000, ₹ 1,500, ₹ 2,000 a month. The State Cabinet doubled them on 23 September 2024: Sarpanch ₹ 6,000, ₹ 8,000, ₹ 10,000 and Upa-Sarpanch ₹ 2,000, ₹ 3,000, ₹ 4,000 a month. Get the number and date of the 2024 GR, and the share the Gram Panchayat now pays, from the Block Development Officer before quoting it.',
