@@ -2,6 +2,25 @@ import { useState } from 'react';
 import { Copy, Download, Loader2, Paperclip, Send } from 'lucide-react';
 import { waLink, type Lang } from '../lib/format';
 import { Modal, Segmented, toast } from './ui';
+import { useSession } from '../lib/session';
+import { T } from '../../shared/library/types';
+
+// Words of the share box, in the person's language (the message itself has its own language choice).
+const WX = {
+  title: T('Send on WhatsApp', 'WhatsApp वर पाठवा', 'WhatsApp पर भेजें'),
+  attach: T('Attach the letter as PDF', 'पत्र PDF म्हणून जोडा', 'पत्र PDF के रूप में जोड़ें'),
+  pdfSaved: T('PDF saved. Attach it in the WhatsApp chat that opens.', 'PDF जतन केली. उघडणाऱ्या WhatsApp चॅटमध्ये ती जोडा.', 'PDF सहेजी गई. खुलने वाली WhatsApp चैट में उसे जोड़ें.'),
+  noShare: T('Could not share. Please try again.', 'पाठवता आले नाही. पुन्हा प्रयत्न करा.', 'भेजा नहीं जा सका. फिर से कोशिश करें.'),
+  copied: T('Message copied', 'संदेश कॉपी केला', 'संदेश कॉपी हुआ'),
+  copy: T('Copy', 'कॉपी करा', 'कॉपी करें'),
+  sharePdf: T('Share with PDF', 'PDF सोबत पाठवा', 'PDF के साथ भेजें'),
+  open: T('Open WhatsApp', 'WhatsApp उघडा', 'WhatsApp खोलें'),
+  message: T('Message', 'संदेश', 'संदेश'),
+  number: T('WhatsApp number (leave empty to choose in WhatsApp)', 'WhatsApp नंबर (रिकामा ठेवल्यास WhatsApp मध्ये निवडता येईल)', 'WhatsApp नंबर (ख़ाली छोड़ें तो WhatsApp में चुन सकते हैं)'),
+  howPhone: T('On a phone, choose WhatsApp in the share list. On a computer the PDF is saved and the chat opens for you to attach it.',
+    'फोनवर पाठवण्याच्या यादीत WhatsApp निवडा. संगणकावर PDF जतन होते आणि ती जोडण्यासाठी चॅट उघडते.',
+    'फ़ोन पर भेजने की सूची में WhatsApp चुनें. कंप्यूटर पर PDF सहेजी जाती है और उसे जोड़ने के लिए चैट खुलती है.'),
+};
 
 /** WhatsApp logo in its own colours, so the share buttons are easy to spot. */
 export function WaIcon({ size = 16, className = '' }: { size?: number; className?: string }) {
@@ -26,9 +45,11 @@ const LANG_L: Record<Lang, string> = { mr: 'मराठी', hi: 'हिंद�
  * One share box for the whole app: pick the language, edit the message, add the person's number,
  * then open WhatsApp. With a file (a letter PDF), phones get the normal share sheet with WhatsApp in it.
  */
-export function WhatsAppShare({ title = 'Send on WhatsApp', phone: phone0 = '', messages, file, fileLabel = 'Attach the letter as PDF', defaultLang = 'mr', onClose }: {
+export function WhatsAppShare({ title, phone: phone0 = '', messages, file, fileLabel, defaultLang = 'mr', onClose }: {
   title?: string; phone?: string | null; messages: Msgs; file?: () => Promise<File>; fileLabel?: string; defaultLang?: Lang; onClose: () => void;
 }) {
+  const { lang: ui } = useSession();
+  const U: Lang = ui === 'mr' || ui === 'hi' ? ui : 'en';
   const multi = typeof messages !== 'string';
   const langs = multi ? (Object.keys(messages) as Lang[]).filter((l) => (messages as Record<string, string>)[l]) : [];
   const [lang, setLang] = useState<Lang>(multi ? (langs.includes(defaultLang) ? defaultLang : langs[0] ?? 'mr') : defaultLang);
@@ -53,9 +74,9 @@ export function WhatsAppShare({ title = 'Send on WhatsApp', phone: phone0 = '', 
         const a = document.createElement('a');
         a.href = URL.createObjectURL(f); a.download = f.name; a.click();
         setTimeout(() => URL.revokeObjectURL(a.href), 30000);
-        toast('PDF saved. Attach it in the WhatsApp chat that opens.');
+        toast(WX.pdfSaved[U]);
       } catch (e) {
-        if ((e as Error).name !== 'AbortError') toast((e as Error).message || 'Could not share', 'error');
+        if ((e as Error).name !== 'AbortError') toast((e as Error).message || WX.noShare[U], 'error');
         setBusy(false);
         return;
       } finally { setBusy(false); }
@@ -65,19 +86,19 @@ export function WhatsAppShare({ title = 'Send on WhatsApp', phone: phone0 = '', 
   }
 
   return (
-    <Modal title={<span className="flex items-center gap-2"><span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#25d366] text-white"><WaIcon size={16} /></span>{title}</span>} onClose={onClose}
+    <Modal title={<span className="flex items-center gap-2"><span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#25d366] text-white"><WaIcon size={16} /></span>{title ?? WX.title[U]}</span>} onClose={onClose}
       footer={<div className="flex flex-wrap justify-end gap-2">
-        <button type="button" className="btn-ghost" onClick={() => { navigator.clipboard.writeText(text); toast('Message copied'); }}><Copy size={15} /> Copy</button>
-        <button type="button" className="btn-wa" disabled={busy || !text.trim()} onClick={send}>{busy ? <Loader2 size={16} className="animate-spin" /> : <Send size={16} />} {attach && file ? 'Share with PDF' : 'Open WhatsApp'}</button>
+        <button type="button" className="btn-ghost" onClick={() => { navigator.clipboard.writeText(text).then(() => toast(WX.copied[U]), () => toast(text)); }}><Copy size={15} /> {WX.copy[U]}</button>
+        <button type="button" className="btn-wa" disabled={busy || !text.trim()} onClick={send}>{busy ? <Loader2 size={16} className="animate-spin" /> : <Send size={16} />} {attach && file ? WX.sharePdf[U] : WX.open[U]}</button>
       </div>}>
       <div className="space-y-3">
         {multi && langs.length > 1 && <Segmented value={lang} onChange={(l) => { setLang(l as Lang); setText(pick(l as Lang)); }} items={langs.map((l) => ({ k: l, l: LANG_L[l] }))} />}
         <div>
-          <label className="label">Message</label>
+          <label className="label">{WX.message[U]}</label>
           <textarea className="input min-h-40 text-[15px] leading-relaxed" value={text} onChange={(e) => setText(e.target.value)} />
         </div>
         <div>
-          <label className="label">WhatsApp number (leave empty to choose in WhatsApp)</label>
+          <label className="label">{WX.number[U]}</label>
           <div className="flex items-center rounded-lg border border-slate-300 bg-white shadow-xs focus-within:border-brand-500 focus-within:ring-3 focus-within:ring-brand-100">
             <span className="border-r border-slate-200 px-2.5 text-sm text-slate-500">+91</span>
             <input className="min-w-0 flex-1 bg-transparent px-3 py-2 text-sm outline-none" inputMode="numeric" value={phone} onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(-10))} placeholder="98XXXXXXXX" />
@@ -86,8 +107,8 @@ export function WhatsAppShare({ title = 'Send on WhatsApp', phone: phone0 = '', 
         {file && (
           <label className="flex cursor-pointer items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50/60 p-3 text-sm">
             <input type="checkbox" className="mt-0.5" checked={attach} onChange={(e) => setAttach(e.target.checked)} />
-            <span><span className="flex items-center gap-1.5 font-medium text-emerald-900"><Paperclip size={14} /> {fileLabel}</span>
-              <span className="text-xs text-emerald-800/80">On a phone, choose WhatsApp in the share list. On a computer the PDF is saved <Download size={11} className="inline" /> and the chat opens for you to attach it.</span></span>
+            <span><span className="flex items-center gap-1.5 font-medium text-emerald-900"><Paperclip size={14} /> {fileLabel ?? WX.attach[U]}</span>
+              <span className="text-xs text-emerald-800/80"><Download size={11} className="mr-1 inline" />{WX.howPhone[U]}</span></span>
           </label>
         )}
       </div>
