@@ -41,3 +41,6 @@ Temporary notes so a colleague can pick up if I am cut off. Deleted in the last 
   Name pairs skip numbers / one letter ("to 12" gave "12", "g ram" gave "gram"). NAME_STOP: honorifics, निधी, गरीब, भारत, विकास.
 - Work requests in CASES that still show a person scheme (all judged fine): solar words (Surya Ghar), aids for disabled (ADIP),
   housing and medical help (person works), "अस्पताल भवन" (work lexicon has no "अस्पताल भवन" phrase), "महिला बचत गट भवन" (UMED).
+- Fourth pass: 338 person questions, 2820 checks. Fixed a crash that was there before (understandTokens threw on "near water",
+  "in house": keep[] empty). Community demotion x0.6 for schemes made only for another locality.
+- Next: screen check on port 8823 (sarpanch + corporator, Marathi, 390 px), then tsc / oxlint / build, delete this file.
