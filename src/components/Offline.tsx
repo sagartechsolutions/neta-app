@@ -36,6 +36,8 @@ const TX = {
   kindAttach: T('Photo added to an entry', 'नोंदीला जोडलेला फोटो', 'प्रविष्टि में जोड़ी गई फ़ोटो'),
   refused: T('Not accepted', 'स्वीकारले नाही', 'स्वीकार नहीं हुआ'),
   noRole: T('Your role in this office cannot do this.', 'कार्यालयातील तुमच्या भूमिकेला हे करता येत नाही.', 'कार्यालय में आपकी भूमिका यह नहीं कर सकती।'),
+  mobile: T('The mobile number is missing or not right (10 digits, starting with 6, 7, 8 or 9).', 'मोबाईल नंबर दिलेला नाही किंवा चुकीचा आहे (10 अंकी, 6, 7, 8 किंवा 9 ने सुरू होणारा).', 'मोबाइल नंबर नहीं दिया या गलत है (10 अंकों का, 6, 7, 8 या 9 से शुरू होने वाला).'),
+  badData: T('Some details are missing or not right. Discard it and add it again.', 'काही माहिती राहिली आहे किंवा चुकीची आहे. ही नोंद काढून टाका आणि पुन्हा जोडा.', 'कुछ जानकारी छूट गई है या गलत है। इसे हटाएँ और फिर से जोड़ें।'),
   gone: T('This entry is no longer in the office. Someone may have removed it.', 'ही नोंद आता कार्यालयात नाही. कोणीतरी ती काढून टाकली असावी.', 'यह प्रविष्टि अब कार्यालय में नहीं है। शायद किसी ने इसे हटा दिया है।'),
   blocked: T('Waits for the entry it belongs to, which was not accepted.', 'ज्या नोंदीसोबत आहे ती स्वीकारली गेली नाही, म्हणून थांबले आहे.', 'जिस प्रविष्टि के साथ है वह स्वीकार नहीं हुई, इसलिए रुका है।'),
   queuedMark: T('Waiting to upload', 'अपलोड बाकी', 'अपलोड बाकी'),
@@ -189,7 +191,11 @@ export function OutboxSheet({ onClose }: { onClose: () => void }) {
   // Photos and files: the reason in the person's language where the app knows it (full photo place, too big, role).
   const why = (i: QueuedItem) => {
     if ((i.kind === 'file' || i.kind === 'attach') && i.status && i.error) return uploadError(new ApiError(i.status, i.error, i.code), L, i.fileName);
-    return i.status === 403 ? TX.noRole[L] : i.status === 404 ? TX.gone[L] : i.error; // other reasons: the server's own words
+    if (i.code === 'mobile_required' || i.code === 'mobile_invalid') return TX.mobile[L];
+    if (i.status === 403) return TX.noRole[L];
+    if (i.status === 404) return TX.gone[L];
+    // Other reasons: the server's own words in English, plain words in Marathi and Hindi.
+    return L === 'en' && i.error && !/^Not accepted \(/.test(i.error) ? i.error : TX.badData[L];
   };
   return (
     <Modal title={TX.waitingTitle[L]} onClose={onClose} footer={

@@ -40,5 +40,7 @@ Found:
 20. Tijori without network: "Loading..." for ever (its load error was never shown). One-line fix in src/pages/Tijori.tsx
     (outside ownership). Reads never kept on the phone (Tijori, sign-in, admin) now say "This needs the network" instead of
     "not opened on this phone before". (minor)
-Fixed so far: 13 to 20 (commits 9abbe0c, 2dca8cb and the next). Checked: manifest-only deploy reaches the phone after one
+21. A version could be installed with the page of a newer deploy (published during install): blank without network. (minor)
+22. Refused entries showed the server's English words in Marathi and Hindi (mobile number, missing details). (minor)
+Fixed so far: 13 to 22 (commits 9abbe0c, 2dca8cb and the next). Checked: manifest-only deploy reaches the phone after one
 reload (quiet switch); OFF switch removes the worker after one open and the app keeps working; switching back on works.
