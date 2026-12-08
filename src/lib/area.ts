@@ -100,7 +100,8 @@ export function useAreaPlaces(base: string, postId: string | null) {
 
 // ---------- A pasted list ----------
 const DEV_DIGITS = '०१२३४५६७८९';
-const latinDigits = (s: string) => s.replace(/[०-९]/g, (d) => String(DEV_DIGITS.indexOf(d)));
+/** Devanagari digits written as 0 to 9. */
+export const latinDigits = (s: string) => s.replace(/[०-९]/g, (d) => String(DEV_DIGITS.indexOf(d)));
 
 /**
  * Reads a pasted list: one place per line, the population may follow after a comma, a tab or a dash ("न्हावरे, ९८७६").
@@ -307,9 +308,14 @@ const SERVER: [RegExp, L3][] = [
   [/^Please write your post in words/, T('Please write your post in words.', 'पद शब्दांत लिहा.', 'पद शब्दों में लिखें.')],
   [/^Only the leader can add or change posts/, T('Only the leader can add or change posts.', 'पदे फक्त नेतेच जोडू किंवा बदलू शकतात.', 'पद केवल नेता ही जोड़ या बदल सकते हैं.')],
   [/^Make another post the main post first/, T('Make another post the main post first.', 'आधी दुसरे पद मुख्य पद करा.', 'पहले किसी दूसरे पद को मुख्य पद बनाएँ.')],
+  [/^An office can keep at most/, T('This office keeps too many removed posts that letters still use.', 'काढलेली पण पत्रांमध्ये वापरलेली पदे खूप झाली आहेत.', 'हटाए गए पर पत्रों में इस्तेमाल हुए पद बहुत हो गए हैं.')],
+  [/^An area code is up to 64/, T('This area could not be read. Please choose it again from the list.', 'हे क्षेत्र वाचता आले नाही. यादीतून पुन्हा निवडा.', 'यह क्षेत्र पढ़ा नहीं जा सका. सूची से फिर से चुनें.')],
   [/^An office can have at most/, T('An office can have at most 5 posts.', 'एका कार्यालयाला जास्तीत जास्त 5 पदे असू शकतात.', 'एक कार्यालय के अधिकतम 5 पद हो सकते हैं.')],
   [/^Letterhead lines can be at most/, T('Letterhead lines can be at most 150 letters long.', 'लेटरहेडची ओळ जास्तीत जास्त 150 अक्षरांची असू शकते.', 'लेटरहेड की पंक्ति अधिकतम 150 अक्षरों की हो सकती है.')],
   [/^Profile is too large/, T('The letterhead details are too long. Please shorten some lines.', 'लेटरहेडची माहिती खूप मोठी झाली. काही ओळी लहान करा.', 'लेटरहेड की जानकारी बहुत लंबी हो गई. कुछ पंक्तियाँ छोटी करें.')],
+  [/^Figures must be numbers/, T('Figures must be numbers of 0 or more (literacy from 0 to 100).', 'आकडे 0 किंवा जास्त संख्या असावेत (साक्षरता 0 ते 100).', 'आँकड़े 0 या उससे ज़्यादा संख्या हों (साक्षरता 0 से 100).')],
+  [/^A place cannot be inside itself/, T('A place cannot be inside itself.', 'एखादे ठिकाण स्वतःच्याच आत असू शकत नाही.', 'कोई जगह अपने ही अंदर नहीं हो सकती.')],
+  [/^A place could not be read/, T('This place could not be saved. Please check its name and numbers.', 'हे ठिकाण जतन करता आले नाही. नाव व आकडे तपासा.', 'यह जगह सहेजी नहीं जा सकी. नाम और आँकड़े जाँचें.')],
   [/^Your role cannot do this/, T('Your role cannot do this.', 'तुमच्या भूमिकेला हे करता येत नाही.', 'आपकी भूमिका यह नहीं कर सकती.')],
 ];
 export function placeError(e: unknown, L: Lang): string {

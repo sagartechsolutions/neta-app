@@ -625,7 +625,7 @@ export function LetterComposer() {
                 </Labeled>
                 <div className="grid grid-cols-2 gap-3">
                   <Labeled L={L} l={CX.signedBy[L]}><input className="input" value={doc.sign_name} onChange={(e) => set({ sign_name: e.target.value })} /></Labeled>
-                  <Labeled L={L} l={CX.designation[L]}><input className="input" value={doc.sign_designation} onChange={(e) => set({ sign_designation: e.target.value })} /></Labeled>
+                  <Labeled L={L} l={CX.designation[L]}><textarea className="input min-h-11 resize-y" rows={Math.max(1, doc.sign_designation.split('\n').length)} value={doc.sign_designation} onChange={(e) => set({ sign_designation: e.target.value })} /></Labeled>
                 </div>
                 <Labeled L={L} l={CX.enclosures[L]}><input className="input" value={doc.enclosures} onChange={(e) => set({ enclosures: e.target.value })} placeholder={CX.enclosuresEg[L]} /></Labeled>
                 <Labeled L={L} l={CX.cc[L]}><textarea className="input min-h-16" value={doc.cc} onChange={(e) => set({ cc: e.target.value })} /></Labeled>

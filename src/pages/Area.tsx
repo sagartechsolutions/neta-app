@@ -9,7 +9,7 @@ import { useOffice, useSession } from '../lib/session';
 import { useBrand } from '../lib/brand';
 import { areaLine, livePosts, mainPosition, postTitle } from '../lib/profile';
 import {
-  FIG_W, KIND_W, SOURCE_W, geoLabel, geoName, loadGeoFile, searchGeo, loadGeoIndex, num, parsePasted, placeError, placeName, planFromGeo, rates, sendPlaces,
+  FIG_W, KIND_W, SOURCE_W, geoLabel, geoName, latinDigits, loadGeoFile, searchGeo, loadGeoIndex, num, parsePasted, placeError, placeName, planFromGeo, rates, sendPlaces,
   useAreaPlaces, type Place, type PlaceGroup,
 } from '../lib/area';
 import { ErrorNote, Menu, MenuItem, Modal, PageHeader, Spinner, toast } from '../components/ui';
@@ -23,9 +23,11 @@ const W = {
   figures: T('Figures', 'आकडेवारी', 'आँकड़े'),
   changeFigures: T('Change figures', 'आकडे बदला', 'आँकड़े बदलें'),
   noFigures: T('No figures yet. Add them from the Census book or the district website.', 'अजून आकडेवारी नाही. जनगणना पुस्तिका किंवा जिल्ह्याच्या संकेतस्थळावरून भरा.', 'अभी आँकड़े नहीं हैं. जनगणना पुस्तिका या ज़िले की वेबसाइट से भरें.'),
-  addedUp: T('Added up from', 'बेरीज:', 'जोड़:'),
-  talukasN: T('talukas', 'तालुके', 'तहसीलें'),
-  villagesN: T('villages and towns', 'गावे व शहरे', 'गाँव और शहर'),
+  addedUp: T('added up from', 'बेरीज:', 'जोड़:'),
+  talukasN: (n: number): L3 => (n === 1 ? T('taluka', 'तालुका', 'तहसील') : T('talukas', 'तालुके', 'तहसीलें')),
+  villagesN: (n: number): L3 => (n === 1 ? T('village or town', 'गाव / शहर', 'गाँव / शहर') : T('villages and towns', 'गावे / शहरे', 'गाँव / शहर')),
+  districtOf: (d: string): L3 => T(`Figures of ${d} district`, `${d} जिल्ह्याची आकडेवारी`, `${d} ज़िले के आँकड़े`),
+  addForOwn: T('Add the villages of your area to see its own figures.', 'तुमच्या क्षेत्राची गावे जोडल्यावर त्याची स्वतःची आकडेवारी दिसेल.', 'अपने क्षेत्र के गाँव जोड़ने पर उसके अपने आँकड़े दिखेंगे.'),
   and: T('and', 'व', 'और'),
   districtFig: T('district', 'जिल्हा', 'जिला'),
   office: T('Entered by the office', 'कार्यालयाने भरले', 'कार्यालय ने भरा'),
@@ -226,9 +228,11 @@ function FiguresCard({ post, area, index, L, canEdit, onChange }: { post: Positi
     return index.areas.find((a) => a.k === 'district' && (a.id === did || (!!n && [a.n.en, a.n.mr, a.n.hi ?? '', ...(a.alt ?? [])].some((x) => norm(x) === n)))) ?? null;
   }, [summed, index, post.area_code, post.district]);
   const base: PlaceFigures = summed ? { ...t.figures, ...rates(t.figures) } : dist?.f ?? {};
+  // One line under the tiles says where the figures come from: "Census of India 2011, added up from 1 taluka and 41 villages",
+  // or "Figures of Pune district, Census of India 2011". Figures the office entered carry their own source on the tile.
   const baseNote = summed
-    ? `${[...new Set([t.source].filter(Boolean))].map((s) => sourceText(s, L)).join(', ') || sourceText('census2011', L)}`
-    : dist ? `${geoName(dist.n, L)} ${W.districtFig[L]}, ${sourceText(dist.fs ?? 'census2011', L)}` : '';
+    ? `${sourceText(t.source || 'census2011', L)}, ${W.addedUp[L]} ${[t.fromTalukas ? `${t.fromTalukas} ${W.talukasN(t.fromTalukas)[L]}` : '', t.fromPlaces ? `${num(t.fromPlaces)} ${W.villagesN(t.fromPlaces)[L]}` : ''].filter(Boolean).join(` ${W.and[L]} `)}.`
+    : dist ? `${W.districtOf(geoName(dist.n, L))[L]}, ${sourceText(dist.fs ?? 'census2011', L)}.` : '';
   type Tile = { k: string; label: string; value: string; hint: string };
   const tiles: Tile[] = [];
   const ownOf = (k: string) => own.find((f) => f.k === k);
@@ -239,7 +243,7 @@ function FiguresCard({ post, area, index, L, canEdit, onChange }: { post: Positi
     if (v === undefined) continue;
     const pop = ownOf('population')?.v ?? base.population;
     const pct = (k === 'sc' || k === 'st') && pop ? ` (${Math.round((v / pop) * 1000) / 10}%)` : '';
-    tiles.push({ k, label: FIG_W[k][L], value: k === 'literacy_rate' ? `${v}%` : num(v) + pct, hint: o ? hintOf(o) : baseNote });
+    tiles.push({ k, label: FIG_W[k][L], value: k === 'literacy_rate' ? `${v}%` : num(v) + pct, hint: o ? hintOf(o) : '' });
   }
   if (t.counts.villages) tiles.push({ k: 'villages', label: FIG_W.villages[L], value: num(t.counts.villages), hint: '' });
   if (t.counts.towns) tiles.push({ k: 'towns', label: FIG_W.towns[L], value: num(t.counts.towns), hint: '' });
@@ -269,11 +273,7 @@ function FiguresCard({ post, area, index, L, canEdit, onChange }: { post: Positi
           ))}
         </div>
       )}
-      {summed && (
-        <p className="mt-3 text-xs text-slate-500">
-          {W.addedUp[L]} {[t.fromTalukas ? `${t.fromTalukas} ${W.talukasN[L]}` : '', t.fromPlaces ? `${num(t.fromPlaces)} ${W.villagesN[L]}` : ''].filter(Boolean).join(` ${W.and[L]} `)}.
-        </p>
-      )}
+      {baseNote && tiles.some((x) => !x.hint) && <p className="mt-3 text-xs text-slate-600">{baseNote}{!summed && canEdit ? ` ${W.addForOwn[L]}` : ''}</p>}
     </div>
   );
 }
@@ -420,7 +420,7 @@ function PlaceModal({ base, post, groups, root, L, place, onClose, onDone }: { b
     if (!name.trim()) { toast(T('Every place needs a name.', 'प्रत्येक ठिकाणाला नाव हवे.', 'हर जगह का नाम चाहिए.')[L], 'error'); return; }
     setBusy(true);
     try {
-      const n = pop.trim() === '' ? undefined : Number(pop.replace(/[,\s]/g, '').replace(/[०-९]/g, (d) => String('०१२३४५६७८९'.indexOf(d))));
+      const n = pop.trim() === '' ? undefined : Number(latinDigits(pop).replace(/[,\s]/g, ''));
       const figures = { ...f0, ...(n !== undefined && Number.isFinite(n) ? { population: n } : {}) };
       if (n === undefined) delete figures.population;
       if (place) {
@@ -571,7 +571,7 @@ function FiguresModal({ base, post, root, L, onClose, onDone }: { base: string; 
         const r = await api.get<{ places: Place[] }>(`${base}/areas?post=${post.id}`);
         rootId = r.places.find((p) => p.code === ROOT_CODE)?.id;
       }
-      const figures = rows.filter((r) => r.v.trim() !== '').map((r) => ({ k: r.k, ...(r.k === 'custom' ? { label: r.label } : {}), v: Number(r.v.replace(/[,\s]/g, '')), y: r.y, s: r.s === 'other' ? r.other : r.s }));
+      const figures = rows.filter((r) => r.v.trim() !== '').map((r) => ({ k: r.k, ...(r.k === 'custom' ? { label: r.label } : {}), v: Number(latinDigits(r.v).replace(/[,\s]/g, '')), y: r.y, s: r.s === 'other' ? r.other : r.s }));
       await api.patch(`${base}/areas/${rootId}`, { figures });
       toast(W.saved[L]);
       onDone();

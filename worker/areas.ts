@@ -176,7 +176,7 @@ export function registerAreas(app: Hono<{ Bindings: Env; Variables: Vars }>) {
       }
     });
     if (b.name_en !== undefined) set.name_en = typeof b.name_en === 'string' && b.name_en.trim() ? b.name_en.trim().slice(0, PLACE_LIMITS.name) : null;
-    if (b.figures !== undefined) set.figures = isRoot ? JSON.stringify(cleanRootFigures(b.figures)) : (() => { const f = cleanFigures(b.figures); return f ? JSON.stringify(f) : null; })();
+    if (b.figures !== undefined) await plain(async () => { set.figures = isRoot ? JSON.stringify(cleanRootFigures(b.figures)) : (() => { const f = cleanFigures(b.figures); return f ? JSON.stringify(f) : null; })(); });
     for (const [k, max] of [['fig_year', PLACE_LIMITS.year], ['fig_source', PLACE_LIMITS.source]] as const) {
       if (b[k] !== undefined) set[k] = typeof b[k] === 'string' && (b[k] as string).trim() ? (b[k] as string).trim().slice(0, max) : null;
     }

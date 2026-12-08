@@ -43,8 +43,11 @@ export type Paper = { printed: boolean; top_mm: number; bottom_mm: number; pdf_l
 export type PaperByPost = Record<string, Paper>;
 
 export const MAX_POSTS = 5;
-/** Posts kept in the profile at most, removed ones included (old letters still use those). */
-export const MAX_POSTS_KEPT = 8;
+/**
+ * Posts kept in the profile at most, removed ones included (old letters still use those). Past this, PATCH /info lets go
+ * of removed posts that no letter was written as.
+ */
+export const MAX_POSTS_KEPT = 12;
 export const POST_LIMITS = { title: 120, area: 120, district: 80, lh_line: 150, area_code: 64 } as const;
 /** 'p0', or 'p' + 6 of [a-z0-9]. */
 export const POST_ID_RE = /^p(0|[a-z0-9]{6})$/;
@@ -163,7 +166,7 @@ export function cleanWords(v: unknown, max: number): PostWords | undefined {
 }
 
 /**
- * Checks and cleans the posts an app sends (offices.profile `positions`): at most 5 posts in use (8 kept with removed
+ * Checks and cleans the posts an app sends (offices.profile `positions`): at most 5 posts in use (12 kept with removed
  * ones), ids unique, exactly one main post in use, words required for Other and Party leader, sizes, the logo inside this
  * office's files. Unknown keys are dropped. Throws PostError in plain words.
  */
@@ -186,7 +189,10 @@ export function cleanPositions(raw: unknown, officeId: string): Position[] {
     const area = text(o.area, POST_LIMITS.area);
     if (area) p.area = area;
     const names = cleanWords(o.area_names, POST_LIMITS.area);
-    const code = typeof o.area_code === 'string' && AREA_CODE_RE.test(o.area_code) ? o.area_code : undefined;
+    if (o.area_code !== undefined && o.area_code !== null && o.area_code !== '' && (typeof o.area_code !== 'string' || !AREA_CODE_RE.test(o.area_code))) {
+      throw new PostError('An area code is up to 64 letters, digits or @ : _ -.');
+    }
+    const code = typeof o.area_code === 'string' && o.area_code ? o.area_code : undefined;
     if (area && names) p.area_names = names;
     if (area && code) p.area_code = code;
     const district = text(o.district, POST_LIMITS.district);
@@ -262,7 +268,11 @@ export type PlaceRow = {
   figures?: PlaceFigures | null; fig_year?: string | null; fig_source?: string | null; part?: boolean;
 };
 
-/** Whole numbers 0 to 1e10 for counts; literacy rate 0 to 100 with two decimals; women per 1000 men a whole number. Others dropped. */
+const FIGURE_ERROR = 'Figures must be numbers of 0 or more (literacy from 0 to 100).';
+/**
+ * Figures of a place, known keys only: whole numbers 0 to 1e10 for counts; literacy rate 0 to 100 with two decimals; women per
+ * 1000 men a whole number up to 5000. Throws PostError on a number out of range.
+ */
 export function cleanFigures(raw: unknown): PlaceFigures | undefined {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return undefined;
   const out: PlaceFigures = {};
@@ -270,10 +280,8 @@ export function cleanFigures(raw: unknown): PlaceFigures | undefined {
     const v = (raw as Record<string, unknown>)[k];
     if (v === undefined || v === null || v === '') continue;
     const n = Number(v);
-    if (!Number.isFinite(n) || n < 0) continue;
-    if (k === 'literacy_rate') { if (n <= 100) out[k] = Math.round(n * 100) / 100; }
-    else if (k === 'sex_ratio') { if (n <= 5000) out[k] = Math.round(n); }
-    else if (n <= 1e10) out[k] = Math.round(n);
+    if (!Number.isFinite(n) || n < 0 || n > (k === 'literacy_rate' ? 100 : k === 'sex_ratio' ? 5000 : 1e10)) throw new PostError(FIGURE_ERROR);
+    out[k] = k === 'literacy_rate' ? Math.round(n * 100) / 100 : Math.round(n);
   }
   return Object.keys(out).length ? out : undefined;
 }
@@ -316,9 +324,10 @@ export function cleanRootFigures(raw: unknown): RootFigure[] {
     const k = String(o.k ?? '');
     const known = (FIG_KEYS as readonly string[]).includes(k);
     if (!known && k !== 'electors' && k !== 'custom') continue;
+    if (o.v === '' || o.v === null || o.v === undefined) continue;
     const n = Number(o.v);
-    if (o.v === '' || o.v === null || !Number.isFinite(n) || n < 0 || n > 1e10) continue;
-    const f: RootFigure = { k: k as RootFigure['k'], v: k === 'literacy_rate' ? Math.min(100, Math.round(n * 100) / 100) : Math.round(n) };
+    if (!Number.isFinite(n) || n < 0 || n > (k === 'literacy_rate' ? 100 : k === 'sex_ratio' ? 5000 : 1e10)) throw new PostError(FIGURE_ERROR);
+    const f: RootFigure = { k: k as RootFigure['k'], v: k === 'literacy_rate' ? Math.round(n * 100) / 100 : Math.round(n) };
     if (k === 'custom') { const l = text(o.label, PLACE_LIMITS.label); if (!l) continue; f.label = l; }
     const y = text(o.y, PLACE_LIMITS.year);
     if (y) f.y = y;
