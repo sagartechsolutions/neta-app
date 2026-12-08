@@ -1,7 +1,8 @@
 // Small personal settings that follow the person: pinned shortcuts, voice choices and the like.
 // (Owned by the profiles feature.) They are kept on this phone for instant use and saved with the account shortly after,
-// so they follow the person to another phone. Keys in use: 'shortcuts' (phone layout), 'voice' (voice). Keep values small:
-// the account keeps at most 8 KB in all, and keys are lower-case letters and "_" only.
+// so they follow the person to another phone. Keys in use: 'shortcuts' (phone layout), 'voice' (voice); only keys listed in
+// ACCOUNT_KEYS go to the account, any other stays on this phone. Keep values small: the account keeps at most 8 KB in all,
+// and keys are lower-case letters and "_" only.
 import { api, ApiError } from './api';
 
 const KEY = 'neta_prefs';
@@ -11,6 +12,15 @@ const DIRTY = 'neta_prefs_dirty';
 const OWNER = 'neta_prefs_user';
 const EVENT = 'neta:prefs';
 const KEY_OK = /^[a-z_]{1,24}$/;
+/**
+ * The settings that follow the person to their account. Any other key stays on this phone only. Add a key here only for a
+ * plain choice (a list of shortcuts, a speaking speed): never anything secret, never Tijori, never a code or a password.
+ */
+const ACCOUNT_KEYS = new Set(['shortcuts', 'voice']);
+const follows = (k: string) => KEY_OK.test(k) && ACCOUNT_KEYS.has(k);
+/** Only the settings that may follow the account, from any object. */
+const accountPart = (o: Record<string, unknown>) => Object.fromEntries(Object.entries(o).filter(([k]) => follows(k)));
+const phonePart = (o: Record<string, unknown>) => Object.fromEntries(Object.entries(o).filter(([k]) => !follows(k)));
 
 const parse = <T,>(k: string, fb: T): T => { try { const v = JSON.parse(localStorage.getItem(k) || 'null') as T | null; return v ?? fb; } catch { return fb; } };
 const read = (): Record<string, unknown> => { const v = parse<Record<string, unknown>>(KEY, {}); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; };
@@ -28,9 +38,8 @@ export function setPref(key: string, value: unknown) {
   const all = read();
   if (value === undefined) delete all[key]; else all[key] = value;
   store(KEY, all);
-  if (KEY_OK.test(key)) store(DIRTY, [...new Set([...dirty(), key])]);
+  if (follows(key)) { store(DIRTY, [...new Set([...dirty(), key])]); schedule(); }
   announce(key);
-  schedule();
 }
 
 // ---------- Saving to the account ----------
@@ -51,6 +60,7 @@ async function push() {
   sending = true;
   const who = user;
   try {
+    store(DIRTY, dirty().filter(follows));
     for (const key of dirty()) {
       if (user !== who) return;
       const value = read()[key];
@@ -82,28 +92,29 @@ if (typeof window !== 'undefined') {
 export function loadAccountPrefs(userId: string | null, server: Record<string, unknown> | null | undefined) {
   user = userId;
   if (!userId) return;
-  const srv = server && typeof server === 'object' && !Array.isArray(server) ? server : {};
+  const srv = accountPart(server && typeof server === 'object' && !Array.isArray(server) ? server : {});
   const local = read();
+  const mine = phonePart(local);
   let next: Record<string, unknown>;
   let pending: string[];
   if (localStorage.getItem(OWNER) !== JSON.stringify(userId)) {
     // Another person used this phone before, or the first sign-in since settings followed the account.
     const first = localStorage.getItem(OWNER) === null;
-    next = { ...srv };
+    next = first ? { ...mine, ...srv } : { ...srv };
     pending = [];
-    if (first) for (const [k, v] of Object.entries(local)) if (!(k in srv) && KEY_OK.test(k)) { next[k] = v; pending.push(k); }
+    if (first) for (const [k, v] of Object.entries(accountPart(local))) if (!(k in srv)) { next[k] = v; pending.push(k); }
     store(OWNER, userId);
   } else if (navigator.onLine === false) {
     // Without network the account answer is the copy saved on this phone, older than the settings here: keep these.
     next = local;
-    pending = dirty();
+    pending = dirty().filter(follows);
   } else {
-    pending = dirty();
-    next = { ...srv };
+    pending = dirty().filter(follows);
+    next = { ...mine, ...srv };
     const keep = [...pending, ...[...saved].filter(([, t]) => Date.now() - t < 20_000).map(([k]) => k)];
     for (const k of keep) { if (k in local) next[k] = local[k]; else delete next[k]; }
     // Kept here but never saved to the account (e.g. made while signed out): save it now.
-    for (const [k, v] of Object.entries(local)) if (!(k in srv) && !pending.includes(k) && KEY_OK.test(k)) { next[k] = v; pending.push(k); }
+    for (const [k, v] of Object.entries(accountPart(local))) if (!(k in srv) && !pending.includes(k)) { next[k] = v; pending.push(k); }
   }
   store(KEY, next);
   store(DIRTY, pending);

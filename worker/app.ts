@@ -219,7 +219,8 @@ app.patch('/me/prefs', async (c) => {
   const b = await body(c);
   const u = c.get('user');
   const key = String(b.key ?? '');
-  if (!/^[a-z_]{1,24}$/.test(key)) throw bad('Unknown setting');
+  // Plain choices only: a name that looks like it holds something secret is refused (Tijori stays on the phone, encrypted).
+  if (!/^[a-z_]{1,24}$/.test(key) || /tijori|vault|secret|passw|otp|token|pin_?code/.test(key)) throw bad('Unknown setting');
   const row = await c.env.DB.prepare('SELECT prefs FROM users WHERE id = ?').bind(u.id).first<{ prefs: string | null }>();
   const prefs = readPrefs(row?.prefs);
   if (b.value === undefined || b.value === null) delete prefs[key]; else prefs[key] = b.value;
