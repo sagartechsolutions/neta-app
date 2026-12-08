@@ -62,6 +62,9 @@ Validator for doc keys / keywords: see scratchpad vcheck.ts (not committed); `np
 - students.ts: swadhar added (sjsa scheme page updated 15.04.2025: 2.5 lakh, 50%, Rs 38,000 taluka; hmas.mahait.org; Navbharat 9 Jan 2026)
 - health.ts: jsy_jssk added (PIB PRID=2239637 13 Mar 2026 + ZP Akola JSY sheet 22-09-2025 on cdnbbsr: 700 / 600 / 500 + zpsatara ?p=8978)
 - Left out: CM Yuva Karya Prashikshan (GR 11 Mar 2025 on mahaswayam: 11 months, no further extension; 2026 status not confirmed)
+- health.ts: pmndp_dialysis added (pmndp.mohfw.gov.in about-us + PIB pdf 12 Aug 2026)
+- women.ts: umed_shg added (PIB PRID=2297764 11 Aug 2026 + umed.in 100-days pdf; per-group fund amounts left out)
+- Left out again: Annapurna LPG (no official 2026 confirmation)
 
 ## Next
 Swadhar / minority scholarship if an official page opens; then disability (UDID), youth (Yuva Karya Prashikshan), more farmers / women / health (JSSK/JSY zpsatara pages).
