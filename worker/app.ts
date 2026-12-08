@@ -419,7 +419,7 @@ app.post('/o/:officeId/public', async (c) => {
 app.get('/o/:officeId/members', async (c) => {
   const r = await c.env.DB.prepare(
     `SELECT m.user_id, u.full_name, u.email, u.phone, u.avatar, m.role, m.area, m.active FROM office_members m JOIN users u ON u.id = m.user_id
-     WHERE m.office_id = ? ORDER BY m.active DESC, m.role, u.full_name`,
+     WHERE m.office_id = ? ORDER BY m.active DESC, CASE m.role WHEN 'leader' THEN 0 WHEN 'pa' THEN 1 WHEN 'staff' THEN 2 WHEN 'associate' THEN 3 ELSE 4 END, u.full_name`,
   ).bind(c.get('office').id).all();
   return c.json({ items: r.results });
 });
