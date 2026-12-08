@@ -7,8 +7,8 @@ export const URBAN_SLUM: FundScheme[] = [
     id: 'mumbai_slum_improvement_board',
     name: T(
       'Basic amenities in Mumbai slums through the Mumbai Slum Improvement Board (MHADA)',
-      'मुंबई झोपडपट्टी सुधार मंडळामार्फत (म्हाडा) झोपडपट्ट्यांमध्ये मूलभूत सुविधा',
-      'मुंबई झोपडपट्टी सुधार मंडल (म्हाडा) के माध्यम से झुग्गी बस्तियों में मूलभूत सुविधाएँ',
+      'म्हाडाच्या मुंबई झोपडपट्टी सुधार मंडळामार्फत मुंबईतील झोपडपट्ट्यांमध्ये मूलभूत सुविधा',
+      'म्हाडा के मुंबई झोपडपट्टी सुधार मंडल के माध्यम से मुंबई की झुग्गी बस्तियों में मूलभूत सुविधाएँ',
     ),
     short: T('Slum Improvement Board', 'झोपडपट्टी सुधार मंडळ', 'झोपडपट्टी सुधार मंडल'),
     kind: 'state_scheme',
@@ -58,9 +58,9 @@ export const URBAN_SLUM: FundScheme[] = [
         'मंडल के अभियंता तकनीकी स्वीकृति सहित प्राक्कलन और नक्शा बनाते हैं.',
       ),
       T(
-        'The Collector gives administrative approval. The Board tenders the work and gets it done. Its citizen charter gives 5 months for works from MLA, MLC and MP funds.',
-        'जिल्हाधिकारी प्रशासकीय मान्यता देतात. मंडळ निविदा काढून काम करून घेते. मंडळाच्या नागरिकांच्या सनदेनुसार आमदार / खासदार निधीतील कामांसाठी 5 महिन्यांची मुदत आहे.',
-        'जिलाधिकारी प्रशासनिक स्वीकृति देते हैं. मंडल निविदा निकालकर काम करवाता है. मंडल के नागरिक सनद के अनुसार विधायक / सांसद निधि के कामों के लिए 5 महीने की अवधि है.',
+        'The Collector gives administrative approval. The Board tenders the work and gets it done. Its citizen charter gives 5 months for works from MLA, MLC and MP funds, counted after the required papers are complete.',
+        'जिल्हाधिकारी प्रशासकीय मान्यता देतात. मंडळ निविदा काढून काम करून घेते. मंडळाच्या नागरिकांच्या सनदेनुसार आमदार / खासदार निधीतील कामांसाठी आवश्यक कागदपत्रांची पूर्तता झाल्यानंतर 5 महिन्यांची मुदत आहे.',
+        'जिलाधिकारी प्रशासनिक स्वीकृति देते हैं. मंडल निविदा निकालकर काम करवाता है. मंडल की नागरिक सनद के अनुसार विधायक / सांसद निधि के कामों के लिए ज़रूरी कागज़ पूरे होने के बाद 5 महीने की अवधि है.',
       ),
     ],
     papers: [
@@ -70,7 +70,7 @@ export const URBAN_SLUM: FundScheme[] = [
       T('For MLA fund works: certificate of the body that will maintain the asset', 'आमदार निधीतील कामांसाठी: मालमत्तेची देखभाल करणाऱ्या संस्थेचे प्रमाणपत्र', 'विधायक निधि के कामों के लिए: संपत्ति का रखरखाव करने वाली संस्था का प्रमाणपत्र'),
     ],
     sourceUrl: 'https://mhada.gov.in/en/msib-board/activities',
-    sourceNote: 'MHADA pages of the Mumbai Slum Improvement Board: "Activities" and "Administrative Approval MSIB (Activities)" (mhada.gov.in/en/node/345), opened on 8 December 2026 (works, area Mumbai City and Suburbs, funds from MLA / MLC / MP funds, DPDC and State special grant, approval by the Collector or by the MHADA Vice President). 5 months for MLA / MLC / MP fund works: MSIB citizen charter dated 2 April 2026 (mhada.gov.in). Housing Department citizen charter of 15 December 2022 names the Brihanmumbai slum improvement programme run with the Board. Maintenance certificate for MLA fund works: Planning Department GR of 12 July 2016 (see mla_lad).',
+    sourceNote: 'MHADA pages of the Mumbai Slum Improvement Board: "Activities" and "Administrative Approval MSIB (Activities)" (mhada.gov.in/en/node/345), opened on 8 December 2026 (works, area Mumbai City and Suburbs, funds from MLA / MLC / MP funds, DPDC and State special grant, approval by the Collector or by the MHADA Vice President). 5 months for MLA / MLC / MP fund works, after the required papers are complete: MSIB citizen charter (mhada.gov.in, file dated 2 April 2026). Tender notices of 2026 show the Board still building drains and passages in Mumbai slums. Housing Department citizen charter of 15 December 2022 names the Brihanmumbai slum improvement programme run with the Board. Maintenance certificate for MLA fund works: Planning Department GR of 12 July 2016 (see mla_lad).',
     checkedOn: '2026-12-08',
   },
 ];
