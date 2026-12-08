@@ -31,3 +31,6 @@ Entries checked (done):
 - dopt_official_dealings_mps_2022 (added note on DoPT OM of 12 Jan 2026)
 - pwd_road_safety_audit_2019 (kept)
 - jalyukt_shivar_third_party_2025 (corrected: doc_type circular, it is a Government letter; Marathi title as printed)
+- matoshree_gp_building_2018 (softened: link changed to ZP scheme note that opens; conditions and amendment numbers that could not be re-checked removed)
+- minority_rural_amenities_2015 (kept)
+- urban_challenge_fund_guidelines (kept)
