@@ -257,12 +257,15 @@ for (const m of MODULES) {
 
 // Allowed values of select fields, the same lists the app's forms, voice entry and scan offer (src/pages/Records.tsx,
 // Issues.tsx, Rti.tsx, Grs.tsx, Funds.tsx, Karyakartas.tsx, src/lib/departments.ts, src/projects/stages.ts, src/letters).
-// Add a value here when a form gains one. Free-text fields with suggestions are not listed.
+// Add a value here when a form gains one, and keep every value an older app version sent (phones may still send it).
+// Free-text fields with suggestions are not listed.
 const PRIORITY = ['low', 'normal', 'high', 'urgent'];
 const GENDER = ['female', 'male', 'other'];
 const ISSUE_STATUS = ['new', 'in_progress', 'with_department', 'resolved', 'closed', 'rejected'];
 const PROJECT_STAGES = ['proposal', 'recommended', 'estimate', 'technical_sanction', 'admin_approval', 'tender', 'work_order', 'in_progress',
-  'completed', 'handed_over', 'raised', 'with_department', 'under_process', 'reply_received', 'done', 'stalled', 'cancelled'];
+  'completed', 'handed_over', 'raised', 'with_department', 'under_process', 'reply_received', 'done', 'stalled', 'cancelled',
+  'proposed', 'sanctioned', 'tendered']; // the last three: the works page before projects had stages
+const BLOOD = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
 export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
   citizens: { gender: GENDER },
   issues: {
@@ -289,7 +292,7 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
   letters: { status: ['draft', 'final', 'sent', 'replied', 'cancelled'], lang: ['mr', 'hi', 'en'] },
   tasks: { priority: PRIORITY },
   events: { kind: EVENT_TYPES },
-  karyakartas: { gender: GENDER, blood_group: ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'] },
+  karyakartas: { gender: GENDER, blood_group: BLOOD },
   ledger: { direction: ['in', 'out'], mode: ['cash', 'bank'], book: ['office', 'events', 'social', 'donations', 'karyakarta', 'vehicles', 'election', 'personal', 'other'] },
 };
 for (const m of MODULES) {
@@ -299,10 +302,34 @@ for (const m of MODULES) {
 
 const norm = (v: string) => v.trim().toLowerCase().replace(/[\s-]+/g, '_');
 
+// Choice fields people also fill from an Excel sheet (RecordPage import), where any text can come in a choice column.
+// The words the app shows (English, Marathi, Hindi) and common short forms are stored as the listed value; any other
+// text is kept as typed, as before this check, and never refused.
+const GENDER_WORDS: Record<string, string> = {
+  f: 'female', female: 'female', woman: 'female', women: 'female', 'स्त्री': 'female', 'महिला': 'female',
+  m: 'male', male: 'male', man: 'male', men: 'male', 'पुरुष': 'male', 'पुरूष': 'male',
+  other: 'other', 'इतर': 'other', 'अन्य': 'other',
+};
+const looseGender = (s: string) => GENDER_WORDS[s.trim().toLowerCase().replace(/\.$/, '')];
+/** "B+ve", "b positive", "O -", "ओ+", "एबी पॉझिटिव्ह" become the listed blood group. */
+function looseBlood(s: string) {
+  const t = s.toLowerCase().replace(/\s+/g, '')
+    .replace(/^एबी/, 'ab').replace(/^बी/, 'b').replace(/^ए/, 'a').replace(/^ओ/, 'o')
+    .replace(/(\+ve|ve\+|positive|pos|पॉझिटिव्ह|पॉझिटिव|पॉजिटिव|पोजिटिव)$/, '+')
+    .replace(/(-ve|ve-|negative|neg|निगेटिव्ह|निगेटिव|नेगेटिव)$/, '-')
+    .replace(/[\u2212\u2013]$/, '-').replace(/^0/, 'o');
+  return BLOOD.find((b) => b.toLowerCase() === t);
+}
+const LOOSE: Record<string, Partial<Record<string, (s: string) => string | undefined>>> = {
+  citizens: { gender: looseGender },
+  karyakartas: { gender: looseGender, blood_group: looseBlood },
+};
+
 /**
  * Refuses a select value that is not one of the field's options (400, code `bad_option`). Empty values pass (required
- * fields are checked on their own), and a value is stored in its listed spelling ("Program" becomes "program"). On an
- * edit, `current` gives the saved row: an old row keeps an odd value it already has, so it can still be edited.
+ * fields are checked on their own), and a value is stored in its listed spelling ("Program" becomes "program").
+ * Fields in LOOSE (filled from Excel too) are never refused. On an edit, `current` gives the saved row: an old row keeps
+ * an odd value it already has, so it can still be edited, and an edit of a row that is gone is left to answer 404.
  */
 export async function checkOptions(resource: string, data: Record<string, unknown>, current?: () => Promise<Record<string, unknown> | null>) {
   const opts = OPTIONS[resource];
@@ -312,10 +339,12 @@ export async function checkOptions(resource: string, data: Record<string, unknow
     const v = data[k];
     if (v === undefined || v === null || String(v).trim() === '') continue;
     const s = String(v);
-    const hit = list.find((o) => o === s) ?? list.find((o) => norm(o) === norm(s));
+    const loose = LOOSE[resource]?.[k];
+    const hit = list.find((o) => o === s) ?? list.find((o) => norm(o) === norm(s)) ?? loose?.(s);
     if (hit !== undefined) { data[k] = hit; continue; }
+    if (loose) continue;
     if (current && cur === undefined) cur = await current();
-    if (cur && String(cur[k] ?? '') === s) continue;
+    if (current && (!cur || String(cur[k] ?? '').trim() === s.trim())) continue;
     throw new HttpError(400, `Choose one of the listed values for ${k.replace(/_/g, ' ')}.`, 'bad_option');
   }
 }
