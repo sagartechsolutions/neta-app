@@ -29,3 +29,5 @@ Entries checked (done):
 - nagarotthan_mahabhiyan_2024 (corrected: unverified 4 May 2018 GR date removed from note)
 - vaishishtyapurna_namo_udyan_2025 (kept)
 - dopt_official_dealings_mps_2022 (added note on DoPT OM of 12 Jan 2026)
+- pwd_road_safety_audit_2019 (kept)
+- jalyukt_shivar_third_party_2025 (corrected: doc_type circular, it is a Government letter; Marathi title as printed)

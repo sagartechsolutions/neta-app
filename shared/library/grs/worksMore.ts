@@ -114,10 +114,10 @@ export const GRS_WORKS_MORE: LibGr[] = [
     ),
   },
   {
-    id: 'jalyukt_shivar_third_party_2025', doc_type: 'gr', topic: 'water', department: SWC,
+    id: 'jalyukt_shivar_third_party_2025', doc_type: 'circular', topic: 'water', department: SWC,
     title: T(
       'Jalyukt Shivar Abhiyan 2.0: third-party evaluation of completed works',
-      'जलयुक्त शिवार अभियान 2.0 अंतर्गत मंजूर कामांचे त्रयस्थ पक्षामार्फत मूल्यमापन',
+      'जलयुक्त शिवार अभियान 2.0 योजनेंतर्गत समाविष्ट असलेल्या कामांचे त्रयस्थ मूल्यमापन करण्याबाबत',
       'जलयुक्त शिवार अभियान 2.0 के तहत मंजूर कामों का तृतीय पक्ष द्वारा मूल्यांकन',
     ),
     gr_date: '2025-08-22',
@@ -127,7 +127,7 @@ export const GRS_WORKS_MORE: LibGr[] = [
       'जलयुक्त शिवार अभियान 2.0 के हर पूरे हुए काम का तृतीय पक्ष से मूल्यांकन अनिवार्य है: सरकारी इंजीनियरिंग कॉलेज या पॉलिटेक्निक, आईएसओ प्रमाणित इंजीनियरिंग कॉलेज, या जल संरक्षण में काम करने वाली स्वयंसेवी संस्था. जिला स्तरीय समिति के अध्यक्ष के रूप में जिलाधिकारी संस्था चुनते हैं. जांच सूची में जियो-टैगिंग, ग्राम सभा प्रस्ताव, तांत्रिक व प्रशासकीय मान्यता, कार्यारंभ आदेश, कार्य पूर्णता प्रमाणपत्र और पहले व बाद की पानी की स्थिति शामिल है. इसके लिए कामों पर खर्च का 1% तक इस्तेमाल किया जा सकता है.',
     ),
     url: 'https://cdnbbsr.s3waas.gov.in/s301a0683665f38d8e5e567b3b15ca98bf/uploads/2025/01/202508291908378350.pdf',
-    verifiedFrom: 'GR PDF opened on a district S3WaaS file store; date, agencies, check list and 1% limit read from it. The GR number is garbled in the PDF text, so it is left out.',
+    verifiedFrom: 'Department letter to all Collectors (PDF) opened on a district S3WaaS file store; date, agencies, check list, the rule that every completed work is evaluated, and the 1% limit read from it. It is a Government letter, not a GR, and has no सांकेतांक; its number is not clearly legible, so it is left out.',
     checkedOn: '2026-12-04',
     amendedNote: T(
       'It carries out the Soil and Water Conservation Department GR of 3 January 2023 on Jalyukt Shivar Abhiyan 2.0.',
