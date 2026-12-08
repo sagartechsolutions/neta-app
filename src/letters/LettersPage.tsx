@@ -83,7 +83,7 @@ export function LettersPage() {
           return (
             <button key={id} onClick={() => nav(`${base}/letters/new?tpl=${id}`)} className="card flex items-center gap-2.5 p-3 text-left transition hover:-translate-y-0.5 hover:shadow-md">
               <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br text-white shadow-sm ${tone}`}><FileText size={17} /></span>
-              <span className="line-clamp-2 text-sm font-medium text-slate-800">{tp.title[L]}</span>
+              <span className="line-clamp-2 min-w-0 break-words text-sm font-medium text-slate-800">{tp.title[L]}</span>
             </button>
           );
         })}
