@@ -1,0 +1,30 @@
+c11_district,order_name,c11_subdistrict,census_name,src
+497,Taloda,03952,Talode,delim2008 (AC 2) + census2011
+497,Shahada,03953,Shahade,"delim2008 (AC 2, 3) + census2011"
+498,Sindkheda,03957,Sindkhede,delim2008 (AC 8) + census2011
+499,Bodwad,03964,Bodvad,delim2008 (AC 20) + census2011
+500,Buldhana,03984,Buldana,"delim2008 (AC 22, 23) + census2011"
+501,Murtizapur,03992,Murtijapur,delim2008 (AC 32) + census2011
+505,Mouda,04029,Mauda,"delim2008 (AC 58, 59) + census2011"
+505,Kamthi,04030,Kamptee,delim2008 (AC 58) + census2011
+505,Nagpur,04032,Nagpur (Urban),"delim2008 (AC 52, 53, 54, 55, 56, 57: Nagpur Tehsil (Part) with Nagpur M. Corp wards) + census2011 (Nagpur (M Corp.) is in Nagpur (Urban))"
+508,Desaiganj (Wadsa),04052,Desaiganj (Vadasa),delim2008 (AC 67) + census2011
+509,Jiwti,04076,Jiwati,delim2008 (AC 70) + census2011
+511,Mahur,04095,Mahoor,delim2008 (AC 83) + census2011
+511,Naigaon,04106,Naigaon (Khairgaon),delim2008 (AC 89) + census2011
+515,Khultabad,04138,Khuldabad,delim2008 (AC 111) + census2011
+517,Wada,04162,Vada,"delim2008 (AC 129, 134, 135) + census2011"
+517,Ambernath,04170,Ambarnath,"delim2008 (AC 139, 140, 142) + census2011"
+521,Maval,04191,Mawal,delim2008 (AC 204) + census2011
+521,Purandar,04196,Purandhar,delim2008 (AC 202) + census2011
+522,Akole,04201,Akola,delim2008 (AC 216) + census2011
+522,Rahata,04204,Rahta,"delim2008 (AC 218, 219) + census2011"
+522,Ahmednagar,04209,Nagar,"delim2008 (AC 223, 224, 225, 226) + census2011"
+523,Majalgaon,04219,Manjlegaon,"delim2008 (AC 228, 229) + census2011"
+523,Beed,04221,Bid,"delim2008 (AC 228, 230, 232) + census2011"
+523,Shirur,04217,Shirur (Kasar),"delim2008 (AC 230, 231) + census2011"
+523,Ambajogai,04225,Ambejogai,"delim2008 (AC 232, 233) + census2011"
+526,Malsiras,04250,Malshiras,delim2008 (AC 245) + census2011
+528,Sangmeshwar,04272,Sangameshwar,"delim2008 (AC 266 prints Sangmeshwar; ACs 265 and 267 print Sangameshwar) + census2011"
+530,Gagan Bavda,04288,Bavda,delim2008 (AC 275) + census2011
+531,Kavathe Mahankal,04303,Kavathemahankal,delim2008 (AC 287) + census2011

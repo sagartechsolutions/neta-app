@@ -1,0 +1,289 @@
+no,en,res,src
+1,Akkalkuwa,ST,delim2008
+2,Shahada,ST,delim2008
+3,Nandurbar,ST,delim2008
+4,Nawapur,ST,delim2008
+5,Sakri,ST,delim2008
+6,Dhule Rural,,delim2008
+7,Dhule City,,delim2008
+8,Sindkheda,,delim2008
+9,Shirpur,ST,delim2008
+10,Chopda,ST,delim2008
+11,Raver,,delim2008
+12,Bhusawal,SC,delim2008
+13,Jalgaon City,,delim2008
+14,Jalgaon Rural,,delim2008
+15,Amalner,,delim2008
+16,Erandol,,delim2008
+17,Chalisgaon,,delim2008
+18,Pachora,,delim2008
+19,Jamner,,delim2008
+20,Muktainagar,,delim2008
+21,Malkapur,,delim2008
+22,Buldhana,,delim2008
+23,Chikhli,,delim2008
+24,Sindkhed Raja,,delim2008
+25,Mehkar,SC,delim2008
+26,Khamgaon,,delim2008
+27,Jalgaon (Jamod),,delim2008
+28,Akot,,delim2008
+29,Balapur,,delim2008
+30,Akola West,,delim2008
+31,Akola East,,delim2008
+32,Murtizapur,SC,delim2008
+33,Risod,,delim2008
+34,Washim,SC,delim2008
+35,Karanja,,delim2008
+36,Dhamangaon Railway,,delim2008
+37,Badnera,,delim2008
+38,Amravati,,delim2008
+39,Teosa,,delim2008
+40,Daryapur,SC,delim2008
+41,Melghat,ST,delim2008
+42,Achalpur,,delim2008
+43,Morshi,,delim2008
+44,Arvi,,delim2008
+45,Deoli,,delim2008
+46,Hinganghat,,delim2008
+47,Wardha,,delim2008
+48,Katol,,delim2008
+49,Savner,,delim2008
+50,Hingna,,delim2008
+51,Umred,SC,delim2008
+52,Nagpur South West,,delim2008
+53,Nagpur South,,delim2008
+54,Nagpur East,,delim2008
+55,Nagpur Central,,delim2008
+56,Nagpur West,,delim2008
+57,Nagpur North,SC,delim2008
+58,Kamthi,,delim2008
+59,Ramtek,,delim2008
+60,Tumsar,,delim2008
+61,Bhandara,SC,delim2008
+62,Sakoli,,delim2008
+63,Arjuni Morgaon,SC,delim2008
+64,Tirora,,delim2008
+65,Gondiya,,delim2008
+66,Amgaon,ST,delim2008
+67,Armori,ST,delim2008
+68,Gadchiroli,ST,delim2008
+69,Aheri,ST,delim2008
+70,Rajura,,delim2008
+71,Chandrapur,SC,delim2008
+72,Ballarpur,,delim2008
+73,Brahmapuri,,delim2008
+74,Chimur,,delim2008
+75,Warora,,delim2008
+76,Wani,,delim2008
+77,Ralegaon,ST,delim2008
+78,Yavatmal,,delim2008
+79,Digras,,delim2008
+80,Arni,ST,delim2008
+81,Pusad,,delim2008
+82,Umarkhed,SC,delim2008
+83,Kinwat,,delim2008
+84,Hadgaon,,delim2008
+85,Bhokar,,delim2008
+86,Nanded North,,delim2008
+87,Nanded South,,delim2008
+88,Loha,,delim2008
+89,Naigaon,,delim2008
+90,Deglur,SC,delim2008
+91,Mukhed,,delim2008
+92,Basmath,,delim2008
+93,Kalamnuri,,delim2008
+94,Hingoli,,delim2008
+95,Jintur,,delim2008
+96,Parbhani,,delim2008
+97,Gangakhed,,delim2008
+98,Pathri,,delim2008
+99,Partur,,delim2008
+100,Ghansawangi,,delim2008
+101,Jalna,,delim2008
+102,Badnapur,SC,delim2008
+103,Bhokardan,,delim2008
+104,Sillod,,delim2008
+105,Kannad,,delim2008
+106,Phulambri,,delim2008
+107,Aurangabad Central,,delim2008
+108,Aurangabad West,SC,delim2008
+109,Aurangabad East,,delim2008
+110,Paithan,,delim2008
+111,Gangapur,,delim2008
+112,Vaijapur,,delim2008
+113,Nandgaon,,delim2008
+114,Malegaon Central,,delim2008
+115,Malegaon Outer,,delim2008
+116,Baglan,ST,delim2008
+117,Kalwan,ST,delim2008
+118,Chandvad,,delim2008
+119,Yevla,,delim2008
+120,Sinnar,,delim2008
+121,Niphad,,delim2008
+122,Dindori,ST,delim2008
+123,Nashik East,,delim2008
+124,Nashik Central,,delim2008
+125,Nashik West,,delim2008
+126,Deolali,SC,delim2008
+127,Igatpuri,ST,delim2008
+128,Dahanu,ST,delim2008
+129,Vikramgad,ST,delim2008
+130,Palghar,ST,delim2008
+131,Boisar,ST,delim2008
+132,Nalasopara,,delim2008
+133,Vasai,,delim2008
+134,Bhiwandi Rural,ST,delim2008
+135,Shahapur,ST,delim2008
+136,Bhiwandi West,,delim2008
+137,Bhiwandi East,,delim2008
+138,Kalyan West,,delim2008
+139,Murbad,,delim2008
+140,Ambernath,SC,delim2008
+141,Ulhasnagar,,delim2008
+142,Kalyan East,,delim2008
+143,Dombivali,,delim2008
+144,Kalyan Rural,,delim2008
+145,Mira Bhayandar,,delim2008
+146,Ovala-Majiwada,,delim2008
+147,Kopri-Pachpakhadi,,delim2008
+148,Thane,,delim2008
+149,Mumbra-Kalwa,,delim2008
+150,Airoli,,delim2008
+151,Belapur,,delim2008
+152,Borivali,,delim2008
+153,Dahisar,,delim2008
+154,Magathane,,delim2008
+155,Mulund,,delim2008
+156,Vikhroli,,delim2008
+157,Bhandup West,,delim2008
+158,Jogeshwari East,,delim2008
+159,Dindoshi,,delim2008
+160,Kandivali East,,delim2008
+161,Charkop,,delim2008
+162,Malad West,,delim2008
+163,Goregaon,,delim2008
+164,Versova,,delim2008
+165,Andheri West,,delim2008
+166,Andheri East,,delim2008
+167,Vile Parle,,delim2008
+168,Chandivali,,delim2008
+169,Ghatkopar West,,delim2008
+170,Ghatkopar East,,delim2008
+171,Mankhurd Shivaji Nagar,,delim2008
+172,Anushakti Nagar,,delim2008
+173,Chembur,,delim2008
+174,Kurla,SC,delim2008
+175,Kalina,,delim2008
+176,Vandre East,,delim2008
+177,Vandre West,,delim2008
+178,Dharavi,SC,delim2008
+179,Sion Koliwada,,delim2008
+180,Wadala,,delim2008
+181,Mahim,,delim2008
+182,Worli,,delim2008
+183,Shivadi,,delim2008
+184,Byculla,,delim2008
+185,Malabar Hill,,delim2008
+186,Mumbadevi,,delim2008
+187,Colaba,,delim2008
+188,Panvel,,delim2008
+189,Karjat,,delim2008
+190,Uran,,delim2008
+191,Pen,,delim2008
+192,Alibag,,delim2008
+193,Shrivardhan,,delim2008
+194,Mahad,,delim2008
+195,Junnar,,delim2008
+196,Ambegaon,,delim2008
+197,Khed Alandi,,delim2008
+198,Shirur,,delim2008
+199,Daund,,delim2008
+200,Indapur,,delim2008
+201,Baramati,,delim2008
+202,Purandar,,delim2008
+203,Bhor,,delim2008
+204,Maval,,delim2008
+205,Chinchwad,,delim2008
+206,Pimpri,SC,delim2008
+207,Bhosari,,delim2008
+208,Vadgaon Sheri,,delim2008
+209,Shivajinagar,,delim2008
+210,Kothrud,,delim2008
+211,Khadakwasala,,delim2008
+212,Parvati,,delim2008
+213,Hadapsar,,delim2008
+214,Pune Cantonment,SC,delim2008
+215,Kasba Peth,,delim2008
+216,Akole,ST,delim2008
+217,Sangamner,,delim2008
+218,Shirdi,,delim2008
+219,Kopargaon,,delim2008
+220,Shrirampur,SC,delim2008
+221,Nevasa,,delim2008
+222,Shevgaon,,delim2008
+223,Rahuri,,delim2008
+224,Parner,,delim2008
+225,Ahmednagar City,,delim2008
+226,Shrigonda,,delim2008
+227,Karjat Jamkhed,,delim2008
+228,Georai,,delim2008
+229,Majalgaon,,delim2008
+230,Beed,,delim2008
+231,Ashti,,delim2008
+232,Kaij,SC,delim2008
+233,Parli,,delim2008
+234,Latur Rural,,delim2008
+235,Latur City,,delim2008
+236,Ahmadpur,,delim2008
+237,Udgir,SC,delim2008
+238,Nilanga,,delim2008
+239,Ausa,,delim2008
+240,Umarga,SC,delim2008
+241,Tuljapur,,delim2008
+242,Osmanabad,,delim2008
+243,Paranda,,delim2008
+244,Karmala,,delim2008
+245,Madha,,delim2008
+246,Barshi,,delim2008
+247,Mohol,SC,delim2008
+248,Solapur City North,,delim2008
+249,Solapur City Central,,delim2008
+250,Akkalkot,,delim2008
+251,Solapur South,,delim2008
+252,Pandharpur,,delim2008
+253,Sangole,,delim2008
+254,Malshiras,SC,delim2008
+255,Phaltan,SC,delim2008
+256,Wai,,delim2008
+257,Koregaon,,delim2008
+258,Man,,delim2008
+259,Karad North,,delim2008
+260,Karad South,,delim2008
+261,Patan,,delim2008
+262,Satara,,delim2008
+263,Dapoli,,delim2008
+264,Guhagar,,delim2008
+265,Chiplun,,delim2008
+266,Ratnagiri,,delim2008
+267,Rajapur,,delim2008
+268,Kankavli,,delim2008
+269,Kudal,,delim2008
+270,Sawantwadi,,delim2008
+271,Chandgad,,delim2008
+272,Radhanagari,,delim2008
+273,Kagal,,delim2008
+274,Kolhapur South,,delim2008
+275,Karvir,,delim2008
+276,Kolhapur North,,delim2008
+277,Shahuwadi,,delim2008
+278,Hatkanangle,SC,delim2008
+279,Ichalkaranji,,delim2008
+280,Shirol,,delim2008
+281,Miraj,SC,delim2008
+282,Sangli,,delim2008
+283,Islampur,,delim2008
+284,Shirala,,delim2008
+285,Palus-Kadegaon,,delim2008
+286,Khanapur,,delim2008
+287,Tasgaon-Kavathe Mahankal,,delim2008
+288,Jat,,delim2008
