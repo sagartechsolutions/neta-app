@@ -16,3 +16,5 @@
   Cache-Control: no-cache
 /
   Cache-Control: no-cache
+/geo/*
+  Cache-Control: public, max-age=86400

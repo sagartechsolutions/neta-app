@@ -1,0 +1,37 @@
+id,en,alt,c11,ceo,src
+MH-D-nandurbar,Nandurbar,,497,Nandurabar,ceo_mh (district column prints Nandurabar; its PC and AC columns and the Order print Nandurbar)
+MH-D-dhule,Dhule,,498,Dhule,ceo_mh
+MH-D-jalgaon,Jalgaon,,499,Jalgaon,ceo_mh
+MH-D-buldhana,Buldhana,,500,Buldhana,ceo_mh
+MH-D-akola,Akola,,501,Akola,ceo_mh
+MH-D-washim,Washim,,502,Washim,ceo_mh
+MH-D-amravati,Amravati,,503,Amaravati,ceo_mh (district column prints Amaravati; its PC column and the Order print Amravati)
+MH-D-wardha,Wardha,,504,Wardha,ceo_mh
+MH-D-nagpur,Nagpur,,505,Nagpur,ceo_mh
+MH-D-bhandara,Bhandara,,506,Bhandara,ceo_mh
+MH-D-gondiya,Gondiya,,507,Gondiya,ceo_mh
+MH-D-gadchiroli,Gadchiroli,,508,Gadchiroli,ceo_mh
+MH-D-chandrapur,Chandrapur,,509,Chandrapur,ceo_mh
+MH-D-yavatmal,Yavatmal,,510,Yavatmal,ceo_mh
+MH-D-nanded,Nanded,,511,Nanded,ceo_mh
+MH-D-hingoli,Hingoli,,512,Hingoli,ceo_mh
+MH-D-parbhani,Parbhani,,513,Parbhani,ceo_mh
+MH-D-jalna,Jalna,,514,Jalna,ceo_mh
+MH-D-chhatrapati-sambhajinagar,Aurangabad,Chhatrapati Sambhajinagar|छत्रपती संभाजीनगर,515,Aurangabad,ceo_mh (prints the old name Aurangabad; the new name is not printed in any file of the raw set)
+MH-D-nashik,Nashik,,516,Nashik,ceo_mh
+MH-D-thane,Thane,,517,Thane,ceo_mh (Census 2011 Thane less the talukas of Palghar)
+MH-D-palghar,Palghar,,517,Palghar,ceo_mh (carved out of Census 2011 Thane; talukas derived from the Order and the CEO lists)
+MH-D-mumbai-suburban,Mumbai Suburban,,518,Mumbai Suburban,ceo_mh
+MH-D-mumbai-city,Mumbai City,,519,Mumbai City,ceo_mh
+MH-D-raigad,Raigad,,520,Raigad,ceo_mh
+MH-D-pune,Pune,,521,Pune,ceo_mh
+MH-D-ahilyanagar,Ahmednagar,Ahilyanagar|अहिल्यानगर|Ahmadnagar,522,Ahmednagar,ceo_mh (prints the old name Ahmednagar; the new name is not printed in any file of the raw set; Ahmadnagar is the Census 2011 spelling)
+MH-D-beed,Beed,,523,Beed,ceo_mh
+MH-D-latur,Latur,,524,Latur,ceo_mh
+MH-D-dharashiv,Osmanabad,Dharashiv|धाराशिव,525,Osmanabad,ceo_mh (prints the old name Osmanabad; the new name is not printed in any file of the raw set)
+MH-D-solapur,Solapur,,526,Solapur,ceo_mh
+MH-D-satara,Satara,,527,Satara,ceo_mh
+MH-D-ratnagiri,Ratnagiri,,528,Ratnagiri,ceo_mh
+MH-D-sindhudurg,Sindhudurg,,529,Sindhudurg,ceo_mh
+MH-D-kolhapur,Kolhapur,,530,Kolhapur,ceo_mh
+MH-D-sangli,Sangli,,531,Sangli,ceo_mh
