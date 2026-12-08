@@ -20,6 +20,7 @@ import { EVENT_TYPES, matchMember, parseVoice, type DayPart, type EventType, typ
 import { T, type L3 } from '../../shared/library/types';
 import { Modal, Segmented, toast } from './ui';
 import { QueuedMark } from './Offline';
+import { backStepOnTop } from '../lib/layers';
 
 const useL = (): Lang => { const { lang } = useSession(); return lang === 'mr' || lang === 'hi' ? lang : 'en'; };
 const LANG_NAME: Record<Lang, string> = { mr: 'मराठी', hi: 'हिंदी', en: 'English' };
@@ -399,7 +400,12 @@ function VoiceAddSheet({ kind, onClose }: { kind: VoiceKind; onClose: () => void
   ) : step === 'saved' ? (
     <div className="flex flex-wrap gap-2">
       <button type="button" className="btn-primary min-h-11 flex-1 sm:flex-none" onClick={speakAgain}><Plus size={18} /> {V.another[L]}</button>
-      <button type="button" className="btn-outline min-h-11" onClick={() => { onClose(); nav(`${base}/${saved?.resource === 'tasks' ? 'tasks' : 'events'}`); }}>
+      <button type="button" className="btn-outline min-h-11" onClick={() => {
+        // The list takes the place of this sheet's Back step; on that list already, closing is enough (it has reloaded).
+        const to = `${base}/${saved?.resource === 'tasks' ? 'tasks' : 'events'}`;
+        if (window.location.pathname !== to) nav(to, { replace: backStepOnTop() });
+        onClose();
+      }}>
         {saved?.resource === 'tasks' ? <ListChecks size={16} /> : <CalendarDays size={16} />} {(saved?.resource === 'tasks' ? V.openTasks : V.openCal)[L]}
       </button>
       <button type="button" className="btn-ghost min-h-11" onClick={onClose}>{V.close[L]}</button>
@@ -451,7 +457,7 @@ function VoiceAddSheet({ kind, onClose }: { kind: VoiceKind; onClose: () => void
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
                 <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">{V.heard[L]}</div>
-                <p className="break-words text-sm text-slate-800">"{d.text}"</p>
+                <p className="line-clamp-4 break-words text-sm text-slate-800" title={d.text}>"{d.text}"</p>
               </div>
               <SpeakButton text={summaryOf({ ...d, assignee }, lang, members)} lang={lang} label={V.readBack[L]} className="btn-ghost btn-sm shrink-0 text-brand-700" />
             </div>
