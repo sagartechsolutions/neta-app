@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
-  AlarmClock, ArrowDown, ArrowLeftRight, ArrowRight, ArrowUp, Cake, CalendarDays, Flag, Heart, HardHat, IndianRupee, ListChecks, Megaphone, MessageCircle,
+  AlarmClock, ArrowDown, ArrowLeftRight, ArrowRight, ArrowUp, Cake, CalendarDays, Flag, Heart, HardHat, ListChecks, Megaphone, MessageCircle,
   Pencil, Plus, UsersRound, AlertTriangle, Check, X,
 } from 'lucide-react';
 import { STAGE, stageLabel } from '../projects/stages';
@@ -54,8 +54,6 @@ const TX = {
   lettersHint: T('Inward papers waiting for a reply', 'उत्तर बाकी असलेली आवक पत्रे', 'जवाब बाकी वाले आवक पत्र'),
   pendingTasks: T('Pending tasks', 'बाकी कामे', 'बाकी कार्य'),
   projects: T('Projects & works', 'प्रकल्प व कामे', 'परियोजनाएँ व काम'),
-  cash: T('Cash balance (as recorded)', 'रोख शिल्लक (नोंदीनुसार)', 'नकद शेष (दर्ज के अनुसार)'),
-  bank: T('Bank balance (as recorded)', 'बँक शिल्लक (नोंदीनुसार)', 'बैंक शेष (दर्ज के अनुसार)'),
   attention: T('Needs attention', 'याकडे लक्ष द्या', 'इन पर ध्यान दें'),
   allIssues: T('All issues', 'सर्व तक्रारी', 'सभी शिकायतें'),
   nothingOpen: T('Nothing open. Add issues as people bring them to you.', 'एकही तक्रार खुली नाही. लोक समस्या घेऊन आले की इथे नोंदवा.', 'कोई शिकायत खुली नहीं है. लोग समस्या लेकर आएँ तो यहाँ दर्ज करें.'),
@@ -232,9 +230,6 @@ export function Dashboard() {
             <Stat icon={<ListChecks size={18} />} tone="violet" label={TX.pendingTasks[L]} value={s.openTasks} onClick={() => nav(`${base}/tasks`)} />
             <Stat icon={<HardHat size={18} />} tone="green" label={TX.projects[L]} value={(works?.n ?? 0) - (works?.done ?? 0)}
               hint={T(`active · ${works?.done ?? 0} completed · ${inr(works?.sanc)} sanctioned`, `सुरू · ${works?.done ?? 0} पूर्ण · ${inr(works?.sanc)} मंजूर`, `चालू · ${works?.done ?? 0} पूरे · ${inr(works?.sanc)} मंजूर`)[L]} onClick={() => nav(`${base}/projects`)} />
-            {s.ledger && (['cash', 'bank'] as const).map((m) => (
-              <Stat key={m} icon={<IndianRupee size={18} />} tone="amber" label={TX[m][L]} value={inr(s.ledger!.find((l) => l.mode === m)?.bal ?? 0)} onClick={() => nav(`${base}/ledger`)} />
-            ))}
           </div>
 
           <FollowUps />

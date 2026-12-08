@@ -462,11 +462,8 @@ app.get('/o/:officeId/summary', async (c) => {
     q('SELECT COUNT(*) n FROM tasks WHERE office_id = ? AND done = 0'),
     q("SELECT id, title, kind, starts_at, place FROM events WHERE office_id = ? AND starts_at >= ? ORDER BY starts_at LIMIT 5", today),
   ]);
-  let ledger = null;
-  if (['leader', 'accountant'].includes(role)) {
-    const r = await q(`SELECT mode, SUM(CASE WHEN direction='in' THEN amount ELSE -amount END) bal FROM ledger_entries WHERE office_id = ? GROUP BY mode`).all();
-    ledger = r.results;
-  }
+  // Cash and bank balances are shown only in the finance screens, never on the dashboard (owner's rule, Round 5).
+  const ledger = null;
   const recent = await q("SELECT id, ref_no, title, status, priority, created_at FROM issues WHERE office_id = ? AND status NOT IN ('resolved','closed','rejected') ORDER BY CASE priority WHEN 'urgent' THEN 0 WHEN 'high' THEN 1 ELSE 2 END, created_at DESC LIMIT 6").all();
   const soon = new Date(Date.now() + 14 * 864e5).toISOString().slice(0, 10);
   const dl: unknown[] = [];
