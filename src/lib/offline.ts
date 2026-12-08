@@ -567,7 +567,8 @@ async function run(): Promise<number> {
       inFlight.add(e.id);
       // Marked as sent before it goes: if the app is closed before the answer comes, the office may have it already, so a
       // later change becomes its own entry and is never merged into this one (the office would answer "already have it").
-      if (!e.tried) { e.tried = true; await put(e).catch(() => {}); }
+      // (Photos and files are never merged into: no need to write them again.)
+      if (!e.tried && e.kind !== 'file') { e.tried = true; await put(e).catch(() => {}); }
       try { res = await send(e); } catch {
         reachable = false;
         break;
