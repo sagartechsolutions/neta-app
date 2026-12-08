@@ -4,6 +4,8 @@ import { T, type LibGr } from '../types';
 
 const PLAN = T('Planning Department', 'नियोजन विभाग', 'नियोजन विभाग');
 const UDD = T('Urban Development Department', 'नगर विकास विभाग', 'नगर विकास विभाग');
+const PWD = T('Public Works Department', 'सार्वजनिक बांधकाम विभाग', 'लोक निर्माण विभाग');
+const SWC = T('Soil and Water Conservation Department', 'मृद व जलसंधारण विभाग', 'मृदा एवं जल संरक्षण विभाग');
 
 export const GRS_WORKS_MORE: LibGr[] = [
   {
@@ -64,6 +66,68 @@ export const GRS_WORKS_MORE: LibGr[] = [
       'The base rules of the special grant to municipal councils for distinctive works are in the Urban Development GRs of 17 November 2017 and 30 September 2020 (cited in this GR); their other conditions still apply.',
       'नगरपरिषदांना वैशिष्ट्यपूर्ण कामांसाठी विशेष अनुदानाचे मूळ निकष नगर विकास विभागाच्या 17 नोव्हेंबर 2017 व 30 सप्टेंबर 2020 च्या शासन निर्णयांत आहेत (या शासन निर्णयात संदर्भ); त्यातील इतर अटी कायम आहेत.',
       'नगर परिषदों को वैशिष्ट्यपूर्ण कामों के विशेष अनुदान के मूल नियम नगर विकास विभाग के 17 नवंबर 2017 और 30 सितंबर 2020 के शासन निर्णयों में हैं (इस शासन निर्णय में संदर्भ); उनकी बाकी शर्तें लागू हैं.',
+    ),
+  },
+  {
+    id: 'dopt_official_dealings_mps_2022', doc_type: 'circular', topic: 'protocol_legislators',
+    department: T('Department of Personnel and Training, Government of India', 'कार्मिक व प्रशिक्षण विभाग, भारत सरकार', 'कार्मिक एवं प्रशिक्षण विभाग, भारत सरकार'),
+    title: T(
+      'Consolidated guidelines on official dealings between the Administration and Members of Parliament and State Legislatures',
+      'प्रशासन आणि संसद सदस्य व राज्य विधानमंडळ सदस्य यांच्यातील शासकीय व्यवहाराबाबत एकत्रित मार्गदर्शक सूचना (केंद्र शासन)',
+      'प्रशासन और संसद सदस्यों व राज्य विधानमंडल सदस्यों के बीच सरकारी व्यवहार पर समेकित दिशानिर्देश (केंद्र सरकार)',
+    ),
+    gr_no: 'F. No. 11013/14/2022-Estt.A-III', gr_date: '2022-09-13',
+    summary: T(
+      'For offices of the Government of India. The MP of the area must always be invited to public functions organised by a Government office, with proper seating on the dais as per the order of precedence. Names of MPs of the constituency who have confirmed may be printed on the invitation card. A letter from an MP is acknowledged within 15 days and answered within the next 15 days; letters from MPs and MLAs must be acknowledged and answered promptly.',
+      'हे भारत सरकारच्या कार्यालयांसाठी आहे. शासकीय कार्यालयाने आयोजित सार्वजनिक कार्यक्रमाला त्या भागाच्या खासदारांना नेहमी निमंत्रित करावे आणि राजशिष्टाचार क्रमानुसार व्यासपीठावर योग्य आसनव्यवस्था करावी. उपस्थिती निश्चित केलेल्या मतदारसंघातील खासदारांची नावे निमंत्रण पत्रिकेत छापता येतात. खासदारांच्या पत्राची पोच 15 दिवसांत आणि पुढील 15 दिवसांत उत्तर द्यावे; खासदार व आमदारांच्या पत्रांना तत्परतेने पोच व उत्तर द्यावे.',
+      'यह भारत सरकार के कार्यालयों के लिए है. सरकारी कार्यालय द्वारा आयोजित सार्वजनिक कार्यक्रम में उस क्षेत्र के सांसद को हमेशा आमंत्रित करें और वरीयता क्रम के अनुसार मंच पर उचित बैठने की व्यवस्था करें. उपस्थिति की पुष्टि करने वाले क्षेत्र के सांसदों के नाम निमंत्रण पत्र में छापे जा सकते हैं. सांसद के पत्र की पावती 15 दिन में और उसके बाद के 15 दिन में उत्तर दें; सांसदों और विधायकों के पत्रों की तुरंत पावती और उत्तर दें.',
+    ),
+    url: 'https://dopt.gov.in/sites/default/files/Official_dealing_consolidation13092022_0.pdf',
+    verifiedFrom: 'Office Memorandum PDF opened on dopt.gov.in; number, date and paragraphs 4(vii), 5(B)(i) and 5(C)(i) read from it. It does not itself cover Maharashtra State offices; the State GAD courtesy circulars (latest reported in November 2025) could not be opened on an official site.',
+    checkedOn: '2026-12-04',
+  },
+  {
+    id: 'pwd_road_safety_audit_2019', doc_type: 'circular', topic: 'roads_works', department: PWD,
+    title: T(
+      'Road Safety Audit and works arising from it',
+      'रस्ता सुरक्षा लेखापरीक्षण (रोड सेफ्टी ऑडिट) आणि त्यानुसार करावयाची कामे',
+      'सड़क सुरक्षा ऑडिट और उसके अनुसार किए जाने वाले काम',
+    ),
+    gr_no: 'Misc-2019/CR-01/Plan-3', gr_date: '2019-01-11', unique_code: '201901111741331018',
+    summary: T(
+      'Every road project of 5 km or more and every bridge project must keep 1% of the project cost in the estimate for Road Safety Audit, whatever the total cost (earlier only works of ₹ 10 crore and above). The audit is done at five stages: design, technical sanction, execution, within 6 months of completion, and at the end of the defect liability period. The officer giving technical sanction must certify the audit provision under his own signature.',
+      '5 किमी किंवा अधिक लांबीच्या प्रत्येक रस्ते प्रकल्पाच्या आणि प्रत्येक पुलाच्या अंदाजपत्रकात एकूण किमतीचा विचार न करता प्रकल्प खर्चाच्या 1% रक्कम रस्ता सुरक्षा लेखापरीक्षणासाठी ठेवावी (आधी फक्त ₹ 10 कोटी व त्याहून अधिक कामांसाठी). लेखापरीक्षण पाच टप्प्यांवर होते: आराखडा, तांत्रिक मान्यता, अंमलबजावणी, काम पूर्ण झाल्यावर 6 महिन्यांत, आणि दोष दायित्व कालावधी संपताना. तांत्रिक मान्यता देणाऱ्या अधिकाऱ्याने ही तरतूद स्वतःच्या स्वाक्षरीने प्रमाणित करावी.',
+      '5 किमी या अधिक लंबाई की हर सड़क परियोजना और हर पुल के अंदाजपत्रक में कुल लागत चाहे जितनी हो, परियोजना लागत का 1% सड़क सुरक्षा ऑडिट के लिए रखें (पहले केवल ₹ 10 करोड़ और उससे अधिक के कामों के लिए). ऑडिट पांच चरणों में होता है: डिजाइन, तांत्रिक मान्यता, निर्माण, काम पूरा होने के 6 महीने के भीतर, और दोष दायित्व अवधि के अंत में. तांत्रिक मान्यता देने वाले अधिकारी को यह प्रावधान अपने हस्ताक्षर से प्रमाणित करना है.',
+    ),
+    url: 'https://cdnbbsr.s3waas.gov.in/s35dec707028b05bcbd3a1db5640f842c5/uploads/2025/03/202503101167485657.pdf',
+    verifiedFrom: 'Circular PDF (English) opened on a district S3WaaS file store; number, date, code and the 1% and five-stage rules read from it.',
+    checkedOn: '2026-12-04',
+    amendedNote: T(
+      'Later changes to this circular were not found; ask the PWD division office if a newer one applies.',
+      'या परिपत्रकात नंतर झालेले बदल आढळले नाहीत; नवीन परिपत्रक लागू आहे का, हे सार्वजनिक बांधकाम विभागीय कार्यालयाकडून तपासावे.',
+      'इस परिपत्र में बाद के बदलाव नहीं मिले; नया परिपत्र लागू है या नहीं, यह लोक निर्माण विभाग के मंडल कार्यालय से जांचें.',
+    ),
+  },
+  {
+    id: 'jalyukt_shivar_third_party_2025', doc_type: 'gr', topic: 'water', department: SWC,
+    title: T(
+      'Jalyukt Shivar Abhiyan 2.0: third-party evaluation of completed works',
+      'जलयुक्त शिवार अभियान 2.0 अंतर्गत मंजूर कामांचे त्रयस्थ पक्षामार्फत मूल्यमापन',
+      'जलयुक्त शिवार अभियान 2.0 के तहत मंजूर कामों का तृतीय पक्ष द्वारा मूल्यांकन',
+    ),
+    gr_date: '2025-08-22',
+    summary: T(
+      'Every completed work under Jalyukt Shivar Abhiyan 2.0 must be evaluated by a third party: a government engineering college or polytechnic, an ISO-certified engineering college, or a voluntary organisation working in water conservation. The Collector, as chairman of the district committee, selects the agency. The check list covers geo-tagging, Gram Sabha resolution, technical and administrative approval, work order, completion certificate and water status before and after. Up to 1% of the spending on works can be used for this.',
+      'जलयुक्त शिवार अभियान 2.0 मधील प्रत्येक पूर्ण कामाचे त्रयस्थ पक्षामार्फत मूल्यमापन बंधनकारक आहे: शासकीय अभियांत्रिकी महाविद्यालय किंवा तंत्रनिकेतन, आयएसओ प्रमाणित अभियांत्रिकी महाविद्यालय, किंवा जलसंधारणात काम करणारी स्वयंसेवी संस्था. जिल्हास्तरीय समितीचे अध्यक्ष म्हणून जिल्हाधिकारी संस्था निवडतात. तपासणी सूचीत जिओ-टॅगिंग, ग्रामसभा ठराव, तांत्रिक व प्रशासकीय मान्यता, कार्यारंभ आदेश, काम पूर्णत्वाचा दाखला आणि आधी व नंतरची पाण्याची स्थिती यांचा समावेश आहे. यासाठी कामांवरील खर्चाच्या 1% पर्यंत रक्कम वापरता येते.',
+      'जलयुक्त शिवार अभियान 2.0 के हर पूरे हुए काम का तृतीय पक्ष से मूल्यांकन अनिवार्य है: सरकारी इंजीनियरिंग कॉलेज या पॉलिटेक्निक, आईएसओ प्रमाणित इंजीनियरिंग कॉलेज, या जल संरक्षण में काम करने वाली स्वयंसेवी संस्था. जिला स्तरीय समिति के अध्यक्ष के रूप में जिलाधिकारी संस्था चुनते हैं. जांच सूची में जियो-टैगिंग, ग्राम सभा प्रस्ताव, तांत्रिक व प्रशासकीय मान्यता, कार्यारंभ आदेश, कार्य पूर्णता प्रमाणपत्र और पहले व बाद की पानी की स्थिति शामिल है. इसके लिए कामों पर खर्च का 1% तक इस्तेमाल किया जा सकता है.',
+    ),
+    url: 'https://cdnbbsr.s3waas.gov.in/s301a0683665f38d8e5e567b3b15ca98bf/uploads/2025/01/202508291908378350.pdf',
+    verifiedFrom: 'GR PDF opened on a district S3WaaS file store; date, agencies, check list and 1% limit read from it. The GR number is garbled in the PDF text, so it is left out.',
+    checkedOn: '2026-12-04',
+    amendedNote: T(
+      'It carries out the Soil and Water Conservation Department GR of 3 January 2023 on Jalyukt Shivar Abhiyan 2.0.',
+      'हा जलयुक्त शिवार अभियान 2.0 बाबतच्या मृद व जलसंधारण विभागाच्या 3 जानेवारी 2023 च्या शासन निर्णयाची अंमलबजावणी करतो.',
+      'यह जलयुक्त शिवार अभियान 2.0 पर मृदा एवं जल संरक्षण विभाग के 3 जनवरी 2023 के शासन निर्णय को लागू करता है.',
     ),
   },
 ];
