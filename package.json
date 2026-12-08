@@ -10,6 +10,8 @@
     "preview": "vite preview",
     "check:library": "tsc -p tsconfig.library.json && node scripts/run-check-library.mjs",
     "check:finder": "node scripts/run-finder-cases.mjs",
+    "check:access": "esbuild scripts/dev/access-equal.mjs --bundle --platform=node --format=esm --log-level=warning | node --input-type=module",
+    "check:geo": "node scripts/geo/check-geo.mjs",
     "serve:test": "scripts/dev/serve.sh"
   },
   "dependencies": {

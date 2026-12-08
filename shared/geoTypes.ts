@@ -19,8 +19,9 @@ export type GeoFigKey = (typeof GEO_FIG_KEYS)[number];
 /** Figures of a place; any key may be missing. */
 export type GeoFigures = Partial<Record<GeoFigKey, number>>;
 
-/** Where numbers or names came from: an official page and the day it was read. */
-export type GeoSource = { en: string; mr: string; hi?: string; url: string; read_on: string };
+/** Where numbers or names came from: an official page and the day it was read. `urls`: more official addresses of the
+ *  same source (for example one per district file of the Census). */
+export type GeoSource = { en: string; mr: string; hi?: string; url: string; urls?: string[]; read_on: string };
 
 /** A taluka that is part of a constituency; `part: 1` when only part of the taluka is in it. */
 export type GeoTalukaPart = { id: string; part?: 1 };
@@ -30,6 +31,10 @@ export type GeoArea = {
   id: string;
   k: GeoKind;
   n: GeoNames;
+  /** Other names to find the place by, for example today's name of a renamed district while the official list prints the old one. */
+  alt?: string[];
+  /** Where `n.mr` came from: typed by a Marathi reader, or the Local Government Directory. */
+  mr_src?: 'typed' | 'lgd';
   /** Constituency number (pc, ac). */
   no?: number;
   /** Reserved seat (pc, ac): '' none, 'SC' or 'ST'. */
@@ -64,3 +69,10 @@ export type GeoIndex = {
   sources: Record<string, GeoSource>;
   areas: GeoArea[];
 };
+
+/** One village or town of a per-taluka file. `c` is "C11-<Census 2011 code>", with "@2" on the second part of a town split
+ *  between talukas; `p` is the taluka id. Marathi names come later (Local Government Directory). */
+export type GeoPlace = { c: string; k: 'village' | 'town'; p: string; n: { en: string; mr?: string }; f?: GeoFigures };
+
+/** A per-taluka file (`file` of a taluka row, for example t/MH-T-nashik-niphad.json): `fy`, `fs` and `src` hold for every place in it. */
+export type GeoPlacesFile = { v: 1; state: string; id: string; fy: string; fs: string; src: string[]; places: GeoPlace[] };
