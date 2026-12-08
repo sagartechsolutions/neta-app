@@ -598,7 +598,7 @@ const S = {
   noVoice: T('No voice for this language on this phone, so answers are not read aloud. On Android you can add one in Settings › Text-to-speech.', 'या फोनवर या भाषेचा आवाज नाही, म्हणून उत्तरे वाचली जाणार नाहीत. Android वर सेटिंग › Text-to-speech मध्ये जोडता येतो.', 'इस फ़ोन पर इस भाषा की आवाज़ नहीं है, इसलिए जवाब पढ़े नहीं जाएँगे. Android पर सेटिंग › Text-to-speech में जोड़ सकते हैं.'),
   heardTest: T('Heard', 'ऐकले', 'सुना'),
   sample: { mr: 'नमस्कार. उद्या सकाळी दहा वाजता तहसील कार्यालयात बैठक आहे.', hi: 'नमस्ते. कल सुबह दस बजे तहसील कार्यालय में बैठक है.', en: 'Hello. The meeting at the tehsil office is tomorrow at ten in the morning.' } as L3,
-  saved: T('Saved on this phone', 'या फोनवर जतन केले', 'इस फ़ोन पर सहेजा गया'),
+  saved: T('Saved', 'जतन केले', 'सहेजा गया'),
 };
 const RATES = [{ k: '0.8', v: 0.8 }, { k: '1', v: 1 }, { k: '1.2', v: 1.2 }];
 
