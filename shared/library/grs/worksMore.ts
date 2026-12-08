@@ -83,8 +83,13 @@ export const GRS_WORKS_MORE: LibGr[] = [
       'यह भारत सरकार के कार्यालयों के लिए है. सरकारी कार्यालय द्वारा आयोजित सार्वजनिक कार्यक्रम में उस क्षेत्र के सांसद को हमेशा आमंत्रित करें और वरीयता क्रम के अनुसार मंच पर उचित बैठने की व्यवस्था करें. उपस्थिति की पुष्टि करने वाले क्षेत्र के सांसदों के नाम निमंत्रण पत्र में छापे जा सकते हैं. सांसद के पत्र की पावती 15 दिन में और उसके बाद के 15 दिन में उत्तर दें; सांसदों और विधायकों के पत्रों की तुरंत पावती और उत्तर दें.',
     ),
     url: 'https://dopt.gov.in/sites/default/files/Official_dealing_consolidation13092022_0.pdf',
-    verifiedFrom: 'Office Memorandum PDF opened on dopt.gov.in; number, date and paragraphs 4(vii), 5(B)(i) and 5(C)(i) read from it. It does not itself cover Maharashtra State offices; the State GAD courtesy circulars (latest reported in November 2025) could not be opened on an official site.',
+    verifiedFrom: 'Office Memorandum PDF opened on dopt.gov.in; number, date and paragraphs 4(vii), 5(B)(i) and 5(C)(i) read from it. It does not itself cover Maharashtra State offices; the State GAD courtesy circulars (latest reported in November 2025) could not be opened on an official site. A DoPT OM of 12 January 2026 re-issuing the consolidated guidelines was seen forwarded in a CAG office circular of 10 February 2026 (cag.gov.in).',
     checkedOn: '2026-12-04',
+    amendedNote: T(
+      'DoPT issued the consolidated guidelines again by an Office Memorandum of 12 January 2026, repeating the earlier instructions (for example, acknowledge an MP\'s letter within 15 days). Quote the latest OM when writing to a central office.',
+      'कार्मिक व प्रशिक्षण विभागाने 12 जानेवारी 2026 च्या कार्यालयीन ज्ञापनाद्वारे ही एकत्रित मार्गदर्शक सूचना पुन्हा जारी केली असून आधीच्या सूचनांचा पुनरुच्चार केला आहे (उदा. खासदारांच्या पत्राची पोच 15 दिवसांत). केंद्र शासनाच्या कार्यालयाला पत्र लिहिताना नवीनतम ज्ञापनाचा संदर्भ द्यावा.',
+      'कार्मिक एवं प्रशिक्षण विभाग ने 12 जनवरी 2026 के कार्यालय ज्ञापन से ये समेकित दिशानिर्देश फिर से जारी किए हैं और पहले के निर्देश दोहराए हैं (जैसे सांसद के पत्र की पावती 15 दिन में). केंद्र सरकार के कार्यालय को पत्र लिखते समय नवीनतम ज्ञापन का संदर्भ दें.',
+    ),
   },
   {
     id: 'pwd_road_safety_audit_2019', doc_type: 'circular', topic: 'roads_works', department: PWD,

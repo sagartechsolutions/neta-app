@@ -27,3 +27,5 @@ Entries checked (done):
 - dap_women_child_3_percent_2022 (kept)
 - infra_unique_id_2025 (corrected: example wording, added 13 characters and 1 Oct 2025 start from newsonair)
 - nagarotthan_mahabhiyan_2024 (corrected: unverified 4 May 2018 GR date removed from note)
+- vaishishtyapurna_namo_udyan_2025 (kept)
+- dopt_official_dealings_mps_2022 (added note on DoPT OM of 12 Jan 2026)
