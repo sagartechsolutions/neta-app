@@ -3,5 +3,6 @@
 // One document per file in ./rights/.
 import type { RightsDoc } from './types';
 import { ANTI_DEFECTION } from './rights/anti_defection';
+import { LOCAL_BODY_DEFECTION } from './rights/local_body_defection';
 
-export const RIGHTS_PARTY: RightsDoc[] = [ANTI_DEFECTION];
+export const RIGHTS_PARTY: RightsDoc[] = [ANTI_DEFECTION, LOCAL_BODY_DEFECTION];
