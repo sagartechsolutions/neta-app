@@ -13,3 +13,5 @@ Entries checked (done):
 - workers.ts: bocw, eshram, pm_sym (family pension only for death after 60), vb_g_ram_g
 - disability.ts: udid, adip, divyang_vivah (kept)
 - seniors.ts: rashtriya_vayoshri (keyword 'chashma' removed), st_senior_concession (kept)
+- youth.ts: pm_internship, pmkvy (kept)
+- documents.ts: pmgkay, ration_card (kept)
