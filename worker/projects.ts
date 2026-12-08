@@ -2,8 +2,7 @@
 import type { Hono } from 'hono';
 import type { Env } from './lib';
 import { newId } from './lib';
-import { RESOURCES, allowed } from './resources';
-import { type Vars, type C, HttpError, bad, body, str, need, istToday, logActivity } from './http';
+import { type Vars, HttpError, bad, body, str, needRes, mayResC, istToday, logActivity } from './http';
 import { rtiNext } from '../shared/rti';
 
 export const CLOSED_STAGES = ['completed', 'handed_over', 'done', 'cancelled'];
@@ -19,11 +18,9 @@ type Pending = {
 };
 
 export function registerProjects(app: Hono<{ Bindings: Env; Variables: Vars }>) {
-  const canRead = (c: C, resource: string) => allowed(RESOURCES[resource].read, c.get('office').role);
-
   // ---------- One project with everything linked to it ----------
   app.get('/o/:officeId/projects/:id/full', async (c) => {
-    need(c, RESOURCES.works.read);
+    needRes(c, 'works', 'read');
     const o = c.get('office').id, id = c.req.param('id');
     const p = await c.env.DB.prepare('SELECT * FROM works WHERE id = ? AND office_id = ?').bind(id, o).first<Record<string, unknown>>();
     if (!p) throw new HttpError(404, 'Project not found');
@@ -37,14 +34,13 @@ export function registerProjects(app: Hono<{ Bindings: Env; Variables: Vars }>) 
       q("SELECT g.id, g.gr_no, g.gr_date, g.subject, g.department, l.id link_id FROM gr_links l JOIN grs g ON g.id = l.gr_id WHERE l.office_id = ? AND l.resource = 'works' AND l.record_id = ? ORDER BY g.gr_date DESC", o, id),
       q('SELECT * FROM funds WHERE office_id = ? AND id = ?', o, String(p.fund_id ?? '')),
     ]);
-    const role = c.get('office').role;
     return c.json({
       project: p,
       updates: r[0].results,
-      documents: allowed(RESOURCES.documents.read, role) ? r[1].results : [],
-      letters: allowed(RESOURCES.letters.read, role) ? r[2].results : [],
+      documents: mayResC(c, 'documents', 'read') ? r[1].results : [],
+      letters: mayResC(c, 'letters', 'read') ? r[2].results : [],
       tasks: r[3].results,
-      rti: allowed(RESOURCES.rti.read, role) ? r[4].results : [],
+      rti: mayResC(c, 'rti', 'read') ? r[4].results : [],
       grs: r[5].results,
       fund: r[6].results[0] ?? null,
     });
@@ -52,7 +48,7 @@ export function registerProjects(app: Hono<{ Bindings: Env; Variables: Vars }>) 
 
   // Counts for the projects screen: by stage, kind and money.
   app.get('/o/:officeId/projects/stats', async (c) => {
-    need(c, RESOURCES.works.read);
+    needRes(c, 'works', 'read');
     const o = c.get('office').id;
     const today = istToday();
     const fy = c.req.query('fy')?.trim();
@@ -71,7 +67,7 @@ export function registerProjects(app: Hono<{ Bindings: Env; Variables: Vars }>) 
 
   // Change a project's stage and record it on the timeline in one step.
   app.post('/o/:officeId/projects/:id/stage', async (c) => {
-    need(c, RESOURCES.works.write);
+    needRes(c, 'works', 'write');
     const o = c.get('office').id, id = c.req.param('id');
     const b = await body(c);
     const stage = str(b.stage, 40);
@@ -94,7 +90,7 @@ export function registerProjects(app: Hono<{ Bindings: Env; Variables: Vars }>) 
 
   // ---------- Departments ----------
   app.post('/o/:officeId/departments/seed', async (c) => {
-    need(c, RESOURCES.departments.write);
+    needRes(c, 'departments', 'write');
     const o = c.get('office').id;
     const b = await body(c);
     const list = Array.isArray(b.items) ? (b.items as Record<string, unknown>[]).slice(0, 80) : [];
@@ -114,7 +110,7 @@ export function registerProjects(app: Hono<{ Bindings: Env; Variables: Vars }>) 
 
   // Renaming a department also renames it on every record that names it.
   app.post('/o/:officeId/departments/:id/rename', async (c) => {
-    need(c, RESOURCES.departments.write);
+    needRes(c, 'departments', 'write');
     const o = c.get('office').id, id = c.req.param('id');
     const b = await body(c);
     const to = str(b.name, 200);
@@ -132,7 +128,7 @@ export function registerProjects(app: Hono<{ Bindings: Env; Variables: Vars }>) 
 
   // Every department with its open work, including names used on records but not yet in the list.
   app.get('/o/:officeId/departments/overview', async (c) => {
-    need(c, RESOURCES.departments.read);
+    needRes(c, 'departments', 'read');
     const o = c.get('office').id;
     const q = (sql: string) => c.env.DB.prepare(sql).bind(o);
     const r = await c.env.DB.batch([
@@ -168,12 +164,11 @@ export function registerProjects(app: Hono<{ Bindings: Env; Variables: Vars }>) 
 
   // Everything about one department, by name.
   app.get('/o/:officeId/departments/view', async (c) => {
-    need(c, RESOURCES.departments.read);
+    needRes(c, 'departments', 'read');
     const o = c.get('office').id;
     const name = c.req.query('name')?.trim();
     if (!name) throw bad('Department name is required');
     const q = (sql: string) => c.env.DB.prepare(sql).bind(o, name);
-    const role = c.get('office').role;
     const r = await c.env.DB.batch([
       q('SELECT * FROM departments WHERE office_id = ? AND name = ? COLLATE NOCASE'),
       q('SELECT * FROM officers WHERE office_id = ? AND department = ? COLLATE NOCASE ORDER BY name COLLATE NOCASE'),
@@ -188,9 +183,9 @@ export function registerProjects(app: Hono<{ Bindings: Env; Variables: Vars }>) 
       department: r[0].results[0] ?? null,
       officers: r[1].results,
       projects: r[2].results,
-      documents: allowed(RESOURCES.documents.read, role) ? r[3].results : [],
-      letters: allowed(RESOURCES.letters.read, role) ? r[4].results : [],
-      rti: allowed(RESOURCES.rti.read, role) ? r[5].results : [],
+      documents: mayResC(c, 'documents', 'read') ? r[3].results : [],
+      letters: mayResC(c, 'letters', 'read') ? r[4].results : [],
+      rti: mayResC(c, 'rti', 'read') ? r[5].results : [],
       grs: r[6].results,
       issues: r[7].results,
     });
@@ -204,12 +199,12 @@ export function registerProjects(app: Hono<{ Bindings: Env; Variables: Vars }>) 
     const items: Pending[] = [];
     const q = (sql: string) => c.env.DB.prepare(sql).bind(o);
     const jobs: { key: string; stmt: D1PreparedStatement }[] = [];
-    if (canRead(c, 'documents')) jobs.push({ key: 'paper', stmt: q("SELECT id, ref_no, doc_date, subject, from_to, status, due_date, department, created_at FROM documents WHERE office_id = ? AND direction = 'inward' AND status IN ('open','pending_reply') ORDER BY doc_date ASC LIMIT 400") });
-    if (canRead(c, 'letters')) jobs.push({ key: 'letter', stmt: q("SELECT id, ref_no, subject, addressed_to, status, letter_date, followup_date, department, created_at FROM letters WHERE office_id = ? AND followup_date IS NOT NULL AND status NOT IN ('replied','closed','draft') ORDER BY followup_date ASC LIMIT 400") });
-    if (canRead(c, 'issues')) jobs.push({ key: 'issue', stmt: q("SELECT id, ref_no, title, citizen_name, status, department, due_date, created_at FROM issues WHERE office_id = ? AND status = 'with_department' ORDER BY created_at ASC LIMIT 400") });
-    if (canRead(c, 'works')) jobs.push({ key: 'project', stmt: q(`SELECT id, ref_no, title, kind, status, department, next_followup, stage_changed_at, created_at FROM works WHERE office_id = ? AND ${ACTIVE} ORDER BY next_followup IS NULL, next_followup ASC LIMIT 400`) });
-    if (canRead(c, 'rti')) jobs.push({ key: 'rti', stmt: q("SELECT id, ref_no, subject, department, public_authority, status, application_date, reply_date, first_appeal_date, first_appeal_order_date, life_liberty, via_apio FROM rti_applications WHERE office_id = ? AND status NOT IN ('closed','draft') LIMIT 400") });
-    jobs.push({ key: 'reminder', stmt: q("SELECT t.id, t.title, t.due_date, t.link_resource, t.link_id, t.link_title, t.assigned_to, t.created_at, w.department FROM tasks t LEFT JOIN works w ON t.link_resource = 'works' AND w.id = t.link_id AND w.office_id = t.office_id WHERE t.office_id = ? AND t.done = 0 AND t.due_date IS NOT NULL ORDER BY t.due_date ASC LIMIT 400") });
+    if (mayResC(c, 'documents', 'read')) jobs.push({ key: 'paper', stmt: q("SELECT id, ref_no, doc_date, subject, from_to, status, due_date, department, created_at FROM documents WHERE office_id = ? AND direction = 'inward' AND status IN ('open','pending_reply') ORDER BY doc_date ASC LIMIT 400") });
+    if (mayResC(c, 'letters', 'read')) jobs.push({ key: 'letter', stmt: q("SELECT id, ref_no, subject, addressed_to, status, letter_date, followup_date, department, created_at FROM letters WHERE office_id = ? AND followup_date IS NOT NULL AND status NOT IN ('replied','closed','draft') ORDER BY followup_date ASC LIMIT 400") });
+    if (mayResC(c, 'issues', 'read')) jobs.push({ key: 'issue', stmt: q("SELECT id, ref_no, title, citizen_name, status, department, due_date, created_at FROM issues WHERE office_id = ? AND status = 'with_department' ORDER BY created_at ASC LIMIT 400") });
+    if (mayResC(c, 'works', 'read')) jobs.push({ key: 'project', stmt: q(`SELECT id, ref_no, title, kind, status, department, next_followup, stage_changed_at, created_at FROM works WHERE office_id = ? AND ${ACTIVE} ORDER BY next_followup IS NULL, next_followup ASC LIMIT 400`) });
+    if (mayResC(c, 'rti', 'read')) jobs.push({ key: 'rti', stmt: q("SELECT id, ref_no, subject, department, public_authority, status, application_date, reply_date, first_appeal_date, first_appeal_order_date, life_liberty, via_apio FROM rti_applications WHERE office_id = ? AND status NOT IN ('closed','draft') LIMIT 400") });
+    if (mayResC(c, 'tasks', 'read')) jobs.push({ key: 'reminder', stmt: q("SELECT t.id, t.title, t.due_date, t.link_resource, t.link_id, t.link_title, t.assigned_to, t.created_at, w.department FROM tasks t LEFT JOIN works w ON t.link_resource = 'works' AND w.id = t.link_id AND w.office_id = t.office_id WHERE t.office_id = ? AND t.done = 0 AND t.due_date IS NOT NULL ORDER BY t.due_date ASC LIMIT 400") });
     const res = await c.env.DB.batch(jobs.map((j) => j.stmt));
     jobs.forEach((j, i) => {
       for (const r of res[i].results as Record<string, string | number | null>[]) {
@@ -249,7 +244,6 @@ export function registerProjects(app: Hono<{ Bindings: Env; Variables: Vars }>) 
   app.get('/o/:officeId/followups', async (c) => {
     const o = c.get('office').id;
     const today = istToday();
-    const role = c.get('office').role;
     const q = (sql: string, ...b: unknown[]) => c.env.DB.prepare(sql).bind(o, ...b);
     const r = await c.env.DB.batch([
       q('SELECT id, title, due_date, link_resource, link_id, link_title FROM tasks WHERE office_id = ? AND done = 0 AND due_date IS NOT NULL AND due_date <= ? ORDER BY due_date ASC LIMIT 30', today),
@@ -258,11 +252,11 @@ export function registerProjects(app: Hono<{ Bindings: Env; Variables: Vars }>) 
       q("SELECT id, ref_no, subject, department, public_authority, status, application_date, reply_date, first_appeal_date, first_appeal_order_date, life_liberty, via_apio FROM rti_applications WHERE office_id = ? AND status NOT IN ('closed','draft') LIMIT 200"),
     ]);
     const soon = new Date(Date.parse(today) + 7 * 864e5).toISOString().slice(0, 10);
-    const rti = allowed(RESOURCES.rti.read, role) ? (r[3].results as Record<string, unknown>[]).map((x) => ({ ...x, next: rtiNext(x, today) })).filter((x) => x.next.due && x.next.due <= soon) : [];
+    const rti = mayResC(c, 'rti', 'read') ? (r[3].results as Record<string, unknown>[]).map((x) => ({ ...x, next: rtiNext(x, today) })).filter((x) => x.next.due && x.next.due <= soon) : [];
     return c.json({
-      reminders: r[0].results,
-      projects: r[1].results,
-      letters: allowed(RESOURCES.letters.read, role) ? r[2].results : [],
+      reminders: mayResC(c, 'tasks', 'read') ? r[0].results : [],
+      projects: mayResC(c, 'works', 'read') ? r[1].results : [],
+      letters: mayResC(c, 'letters', 'read') ? r[2].results : [],
       rti,
       today,
     });
@@ -270,7 +264,7 @@ export function registerProjects(app: Hono<{ Bindings: Env; Variables: Vars }>) 
 
   // ---------- Funds: allocation against projects ----------
   app.get('/o/:officeId/funds/summary', async (c) => {
-    need(c, RESOURCES.funds.read);
+    needRes(c, 'funds', 'read');
     const o = c.get('office').id;
     const fy = c.req.query('fy')?.trim();
     const r = await c.env.DB.batch([
@@ -289,7 +283,7 @@ export function registerProjects(app: Hono<{ Bindings: Env; Variables: Vars }>) 
 
   // ---------- GR links ----------
   app.get('/o/:officeId/gr-links', async (c) => {
-    need(c, RESOURCES.grs.read);
+    needRes(c, 'grs', 'read');
     const o = c.get('office').id;
     const gr = c.req.query('gr_id');
     if (gr) {
@@ -303,7 +297,7 @@ export function registerProjects(app: Hono<{ Bindings: Env; Variables: Vars }>) 
     return c.json({ items: rows.results });
   });
   app.post('/o/:officeId/gr-links', async (c) => {
-    need(c, RESOURCES.grs.write);
+    needRes(c, 'grs', 'write');
     const o = c.get('office').id;
     const b = await body(c);
     const gr = str(b.gr_id, 60), resource = str(b.resource, 30), rec = str(b.record_id, 60);
@@ -313,7 +307,7 @@ export function registerProjects(app: Hono<{ Bindings: Env; Variables: Vars }>) 
     return c.json({ ok: true });
   });
   app.delete('/o/:officeId/gr-links/:id', async (c) => {
-    need(c, RESOURCES.grs.write);
+    needRes(c, 'grs', 'write');
     await c.env.DB.prepare('DELETE FROM gr_links WHERE id = ? AND office_id = ?').bind(c.req.param('id'), c.get('office').id).run();
     return c.json({ ok: true });
   });

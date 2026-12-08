@@ -6,7 +6,7 @@ import {
 } from './lib';
 import { RESOURCES, checkMobile, checkOptions } from './resources';
 import { runAi, runVisionOcr, checkAiQuota, logAiUse, AI_TASKS, type AiTask, type Turn } from './ai';
-import { type C, type Vars, HttpError, bad, body, str, need, needStepup, istToday, logActivity, nextNumber, sqlNow } from './http';
+import { type C, type Vars, HttpError, bad, body, str, needRes, needDo, mayResC, mayDoC, needStepup, istToday, logActivity, nextNumber, sqlNow } from './http';
 import { smsMode, otpChannels, sendOtp, checkOtp, phone10, validMobile } from './otp';
 import { registerAdmin, isAdminEmail } from './admin';
 import { registerProjects } from './projects';
@@ -347,7 +347,7 @@ app.use('/o/:officeId/*', idempotency);
 app.get('/o/:officeId/info', async (c) => {
   const o = await c.env.DB.prepare('SELECT * FROM offices WHERE id = ?').bind(c.get('office').id).first<Record<string, unknown>>();
   const role = c.get('office').role;
-  if (o && !['leader', 'pa'].includes(role)) delete o.join_code;
+  if (o && !mayDoC(c, 'team.manage')) delete o.join_code;
   return c.json({ office: o, role });
 });
 
@@ -355,11 +355,11 @@ app.get('/o/:officeId/info', async (c) => {
 // (names, address, logo, signature, stamp, numbering) needs a fresh confirmation, so it cannot be changed quietly.
 const FREE_PROFILE_KEYS = new Set(['theme', 'sidebar', 'default_lang', 'date_style', 'dev_digits', 'print_letterhead']);
 app.patch('/o/:officeId/info', async (c) => {
-  need(c, ['leader', 'pa']);
+  needDo(c, 'office.settings');
   const b = await body(c);
   if (typeof b.profile === 'string') { try { b.profile = JSON.parse(b.profile); } catch { delete b.profile; } }
   let partySet = false;
-  if (b.name !== undefined && c.get('office').role === 'leader') {
+  if (b.name !== undefined && mayDoC(c, 'office.details')) {
     // Picking the party from the list is the same change as typing the party name: both need a fresh confirmation.
     if (b.party_id !== undefined) {
       partySet = true;
@@ -391,7 +391,7 @@ app.patch('/o/:officeId/info', async (c) => {
     await c.env.DB.prepare('UPDATE offices SET profile = ? WHERE id = ?').bind(JSON.stringify(next), c.get('office').id).run();
     await logActivity(c, 'update', 'office_profile', c.get('office').id, 'Letterhead / branding');
   }
-  if (c.get('office').role !== 'leader' || b.name === undefined) return c.json({ ok: true });
+  if (!mayDoC(c, 'office.details') || b.name === undefined) return c.json({ ok: true });
   const level = LEVELS.includes(String(b.level)) ? String(b.level) : null;
   await c.env.DB.prepare(`UPDATE offices SET name = COALESCE(?, name), leader_name = COALESCE(?, leader_name), level = COALESCE(?, level),
     state = COALESCE(?, state), district = ?, constituency = ?, party = ?, phone = ? WHERE id = ?`)
@@ -400,14 +400,14 @@ app.patch('/o/:officeId/info', async (c) => {
 });
 
 app.post('/o/:officeId/join-code', async (c) => {
-  need(c, ['leader']);
+  needDo(c, 'team.full');
   const code = joinCode();
   await c.env.DB.prepare('UPDATE offices SET join_code = ? WHERE id = ?').bind(code, c.get('office').id).run();
   return c.json({ join_code: code });
 });
 
 app.post('/o/:officeId/public', async (c) => {
-  need(c, ['leader', 'pa']);
+  needDo(c, 'office.settings');
   const b = await body(c);
   const id = c.get('office').id;
   const cur = await c.env.DB.prepare('SELECT public_code FROM offices WHERE id = ?').bind(id).first<{ public_code: string | null }>();
@@ -426,7 +426,7 @@ app.get('/o/:officeId/members', async (c) => {
 
 // Pending join requests are inactive rows, so the guard above lets only active members in.
 app.patch('/o/:officeId/members/:userId', async (c) => {
-  need(c, ['leader', 'pa']);
+  needDo(c, 'team.manage');
   const b = await body(c);
   const target = c.req.param('userId');
   const cur = await c.env.DB.prepare('SELECT role FROM office_members WHERE office_id = ? AND user_id = ?').bind(c.get('office').id, target).first<{ role: Role }>();
@@ -434,7 +434,7 @@ app.patch('/o/:officeId/members/:userId', async (c) => {
   if (cur.role === 'leader') throw bad('The leader cannot be changed here');
   let role = b.role !== undefined ? String(b.role) : cur.role;
   if (!ROLES.includes(role as Role) || role === 'leader') throw bad('Invalid role');
-  if (c.get('office').role === 'pa' && (role === 'accountant' || cur.role === 'accountant')) throw new HttpError(403, 'Only the leader can manage the accountant');
+  if (!mayDoC(c, 'team.accountant') && (role === 'accountant' || cur.role === 'accountant')) throw new HttpError(403, 'Only the leader can manage the accountant');
   const active = b.active === undefined ? null : b.active ? 1 : 0;
   await c.env.DB.prepare('UPDATE office_members SET role = ?, area = COALESCE(?, area), active = COALESCE(?, active) WHERE office_id = ? AND user_id = ?')
     .bind(role, str(b.area, 120), active, c.get('office').id, target).run();
@@ -442,7 +442,7 @@ app.patch('/o/:officeId/members/:userId', async (c) => {
 });
 
 app.delete('/o/:officeId/members/:userId', async (c) => {
-  need(c, ['leader']);
+  needDo(c, 'team.full');
   const target = c.req.param('userId');
   if (target === c.get('user').id) throw bad('You cannot remove yourself');
   await c.env.DB.prepare("DELETE FROM office_members WHERE office_id = ? AND user_id = ? AND role <> 'leader'").bind(c.get('office').id, target).run();
@@ -452,7 +452,6 @@ app.delete('/o/:officeId/members/:userId', async (c) => {
 // ---------- Dashboard ----------
 app.get('/o/:officeId/summary', async (c) => {
   const id = c.get('office').id;
-  const role = c.get('office').role;
   const today = istToday();
   const q = (sql: string, ...p: unknown[]) => c.env.DB.prepare(sql).bind(id, ...p);
   const [issues, visitorsToday, works, tasks, events] = await c.env.DB.batch([
@@ -467,18 +466,19 @@ app.get('/o/:officeId/summary', async (c) => {
   const recent = await q("SELECT id, ref_no, title, status, priority, created_at FROM issues WHERE office_id = ? AND status NOT IN ('resolved','closed','rejected') ORDER BY CASE priority WHEN 'urgent' THEN 0 WHEN 'high' THEN 1 ELSE 2 END, created_at DESC LIMIT 6").all();
   const soon = new Date(Date.now() + 14 * 864e5).toISOString().slice(0, 10);
   const dl: unknown[] = [];
-  const dq = async (sql: string, roles: Role[] | 'all') => {
-    if (roles !== 'all' && !roles.includes(role)) return;
+  // Each list is added only for people who may read its record type.
+  const dq = async (sql: string, resource: string) => {
+    if (!mayResC(c, resource, 'read')) return;
     const r = await c.env.DB.prepare(sql).bind(id, today, soon).all();
     dl.push(...r.results);
   };
-  await dq("SELECT 'Hearing' kind, title, next_hearing due, 'legal' path FROM m_legal_cases WHERE office_id = ? AND status <> 'disposed' AND next_hearing BETWEEN ? AND ?", ['leader', 'pa']);
-  await dq("SELECT 'Hoarding permission ends' kind, location title, expiry_date due, 'hoardings' path FROM m_hoardings WHERE office_id = ? AND status = 'up' AND expiry_date BETWEEN ? AND ?", ['leader', 'pa', 'staff']);
-  await dq("SELECT 'Renewal' kind, title, due_date due, 'family' path FROM m_family WHERE office_id = ? AND due_date BETWEEN ? AND ?", ['leader']);
-  await dq("SELECT 'Work deadline' kind, title, end_date due, 'works' path FROM works WHERE office_id = ? AND status NOT IN ('completed') AND end_date BETWEEN ? AND ?", 'all');
-  await dq("SELECT 'Follow-up' kind, title, due_date due, 'issues' path FROM issues WHERE office_id = ? AND status IN ('new','in_progress','with_department') AND due_date BETWEEN ? AND ?", 'all');
-  await dq("SELECT 'Reply due' kind, subject title, due_date due, 'documents' path FROM documents WHERE office_id = ? AND status IN ('open','pending_reply') AND due_date BETWEEN ? AND ?", ['leader', 'pa', 'staff', 'accountant']);
-  await dq("SELECT 'Task' kind, title, due_date due, 'tasks' path FROM tasks WHERE office_id = ? AND done = 0 AND due_date BETWEEN ? AND ?", 'all');
+  await dq("SELECT 'Hearing' kind, title, next_hearing due, 'legal' path FROM m_legal_cases WHERE office_id = ? AND status <> 'disposed' AND next_hearing BETWEEN ? AND ?", 'legal');
+  await dq("SELECT 'Hoarding permission ends' kind, location title, expiry_date due, 'hoardings' path FROM m_hoardings WHERE office_id = ? AND status = 'up' AND expiry_date BETWEEN ? AND ?", 'hoardings');
+  await dq("SELECT 'Renewal' kind, title, due_date due, 'family' path FROM m_family WHERE office_id = ? AND due_date BETWEEN ? AND ?", 'family');
+  await dq("SELECT 'Work deadline' kind, title, end_date due, 'works' path FROM works WHERE office_id = ? AND status NOT IN ('completed') AND end_date BETWEEN ? AND ?", 'works');
+  await dq("SELECT 'Follow-up' kind, title, due_date due, 'issues' path FROM issues WHERE office_id = ? AND status IN ('new','in_progress','with_department') AND due_date BETWEEN ? AND ?", 'issues');
+  await dq("SELECT 'Reply due' kind, subject title, due_date due, 'documents' path FROM documents WHERE office_id = ? AND status IN ('open','pending_reply') AND due_date BETWEEN ? AND ?", 'documents');
+  await dq("SELECT 'Task' kind, title, due_date due, 'tasks' path FROM tasks WHERE office_id = ? AND done = 0 AND due_date BETWEEN ? AND ?", 'tasks');
   (dl as { due: string }[]).sort((a, b) => a.due.localeCompare(b.due));
   // Birthdays and anniversaries in the next 7 days (month-day match), for greetings.
   const md: string[] = [];
@@ -493,7 +493,7 @@ app.get('/o/:officeId/summary', async (c) => {
     q("SELECT COUNT(*) n FROM documents WHERE office_id = ? AND status = 'pending_reply'"),
     c.env.DB.prepare('SELECT id, title, body, tone, created_at FROM announcements WHERE active = 1 ORDER BY created_at DESC LIMIT 3'),
   ]);
-  const celebrations = [...bc.results, ...ac.results, ...(['leader', 'pa', 'staff'].includes(role) ? bk.results : [])] as { d: string }[];
+  const celebrations = [...bc.results, ...ac.results, ...(mayResC(c, 'karyakartas', 'read') ? bk.results : [])] as { d: string }[];
   celebrations.sort((a, b) => md.indexOf(a.d.slice(5, 10)) - md.indexOf(b.d.slice(5, 10)));
   const byCat = await q("SELECT category, COUNT(*) n FROM issues WHERE office_id = ? AND status IN ('new','in_progress','with_department') GROUP BY category ORDER BY n DESC LIMIT 8").all();
   return c.json({
@@ -511,7 +511,7 @@ app.get('/o/:officeId/summary', async (c) => {
 
 // ---------- Work report ----------
 app.get('/o/:officeId/report', async (c) => {
-  need(c, ['leader', 'pa', 'staff']);
+  needDo(c, 'report');
   const id = c.get('office').id;
   const from = c.req.query('from') || '2000-01-01';
   const to = c.req.query('to') || '2999-12-31';
@@ -541,7 +541,7 @@ app.get('/o/:officeId/report', async (c) => {
 
 // ---------- Ledger summary ----------
 app.get('/o/:officeId/ledger-summary', async (c) => {
-  need(c, ['leader', 'accountant']);
+  needRes(c, 'ledger', 'read');
   const r = await c.env.DB.prepare(
     `SELECT book, mode, SUM(CASE WHEN direction='in' THEN amount ELSE 0 END) total_in, SUM(CASE WHEN direction='out' THEN amount ELSE 0 END) total_out
      FROM ledger_entries WHERE office_id = ? GROUP BY book, mode ORDER BY book, mode`,
@@ -712,7 +712,7 @@ function clean(d: (typeof RESOURCES)[string], b: Record<string, unknown>) {
 
 app.get('/o/:officeId/r/:resource', async (c) => {
   const d = def(c);
-  need(c, d.read);
+  needRes(c, c.req.param('resource'), 'read');
   const where = ['office_id = ?'];
   const params: unknown[] = [c.get('office').id];
   const q = c.req.query('q')?.trim();
@@ -747,7 +747,7 @@ app.get('/o/:officeId/r/:resource', async (c) => {
 
 app.get('/o/:officeId/r/:resource/:id', async (c) => {
   const d = def(c);
-  need(c, d.read);
+  needRes(c, c.req.param('resource'), 'read');
   const row = await c.env.DB.prepare(`SELECT * FROM ${d.table} WHERE id = ? AND office_id = ?`).bind(c.req.param('id'), c.get('office').id).first();
   if (!row) throw new HttpError(404, 'Not found');
   return c.json({ item: row });
@@ -757,7 +757,7 @@ const CLOSED = ['resolved', 'closed'];
 
 app.post('/o/:officeId/r/:resource', async (c) => {
   const d = def(c);
-  need(c, d.write);
+  needRes(c, c.req.param('resource'), 'write');
   const data = clean(d, await body(c));
   for (const r of d.required) if (data[r] === undefined || data[r] === null || data[r] === '') throw bad(`${r.replace(/_/g, ' ')} is required`);
   checkMobile(d, data, true); // profiles feature: resources that declare a mobile number need a valid one
@@ -809,7 +809,7 @@ app.post('/o/:officeId/r/:resource', async (c) => {
 
 app.patch('/o/:officeId/r/:resource/:id', async (c) => {
   const d = def(c);
-  need(c, d.write);
+  needRes(c, c.req.param('resource'), 'write');
   const data = clean(d, await body(c));
   checkMobile(d, data, false); // profiles feature
   await checkOptions(c.req.param('resource') ?? '', data, () => c.env.DB.prepare(`SELECT * FROM ${d.table} WHERE id = ? AND office_id = ?`).bind(c.req.param('id'), c.get('office').id).first());
@@ -837,7 +837,7 @@ app.patch('/o/:officeId/r/:resource/:id', async (c) => {
     const cur = await c.env.DB.prepare('SELECT status FROM documents WHERE id = ? AND office_id = ?').bind(c.req.param('id'), c.get('office').id).first<{ status: string }>();
     if (cur?.status === 'cancelled') throw bad('This register entry is cancelled and cannot be changed.');
     if (data.status === 'cancelled') {
-      need(c, ['leader', 'pa']);
+      needDo(c, 'papers.cancel');
       if (!data.cancel_reason) throw bad('Please give the reason for cancelling');
     } else delete data.cancel_reason;
   }
@@ -859,7 +859,7 @@ app.delete('/o/:officeId/r/:resource/:id', async (c) => {
   const d = def(c);
   if (d.table === 'letters') throw new HttpError(403, 'Letters cannot be deleted, so the record stays complete. Cancel the letter with a reason instead.');
   if (d.table === 'documents') throw new HttpError(403, 'Register entries cannot be deleted. Mark the entry as cancelled instead.');
-  need(c, d.remove);
+  needRes(c, c.req.param('resource'), 'remove');
   const id = c.req.param('id'), officeId = c.get('office').id;
   const row = await c.env.DB.prepare(`SELECT * FROM ${d.table} WHERE id = ? AND office_id = ?`).bind(id, officeId).first<Record<string, unknown>>();
   if (!row) throw new HttpError(404, 'Not found');

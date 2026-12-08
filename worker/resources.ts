@@ -3,6 +3,7 @@ import { HttpError } from './http';
 import { MODULES, columnsOf } from '../shared/modules';
 import { RTI_STATUS } from '../shared/rti';
 import { EVENT_TYPES } from '../shared/voiceParse';
+import { RES_ROLES } from '../shared/access';
 
 // Office-scoped record types exposed through the generic CRUD API.
 // `fields` is the whitelist of columns a client may write.
@@ -40,15 +41,14 @@ export function checkMobile(d: ResourceDef, data: Record<string, unknown>, creat
   data[k] = ten;
 }
 
-const ALL = 'all' as const;
-const SENIOR: Role[] = ['leader', 'pa'];
-
+// Who may read, write and remove each record type is kept in shared/access.ts (RES_ROLES), so the app and the worker
+// answer the same; check with mayRes / needRes, never with these lists.
 export const RESOURCES: Record<string, ResourceDef> = {
   citizens: {
     table: 'citizens',
     fields: ['name', 'phone', 'email', 'village_ward', 'address', 'gender', 'occupation', 'dob', 'anniversary', 'tags', 'notes'],
     required: ['name'],
-    read: ALL, write: ALL, remove: SENIOR,
+    ...RES_ROLES.citizens,
     order: 'name COLLATE NOCASE',
     search: ['name', 'phone', 'village_ward', 'tags', 'email'],
     filters: ['village_ward', 'gender'],
@@ -58,7 +58,7 @@ export const RESOURCES: Record<string, ResourceDef> = {
     table: 'issues',
     fields: ['title', 'description', 'category', 'source', 'priority', 'status', 'citizen_name', 'citizen_phone', 'area', 'department', 'assigned_to', 'due_date'],
     required: ['title'],
-    read: ALL, write: ALL, remove: SENIOR,
+    ...RES_ROLES.issues,
     order: 'created_at DESC',
     search: ['title', 'citizen_name', 'citizen_phone', 'ref_no', 'area', 'description', 'department'],
     filters: ['status', 'priority', 'category', 'source', 'assigned_to', 'area'],
@@ -69,7 +69,7 @@ export const RESOURCES: Record<string, ResourceDef> = {
     table: 'issue_updates',
     fields: ['issue_id', 'note', 'status'],
     required: ['issue_id', 'note'],
-    read: ALL, write: ALL, remove: SENIOR,
+    ...RES_ROLES.issue_updates,
     order: 'created_at ASC',
     filters: ['issue_id'],
   },
@@ -77,7 +77,7 @@ export const RESOURCES: Record<string, ResourceDef> = {
     table: 'visitors',
     fields: ['visit_date', 'name', 'phone', 'village_ward', 'purpose', 'category', 'visit_status', 'outcome', 'issue_id'],
     required: ['name'],
-    read: ALL, write: ALL, remove: SENIOR,
+    ...RES_ROLES.visitors,
     order: 'visit_date DESC, token_no ASC, created_at ASC',
     search: ['name', 'phone', 'purpose', 'village_ward'],
     filters: ['visit_date', 'visit_status'],
@@ -92,7 +92,7 @@ export const RESOURCES: Record<string, ResourceDef> = {
       'sanction_no', 'sanction_date', 'work_order_no', 'work_order_date', 'officer_name', 'officer_phone', 'officer_email',
       'start_date', 'end_date', 'completed_date', 'next_followup', 'assigned_to', 'notes'],
     required: ['title'],
-    read: ALL, write: ['leader', 'pa', 'staff'], remove: SENIOR,
+    ...RES_ROLES.works,
     order: "CASE WHEN status IN ('completed','handed_over','done','cancelled') THEN 1 ELSE 0 END, COALESCE(updated_at, created_at) DESC",
     search: ['title', 'ref_no', 'location', 'village_ward', 'contractor', 'fund_source', 'department', 'sanction_no', 'work_order_no', 'officer_name'],
     filters: ['status', 'kind', 'department', 'fund_id', 'fund_source', 'financial_year', 'priority', 'assigned_to'],
@@ -103,7 +103,7 @@ export const RESOURCES: Record<string, ResourceDef> = {
     table: 'project_updates',
     fields: ['project_id', 'update_date', 'kind', 'note', 'stage'],
     required: ['project_id', 'note'],
-    read: ALL, write: ['leader', 'pa', 'staff'], remove: SENIOR,
+    ...RES_ROLES.project_updates,
     order: 'COALESCE(update_date, created_at) DESC, created_at DESC',
     filters: ['project_id', 'kind'],
   },
@@ -111,7 +111,7 @@ export const RESOURCES: Record<string, ResourceDef> = {
     table: 'departments',
     fields: ['name', 'short_name', 'level', 'head_designation', 'address', 'phone', 'email', 'website', 'notes'],
     required: ['name'],
-    read: ALL, write: ['leader', 'pa', 'staff'], remove: SENIOR,
+    ...RES_ROLES.departments,
     order: 'name COLLATE NOCASE',
     search: ['name', 'short_name', 'head_designation', 'address'],
     filters: ['level'],
@@ -123,7 +123,7 @@ export const RESOURCES: Record<string, ResourceDef> = {
       'period', 'fee_amount', 'fee_mode', 'bpl', 'postal_no', 'life_liberty', 'via_apio', 'status', 'reply_date', 'reply_summary',
       'first_appeal_date', 'faa_address', 'first_appeal_order_date', 'first_appeal_result', 'second_appeal_date', 'second_appeal_status', 'project_id', 'notes'],
     required: ['subject'],
-    read: ['leader', 'pa', 'staff'], write: ['leader', 'pa', 'staff'], remove: SENIOR,
+    ...RES_ROLES.rti,
     order: "CASE WHEN status = 'closed' THEN 1 ELSE 0 END, application_date DESC, created_at DESC",
     search: ['subject', 'ref_no', 'public_authority', 'department', 'information_sought', 'postal_no', 'applicant_name'],
     filters: ['status', 'department', 'project_id'],
@@ -134,7 +134,7 @@ export const RESOURCES: Record<string, ResourceDef> = {
     table: 'grs',
     fields: ['gr_no', 'gr_date', 'department', 'subject', 'summary', 'key_points', 'scheme', 'tags', 'doc_type', 'url', 'valid', 'file_key', 'file_name', 'ocr_text', 'notes'],
     required: ['subject'],
-    read: ALL, write: ['leader', 'pa', 'staff'], remove: SENIOR,
+    ...RES_ROLES.grs,
     order: 'gr_date DESC, created_at DESC',
     search: ['subject', 'gr_no', 'department', 'summary', 'key_points', 'scheme', 'tags', 'ocr_text'],
     filters: ['department', 'doc_type', 'valid', 'scheme'],
@@ -145,7 +145,7 @@ export const RESOURCES: Record<string, ResourceDef> = {
     table: 'funds',
     fields: ['name', 'source_type', 'financial_year', 'allocation', 'authority', 'notes'],
     required: ['name'],
-    read: ['leader', 'pa', 'staff', 'accountant'], write: ['leader', 'pa', 'staff'], remove: SENIOR,
+    ...RES_ROLES.funds,
     order: 'financial_year DESC, name COLLATE NOCASE',
     search: ['name', 'authority', 'notes'],
     filters: ['financial_year', 'source_type'],
@@ -156,7 +156,7 @@ export const RESOURCES: Record<string, ResourceDef> = {
     fields: ['direction', 'ref_no', 'doc_date', 'subject', 'from_to', 'category', 'status', 'due_date', 'notes', 'ocr_text', 'file_key', 'file_name', 'project_id', 'department', 'cancel_reason'],
     required: ['subject'],
     // Register entries are never deleted (they carry inward/outward numbers); a wrong entry is marked cancelled.
-    read: ['leader', 'pa', 'staff', 'accountant'], write: ['leader', 'pa', 'staff'], remove: [],
+    ...RES_ROLES.documents,
     order: 'doc_date DESC, created_at DESC',
     search: ['subject', 'from_to', 'ref_no', 'reg_no', 'ocr_text', 'notes'],
     filters: ['direction', 'status', 'category', 'project_id', 'department'],
@@ -168,7 +168,7 @@ export const RESOURCES: Record<string, ResourceDef> = {
     fields: ['lang', 'addressed_to', 'subject', 'body', 'status', 'template_id', 'letter_date', 'data', 'issue_id', 'project_id', 'department', 'followup_date'],
     required: ['subject', 'body'],
     // Letters are never deleted by the office (only cancelled with a reason). The platform admin can delete one on request.
-    read: ['leader', 'pa', 'staff'], write: ['leader', 'pa', 'staff'], remove: [],
+    ...RES_ROLES.letters,
     order: 'COALESCE(updated_at, created_at) DESC',
     search: ['subject', 'addressed_to', 'ref_no', 'body'],
     filters: ['status', 'lang', 'template_id', 'issue_id', 'project_id', 'department'],
@@ -179,7 +179,7 @@ export const RESOURCES: Record<string, ResourceDef> = {
     table: 'letter_templates',
     fields: ['name', 'category', 'lang', 'subject', 'body'],
     required: ['name', 'body'],
-    read: ['leader', 'pa', 'staff'], write: ['leader', 'pa', 'staff'], remove: SENIOR,
+    ...RES_ROLES.letter_templates,
     order: 'name COLLATE NOCASE',
     search: ['name', 'subject'],
     titleCol: 'name',
@@ -188,7 +188,7 @@ export const RESOURCES: Record<string, ResourceDef> = {
     table: 'tasks',
     fields: ['title', 'notes', 'assigned_to', 'due_date', 'priority', 'done', 'link_resource', 'link_id', 'link_title'],
     required: ['title'],
-    read: ALL, write: ALL, remove: SENIOR,
+    ...RES_ROLES.tasks,
     order: "done ASC, CASE priority WHEN 'urgent' THEN 0 WHEN 'high' THEN 1 ELSE 2 END, due_date IS NULL, due_date ASC, created_at DESC",
     search: ['title', 'notes'],
     filters: ['done', 'assigned_to', 'priority', 'link_resource', 'link_id'],
@@ -199,7 +199,7 @@ export const RESOURCES: Record<string, ResourceDef> = {
     table: 'events',
     fields: ['title', 'kind', 'starts_at', 'place', 'host_name', 'gift_note', 'notes', 'attended'],
     required: ['title', 'starts_at'],
-    read: ALL, write: ['leader', 'pa', 'staff'], remove: SENIOR,
+    ...RES_ROLES.events,
     order: 'starts_at ASC',
     search: ['title', 'place', 'host_name', 'notes'],
     filters: ['kind', 'attended'],
@@ -213,7 +213,7 @@ export const RESOURCES: Record<string, ResourceDef> = {
       'joined_on', 'active', 'photo_key', 'photo_name', 'notes'],
     required: ['name'],
     mobile: 'phone',
-    read: ['leader', 'pa', 'staff'], write: ['leader', 'pa', 'staff'], remove: SENIOR,
+    ...RES_ROLES.karyakartas,
     order: 'name COLLATE NOCASE',
     search: ['name', 'phone', 'village_ward', 'booth_no', 'position', 'wing', 'occupation'],
     filters: ['village_ward', 'booth_no', 'wing', 'active', 'gender', 'phone'],
@@ -223,7 +223,7 @@ export const RESOURCES: Record<string, ResourceDef> = {
     table: 'officers',
     fields: ['name', 'designation', 'department', 'phone', 'email', 'notes'],
     required: ['name'],
-    read: ALL, write: ['leader', 'pa', 'staff'], remove: SENIOR,
+    ...RES_ROLES.officers,
     order: 'department, name COLLATE NOCASE',
     search: ['name', 'designation', 'department', 'phone'],
     filters: ['department'],
@@ -234,7 +234,7 @@ export const RESOURCES: Record<string, ResourceDef> = {
     table: 'ledger_entries',
     fields: ['entry_date', 'direction', 'mode', 'amount', 'book', 'category', 'party', 'note', 'voucher_no'],
     required: ['direction', 'mode', 'amount'],
-    read: ['leader', 'accountant'], write: ['leader', 'accountant'], remove: ['leader'],
+    ...RES_ROLES.ledger,
     order: 'entry_date DESC, created_at DESC',
     search: ['party', 'note', 'voucher_no', 'category'],
     filters: ['book', 'mode', 'direction', 'category'],
@@ -349,6 +349,7 @@ export async function checkOptions(resource: string, data: Record<string, unknow
   }
 }
 
+/** @deprecated old, use mayRes / mayDo from shared/access.ts (worker: needRes / needDo / mayResC / mayDoC in ./http). */
 export function allowed(rule: Role[] | 'all', role: Role): boolean {
   return rule === 'all' || rule.includes(role);
 }

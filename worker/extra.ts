@@ -1,19 +1,19 @@
 // Attachments, global search, citizen history, letter numbering and public status check.
 import type { Hono } from 'hono';
-import { type Env, type Role, newId } from './lib';
-import { RESOURCES, allowed } from './resources';
-import { type Vars, type C, HttpError, bad, body, str, need, needStepup, istToday, logActivity, nextNumber } from './http';
+import { type Env, newId } from './lib';
+import { RESOURCES } from './resources';
+import { type Vars, type C, HttpError, bad, body, str, needRes, needDo, mayResC, forbidden, whoOf, needStepup, istToday, logActivity, nextNumber } from './http';
+import { mayFile, type Op } from '../shared/access';
 
-// Which record types can carry attachments, and who may read/add/remove them.
-function attachRule(resource: string): { read: Role[] | 'all'; write: Role[] | 'all'; remove: Role[] } {
-  if (resource === 'office') return { read: 'all', write: ['leader', 'pa'], remove: ['leader', 'pa'] };
-  const d = RESOURCES[resource];
-  if (!d || resource === 'issue_updates' || resource === 'letter_templates') throw bad('Files cannot be attached here');
-  return { read: d.read, write: d.write, remove: d.remove.length ? [...d.remove, ...(d.write === 'all' ? [] : d.write)] as Role[] : d.remove };
+// Which record types can carry attachments (and the office's own files: logo, signature, stamp).
+function attachable(resource: string) {
+  if (resource !== 'office' && (!Object.hasOwn(RESOURCES, resource) || resource === 'issue_updates' || resource === 'letter_templates')) throw bad('Files cannot be attached here');
 }
-
-function guard(c: C, rule: Role[] | 'all') {
-  if (!allowed(rule, c.get('office').role)) throw new HttpError(403, 'Your role cannot do this');
+// Who may read, add and remove them: shared/access.ts mayFile.
+const mayFileC = (c: C, resource: string, op: Op) => mayFile(whoOf(c), resource, op);
+function needFile(c: C, resource: string, op: Op) {
+  attachable(resource);
+  if (!mayFileC(c, resource, op)) throw forbidden();
 }
 
 // Named photo places and the most photos each may hold (the screen may ask for fewer, never more).
@@ -64,7 +64,7 @@ export function registerExtra(app: Hono<{ Bindings: Env; Variables: Vars }>) {
   // each holding only a few photos. A list asks for one place (?tag=...) or the general list (no tag); ?all=1 gives both.
   app.get('/o/:officeId/attachments', async (c) => {
     const resource = String(c.req.query('resource') ?? ''), recordId = String(c.req.query('record_id') ?? '');
-    guard(c, attachRule(resource).read);
+    needFile(c, resource, 'read');
     const tag = c.req.query('tag');
     const where = c.req.query('all') ? '' : tag ? ' AND tag = ?' : " AND (tag IS NULL OR tag = '')";
     const binds: unknown[] = [c.get('office').id, resource, recordId];
@@ -72,14 +72,13 @@ export function registerExtra(app: Hono<{ Bindings: Env; Variables: Vars }>) {
     const r = await c.env.DB.prepare(`SELECT * FROM attachments WHERE office_id = ? AND resource = ? AND record_id = ?${where} ORDER BY created_at, rowid`)
       .bind(...binds).all();
     // can_remove: so screens offer Remove / Replace only to people the server lets do it.
-    return c.json({ items: r.results, can_remove: allowed(attachRule(resource).remove, c.get('office').role) });
+    return c.json({ items: r.results, can_remove: mayFileC(c, resource, 'remove') });
   });
 
   app.post('/o/:officeId/attachments', async (c) => {
     const b = await body(c);
     const resource = String(b.resource ?? ''), recordId = str(b.record_id, 64);
-    const rule = attachRule(resource);
-    guard(c, rule.write);
+    needFile(c, resource, 'write');
     const officeId = c.get('office').id;
     const key = str(b.file_key, 400);
     if (!recordId || !key || !key.startsWith(officeId + '/')) throw bad('Upload the file first');
@@ -124,7 +123,7 @@ export function registerExtra(app: Hono<{ Bindings: Env; Variables: Vars }>) {
       const replace = str(b.replace, 64);
       if (replace) {
         // Refused: the file uploaded for it is not kept.
-        if (!allowed(rule.remove, c.get('office').role)) { await drop(); guard(c, rule.remove); }
+        if (!mayFileC(c, resource, 'remove')) { await drop(); throw forbidden(); }
         const old = await c.env.DB.prepare('SELECT id, file_key FROM attachments WHERE id = ? AND office_id = ? AND resource = ? AND record_id = ? AND tag = ?')
           .bind(replace, officeId, resource, recordId, tag).first<{ id: string; file_key: string }>();
         if (!old) { await drop(); throw new HttpError(404, 'The photo to replace was not found. Please reload.'); }
@@ -150,7 +149,7 @@ export function registerExtra(app: Hono<{ Bindings: Env; Variables: Vars }>) {
     const b = await body(c);
     const row = await c.env.DB.prepare('SELECT resource FROM attachments WHERE id = ? AND office_id = ?').bind(c.req.param('id'), c.get('office').id).first<{ resource: string }>();
     if (!row) throw new HttpError(404, 'Not found');
-    guard(c, attachRule(row.resource).write);
+    needFile(c, row.resource, 'write');
     await c.env.DB.prepare('UPDATE attachments SET caption = COALESCE(?, caption), ocr_text = COALESCE(?, ocr_text), updated_at = datetime(\'now\') WHERE id = ?')
       .bind(str(b.caption, 300), str(b.ocr_text, 50000), c.req.param('id')).run();
     return c.json({ ok: true });
@@ -160,7 +159,7 @@ export function registerExtra(app: Hono<{ Bindings: Env; Variables: Vars }>) {
     const officeId = c.get('office').id;
     const row = await c.env.DB.prepare('SELECT resource, file_key FROM attachments WHERE id = ? AND office_id = ?').bind(c.req.param('id'), officeId).first<{ resource: string; file_key: string }>();
     if (!row) throw new HttpError(404, 'Not found');
-    guard(c, attachRule(row.resource).remove);
+    needFile(c, row.resource, 'remove');
     if (c.env.DOCS && row.file_key.startsWith(officeId + '/')) await c.env.DOCS.delete(row.file_key);
     await c.env.DB.prepare('DELETE FROM attachments WHERE id = ?').bind(c.req.param('id')).run();
     return c.json({ ok: true });
@@ -170,7 +169,6 @@ export function registerExtra(app: Hono<{ Bindings: Env; Variables: Vars }>) {
   app.get('/o/:officeId/search', async (c) => {
     const q = c.req.query('q')?.trim();
     if (!q || q.length < 2) return c.json({ groups: [] });
-    const role = c.get('office').role;
     const officeId = c.get('office').id;
     const like = `%${q}%`;
     const specs: { key: string; label: string; resource: string; sql: string; n: number }[] = [
@@ -186,13 +184,14 @@ export function registerExtra(app: Hono<{ Bindings: Env; Variables: Vars }>) {
       { key: 'officers', label: 'Officers', resource: 'officers', n: 4, sql: "SELECT id, name title, COALESCE(designation, '') || ' ' || COALESCE(department, '') sub FROM officers WHERE office_id = ? AND (name LIKE ? OR designation LIKE ? OR department LIKE ? OR phone LIKE ?) LIMIT 6" },
       { key: 'karyakartas', label: 'Karyakartas', resource: 'karyakartas', n: 4, sql: "SELECT id, name title, COALESCE(village_ward, '') || ' ' || COALESCE(booth_no, '') sub FROM karyakartas WHERE office_id = ? AND (name LIKE ? OR phone LIKE ? OR village_ward LIKE ? OR booth_no LIKE ?) LIMIT 6" },
     ];
-    const ok = specs.filter((s) => allowed(RESOURCES[s.resource].read, role));
+    const ok = specs.filter((s) => mayResC(c, s.resource, 'read'));
     const res = await c.env.DB.batch(ok.map((s) => c.env.DB.prepare(s.sql).bind(officeId, like, like, like, like)));
     return c.json({ groups: ok.map((s, i) => ({ key: s.key, label: s.label, items: res[i].results })).filter((g) => g.items.length) });
   });
 
   // ---------- Citizen history (by mobile number) ----------
   app.get('/o/:officeId/citizen-history', async (c) => {
+    needRes(c, 'issues', 'read'); // every role may read issues and visitors (unchecked before Round 5, same answers)
     const phone = String(c.req.query('phone') ?? '').replace(/\D/g, '').slice(-10);
     if (phone.length < 10) return c.json({ issues: [], visits: [] });
     const like = `%${phone}`;
@@ -201,12 +200,12 @@ export function registerExtra(app: Hono<{ Bindings: Env; Variables: Vars }>) {
       c.env.DB.prepare('SELECT id, ref_no, title, status, created_at FROM issues WHERE office_id = ? AND citizen_phone LIKE ? ORDER BY created_at DESC LIMIT 50').bind(id, like),
       c.env.DB.prepare('SELECT id, visit_date, purpose, outcome FROM visitors WHERE office_id = ? AND phone LIKE ? ORDER BY visit_date DESC LIMIT 50').bind(id, like),
     ]);
-    return c.json({ issues: issues.results, visits: visits.results });
+    return c.json({ issues: issues.results, visits: mayResC(c, 'visitors', 'read') ? visits.results : [] });
   });
 
   // ---------- Letters: give a final letter its outward number and enter it in the register ----------
   app.post('/o/:officeId/letters/:id/finalize', async (c) => {
-    need(c, ['leader', 'pa', 'staff']);
+    needRes(c, 'letters', 'write');
     const officeId = c.get('office').id;
     const l = await c.env.DB.prepare('SELECT * FROM letters WHERE id = ? AND office_id = ?').bind(c.req.param('id'), officeId).first<Record<string, string | null>>();
     if (!l) throw new HttpError(404, 'Letter not found');
@@ -243,7 +242,7 @@ export function registerExtra(app: Hono<{ Bindings: Env; Variables: Vars }>) {
 
   // Letters are never deleted by the office, so the outward register stays complete. A wrong letter is cancelled with a reason.
   app.post('/o/:officeId/letters/:id/cancel', async (c) => {
-    need(c, ['leader', 'pa']);
+    needDo(c, 'papers.cancel');
     const officeId = c.get('office').id;
     const b = await body(c);
     const reason = str(b.reason, 500);
@@ -263,7 +262,7 @@ export function registerExtra(app: Hono<{ Bindings: Env; Variables: Vars }>) {
 
   // Who did what to a letter, and every earlier version of a numbered letter.
   app.get('/o/:officeId/letters/:id/history', async (c) => {
-    need(c, ['leader', 'pa', 'staff']);
+    needRes(c, 'letters', 'read');
     const officeId = c.get('office').id, id = c.req.param('id');
     const [acts, revs] = await c.env.DB.batch([
       c.env.DB.prepare(`SELECT a.action, a.summary, a.created_at, u.full_name FROM activity_log a LEFT JOIN users u ON u.id = a.user_id
@@ -284,7 +283,7 @@ export function registerExtra(app: Hono<{ Bindings: Env; Variables: Vars }>) {
 
   // Register numbering: formats live in the office profile; the next number can be set (e.g. when moving from a paper register).
   app.get('/o/:officeId/numbering', async (c) => {
-    need(c, ['leader', 'pa', 'staff']);
+    needRes(c, 'letters', 'read');
     const officeId = c.get('office').id;
     const o = await c.env.DB.prepare('SELECT profile FROM offices WHERE id = ?').bind(officeId).first<{ profile: string | null }>();
     const today = istToday();
@@ -298,7 +297,7 @@ export function registerExtra(app: Hono<{ Bindings: Env; Variables: Vars }>) {
     return c.json(out);
   });
   app.post('/o/:officeId/numbering/next', async (c) => {
-    need(c, ['leader', 'pa']);
+    needDo(c, 'papers.numbering');
     needStepup(c);
     const b = await body(c);
     const kind = String(b.kind) as NumKind;
@@ -315,7 +314,7 @@ export function registerExtra(app: Hono<{ Bindings: Env; Variables: Vars }>) {
   });
 
   app.post('/o/:officeId/letters/:id/duplicate', async (c) => {
-    need(c, ['leader', 'pa', 'staff']);
+    needRes(c, 'letters', 'write');
     const officeId = c.get('office').id;
     const l = await c.env.DB.prepare('SELECT * FROM letters WHERE id = ? AND office_id = ?').bind(c.req.param('id'), officeId).first<Record<string, string | null>>();
     if (!l) throw new HttpError(404, 'Letter not found');
@@ -328,7 +327,7 @@ export function registerExtra(app: Hono<{ Bindings: Env; Variables: Vars }>) {
 
   // ---------- Office activity log ----------
   app.get('/o/:officeId/activity', async (c) => {
-    need(c, ['leader', 'pa']);
+    needDo(c, 'office.activity');
     const r = await c.env.DB.prepare(
       `SELECT a.action, a.resource, a.record_id, a.summary, a.created_at, u.full_name FROM activity_log a LEFT JOIN users u ON u.id = a.user_id
        WHERE a.office_id = ? ORDER BY a.created_at DESC LIMIT ?`,
@@ -352,6 +351,7 @@ export function registerExtra(app: Hono<{ Bindings: Env; Variables: Vars }>) {
 
   // ---------- Darbar: call next / mark met ----------
   app.post('/o/:officeId/darbar/:id/status', async (c) => {
+    needRes(c, 'visitors', 'write'); // every role may write visitors (unchecked before Round 5, same answers)
     const b = await body(c);
     const s = String(b.status ?? '');
     if (!['waiting', 'meeting', 'done', 'left'].includes(s)) throw bad('Invalid status');

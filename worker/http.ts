@@ -1,6 +1,15 @@
+// Permission checks (Round 5): every check names a record type or an action from shared/access.ts, never a role list.
+//   needRes(c, resource, op)   throws 403 unless the person may read / write / remove that record type
+//   needDo(c, action)          throws 403 unless the person may do that action (ACTIONS in shared/access.ts)
+//   mayResC(c, resource, op)   the same answer as true / false (for leaving out parts of an answer)
+//   mayDoC(c, action)          the same answer as true / false
+//   whoOf(c)                   the person as shared/access.ts sees them (role now; their own access once the team part adds it)
+// The names end in C ("with the request context") so they never clash with mayRes / mayDo of shared/access.ts, which take a Who.
+// need(c, roles) is old and kept for one round only; do not use it in new code.
 import type { Context } from 'hono';
 import type { Env, Role, User } from './lib';
 import { allowed } from './resources';
+import { mayDo, mayRes, type ActionId, type Op, type Who } from '../shared/access';
 
 export type Vars = { user: User; office: { id: string; role: Role } };
 export type C = Context<{ Bindings: Env; Variables: Vars }>;
@@ -27,8 +36,21 @@ export function str(v: unknown, max = 2000): string | null {
   return s.slice(0, max);
 }
 
+/** @deprecated old, use needRes/needDo */
 export function need(c: C, roles: Role[] | 'all') {
-  if (!allowed(roles, c.get('office').role)) throw new HttpError(403, 'Your role cannot do this');
+  if (!allowed(roles, c.get('office').role)) throw forbidden();
+}
+
+/** The refusal every permission check gives (the same words and status as before Round 5). */
+export const forbidden = () => new HttpError(403, 'Your role cannot do this');
+export const whoOf = (c: C): Who => c.get('office');
+export const mayResC = (c: C, resource: string, op: Op) => mayRes(whoOf(c), resource, op);
+export const mayDoC = (c: C, action: ActionId) => mayDo(whoOf(c), action);
+export function needRes(c: C, resource: string, op: Op) {
+  if (!mayResC(c, resource, op)) throw forbidden();
+}
+export function needDo(c: C, action: ActionId) {
+  if (!mayDoC(c, action)) throw forbidden();
 }
 
 // India time (IST) date, YYYY-MM-DD.
