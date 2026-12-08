@@ -2,7 +2,9 @@
 Started fresh (no earlier commits). Plan: 4 docs in shared/library/rights/ imported into rights.urban.ts.
 - corporator: DONE, written in shared/library/rights/corporator.ts (sources listed in file; verified as per notes above)
 - mayor: DONE (shared/library/rights/mayor.ts). Not included: casting vote of Mayor, Deputy Mayor presiding (no source).
-- municipal_council_member: IN PROGRESS (session 2). Untracked draft found (79 lines, cut off) - being checked and finished.
+- municipal_council_member: DONE (session 2), shared/library/rights/municipal_council_member.ts. Draft points re-checked against sources; finished.
+  Left out (single source only): monthly meeting, 1/4 requisition, quorum fractions, 10-day motion notice, budget dates (31 Dec/15 Jan/31 Jan/28 Feb),
+  6-month absence, 15-day appeal (s44), years of bar after s42 removal (s42 says 5, s16(1)(b) says 6 on IK: conflict).
 - municipal_council_president: TODO
 
 ## Sources found (opened this session)
@@ -85,3 +87,16 @@ Started fresh (no earlier commits). Plan: 4 docs in shared/library/rights/ impor
 - L.A. Bill LV of 2025 (official PRS copy): s341B-5 NP president removal by 2/3 of councillors, not within 1 yr; SOR says NP president elected by councillors (s341B-1) as of June 2025.
 - L.A. Bill I of 2026 (PRS copy https://prsindia.org/files/bills_acts/bills_states/maharashtra/2026/Bill1of2026MH.pdf): SOR says Presidents of Councils AND Nagar Panchayats
   are directly elected; adds 51A-1A(3A) and 341B-1A(3A). Replaces Ord XIII of 2025 (26 Dec 2025). Enactment status: still to check.
+- s44 IK (d) absence 6 successive months, (e) illegal construction; Collector decides; appeal State Govt 15 days. SC 2019 (Sampada Waghdhare) confirms (e) text.
+- s16 IK: (h) arrears after bill u/s150, (i) contract/work interest, (k) >2 children, (1D) SEC 3 yrs. 3 yrs also in FPJ news (Pune div., May 2026, councils + PMC).
+- s61 IK: President honoraria by Govt order; meeting allowance per meeting 'as prescribed' for council/SC/subject/special committee; not a disqualification.
+- s63/s64 IK: subject committee members nominated in proportion to party strength; VP ex officio chairman of one; one chairmanship per councillor;
+  WCW committee 75% women, chair+deputy women; SC chaired by President + subject committee chairmen.
+- s77 IK + Ord IV 2018 (official): CO admin, Govt representative, illegal resolution to Collector within 3 days (s308).
+- s101 IK: CO prepares, SC considers, Council adopts; Collector if not adopted in time. CAG ATIR 2021-22 ch II (saiindia) confirms CO prepares estimates for SC.
+- s42 IK: Govt removes for misconduct/incapability after show cause.
+- LAMD Act India Code: s7 Collector for Municipal Council (incl. Nagar Panchayat, s2(h)) councillors, 90 days, appeal 30 days.
+- Dec 2025 polls: AIR (newsonair.gov.in/mr/nagarparishad-election/) 246 councils + 42 NPs, 6,859 members and 288 presidents elected by voters, poll 2 Dec (some on 20 Dec), count 21 Dec.
+- Mah. Act VI of 2026 (=Bill I of 2026, passed LA 25 Feb 2026, LC 27 Feb 2026 per mls.org.in passed copy): President also elected as councillor holds both, one vote, casting vote on tie.
+- Bill XXXVIII of 2026 passed LA 29 Jun 2026, LC 7 Jul 2026 (mls passed copy). mls URLs too long to fetch when encoded: cite PRS copies.
+- Next: municipal_council_president.
