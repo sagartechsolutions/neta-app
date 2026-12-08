@@ -69,6 +69,8 @@ Validator for doc keys / keywords: see scratchpad vcheck.ts (not committed); `np
 - housing.ts: pmay_g and ramai texts changed from "90 days of MGNREGA wages" to "rural job guarantee (earlier MGNREGA) wages" (Act Schedule I allows PMAY-G housing works)
 - DOCS job_card label now "Rural job guarantee job card (earlier MGNREGA)"
 - pension.ts: bal_sangopan added (Navbharat 12 Jun 2026 quoting DGIPR + Nagpur Today 8 Jun 2026: Rs 2,250/month; no official page -> no url)
+- youth.ts: pm_internship (newsonair 22 Apr 2026 + AUD Delhi PMIS 2026 pdf + Business Standard 17 Mar 2026: 18-25, Rs 9,000; duration/income left out),
+  pmkvy (PIB PRID=2291102 29 Jul 2026 + PIB pdf 14 Jul 2025 free training; age left out); new DOCS key college_noc
 
 ## Next
 Swadhar / minority scholarship if an official page opens; then disability (UDID), youth (Yuva Karya Prashikshan), more farmers / women / health (JSSK/JSY zpsatara pages).

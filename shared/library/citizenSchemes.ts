@@ -13,6 +13,7 @@ import { WORKERS } from './schemes/workers';
 import { DOCUMENTS } from './schemes/documents';
 import { DISABILITY } from './schemes/disability';
 import { SENIORS } from './schemes/seniors';
+import { YOUTH } from './schemes/youth';
 
 export const DOCS: Record<string, L3> = {
   aadhaar: T('Aadhaar card', 'आधार कार्ड', 'आधार कार्ड'),
@@ -53,6 +54,7 @@ export const DOCS: Record<string, L3> = {
   e_peek: T('e-Pik Pahani crop entry for the season', 'हंगामाची ई-पीक पाहणी नोंद', 'मौसम की ई-पीक पाहणी (फसल) प्रविष्टि'),
   address: T('Address proof (electricity bill, rent agreement or similar)', 'पत्त्याचा पुरावा (वीज बिल, भाडेकरार इ.)', 'पते का प्रमाण (बिजली बिल, किराया अनुबंध आदि)'),
   electricity_bill: T('Latest electricity bill (consumer number)', 'अलीकडील वीज बिल (ग्राहक क्रमांक)', 'हाल का बिजली बिल (उपभोक्ता क्रमांक)'),
+  college_noc: T('No-objection certificate from the college (final-year students)', 'महाविद्यालयाचे ना-हरकत प्रमाणपत्र (अंतिम वर्षाचे विद्यार्थी)', 'कॉलेज का अनापत्ति प्रमाणपत्र (अंतिम वर्ष के विद्यार्थी)'),
   rc_removal: T('Proof that names were removed from any old ration card', 'जुन्या शिधापत्रिकेतून नाव कमी केल्याचा दाखला (असल्यास)', 'पुराने राशन कार्ड से नाम हटाने का प्रमाण (यदि हो)'),
 };
 
@@ -80,7 +82,7 @@ export type Scheme = {
 };
 
 export const SCHEMES: Scheme[] = [
-  ...FARMERS, ...HOUSING, ...HEALTH, ...WOMEN, ...PENSION, ...INSURANCE, ...STUDENTS, ...BUSINESS, ...WORKERS, ...DISABILITY, ...SENIORS, ...DOCUMENTS,
+  ...FARMERS, ...HOUSING, ...HEALTH, ...WOMEN, ...PENSION, ...INSURANCE, ...STUDENTS, ...BUSINESS, ...WORKERS, ...DISABILITY, ...SENIORS, ...YOUTH, ...DOCUMENTS,
 ];
 
 /** The checklist as plain text for WhatsApp. */
