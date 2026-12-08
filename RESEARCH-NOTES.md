@@ -71,6 +71,9 @@ Validator for doc keys / keywords: see scratchpad vcheck.ts (not committed); `np
 - pension.ts: bal_sangopan added (Navbharat 12 Jun 2026 quoting DGIPR + Nagpur Today 8 Jun 2026: Rs 2,250/month; no official page -> no url)
 - youth.ts: pm_internship (newsonair 22 Apr 2026 + AUD Delhi PMIS 2026 pdf + Business Standard 17 Mar 2026: 18-25, Rs 9,000; duration/income left out),
   pmkvy (PIB PRID=2291102 29 Jul 2026 + PIB pdf 14 Jul 2025 free training; age left out); new DOCS key college_noc
+- students.ts: pm_vidyalaxmi added (PIB pdf 29 Jul 2026: 3% on loans up to 10 lakh for income < 8 lakh; CSIS up to 4.5 lakh)
+- PMEGP still left out (newsonair 29 Oct 2026 shows subsidy release, but 2026-27 terms not confirmed). pmindia 11 Nov 2026: CGFMU for Mudra loans FY 2026-27 to 2030-31.
+- New India Samachar Aug 2026 page8: PM-KISAN continued 2026-27 to 2030-31 (Rs 6,000/yr).
 
 ## Next
 Swadhar / minority scholarship if an official page opens; then disability (UDID), youth (Yuva Karya Prashikshan), more farmers / women / health (JSSK/JSY zpsatara pages).
