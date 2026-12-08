@@ -166,7 +166,7 @@ export function ReportsPage() {
       const input = JSON.stringify({ ...stats, works: works.slice(0, 20) });
       const res = await api.post<{ text: string }>(`${base}/ai`, { task: 'report', lang, input });
       setAi(res.text);
-    } catch (e) { setError((e as Error).message); } finally { setBusy(false); }
+    } catch (e) { setError(aiFail(e, L)); } finally { setBusy(false); }
   }
 
   return (
@@ -230,6 +230,14 @@ export function ReportsPage() {
       )}
     </div>
   );
+}
+
+/** A kind message when the AI report could not be written; the report card above still prints without AI. */
+function aiFail(err: unknown, L: Lang): string {
+  const e = err as ApiError;
+  if (e?.code === 'offline' || e?.status === 0) return e.message;
+  if (e?.status === 429) return T("The office has used today's AI requests. Please try again tomorrow. You can still print the report card.", 'कार्यालयाच्या आजच्या AI विनंत्या संपल्या. उद्या पुन्हा प्रयत्न करा. अहवाल मात्र आत्ताही छापता येईल.', 'कार्यालय के आज के AI अनुरोध पूरे हो गए. कल फिर कोशिश करें. रिपोर्ट अभी भी छापी जा सकती है.')[L];
+  return T('AI could not write the report right now. Please try again in a little while. You can still print the report card.', 'आत्ता AI ला अहवाल लिहिता आला नाही. थोड्या वेळाने पुन्हा प्रयत्न करा. अहवाल मात्र आत्ताही छापता येईल.', 'अभी AI रिपोर्ट नहीं लिख सका. थोड़ी देर बाद फिर कोशिश करें. रिपोर्ट अभी भी छापी जा सकती है.')[L];
 }
 
 // Words shared by the report screen and its printed sheet.
@@ -360,7 +368,6 @@ const PW = {
   sending: T('Sending…', 'पाठवत आहे…', 'भेज रहे हैं…'),
   send: T('Send', 'पाठवा', 'भेजें'),
   private: T('Your details go only to this office.', 'तुमची माहिती फक्त या कार्यालयाकडेच जाते.', 'आपकी जानकारी केवल इसी कार्यालय को जाती है.'),
-  powered: T('Powered by', 'सेवा:', 'सेवा:'),
   failed: T('Something went wrong. Please try again, or call the office.', 'काहीतरी चुकले. कृपया पुन्हा प्रयत्न करा किंवा कार्यालयात फोन करा.', 'कुछ गड़बड़ हुई. कृपया फिर कोशिश करें या कार्यालय में फोन करें.'),
   offline: T('Could not reach the office. Please check the internet and try again.', 'कार्यालयाशी संपर्क झाला नाही. कृपया इंटरनेट तपासून पुन्हा प्रयत्न करा.', 'कार्यालय से संपर्क नहीं हुआ. कृपया इंटरनेट जाँचकर फिर कोशिश करें.'),
 };
@@ -452,7 +459,7 @@ export function PublicPortal({ code }: { code: string }) {
                 <p className="text-center text-xs text-slate-500">{PW.private[L]}</p>
               </form>
             )}
-            <p className="mt-6 text-center text-xs text-slate-400">{PW.powered[L]} {APP_NAME}</p>
+            <p className="mt-6 text-center text-xs text-slate-400">{T(`Powered by ${APP_NAME}`, `${APP_NAME} ची सेवा`, `${APP_NAME} की सेवा`)[L]}</p>
           </>
         )}
       </div>
