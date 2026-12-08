@@ -18,3 +18,5 @@ Entries checked (done):
 - matoshree_gp_building_2018: source PDF gives server error, retry at end
 - purchase_manual_2016 (softened GeM note)
 - gem_purchase_2017 (kept)
+- dongri_vikas_2024 (kept)
+- matoshree_panand_raste_2021 (corrected: dropped unclear approval line; added MGNREGA repeal from 1 July 2026)
