@@ -13,3 +13,6 @@ Found so far (to fix):
 - a building for some people ("शेतकरी भवन", "बचत गटासाठी इमारत", "रेशन दुकानासाठी गोडाऊन") still gives person schemes.
 - two needs in one sentence: the second need is cut by the 0.55 cut-off.
 - missing spoken words: हॉस्पिटल, पेशंट, स्कॉलरशिप, आयुष्यमान, श्रावण बाल, अप्रेंटिसशिप, सौर पॅनल, सोलर मोटर, मोफत बाळंतपण, कर्ता माणूस...
+
+Step 1 (committed): keywords only, 98 of 107 fresh questions right, all 2820 old checks pass.
+Next: finder.ts: "पास" after बस/एसटी, चावल exact, who-word stop list, "majhi", divyang_senior aids, buildings for some people, two needs.
