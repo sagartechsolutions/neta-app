@@ -26,7 +26,10 @@
   out-of-area cap conflicting (25 lakh in 2023 text vs 50 lakh in later answers) -> left amount out. DISHA guidelines (Assam PNRD copy).
   Salary GSR 188(E) 21.3.2025 w.e.f. 1.4.2023: 1,24,000 / DA 2,500 / pension 31,000 / +2,500 (staffnews copy + newsonair agree).
   ECI Atlas 2024: Maharashtra PC limit 95 lakh, AC 40 lakh. LS bulletin 13.8.2024: s.75A 90 days Form I.
-- [ ] minister
+- [x] minister DONE and verified (shared/library/rights/minister.ts). Art 163,164,166,167,177,191,203 on constitutionofindia.net;
+  MHA Code of Conduct (2021 copy on MHA Hindi IDN site) + LS USQ 6329 (2010); Ministers' Salaries Act 1956 s.3 (CS / ACS pay), s.4,5,9,10,12,13 (India Code);
+  DPC Act s.3(4),(5), s.10. Assembly Rule 105 seen in 18-ASSEMBLY monsoon 2025.
+- Next: final review of language, then delete this note in last commit.
 - Council: 78 = 30 MLAs + 22 local bodies + 7 graduates + 7 teachers + 12 nominated (MoSPI table + ThePrint). Art 171, 172(2), 197, 198 on constitutionofindia.net.
   MLA LAD GR cl. 2.3: MLCs elected by MLAs or nominated -> whole state; local body/graduate/teacher MLCs -> their constituency; cl 2.4.2 nodal district.
 - Minister: Art 164(1),(1A),(1B),(2),(3) Tripura Raj Bhavan page https://rajbhavan.tripura.gov.in/role ; 164(4),(5) Haryana Lok Bhavan; Art 177 constitutionofindia.net.
