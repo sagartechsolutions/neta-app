@@ -45,11 +45,13 @@ export const WOMEN: Scheme[] = [
 
   // Source: India Post savings page https://www.indiapost.gov.in/banking-services/savings (Sukanya Samriddhi Account listed, interest 8.2% at the time of check).
   // The age limit and deposit limits were not shown on the page, so they are left out. Checked 2026-12-04.
+  // Checker 2026-12-08: PIB note 21 Jan 2026 https://static.pib.gov.in/WriteReadData/specificdocs/documents/2026/jan/doc2026121762801.pdf (parents or legal guardians open it at
+  // a post office or public sector bank; any time from birth until the girl turns 10; minimum ₹ 250, up to ₹ 1,50,000 a year; deposits for 15 years; matures 21 years after opening).
   { id: 'sukanya', cat: 'women', scope: 'central', name: T('Sukanya Samriddhi account', 'सुकन्या समृद्धी खाते', 'सुकन्या समृद्धि खाता'),
-    who: T('A small-savings account in the name of a young daughter, opened by a parent or guardian, with a good fixed interest rate set by the Government. Age and deposit limits are as per the rules.',
-      'लहान मुलीच्या नावाने पालकांनी उघडायचे अल्पबचत खाते; शासन ठरवते तो चांगला व्याजदर. वय व रकमेची मर्यादा नियमांनुसार.',
-      'छोटी बेटी के नाम से अभिभावक द्वारा खोला जाने वाला लघु बचत खाता; सरकार द्वारा तय अच्छी ब्याज दर. आयु व जमा सीमा नियमों के अनुसार.'),
-    docs: ['birth_girl', 'aadhaar', 'pan', 'photo'], where: T('Post office or authorised bank', 'पोस्ट ऑफिस किंवा अधिकृत बँक', 'डाकघर या अधिकृत बैंक'), url: 'https://www.indiapost.gov.in/banking-services/savings',
+    who: T('A small-savings account in a daughter\'s name, opened by a parent or guardian any time from birth until she turns 10. Deposit from ₹ 250 up to ₹ 1.5 lakh a year, for 15 years; the account matures 21 years after opening. Interest rate as fixed by the Government.',
+      'मुलीच्या जन्मापासून ती 10 वर्षांची होईपर्यंत कधीही आई-वडील किंवा कायदेशीर पालक तिच्या नावाने हे अल्पबचत खाते उघडू शकतात. वर्षाला किमान ₹ 250 ते कमाल ₹ 1.5 लाख, 15 वर्षे भरणा; खाते उघडल्यापासून 21 वर्षांनी परिपक्व. व्याजदर शासन ठरवते.',
+      'बेटी के जन्म से 10 वर्ष की होने तक कभी भी माता-पिता या कानूनी अभिभावक उसके नाम से यह लघु बचत खाता खोल सकते हैं. साल में कम से कम ₹ 250 से अधिकतम ₹ 1.5 लाख, 15 वर्ष तक जमा; खाता खुलने के 21 वर्ष बाद परिपक्व. ब्याज दर सरकार तय करती है.'),
+    docs: ['birth_girl', 'aadhaar', 'pan', 'photo'], where: T('Post office or authorised bank', 'पोस्ट ऑफिस किंवा अधिकृत बँक', 'डाकघर या अधिकृत बैंक'), url: 'https://static.pib.gov.in/WriteReadData/specificdocs/documents/2026/jan/doc2026121762801.pdf',
     keywords: ['sukanya', 'सुकन्या', 'sukanya samriddhi', 'सुकन्या समृद्धी', 'ssy', 'mulgi bachat', 'मुलगी बचत', 'beti bachat', 'बेटी बचत', 'post office', 'पोस्ट', 'girl savings'] },
 
   // Source: Navbharat 2 Jan 2026 https://navbharatlive.com/maharashtra/akola/maharashtra-st-mahila-samman-yojana-akola-2025-women-passengers-data-1493958.html
@@ -57,10 +59,12 @@ export const WOMEN: Scheme[] = [
   // https://www.freepressjournal.in/amp/pune/what-is-the-mobility-card-all-you-need-to-know-about-the-new-mandatory-pass-for-concessional-msrtc-travel (50% for women under
   // Mahila Samman; girl students up to Class 12 free passes under the Punyashlok Ahilyabai Holkar scheme; NCMC card Aadhaar-linked for women). FPJ 30 Sep 2026 (NCMC card
   // mandatory for women's concession from 1 Oct 2026). Marathi Vikaspedia page on free travel for rural girls (Ahilyabai Holkar scheme) confirms the girls' pass. Checked 2026-12-04.
+  // Checker 2026-12-08: The Week (PTI) 6 Nov 2026 https://www.theweek.in/wire-updates/national/2026/11/06/msrtc-pushes-ncmc-smart-card-deadline-for-women-commuters-to-january-1.html
+  // and Swarajya: for women the NCMC card deadline was pushed to 1 Jan 2027; till 31 Dec 2026 women get the concession without the card. Text updated.
   { id: 'st_mahila_sanman', cat: 'women', scope: 'maharashtra', name: T('Half fare for women in ST buses (Mahila Sanman Yojana)', 'महिलांना एसटी प्रवासात 50% सवलत (महिला सन्मान योजना)', 'महिलाओं को एसटी बस में 50% छूट (महिला सम्मान योजना)'),
-    who: T('All women get 50% off the fare in MSRTC (ST) buses within Maharashtra. School girls up to Class 12 can get a free ST pass under the Ahilyabai Holkar scheme. The concession is now given on the Aadhaar-linked ST smart card (NCMC).',
-      'सर्व महिलांना महाराष्ट्रातील एसटी (एमएसआरटीसी) बसच्या तिकिटात 50% सवलत. बारावीपर्यंतच्या विद्यार्थिनींना अहिल्याबाई होळकर योजनेतून एसटीचा मोफत पास. ही सवलत आता आधारशी जोडलेल्या एसटी स्मार्ट कार्डवर (एनसीएमसी) मिळते.',
-      'सभी महिलाओं को महाराष्ट्र की एसटी (MSRTC) बसों के किराए में 50% छूट. 12वीं तक की छात्राओं को अहिल्याबाई होलकर योजना से एसटी का मुफ्त पास. यह छूट अब आधार से जुड़े एसटी स्मार्ट कार्ड (NCMC) पर मिलती है.'),
+    who: T('All women get 50% off the fare in MSRTC (ST) buses within Maharashtra. School girls up to Class 12 can get a free ST pass under the Ahilyabai Holkar scheme. From 1 January 2027 women will get the concession only with the Aadhaar-linked ST smart card (NCMC), so get it made in time.',
+      'सर्व महिलांना महाराष्ट्रातील एसटी (एमएसआरटीसी) बसच्या तिकिटात 50% सवलत. बारावीपर्यंतच्या विद्यार्थिनींना अहिल्याबाई होळकर योजनेतून एसटीचा मोफत पास. 1 जानेवारी 2027 पासून महिलांना ही सवलत फक्त आधारशी जोडलेल्या एसटी स्मार्ट कार्डवरच (एनसीएमसी) मिळेल, त्यामुळे कार्ड वेळेत काढून घ्या.',
+      'सभी महिलाओं को महाराष्ट्र की एसटी (MSRTC) बसों के किराए में 50% छूट. 12वीं तक की छात्राओं को अहिल्याबाई होलकर योजना से एसटी का मुफ्त पास. 1 जनवरी 2027 से महिलाओं को यह छूट केवल आधार से जुड़े एसटी स्मार्ट कार्ड (NCMC) पर ही मिलेगी, इसलिए कार्ड समय पर बनवा लें.'),
     docs: ['aadhaar', 'photo', 'mobile'], where: T('Register for the smart card at the ST depot or bus station, or with an authorised MSRTC agent. For the pass for girls, ask the school or the ST depot. ST helpline 1800 22 1250', 'एसटी आगार किंवा बसस्थानकावर, अथवा एसटीच्या अधिकृत एजंटकडे स्मार्ट कार्डसाठी नोंदणी. विद्यार्थिनींच्या पाससाठी शाळा किंवा एसटी आगारात चौकशी करावी. एसटी हेल्पलाईन 1800 22 1250', 'एसटी डिपो या बस स्टेशन पर, अथवा MSRTC के अधिकृत एजेंट के पास स्मार्ट कार्ड हेतु पंजीकरण. छात्राओं के पास के लिए स्कूल या एसटी डिपो में पूछताछ करें. एसटी हेल्पलाइन 1800 22 1250'), url: 'https://msrtc.maharashtra.gov.in/',
     keywords: ['st bus', 'एसटी', 'st pravas', 'एसटी प्रवास', 'msrtc', 'lalpari', 'लालपरी', 'mahila sanman', 'महिला सन्मान', 'mahila samman', 'महिला सम्मान', 'half ticket', 'हाफ तिकीट', 'अर्धे तिकीट', 'ardhe tikit', '50 takke', '50 टक्के', 'mahila bus', 'महिला बस सवलत', 'free pass', 'मोफत पास', 'mulinna pass', 'मुलींना मोफत पास', 'ahilyabai holkar pass', 'अहिल्याबाई होळकर', 'vidyarthini pass', 'विद्यार्थिनी पास', 'smart card', 'ncmc'] },
 

@@ -5,3 +5,4 @@ Entries checked (done):
 - Hindi: किश्त -> किस्त in all files
 - housing.ts: pmay_g, pmay_u, ramai, shabari, modi_awas, yashwantrao_mukta_vasahat, ahilyadevi_holkar_gharkul, pdu_jaga_kharedi, pm_surya_ghar (all kept; MGNREGA -> VB-G RAM G confirmed by News On AIR 11 May 2026 and PIB 31 Mar 2026)
 - health.ts: pmjay, mjpjay (url to ZP Yavatmal page with current rules), ayushman_vay_vandana, cm_relief_fund, jsy_jssk, pmndp_dialysis, rbsk
+- women.ts: ladki_bahin, lek_ladki, pmmvy, ujjwala, sukanya (age and deposit limits added from PIB 21 Jan 2026, url to PIB), st_mahila_sanman (NCMC card for women deferred to 1 Jan 2027), umed_shg
