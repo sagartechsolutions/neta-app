@@ -84,4 +84,53 @@ export const GRS_WELFARE_SCHEMES: LibGr[] = [
       'राज्य मंत्रिमंडल ने दिनांक 4 नवंबर 2025 को 2,399 उपचारों की संशोधित सूची को मंजूरी दी (पहले 1,356), जो चरणबद्ध लागू होगी. दिनांक 1 जुलाई 2024 से योजना बीमा कंपनी के बजाय राज्य स्वास्थ्य आश्वासन सोसाइटी के माध्यम से आश्वासन पद्धति (Assurance mode) में चलती है. वर्तमान सूची में कौन से उपचार हैं, यह अस्पताल के आरोग्यमित्र से पूछें.',
     ),
   },
+  {
+    id: 'lek_ladki_gr_2023',
+    doc_type: 'gr',
+    topic: 'women_child',
+    department: T('Women and Child Development Department', 'महिला व बाल विकास विभाग', 'महिला एवं बाल विकास विभाग'),
+    title: T(
+      'Lek Ladki scheme: ₹ 1,01,000 in stages for a girl born in a poor family',
+      'लेक लाडकी योजना',
+      'लेक लाडकी (बेटी लाडली) योजना',
+    ),
+    gr_no: 'एबावि-2022/प्र.क्र.251/का-6',
+    gr_date: '2023-10-30',
+    summary: T(
+      'For a girl born on or after 1 April 2023 in a family with a yellow or orange ration card and income up to ₹ 1 lakh a year, living in Maharashtra. Paid in 5 stages: ₹ 5,000 at birth, ₹ 6,000 in Class 1, ₹ 7,000 in Class 6, ₹ 8,000 in Class 11, and ₹ 75,000 at age 18. Total ₹ 1,01,000. Applies to one or two daughters. It replaced the earlier Majhi Kanya Bhagyashree scheme.',
+      'दिनांक 1 एप्रिल 2023 रोजी किंवा त्यानंतर जन्मलेल्या, पिवळी किंवा केशरी शिधापत्रिका असलेल्या व वार्षिक उत्पन्न ₹ 1 लाखापर्यंत असलेल्या महाराष्ट्रातील कुटुंबातील मुलीसाठी. 5 टप्प्यांत लाभ: जन्मानंतर ₹ 5,000, पहिलीत ₹ 6,000, सहावीत ₹ 7,000, अकरावीत ₹ 8,000 आणि 18 वर्षे पूर्ण झाल्यावर ₹ 75,000. एकूण ₹ 1,01,000. एक किंवा दोन मुलींना लागू. पूर्वीच्या माझी कन्या भाग्यश्री योजनेऐवजी ही योजना.',
+      'दिनांक 1 अप्रैल 2023 को या उसके बाद जन्मी, पीले या केसरी राशन कार्ड वाले और वार्षिक आय ₹ 1 लाख तक वाले महाराष्ट्र के परिवार की बेटी के लिए. 5 चरणों में लाभ: जन्म के बाद ₹ 5,000, पहली कक्षा में ₹ 6,000, छठी में ₹ 7,000, ग्यारहवीं में ₹ 8,000 और 18 वर्ष पूरे होने पर ₹ 75,000. कुल ₹ 1,01,000. एक या दो बेटियों पर लागू. पहले की माझी कन्या भाग्यश्री योजना की जगह यह योजना.',
+    ),
+    url: 'https://www.zpsatara.gov.in/?p=8588',
+    verifiedFrom:
+      'Satara Zilla Parishad scheme page opened (GR number and date, eligibility, 5 instalments, total ₹ 1,01,000). Same eligibility and amounts on the Maharashtra ICDS page (icds.gov.in/mr/node/624). No later change found in 2025 or 2026 searches.',
+    checkedOn: '2026-12-04',
+  },
+  {
+    id: 'girls_free_higher_education_gr_2024',
+    doc_type: 'gr',
+    topic: 'education',
+    department: T('Higher and Technical Education Department', 'उच्च व तंत्र शिक्षण विभाग', 'उच्च एवं तकनीकी शिक्षा विभाग'),
+    title: T(
+      'Free professional higher education for girls: 100% of tuition and exam fee repaid (EWS, EBC, SEBC, OBC)',
+      'व्यावसायिक अभ्यासक्रमांतील मुलींना शिक्षण शुल्क व परीक्षा शुल्काची 100 टक्के प्रतिपूर्ती',
+      'व्यावसायिक पाठ्यक्रमों की छात्राओं को शिक्षा शुल्क और परीक्षा शुल्क की 100 प्रतिशत प्रतिपूर्ति',
+    ),
+    gr_no: 'शिष्यवृ-2024/प्र.क्र.105/तांशि-4',
+    gr_date: '2024-07-08',
+    summary: T(
+      'From the 2024-25 academic year, girls of the EWS, EBC, SEBC and OBC categories whose parents earn ₹ 8 lakh a year or less get 100% of tuition and exam fee (earlier 50%) in diploma, degree and post-graduate courses, including professional courses taken through the CAP admission round. A circular of 19 July 2024 tells colleges not to collect the fee at admission and to refund any fee already taken. Students apply on the MahaDBT portal.',
+      'शैक्षणिक वर्ष 2024-25 पासून ईडब्ल्यूएस, ईबीसी, एसईबीसी व ओबीसी प्रवर्गातील, पालकांचे वार्षिक उत्पन्न ₹ 8 लाख किंवा त्यापेक्षा कमी असलेल्या मुलींना पदविका, पदवी व पदव्युत्तर अभ्यासक्रमांसाठी (केंद्रीभूत प्रवेश प्रक्रियेतून प्रवेश घेतलेल्या व्यावसायिक अभ्यासक्रमांसह) शिक्षण शुल्क व परीक्षा शुल्काची 50 टक्क्यांऐवजी 100 टक्के प्रतिपूर्ती. दिनांक 19 जुलै 2024 च्या परिपत्रकानुसार प्रवेशावेळी शुल्क घेऊ नये आणि घेतलेले शुल्क परत करावे. अर्ज महाडीबीटी पोर्टलवर.',
+      'शैक्षणिक वर्ष 2024-25 से ईडब्ल्यूएस, ईबीसी, एसईबीसी और ओबीसी वर्ग की, माता-पिता की वार्षिक आय ₹ 8 लाख या उससे कम वाली छात्राओं को डिप्लोमा, डिग्री और स्नातकोत्तर पाठ्यक्रमों (केंद्रीकृत प्रवेश प्रक्रिया से प्रवेश वाले व्यावसायिक पाठ्यक्रमों सहित) के लिए शिक्षा शुल्क और परीक्षा शुल्क की 50 प्रतिशत के बजाय 100 प्रतिशत प्रतिपूर्ति. दिनांक 19 जुलाई 2024 के परिपत्रक के अनुसार प्रवेश के समय शुल्क न लें और लिया गया शुल्क लौटाएं. आवेदन महाडीबीटी पोर्टल पर.',
+    ),
+    url: 'https://gr.maharashtra.gov.in/Site/Upload/Government%20Resolutions/Marathi/202407191857335408.pdf',
+    verifiedFrom:
+      'Circular of 19 July 2024 (code 202407191857335408) opened on gr.maharashtra.gov.in; it cites the GR of 8 July 2024 by number. Income limit, categories, courses and conditions read in the FAQ of the Directorate of Higher Education, Pune (dhepune.gov.in). The Hitavada, 9 July 2024, agrees. The 8 July 2024 GR itself was not opened.',
+    checkedOn: '2026-12-04',
+    amendedNote: T(
+      'Conditions in the FAQ: at most two children of a family, full-time course, at least 50% attendance, not for private self-financed universities or management quota admissions. In June 2025 the Minister again told colleges not to charge girls any fee for these courses (All India Radio News, 22 June 2025).',
+      'मार्गदर्शक प्रश्नोत्तरांतील अटी: एका कुटुंबातील जास्तीत जास्त दोन अपत्ये, पूर्णवेळ अभ्यासक्रम, किमान 50 टक्के उपस्थिती, खाजगी स्वयंअर्थसहाय्यित विद्यापीठे व व्यवस्थापन कोट्यातील प्रवेशांना लाभ नाही. जून 2025 मध्ये मंत्र्यांनी या अभ्यासक्रमांसाठी मुलींकडून कोणतेही शुल्क घेऊ नये असे महाविद्यालयांना पुन्हा सांगितले (आकाशवाणी बातमी, 22 जून 2025).',
+      'मार्गदर्शक प्रश्नोत्तरों की शर्तें: एक परिवार के अधिकतम दो बच्चे, पूर्णकालिक पाठ्यक्रम, कम से कम 50 प्रतिशत उपस्थिति, निजी स्ववित्तपोषित विश्वविद्यालय और प्रबंधन कोटा प्रवेश को लाभ नहीं. जून 2025 में मंत्री ने इन पाठ्यक्रमों के लिए छात्राओं से कोई शुल्क न लेने का निर्देश महाविद्यालयों को फिर दिया (आकाशवाणी समाचार, 22 जून 2025).',
+    ),
+  },
 ];

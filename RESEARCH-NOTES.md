@@ -31,6 +31,8 @@ File: shared/library/grs.welfare.ts imports group files in shared/library/grs/.
 ## Session 3 (2026-12-08), verified
 - welfare_schemes.ts: mjpjay_ab_pmjay_gr_2023: gr.maharashtra.gov.in 202307281406324417.pdf (also jeevandayee GRMJ 28072023.pdf); 2,399 treatments newsonair 15 Sep + 4 Nov 2025, FPJ 5 Nov 2025.
 - welfare_localbody.ts: sarpanch_honorarium_gr_2019: gr.maharashtra.gov.in 201907301542549220.pdf; 2024 doubling (23 Sep 2024 cabinet) Deshdoot, Mahabharti, majhigrampanchayat. 2024 GR not found (searched much; Ekmat says a 13 Feb 2025 GR VPM 2024/102 released funds).
+- welfare_schemes.ts: lek_ladki_gr_2023: zpsatara.gov.in/?p=8588 (GR no/date), icds.gov.in/mr/node/624.
+- welfare_schemes.ts: girls_free_higher_education_gr_2024: gr.maharashtra 202407191857335408.pdf (19 Jul 2024 circular citing 8 Jul 2024 GR); dhepune FAQ-Scholarship.pdf; Hitavada.
 
 ## Note
 WebSearch budget ran out in session 2 (only WebFetch of already-seen URLs possible after that).
