@@ -65,6 +65,8 @@ Validator for doc keys / keywords: see scratchpad vcheck.ts (not committed); `np
 - health.ts: pmndp_dialysis added (pmndp.mohfw.gov.in about-us + PIB pdf 12 Aug 2026)
 - women.ts: umed_shg added (PIB PRID=2297764 11 Aug 2026 + umed.in 100-days pdf; per-group fund amounts left out)
 - Left out again: Annapurna LPG (no official 2026 confirmation)
+- workers.ts: vb_g_ram_g added (PIB pdf 11 May 2026: in force 1 Jul 2026, 125 days, MGNREGA repealed; newsonair 11 May 2026; Act 36 of 2025 on indiacode)
+- housing.ts: pmay_g and ramai texts changed from "90 days of MGNREGA wages" to "rural job guarantee (earlier MGNREGA) wages" (Act Schedule I allows PMAY-G housing works)
 
 ## Next
 Swadhar / minority scholarship if an official page opens; then disability (UDID), youth (Yuva Karya Prashikshan), more farmers / women / health (JSSK/JSY zpsatara pages).

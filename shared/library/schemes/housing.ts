@@ -1,6 +1,7 @@
 // Citizen schemes: Housing. Each entry has a comment with the official source opened and the date it was checked.
 // Rural state housing schemes (Ramai, Shabari, Modi Awas, Yashwantrao Chavan, Ahilyadevi Holkar) share the same rules on the ZP Satara pages
 // (last updated Sep 2025): ₹ 1.20 lakh grant by DBT, plus 90 days of MGNREGA wages and ₹ 12,000 for a toilet if not given before. Wage rates change, so totals are left out.
+// MGNREGA was replaced by the VB-G RAM G Act from 1 Jul 2026, so the texts say "rural job guarantee (earlier MGNREGA)" and do not give a number of days.
 import { T } from '../types';
 import type { Scheme } from '../citizenSchemes';
 
@@ -10,10 +11,12 @@ const GHARKUL_WORDS = ['gharkul', 'घरकुल', 'ghar', 'घर', 'awas', '
 export const HOUSING: Scheme[] = [
   // Source: PIB 9 Aug 2024 (PMAY-G FY 2024-25 to 2028-29, 2 crore more houses, ₹ 1.20 lakh in plain areas, Awaas+ list) https://www.pib.gov.in/PressReleasePage.aspx?PRID=2043921 ;
   // ZP Satara PMAY-G page https://www.zpsatara.gov.in/?p=9006 (MGNREGA 90 days, toilet ₹ 12,000, apply via Gram Panchayat). Checked 2026-12-04.
+  // MGNREGA was replaced from 1 Jul 2026 by the VB-G RAM G Act 2025 (Act 36 of 2025, https://www.indiacode.nic.in/bitstream/123456789/22478/1/a2025-36.pdf), whose Schedule I
+  // allows housing-related works under PMAY-G; the number of wage days under the new Act was not confirmed, so the text no longer says 90 days.
   { id: 'pmay_g', cat: 'housing', scope: 'central', name: T('PM Awas Yojana, Gramin', 'प्रधानमंत्री आवास योजना, ग्रामीण', 'प्रधानमंत्री आवास योजना, ग्रामीण'),
-    who: T('Rural families who are houseless or live in a kutcha house and are on the Awaas+ / survey list. ₹ 1.20 lakh per house in instalments, plus 90 days of MGNREGA wages and toilet help. Running till March 2029.',
-      'बेघर किंवा कच्च्या घरात राहणारी व आवास प्लस / सर्वेक्षण यादीत नाव असलेली ग्रामीण कुटुंबे. प्रति घर ₹ 1.20 लाख हप्त्यांमध्ये, शिवाय मनरेगाची 90 दिवसांची मजुरी व शौचालयासाठी मदत. मार्च 2029 पर्यंत सुरू.',
-      'बेघर या कच्चे मकान में रहने वाले और आवास प्लस / सर्वे सूची में नाम वाले ग्रामीण परिवार. प्रति मकान ₹ 1.20 लाख किश्तों में, साथ में मनरेगा की 90 दिन की मजदूरी व शौचालय सहायता. मार्च 2029 तक चालू.'),
+    who: T('Rural families who are houseless or live in a kutcha house and are on the Awaas+ / survey list. ₹ 1.20 lakh per house in instalments, plus wages under the rural job guarantee (earlier MGNREGA) for work on the house, and toilet help. Running till March 2029.',
+      'बेघर किंवा कच्च्या घरात राहणारी व आवास प्लस / सर्वेक्षण यादीत नाव असलेली ग्रामीण कुटुंबे. प्रति घर ₹ 1.20 लाख हप्त्यांमध्ये, शिवाय घराच्या कामासाठी ग्रामीण रोजगार हमीची (पूर्वीचा मनरेगा) मजुरी व शौचालयासाठी मदत. मार्च 2029 पर्यंत सुरू.',
+      'बेघर या कच्चे मकान में रहने वाले और आवास प्लस / सर्वे सूची में नाम वाले ग्रामीण परिवार. प्रति मकान ₹ 1.20 लाख किश्तों में, साथ में घर के काम के लिए ग्रामीण रोजगार गारंटी (पहले मनरेगा) की मजदूरी व शौचालय सहायता. मार्च 2029 तक चालू.'),
     docs: ['aadhaar', 'job_card', 'bank', 'ration', 'property'], where: RURAL_WHERE, url: 'https://www.pib.gov.in/PressReleasePage.aspx?PRID=2043921',
     keywords: [...GHARKUL_WORDS, 'pmay', 'pmay g', 'pmayg', 'pradhan mantri awas', 'प्रधानमंत्री आवास', 'pm awas gramin', 'awas plus', 'आवास प्लस', 'awaas', 'gramin gharkul', 'ग्रामीण घरकुल', 'indira awas'] },
 
@@ -29,41 +32,41 @@ export const HOUSING: Scheme[] = [
   // Source: ZP Satara Ramai page https://www.zpsatara.gov.in/?p=9134 (SC and Neo-Buddhist, rural income limit ₹ 1.20 lakh, own plot, 15 years in Maharashtra,
   // Gram Sabha resolution, ₹ 1.20 lakh + MGNREGA 90 days + toilet ₹ 12,000; last updated 25 Sep 2025). Also listed in Rural Development GR 1 Jan 2025 (Maha Awas Abhiyan). Checked 2026-12-04.
   { id: 'ramai', cat: 'housing', scope: 'maharashtra', name: T('Ramai Awas Yojana', 'रमाई आवास योजना', 'रमाई आवास योजना'),
-    who: T('Houseless or kutcha-house Scheduled Caste and Neo-Buddhist families with their own plot and 15 years in Maharashtra. Rural income limit ₹ 1.20 lakh a year; ₹ 1.20 lakh grant plus MGNREGA wages and toilet help. Urban families apply to the municipal body.',
-      'बेघर किंवा कच्च्या घरात राहणारी, स्वतःची जागा असलेली व 15 वर्षे महाराष्ट्रात रहिवासी अनुसूचित जाती व नवबौद्ध कुटुंबे. ग्रामीण भागात उत्पन्न मर्यादा वार्षिक ₹ 1.20 लाख; ₹ 1.20 लाख अनुदान, शिवाय मनरेगा मजुरी व शौचालय मदत. शहरी कुटुंबांनी नगरपालिकेकडे अर्ज करावा.',
-      'बेघर या कच्चे मकान वाले, अपना भूखंड रखने वाले और 15 वर्ष से महाराष्ट्र निवासी अनुसूचित जाति व नवबौद्ध परिवार. ग्रामीण आय सीमा ₹ 1.20 लाख वार्षिक; ₹ 1.20 लाख अनुदान, साथ में मनरेगा मजदूरी व शौचालय सहायता. शहरी परिवार नगर निकाय में आवेदन करें.'),
+    who: T('Houseless or kutcha-house Scheduled Caste and Neo-Buddhist families with their own plot and 15 years in Maharashtra. Rural income limit ₹ 1.20 lakh a year; ₹ 1.20 lakh grant plus rural job guarantee wages (earlier MGNREGA) and toilet help. Urban families apply to the municipal body.',
+      'बेघर किंवा कच्च्या घरात राहणारी, स्वतःची जागा असलेली व 15 वर्षे महाराष्ट्रात रहिवासी अनुसूचित जाती व नवबौद्ध कुटुंबे. ग्रामीण भागात उत्पन्न मर्यादा वार्षिक ₹ 1.20 लाख; ₹ 1.20 लाख अनुदान, शिवाय ग्रामीण रोजगार हमीची (पूर्वीचा मनरेगा) मजुरी व शौचालय मदत. शहरी कुटुंबांनी नगरपालिकेकडे अर्ज करावा.',
+      'बेघर या कच्चे मकान वाले, अपना भूखंड रखने वाले और 15 वर्ष से महाराष्ट्र निवासी अनुसूचित जाति व नवबौद्ध परिवार. ग्रामीण आय सीमा ₹ 1.20 लाख वार्षिक; ₹ 1.20 लाख अनुदान, साथ में ग्रामीण रोजगार गारंटी (पहले मनरेगा) की मजदूरी व शौचालय सहायता. शहरी परिवार नगर निकाय में आवेदन करें.'),
     docs: ['aadhaar', 'caste', 'income', 'domicile', 'property', 'gram_sabha', 'bank', 'ration'], where: T('Gram Panchayat and Panchayat Samiti (rural); municipal body (urban)', 'ग्रामपंचायत व पंचायत समिती (ग्रामीण); नगरपालिका / महानगरपालिका (शहरी)', 'ग्राम पंचायत व पंचायत समिति (ग्रामीण); नगर निकाय (शहरी)'), url: 'https://www.zpsatara.gov.in/?p=9134',
     keywords: [...GHARKUL_WORDS, 'ramai', 'रमाई', 'ramai awas', 'रमाई आवास', 'ramai gharkul', 'रमाई घरकुल', 'sc gharkul', 'dalit gharkul', 'अनुसूचित जाती घरकुल', 'navbauddha', 'नवबौद्ध', 'ambedkar gharkul'] },
 
   // Source: ZP Satara Shabari page https://www.zpsatara.gov.in/?p=9130 (ST, income ₹ 1.20 lakh, own plot, 15 years, Gram Sabha, ₹ 1.20 lakh + MGNREGA + toilet; updated 30 Sep 2025). Checked 2026-12-04.
   { id: 'shabari', cat: 'housing', scope: 'maharashtra', name: T('Shabari Adivasi Gharkul Yojana', 'शबरी आदिवासी घरकुल योजना', 'शबरी आदिवासी घरकुल योजना'),
-    who: T('Houseless or kutcha-house Scheduled Tribe families with their own plot, income up to ₹ 1.20 lakh a year and 15 years in Maharashtra. ₹ 1.20 lakh grant plus MGNREGA wages and toilet help.',
-      'बेघर किंवा कच्च्या घरात राहणारी, स्वतःची जागा असलेली, वार्षिक उत्पन्न ₹ 1.20 लाखांपर्यंत व 15 वर्षे महाराष्ट्रात रहिवासी अनुसूचित जमातीची कुटुंबे. ₹ 1.20 लाख अनुदान, शिवाय मनरेगा मजुरी व शौचालय मदत.',
-      'बेघर या कच्चे मकान वाले, अपना भूखंड रखने वाले, वार्षिक आय ₹ 1.20 लाख तक और 15 वर्ष से महाराष्ट्र निवासी अनुसूचित जनजाति परिवार. ₹ 1.20 लाख अनुदान, साथ में मनरेगा मजदूरी व शौचालय सहायता.'),
+    who: T('Houseless or kutcha-house Scheduled Tribe families with their own plot, income up to ₹ 1.20 lakh a year and 15 years in Maharashtra. ₹ 1.20 lakh grant plus rural job guarantee wages (earlier MGNREGA) and toilet help.',
+      'बेघर किंवा कच्च्या घरात राहणारी, स्वतःची जागा असलेली, वार्षिक उत्पन्न ₹ 1.20 लाखांपर्यंत व 15 वर्षे महाराष्ट्रात रहिवासी अनुसूचित जमातीची कुटुंबे. ₹ 1.20 लाख अनुदान, शिवाय ग्रामीण रोजगार हमीची (पूर्वीचा मनरेगा) मजुरी व शौचालय मदत.',
+      'बेघर या कच्चे मकान वाले, अपना भूखंड रखने वाले, वार्षिक आय ₹ 1.20 लाख तक और 15 वर्ष से महाराष्ट्र निवासी अनुसूचित जनजाति परिवार. ₹ 1.20 लाख अनुदान, साथ में ग्रामीण रोजगार गारंटी (पहले मनरेगा) की मजदूरी व शौचालय सहायता.'),
     docs: ['aadhaar', 'caste', 'income', 'domicile', 'property', 'gram_sabha', 'bank', 'ration'], where: T('Gram Panchayat; Integrated Tribal Development Project (ITDP) office / Panchayat Samiti', 'ग्रामपंचायत; एकात्मिक आदिवासी विकास प्रकल्प कार्यालय / पंचायत समिती', 'ग्राम पंचायत; एकीकृत आदिवासी विकास परियोजना कार्यालय / पंचायत समिति'), url: 'https://www.zpsatara.gov.in/?p=9130',
     keywords: [...GHARKUL_WORDS, 'shabari', 'शबरी', 'shabri', 'shabari awas', 'शबरी आवास', 'adivasi gharkul', 'आदिवासी घरकुल', 'st gharkul', 'अनुसूचित जमाती', 'tribal house'] },
 
   // Source: ZP Satara Modi Awas page https://www.zpsatara.gov.in/en/scheme/modi-awas-gharkul-yojana/ (OBC, SBC, NT, DNT; income ₹ 1.20 lakh; own plot; 15 years; ₹ 1.20 lakh + MGNREGA + toilet; updated 30 Sep 2025). Checked 2026-12-04.
   { id: 'modi_awas', cat: 'housing', scope: 'maharashtra', name: T('Modi Awas Gharkul Yojana (OBC)', 'मोदी आवास घरकुल योजना', 'मोदी आवास घरकुल योजना'),
-    who: T('Houseless or kutcha-house families of OBC, SBC, NT and DNT categories with their own plot, income up to ₹ 1.20 lakh a year and 15 years in Maharashtra. ₹ 1.20 lakh grant plus MGNREGA wages and toilet help.',
-      'बेघर किंवा कच्च्या घरात राहणारी, स्वतःची जागा असलेली, वार्षिक उत्पन्न ₹ 1.20 लाखांपर्यंत व 15 वर्षे महाराष्ट्रात रहिवासी इतर मागास वर्ग, विशेष मागास प्रवर्ग, भटक्या व विमुक्त जमातीची कुटुंबे. ₹ 1.20 लाख अनुदान, शिवाय मनरेगा मजुरी व शौचालय मदत.',
-      'बेघर या कच्चे मकान वाले, अपना भूखंड रखने वाले, वार्षिक आय ₹ 1.20 लाख तक और 15 वर्ष से महाराष्ट्र निवासी OBC, SBC, घुमंतू व विमुक्त जाति के परिवार. ₹ 1.20 लाख अनुदान, साथ में मनरेगा मजदूरी व शौचालय सहायता.'),
+    who: T('Houseless or kutcha-house families of OBC, SBC, NT and DNT categories with their own plot, income up to ₹ 1.20 lakh a year and 15 years in Maharashtra. ₹ 1.20 lakh grant plus rural job guarantee wages (earlier MGNREGA) and toilet help.',
+      'बेघर किंवा कच्च्या घरात राहणारी, स्वतःची जागा असलेली, वार्षिक उत्पन्न ₹ 1.20 लाखांपर्यंत व 15 वर्षे महाराष्ट्रात रहिवासी इतर मागास वर्ग, विशेष मागास प्रवर्ग, भटक्या व विमुक्त जमातीची कुटुंबे. ₹ 1.20 लाख अनुदान, शिवाय ग्रामीण रोजगार हमीची (पूर्वीचा मनरेगा) मजुरी व शौचालय मदत.',
+      'बेघर या कच्चे मकान वाले, अपना भूखंड रखने वाले, वार्षिक आय ₹ 1.20 लाख तक और 15 वर्ष से महाराष्ट्र निवासी OBC, SBC, घुमंतू व विमुक्त जाति के परिवार. ₹ 1.20 लाख अनुदान, साथ में ग्रामीण रोजगार गारंटी (पहले मनरेगा) की मजदूरी व शौचालय सहायता.'),
     docs: ['aadhaar', 'caste', 'income', 'domicile', 'property', 'gram_sabha', 'bank', 'ration'], where: RURAL_WHERE, url: 'https://www.zpsatara.gov.in/en/scheme/modi-awas-gharkul-yojana/',
     keywords: [...GHARKUL_WORDS, 'modi awas', 'मोदी आवास', 'modi gharkul', 'मोदी घरकुल', 'obc gharkul', 'ओबीसी घरकुल', 'इतर मागास घरकुल'] },
 
   // Source: ZP Satara https://www.zpsatara.gov.in/?p=9117 (Yashwantrao Chavan Mukta Vasahat: DNT and NT except Dhangar, same conditions and amounts; updated 30 Sep 2025). Checked 2026-12-04.
   { id: 'yashwantrao_mukta_vasahat', cat: 'housing', scope: 'maharashtra', name: T('Yashwantrao Chavan Mukta Vasahat Yojana (VJNT)', 'यशवंतराव चव्हाण मुक्त वसाहत योजना', 'यशवंतराव चव्हाण मुक्त वसाहत योजना'),
-    who: T('Houseless or kutcha-house families of Vimukta Jati and Nomadic Tribes (except Dhangar) with their own plot, income up to ₹ 1.20 lakh and 15 years in Maharashtra. ₹ 1.20 lakh grant plus MGNREGA wages and toilet help.',
-      'बेघर किंवा कच्च्या घरात राहणारी, स्वतःची जागा असलेली, उत्पन्न ₹ 1.20 लाखांपर्यंत व 15 वर्षे महाराष्ट्रात रहिवासी विमुक्त जाती व भटक्या जमातीची (धनगर वगळून) कुटुंबे. ₹ 1.20 लाख अनुदान, शिवाय मनरेगा मजुरी व शौचालय मदत.',
-      'बेघर या कच्चे मकान वाले, अपना भूखंड रखने वाले, आय ₹ 1.20 लाख तक और 15 वर्ष से महाराष्ट्र निवासी विमुक्त जाति व घुमंतू जनजाति (धनगर छोड़कर) परिवार. ₹ 1.20 लाख अनुदान, साथ में मनरेगा मजदूरी व शौचालय सहायता.'),
+    who: T('Houseless or kutcha-house families of Vimukta Jati and Nomadic Tribes (except Dhangar) with their own plot, income up to ₹ 1.20 lakh and 15 years in Maharashtra. ₹ 1.20 lakh grant plus rural job guarantee wages (earlier MGNREGA) and toilet help.',
+      'बेघर किंवा कच्च्या घरात राहणारी, स्वतःची जागा असलेली, उत्पन्न ₹ 1.20 लाखांपर्यंत व 15 वर्षे महाराष्ट्रात रहिवासी विमुक्त जाती व भटक्या जमातीची (धनगर वगळून) कुटुंबे. ₹ 1.20 लाख अनुदान, शिवाय ग्रामीण रोजगार हमीची (पूर्वीचा मनरेगा) मजुरी व शौचालय मदत.',
+      'बेघर या कच्चे मकान वाले, अपना भूखंड रखने वाले, आय ₹ 1.20 लाख तक और 15 वर्ष से महाराष्ट्र निवासी विमुक्त जाति व घुमंतू जनजाति (धनगर छोड़कर) परिवार. ₹ 1.20 लाख अनुदान, साथ में ग्रामीण रोजगार गारंटी (पहले मनरेगा) की मजदूरी व शौचालय सहायता.'),
     docs: ['aadhaar', 'caste', 'income', 'domicile', 'property', 'gram_sabha', 'bank', 'ration'], where: RURAL_WHERE, url: 'https://www.zpsatara.gov.in/?p=9117',
     keywords: [...GHARKUL_WORDS, 'yashwantrao chavan', 'यशवंतराव चव्हाण', 'mukta vasahat', 'मुक्त वसाहत', 'vjnt gharkul', 'विजाभज घरकुल', 'bhatkya', 'भटक्या', 'vimukta', 'विमुक्त', 'banjara', 'बंजारा'] },
 
   // Source: ZP Satara https://www.zpsatara.gov.in/?p=9019 (Punyashlok Ahilyadevi Holkar Gharkul: NT-C Dhangar only, same conditions and amounts; updated 30 Sep 2025). Checked 2026-12-04.
   { id: 'ahilyadevi_holkar_gharkul', cat: 'housing', scope: 'maharashtra', name: T('Punyashlok Ahilyadevi Holkar Gharkul Yojana (Dhangar)', 'पुण्यश्लोक अहिल्यादेवी होळकर घरकुल योजना', 'पुण्यश्लोक अहिल्यादेवी होलकर घरकुल योजना'),
-    who: T('Houseless or kutcha-house Dhangar (NT-C) families with their own plot, income up to ₹ 1.20 lakh and 15 years in Maharashtra. ₹ 1.20 lakh grant plus MGNREGA wages and toilet help.',
-      'बेघर किंवा कच्च्या घरात राहणारी, स्वतःची जागा असलेली, उत्पन्न ₹ 1.20 लाखांपर्यंत व 15 वर्षे महाराष्ट्रात रहिवासी धनगर (भज-क) समाजाची कुटुंबे. ₹ 1.20 लाख अनुदान, शिवाय मनरेगा मजुरी व शौचालय मदत.',
-      'बेघर या कच्चे मकान वाले, अपना भूखंड रखने वाले, आय ₹ 1.20 लाख तक और 15 वर्ष से महाराष्ट्र निवासी धनगर (NT-C) परिवार. ₹ 1.20 लाख अनुदान, साथ में मनरेगा मजदूरी व शौचालय सहायता.'),
+    who: T('Houseless or kutcha-house Dhangar (NT-C) families with their own plot, income up to ₹ 1.20 lakh and 15 years in Maharashtra. ₹ 1.20 lakh grant plus rural job guarantee wages (earlier MGNREGA) and toilet help.',
+      'बेघर किंवा कच्च्या घरात राहणारी, स्वतःची जागा असलेली, उत्पन्न ₹ 1.20 लाखांपर्यंत व 15 वर्षे महाराष्ट्रात रहिवासी धनगर (भज-क) समाजाची कुटुंबे. ₹ 1.20 लाख अनुदान, शिवाय ग्रामीण रोजगार हमीची (पूर्वीचा मनरेगा) मजुरी व शौचालय मदत.',
+      'बेघर या कच्चे मकान वाले, अपना भूखंड रखने वाले, आय ₹ 1.20 लाख तक और 15 वर्ष से महाराष्ट्र निवासी धनगर (NT-C) परिवार. ₹ 1.20 लाख अनुदान, साथ में ग्रामीण रोजगार गारंटी (पहले मनरेगा) की मजदूरी व शौचालय सहायता.'),
     docs: ['aadhaar', 'caste', 'income', 'domicile', 'property', 'gram_sabha', 'bank', 'ration'], where: RURAL_WHERE, url: 'https://www.zpsatara.gov.in/?p=9019',
     keywords: [...GHARKUL_WORDS, 'ahilyadevi', 'अहिल्यादेवी', 'ahilyabai holkar', 'अहिल्याबाई होळकर', 'dhangar gharkul', 'धनगर घरकुल', 'dhangar', 'धनगर'] },
 
