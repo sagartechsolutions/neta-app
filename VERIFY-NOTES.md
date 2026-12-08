@@ -3,3 +3,4 @@
 Entries checked (done):
 - farmers.ts: pm_kisan, namo_shetkari, pmfby, crop_loan_interest (url to RBI circular), mahadbt_farmer, crop_loss_relief, gopinath_munde_accident (extension period softened), magel_tyala_saur_pump, baliraja_free_power (official News On AIR url added), ambedkar_krishi_swavalamban, birsa_munda_krishi_kranti, ahilyadevi_karjmukti, pm_kisan_maandhan (family pension condition fixed)
 - Hindi: किश्त -> किस्त in all files
+- housing.ts: pmay_g, pmay_u, ramai, shabari, modi_awas, yashwantrao_mukta_vasahat, ahilyadevi_holkar_gharkul, pdu_jaga_kharedi, pm_surya_ghar (all kept; MGNREGA -> VB-G RAM G confirmed by News On AIR 11 May 2026 and PIB 31 Mar 2026)
