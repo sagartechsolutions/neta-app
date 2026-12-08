@@ -16,7 +16,11 @@
   GAD circular 20 Nov 2025 (no./date via corrigendum 28 Apr 2026 PDF; contents via ThePrint + Deccan Herald);
   Salaries Act 1956 s.3 (= min basic pay + DA of Principal Secretary); Pension Act 1976 s.3, 4, 4A (no amounts used: copy only to 2018);
   RP Act s.8, 9A, 10A (indiacode); s.77/78 via CEO Delhi PDF; Form 26 rule 4A (CEO Puducherry PDF); Sita Soren 4 Mar 2024 (SC PDF headings + SC Observer).
-- [ ] mlc  - [ ] mp  - [ ] minister
+- [x] mlc DONE and verified (shared/library/rights/mlc.ts), re-checked by second session: all sources in `sources` opened.
+  Council rules verified: 92, 93, 97, 101, 101-A, 260 (10-COUNCIL monsoon 2025), 102 non-official resolutions (karyavali-council 2023).
+  Rule 259 last-week motion NOT verified (09-COUNCIL 2026 would not open) -> removed. Art 182 Chairman added.
+  Performance Budget 2025-26: "funds allocated to Council members based on their term in the financial year".
+- [ ] mp  - [ ] minister
 - Council: 78 = 30 MLAs + 22 local bodies + 7 graduates + 7 teachers + 12 nominated (MoSPI table + ThePrint). Art 171, 172(2), 197, 198 on constitutionofindia.net.
   MLA LAD GR cl. 2.3: MLCs elected by MLAs or nominated -> whole state; local body/graduate/teacher MLCs -> their constituency; cl 2.4.2 nodal district.
 - Minister: Art 164(1),(1A),(1B),(2),(3) Tripura Raj Bhavan page https://rajbhavan.tripura.gov.in/role ; 164(4),(5) Haryana Lok Bhavan; Art 177 constitutionofindia.net.
