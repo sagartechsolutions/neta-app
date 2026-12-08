@@ -77,7 +77,7 @@ export function SettingsPage() {
       {tab === 'office' && <OfficeSettings />}
       {tab === 'me' && <MySettings />}
       {tab === 'device' && <DeviceSettings />}
-      {tab === 'activity' && <ActivityLog />}
+      {tab === 'activity' && can(['leader', 'pa']) && <ActivityLog />}
     </div>
   );
 }
