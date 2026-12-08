@@ -25,4 +25,11 @@
 
 ## Status
 - FIXED in shortcuts.ts canOpen: ignores levels; pending/messages/citizen-link open by link for every role.
-- Next: rebuild, re-walk the mismatches, Back as staff/associate, Marathi screenshot of kind page, checks.
+- FIXED in Layout.tsx: choosing the page already open (side menu, account menu, search) only closes the menu;
+  before, it left a copy of the page in the history and the next Back did nothing visible (pre-existing).
+- Re-walked after rebuild: mismatches gone at mla/sarpanch/corporator/party_office_bearer; no API errors.
+- Back as staff and associate: all pass. Kind page Go home + Back: back to the page before. Screens: mr/hi phone, en desktop OK.
+- Left for others (not my files): Pending reminder linked to RTI/inward opens the kind page for roles without that screen
+  (Dashboard falls back to the task; Pending.tsx / worker/projects.ts do not). Messages: karyakartas toggle shows
+  "Your role cannot do this" for associate/accountant (Outreach.tsx).
+- Next: final full walk, checks, stop server, delete this file.
