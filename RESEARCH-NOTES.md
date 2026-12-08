@@ -67,6 +67,8 @@ Validator for doc keys / keywords: see scratchpad vcheck.ts (not committed); `np
 - Left out again: Annapurna LPG (no official 2026 confirmation)
 - workers.ts: vb_g_ram_g added (PIB pdf 11 May 2026: in force 1 Jul 2026, 125 days, MGNREGA repealed; newsonair 11 May 2026; Act 36 of 2025 on indiacode)
 - housing.ts: pmay_g and ramai texts changed from "90 days of MGNREGA wages" to "rural job guarantee (earlier MGNREGA) wages" (Act Schedule I allows PMAY-G housing works)
+- DOCS job_card label now "Rural job guarantee job card (earlier MGNREGA)"
+- pension.ts: bal_sangopan added (Navbharat 12 Jun 2026 quoting DGIPR + Nagpur Today 8 Jun 2026: Rs 2,250/month; no official page -> no url)
 
 ## Next
 Swadhar / minority scholarship if an official page opens; then disability (UDID), youth (Yuva Karya Prashikshan), more farmers / women / health (JSSK/JSY zpsatara pages).

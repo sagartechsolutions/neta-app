@@ -51,4 +51,17 @@ export const PENSION: Scheme[] = [
       'बैंक या डाकघर खाते वाले, आयकर न देने वाले 18 से 40 आयु के लोग नियमित थोड़ी बचत करें तो 60 वर्ष के बाद हर माह ₹ 1,000 से ₹ 5,000 तय पेंशन. बचत की राशि आयु व चुनी गई पेंशन पर निर्भर.'),
     docs: ['aadhaar', 'bank', 'mobile'], where: T('Bank or post office where the account is, or the Jan Suraksha portal', 'खाते असलेली बँक किंवा पोस्ट ऑफिस, किंवा जन सुरक्षा पोर्टल', 'खाते वाला बैंक या डाकघर, या जन सुरक्षा पोर्टल'), url: 'https://www.pib.gov.in/PressReleasePage.aspx?PRID=2259251',
     keywords: ['atal pension', 'अटल पेन्शन', 'अटल पेंशन', 'apy', 'pension yojana', 'पेन्शन योजना', 'old age saving', 'mhatarpan', 'म्हातारपण', 'बुढ़ापा', '60 nantar pension', '5000 pension', 'unorganised pension', 'असंघटित'] },
+
+  // Source: Navbharat 12 Jun 2026 https://navbharatlive.com/maharashtra/mumbai/krantijyoti-savitribai-phule-bal-sangopan-yojana-benefits-and-application-process-1792141.html
+  // (DGIPR appeal: Krantijyoti Savitribai Phule Bal Sangopan Yojana for orphan, destitute or homeless children aged 0 to 18 and children whose parents are in jail or have an
+  // incurable illness; ₹ 2,500 a month, of which ₹ 2,250 for the child by DBT and ₹ 250 to the institution; contact the district Women and Child Development Officer).
+  // Nagpur Today 8 Jun 2026 https://www.nagpurtoday.in/maharashtras-child-welfare-scheme-mired-in-delays-lost-files-and-red-tape/ (₹ 2,250 a month below 18; orphans,
+  // children of single parents, parents in jail; Child Welfare Committee approves; income certificate asked). No official page with the rules was opened, so no url.
+  // Checked 2026-12-04.
+  { id: 'bal_sangopan', cat: 'pension', scope: 'maharashtra', name: T('Bal Sangopan Yojana (monthly help for children without parental care)', 'क्रांतिज्योती सावित्रीबाई फुले बाल संगोपन योजना', 'क्रांतिज्योति सावित्रीबाई फुले बाल संगोपन योजना'),
+    who: T('Children up to 18 years who are orphans, live with a single parent, or whose parents are in jail or have an incurable illness, and who are cared for by a family, get ₹ 2,250 a month in the bank account. The Child Welfare Committee approves each case.',
+      'अनाथ, एक पालक असलेली, किंवा पालक तुरुंगात असलेली अथवा दुर्धर आजाराने ग्रस्त असलेली व कुटुंबात सांभाळ होत असलेली 18 वर्षांपर्यंतची मुले. मुलाच्या बँक खात्यात दरमहा ₹ 2,250. प्रत्येक प्रकरणाला बाल कल्याण समिती मंजुरी देते.',
+      'अनाथ, एकल अभिभावक वाले, या जिनके माता-पिता जेल में हैं अथवा असाध्य रोग से पीड़ित हैं और जिनकी देखभाल परिवार में हो रही है, ऐसे 18 वर्ष तक के बच्चे. बच्चे के बैंक खाते में हर माह ₹ 2,250. हर मामले को बाल कल्याण समिति मंजूरी देती है.'),
+    docs: ['aadhaar', 'age', 'death_cert', 'income', 'ration', 'bank', 'photo'], where: T('Office of the District Women and Child Development Officer', 'जिल्हा महिला व बाल विकास अधिकारी कार्यालय', 'जिला महिला व बाल विकास अधिकारी कार्यालय'),
+    keywords: ['bal sangopan', 'बाल संगोपन', 'bal sangopan yojana', 'बाल संगोपन योजना', 'anath', 'अनाथ', 'anath mul', 'अनाथ मुले', 'orphan', 'ek palak', 'एक पालक', 'single parent', 'vidhva mulga', 'विधवेची मुले', 'balak', 'बालक', 'bachche', 'बच्चे', '2250', '2500', 'mahila bal vikas', 'महिला व बाल विकास', 'bal kalyan samiti', 'बाल कल्याण समिती', 'cwc', 'savitribai phule', 'सावित्रीबाई फुले'] },
 ];

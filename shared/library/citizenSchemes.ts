@@ -26,7 +26,7 @@ export const DOCS: Record<string, L3> = {
   age: T('Age proof (birth certificate / school leaving)', 'वयाचा पुरावा (जन्म दाखला / शाळा सोडल्याचा दाखला)', 'आयु प्रमाण (जन्म प्रमाणपत्र / स्कूल छोड़ने का प्रमाणपत्र)'),
   land: T('7/12 extract and 8-A (land record)', '७/१२ उतारा व ८-अ', '7/12 उतारा व 8-अ (भू-अभिलेख)'),
   sowing: T('Sowing declaration / crop details', 'पेरणी स्वयंघोषणापत्र / पीक तपशील', 'बुवाई घोषणा / फसल विवरण'),
-  job_card: T('MGNREGA job card', 'मनरेगा जॉब कार्ड', 'मनरेगा जॉब कार्ड'),
+  job_card: T('Rural job guarantee job card (earlier MGNREGA)', 'ग्रामीण रोजगार हमी जॉब कार्ड (पूर्वीचे मनरेगा)', 'ग्रामीण रोजगार गारंटी जॉब कार्ड (पहले मनरेगा)'),
   no_house: T('Self-declaration of no pucca house', 'पक्के घर नसल्याचे स्वयंघोषणापत्र', 'पक्का मकान न होने का स्व-घोषणा पत्र'),
   no_lpg: T('Declaration of no LPG connection in the family', 'कुटुंबात गॅस जोडणी नसल्याचे घोषणापत्र', 'परिवार में LPG कनेक्शन न होने का घोषणा पत्र'),
   death: T("Spouse's death certificate (for widows)", 'पतीचा मृत्यू दाखला (विधवांसाठी)', 'पति का मृत्यु प्रमाणपत्र (विधवाओं के लिए)'),
