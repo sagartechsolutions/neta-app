@@ -127,6 +127,10 @@ type QTok = {
   purB?: boolean;
   /** True when the word is a place hint ("nagar", "gav"): it is never read as a typing mistake of a work word. */
   nf?: boolean;
+  /** True when "and" comes right before the word ("पेन्शन आणि आयुष्मान कार्ड"): a second need may start here. */
+  and?: boolean;
+  /** True when "to go" comes right after the word ("शाळेत जायला", "शाळेत जाणाऱ्या मुली"): the place is where someone goes, not a work. */
+  go?: boolean;
 };
 
 function makeTok(s: string): QTok {
@@ -188,23 +192,36 @@ const PARTICLE = new Set(words('च्या चा ची चे के की 
 /** "Near", "in front of", "up to": the word before (or after) only tells where the work is. */
 const LOC_AFTER = new Set(words('जवळ जवळील जवळच्या समोर समोरील शेजारी लगत पर्यंत पासून कडे कडून वर वरील पास सामने तक पर नजदीक निकट javal javalil samor shejari lagat paryant pasun kade kadun var varil pas paas samne saamne tak par najdik nazdik'));
 const LOC_BEFORE = new Set(words('near opposite behind beside towards upto till to from on at in along inside outside'));
+/** "To go": "शाळेत जायला सायकल" is a bicycle to go to school, not a school work. */
+const GO = new Set(words('जायला जाण्यासाठी जाण्याकरिता जाणाऱ्या जाणारे जाणारी जाणारा जाताना जाने jayla janyasathi janarya janare'));
+/** "And": two needs in one request are joined by it. */
+const AND = new Set(words('आणि व तसेच और तथा एवं and also ani aani tasech aur tatha'));
 /** "For": the word after (English) or before (Hindi "के लिए") says for whom the work is. */
 const PUR_BEFORE = new Set(words('for'));
 const PUR_AFTER = new Set(words('लिए लिये हेतु साठी करिता liye lie hetu sathi saathi karita'));
 /** "The road to the farm" is still a farm road: for these words a place mark does not break the phrase. */
 const ROAD_TO = new Set(words('शेत शेता शेती खेत शिवार शिवारा shet sheta kheta khet shivar farm field'));
+/** "बसचा पास", "एसटी पास": right after these words "पास" is a bus pass, not Hindi "पास" (near). */
+const PASS_OF = new Set(words('बस एसटी st रेल्वे'));
+const passAfter = (s: string, prev?: string) => s === 'पास' && !!prev && makeTok(prev).bases.some((b) => PASS_OF.has(b));
 
 function analyse(text: string): QTok[] {
   const out: QTok[] = [];
-  let locNext = false, purNext = false, sinceLast = 9;
+  let locNext = false, purNext = false, andNext = false, sinceLast = 9, prev = '';
   const H = hints();
   for (const s of words(String(text ?? '').slice(0, 600))) {
+    const before = prev;
+    prev = s;
     if (LOC_BEFORE.has(s)) { locNext = true; continue; }
     if (PUR_BEFORE.has(s)) { purNext = true; continue; }
-    if (LOC_AFTER.has(s)) { if (out.length && sinceLast === 0) out[out.length - 1].loc = true; locNext = purNext = false; sinceLast = 9; continue; }
+    if (LOC_AFTER.has(s) && !passAfter(s, before)) { if (out.length && sinceLast === 0) out[out.length - 1].loc = true; locNext = purNext = false; sinceLast = 9; continue; }
     if (PUR_AFTER.has(s)) { if (out.length && sinceLast === 0) out[out.length - 1].pur = true; locNext = purNext = false; sinceLast = 9; continue; }
+    if (AND.has(s)) andNext = true;
+    if (GO.has(s) && out.length && sinceLast === 0) out[out.length - 1].go = true;
     if (STOP.has(s)) { if (!PARTICLE.has(s)) { sinceLast++; locNext = purNext = false; } continue; }
     const t = makeTok(s);
+    if (andNext) t.and = true;
+    andNext = false;
     // "road to the farm" is still a farm road
     if (locNext && !t.bases.some((b) => ROAD_TO.has(b))) t.locB = true;
     if (purNext) t.purB = true;
@@ -220,8 +237,8 @@ function analyse(text: string): QTok[] {
 // 2. Word forms: the ways a keyword shows up in a sentence
 // ---------------------------------------------------------------------------------------------------------------------
 
-/** Words matched only as they are (their other forms mean something else: "पुरा", "dama", "gaale"). */
-const EXACT = new Set(words('पूर pur dam गाळ pol'));
+/** Words matched only as they are (their other forms mean something else: "पुरा", "dama", "gaale", "चावला" is "bit"). */
+const EXACT = new Set(words('पूर pur dam गाळ pol चावल chawal'));
 /** Words where ॉ must stay ("हॉल" is a hall, "हाल" is not). */
 const NO_ALT = new Set(words('हॉल'));
 const DEV_CONS = /[क-ह]$/;
@@ -308,7 +325,8 @@ class Lexicon {
   /** Adds a keyword or phrase for a target. `mult` makes it count more or less; `fixed` sets its weight outright. */
   add(target: number, phrase: string, mult = 1, fixed?: number): void {
     // the same words are left out as when reading a request ("road to the farm" is kept as "road farm")
-    const ws = words(phrase).filter((w) => !STOP.has(w) && !LOC_BEFORE.has(w) && !LOC_AFTER.has(w) && !PUR_BEFORE.has(w) && !PUR_AFTER.has(w));
+    const raw = words(phrase);
+    const ws = raw.filter((w, i) => passAfter(w, raw[i - 1]) || (!STOP.has(w) && !LOC_BEFORE.has(w) && !LOC_AFTER.has(w) && !PUR_BEFORE.has(w) && !PUR_AFTER.has(w)));
     if (!ws.length || ws.length > 6) return;
     const key = target + '|' + ws.join(' ');
     if (this.seen.has(key)) return;
@@ -451,6 +469,7 @@ function tally(matches: Match[], n: number, insideOnly?: boolean[], fair?: boole
 
 /** Everyday words that say little on their own ("घर", "पाणी", "नदी"): they count, but less than a clear work word. */
 const WEAK = new Set(words('घर ghar house home पाणी पानी pani water नदी nadi river well street अपघात accident medical यात्रा yatra study'));
+const WEAK_FORMS = new Set([...WEAK].flatMap(formsOf));
 
 let workLex: Lexicon | null = null;
 function works(): Lexicon {
@@ -495,7 +514,7 @@ const CAT_WORDS: Record<string, string> = {
   farmers: 'शेतकरी|शेतकऱ्यांसाठी योजना|शेती अनुदान|किसान|farmer|farmers|shetkari|kisan|कृषी अनुदान|subsidy for farmers',
   housing: 'घरकुल|घरकुल योजना|आवास योजना|बेघर|पक्के घर|gharkul|awas yojana|avas yojna|housing scheme|house for poor|pakka ghar|घर नाही|मकान नहीं|आवास|beghar|homeless',
   health: 'मोफत उपचार|उपचार|ऑपरेशन|शस्त्रक्रिया|आरोग्य कार्ड|आरोग्य योजना|वैद्यकीय मदत|इलाज|मुफ्त इलाज|free treatment|treatment|operation|surgery|health card|medical help|upchar|ilaj|hospital bill|कॅशलेस उपचार|cashless',
-  women: 'महिला योजना|महिलांसाठी योजना|महिला|मुलगी|मुलींसाठी योजना|women scheme|scheme for women|girl child|mahila yojana|महिला योजना|बेटी|लड़की|mulgi|muli|mahila',
+  women: 'महिला योजना|महिलांसाठी योजना|महिला|मुलगी|मुलींसाठी योजना|women scheme|scheme for women|girl child|mahila yojana|महिला योजना|बेटी|लड़की|mulgi|mahila',
   pension: 'पेन्शन|निवृत्तिवेतन|निवृत्ती वेतन|अनुदान योजना|पेंशन|pension|penshan|monthly pension|दरमहा मदत|मासिक मदत',
   insurance: 'विमा|विमा योजना|बीमा|बीमा योजना|insurance|vima|bima',
   students: 'शिष्यवृत्ती|विद्यार्थी|विद्यार्थ्यांसाठी योजना|छात्रवृत्ति|scholarship|student|students|shishyavrutti|chhatravritti|fee concession|फी सवलत|शैक्षणिक मदत',
@@ -529,12 +548,16 @@ const SCHEME_WORDS: Record<string, string> = {
   vishwakarma: 'विश्वकर्मा|पीएम विश्वकर्मा|कारागीर|कारीगर|सुतार|लोहार|कुंभार|चांभार|शिंपी|नाभिक|सोनार|vishwakarma|pm vishwakarma|artisan|artisans|karagir|karigar|carpenter|blacksmith|potter|tailor|barber|toolkit|अवजारे संच',
   bocw: 'बांधकाम कामगार|बांधकाम कामगार नोंदणी|इमारत बांधकाम कामगार|गवंडी|मिस्त्री|बिगारी|निर्माण श्रमिक|भवन निर्माण श्रमिक|मजदूर कार्ड|construction worker|construction workers|bandhkam kamgar|bocw|labour card|mason|kamgar nondani|कामगार कार्ड|कामगार नोंदणी',
 };
-const NAME_STOP = new Set(words('योजना yojana yojna scheme schemes pm प्रधानमंत्री पीएम pradhan mantri मुख्यमंत्री mukhyamantri cm chief minister state राज्य maharashtra महाराष्ट्र sarkar government सरकार national राष्ट्रीय mission मिशन abhiyan अभियान programme program कार्यक्रम etc इ आदि seva सेवा support income help helps aid assistance madat मदत सहायता sahayata सहाय्य please kripya कृपया family परिवार कुटुंब parivar kutumb benefit लाभ labh विकसित viksit developed भारत bharat india इंडिया विकास vikas development निधी निधि nidhi fund गरीब garib poor डॉ dr भारतरत्न bharatratna पुण्यश्लोक punyashlok राजर्षी rajarshi छत्रपती chhatrapati क्रांतिज्योती krantijyoti पंडित pandit महाराज maharaj श्री shri मोफत मुफ्त free mofat muft अनुदान anudan'));
+const NAME_STOP = new Set(words(`योजना yojana yojna scheme schemes pm प्रधानमंत्री पीएम pradhan mantri मुख्यमंत्री mukhyamantri cm chief minister state राज्य maharashtra महाराष्ट्र sarkar government सरकार national राष्ट्रीय mission मिशन abhiyan अभियान programme program कार्यक्रम etc इ आदि seva सेवा support income help helps aid assistance madat मदत सहायता sahayata सहाय्य please kripya कृपया family परिवार कुटुंब parivar kutumb benefit लाभ labh विकसित viksit developed भारत bharat india इंडिया विकास vikas development निधी निधि nidhi fund गरीब garib poor डॉ dr भारतरत्न bharatratna पुण्यश्लोक punyashlok राजर्षी rajarshi छत्रपती chhatrapati क्रांतिज्योती krantijyoti पंडित pandit महाराज maharaj श्री shri मोफत मुफ्त free mofat muft अनुदान anudan
+majhi mazhi maji majha mazha maza mazi maze majhe mazhe mazya majhya mera meri मानधन maandhan mandhan मान धन dhan`));
 const WHO_STOP = new Set(words(`family families people persons person eligible within income limit limits age aged years year account accounts bank holder holders get gets monthly help money listed list above below their they them from into
 through other others also must make made card advance treatment loans loan cover low cost yearly paid auto debit linked based opened parent child girl women woman house houses living poor adult adults small higher timely repayment
 कुटुंब कुटुंबे कुटुंबांना पात्र उत्पन्न मर्यादेतील मर्यादा वय वर्षे वर्षांखालील खाते खात्यात बँक मदत रक्कम थेट इतर व्यक्ती असलेली असलेले असलेल्या नसलेली नसलेल्या घेणारे करणारे महाराष्ट्रातील देशात कोठेही यादीतील यादीनुसार
 परिवार परिवारों पात्र आय सीमा भीतर आयु वर्ष खाता खाते बैंक सहायता राशि सीधे अन्य वाले वाली वालों हेतु करने द्वारा
-children boys boy son sons daughter daughters मुले मुलांना मुलांची मुलांचे मुलगा मुलगी मुली मुलींना बच्चे बच्चों बच्चा लड़की लड़कियों लड़के खर्च costs cost parents parent पालक आई वडील माता पिता`));
+children boys boy son sons daughter daughters मुले मुलांना मुलांची मुलांचे मुलगा मुलगी मुली मुलींना बच्चे बच्चों बच्चा लड़की लड़कियों लड़के खर्च costs cost parents parent पालक आई वडील माता पिता
+जास्त स्वतःचे स्वतःची स्वतःचा स्वतः मिळते मिळतात मिळतो मिळतील मिळणार मिळाले मिळाला मिळाली सरकारी शासकीय सरकार दुसरे दुसरी दुसऱ्या दुसरा आता नंतर पहिल्या पहिले
+असल्यास झाल्यास शकतात जाते जातो आधीच सर्व फक्त केवळ प्रत्येक किमान कमाल सुमारे मिलता मिलती मिलते पहले बाद केवल हर अपना अपनी
+more than after before every only own first second`));
 
 /**
  * Words that only say who: kinds of people, and the names of leaders that schemes, places and statues are named after
@@ -542,7 +565,7 @@ children boys boy son sons daughter daughters मुले मुलांना
  */
 const PEOPLE = `शेतकरी शेतकऱ्यांना शेतकरी बांधव किसान farmer farmers shetkari kisan महिला महिलांना स्त्री women woman mahila मुलगी मुली मुलींना girl girls बेटी लड़की
 विद्यार्थी students student vidyarthi छात्र मुले मुलांना बच्चे children कामगार मजूर मजदूर श्रमिक worker workers labour kamgar majur majdur
-ज्येष्ठ नागरिक वृद्ध बुजुर्ग senior citizen citizens दिव्यांग अपंग विकलांग divyang apang disabled handicapped युवक युवा तरुण youth yuva
+ज्येष्ठ नागरिक वृद्ध बुजुर्ग senior citizen citizens दिव्यांग अपंग विकलांग divyang apang viklang vikalang divyanga disabled handicapped युवक युवा तरुण youth yuva
 लोक लोकांना नागरिक ग्रामस्थ people villagers समाज samaj धनगर dhangar मराठा maratha
 संजय गांधी इंदिरा राजीव महात्मा फुले ज्योतिराव सावित्रीबाई बाबासाहेब आंबेडकर शाहू अहिल्यादेवी अहिल्याबाई होळकर गोपीनाथ मुंडे बिरसा मुंडा पंजाबराव
 देशमुख यशवंतराव चव्हाण अण्णासाहेब पाटील दीनदयाळ दीनदयाल उपाध्याय वसंतराव नाईक अटल मोदी शबरी रमाई श्रावणबाळ शिवाजी
@@ -623,6 +646,14 @@ const PERSON_WORKS = new Set(['housing', 'medical_help']);
 
 /** Kinds of work that only say what kind of locality it is ("दलित वस्ती", "तांडा"): the actual work, when named, goes first. */
 const UMBRELLA = new Set(['sc_vasti_amenities', 'tribal_amenities', 'tanda_amenities', 'minority_amenities']);
+
+/** Aids for one person: the work "facilities for the disabled" lists them too, but "viklang ko tricycle" asks for help for a person. */
+const AIDS = new Set(words('tricycle wheelchair wheel chair hearing aid artificial limb crutches तीनचाकी सायकल ट्रायसिकल ट्राइसाइकिल व्हीलचेअर व्हीलचेयर श्रवणयंत्र श्रवण यंत्र कृत्रिम अवयव अंग कुबड्या कुबडी साहित्य traysikal vhilcheyar'));
+/** A building asked for some people ("शेतकरी भवन", "बचत गटासाठी इमारत", "रेशन दुकानासाठी गोडाऊन") is a public work. */
+const BUILT = new Set(words('भवन इमारत सभागृह हॉल गोडाऊन गोदाम कक्ष bhavan building hall godown'));
+/** Family words: with a need named in the other words they say who needs it, not what ("आजीच्या डोळ्याचे ऑपरेशन"). */
+const FAMILY = new Set(words(`आई वडील आजी आजोबा पती पत्नी नवरा बायको मुलगा मुलगी भाऊ बहीण सासू सासरे सून माणूस बाई व्यक्ती
+माँ पिता पिताजी दादा दादी नाना नानी बेटा बेटी भाई बहन aai vadil aaji ajji ajoba aajoba navra bayko mulga mulgi bhau father mother grandmother grandfather husband wife son daughter brother sister`));
 
 function understandTokens(q: QTok[]): Understood[] {
   if (!q.length) return [];
@@ -747,16 +778,30 @@ export function findSchemes(input: FinderInput, data: FinderData = {}): FinderRe
     // do not bring schemes for a person.
     // (Only when the other words name a public work: "ज्येष्ठ नागरिकांसाठी योजना" and "सौर पंपासाठी अर्ज" ask for help for a person.)
     const workElse = new Map<string, boolean>();
-    const isWork = (ts: QTok[]) => understandTokens(ts).some((u) => !PERSON_WORKS.has(u.work.id) && !UMBRELLA.has(u.work.id));
+    // A public work: not help for a person, not only a kind of locality, and not an aid for one person ("viklang ko tricycle")
+    const isWork = (ts: QTok[]) => understandTokens(ts).some((u) => !PERSON_WORKS.has(u.work.id) && !UMBRELLA.has(u.work.id)
+      && !(u.work.id === 'divyang_senior' && ts.every((t) => people().has(t.s) || t.bases.some((b) => AIDS.has(b)))));
+    // The words of a match are only a public work when the work words account for every one of them
+    // ("वीज बिल" is the light bill of a house even though "वीज" alone is an electricity work)
+    const allWork = (ts: QTok[]) => {
+      if (!isWork(ts)) return false;
+      const used = new Set<number>();
+      for (const m of works().match(ts)) if (!PERSON_WORKS.has(WORK_TYPES[m.target].id)) m.idx.forEach((i) => used.add(i));
+      return ts.every((_, i) => used.has(i));
+    };
+    const built = (t?: QTok) => !!t && !t.loc && !t.locB && t.bases.some((b) => BUILT.has(b));
     const forWork = (m: Match) => {
       const ts = m.idx.map((i) => q[i]);
+      const e = m.idx[m.idx.length - 1];
+      // "शेतकरी भवन", "बचत गटासाठी इमारत", "रेशन दुकानासाठी गोडाऊन": the words name the building's users
+      if (built(q[e + 1]) || (q[e + 1]?.pur && built(q[e + 2]))) return true;
       const only = (m.idx.length === 1 && WEAK.has(ts[0].s)) || ts.every((t) => people().has(t.s))
-        || !!(q[m.idx[m.idx.length - 1]].pur || q[m.idx[0]].purB) || isWork(ts);
+        || !!(q[e].pur || q[m.idx[0]].purB) || allWork(ts);
       if (!only) return false;
       const key = m.idx.join(' ');
       let v = workElse.get(key);
       if (v === undefined) {
-        const rest = q.filter((t, i) => !m.idx.includes(i) && !t.pur && !t.purB && !people().has(t.s));
+        const rest = q.filter((t, i) => !m.idx.includes(i) && !t.pur && !t.purB && !t.go && !people().has(t.s));
         v = !!rest.length && isWork(rest);
         workElse.set(key, v);
       }
@@ -772,9 +817,25 @@ export function findSchemes(input: FinderInput, data: FinderData = {}): FinderRe
       const base = area && side && side !== area ? score * 0.5 : score;
       // "दलित कुटुंबाला घरकुल": among the schemes that fit the words, the one made for that kind of locality comes first,
       // and one made only for another kind comes later ("आदिवासी विद्यार्थ्यांना वसतिगृह" is not Swadhar, which is for SC students)
-      return { scheme: sch, base, score: !comm || !comms[i].size ? base : comms[i].has(comm) ? base * 1.5 : base * 0.6 };
-    }).filter((x) => x.base >= 2.2).sort((a, b) => b.score - a.score).map(({ scheme, score }) => ({ scheme, score }));
-    if (all.length) citizen.push(...all.filter((x) => x.score >= all[0].score * 0.55).slice(0, 4));
+      return { i, scheme: sch, base, score: !comm || !comms[i].size ? base : comms[i].has(comm) ? base * 1.5 : base * 0.6 };
+    }).filter((x) => x.base >= 2.2).sort((a, b) => b.score - a.score);
+    if (all.length) {
+      const main = all.filter((x) => x.score >= all[0].score * 0.55).slice(0, 4);
+      // Two needs in one request ("आईला पेन्शन आणि वडिलांना आयुष्मान कार्ड"): schemes found only by the words on the other side
+      // of an "and", one of which says what is needed (not only who: "आजी आणि आजोबांचे ऑपरेशन" is not a pension), keep a place
+      // among the first three.
+      const by = new Map<number, Set<number>>();
+      for (const m of cm) { const u = by.get(m.target) ?? new Set<number>(); m.idx.forEach((k) => u.add(k)); by.set(m.target, u); }
+      const idx = (i: number) => [...(by.get(i) ?? [])];
+      const used = new Set(main.flatMap((x) => idx(x.i)));
+      const need = (i: number) => idx(i).some((k) => !people().has(q[k].s) && !q[k].bases.some((b) => FAMILY.has(b) || WEAK_FORMS.has(b)));
+      const lo = Math.min(...used), hi = Math.max(...used);
+      const apart = (i: number) => { const ks = idx(i); const a = Math.min(...ks), b = Math.max(...ks); return q.some((t, k) => t.and && ((hi < k && a >= k) || (b < k && lo >= k))); };
+      const more = all.filter((x) => !main.includes(x) && idx(x.i).every((k) => !used.has(k)) && need(x.i) && apart(x.i));
+      const second = more.filter((x) => x.score >= more[0]?.score * 0.55);
+      const out = second.length ? [...main.slice(0, 2), second[0], ...main.slice(2), ...second.slice(1)] : main;
+      citizen.push(...out.slice(0, 4).map(({ scheme, score }) => ({ scheme, score })));
+    }
   }
 
   let general = !understood.length && !named.size && !citizen.length;

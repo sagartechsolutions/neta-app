@@ -6,7 +6,7 @@ import { T } from '../types';
 import type { Scheme } from '../citizenSchemes';
 
 const RURAL_WHERE = T('Gram Panchayat (Gram Sabha resolution), then Panchayat Samiti (BDO)', 'ग्रामपंचायत (ग्रामसभेचा ठराव), नंतर पंचायत समिती (गटविकास अधिकारी)', 'ग्राम पंचायत (ग्राम सभा का प्रस्ताव), फिर पंचायत समिति (BDO)');
-const GHARKUL_WORDS = ['gharkul', 'घरकुल', 'ghar', 'घर', 'awas', 'आवास', 'makan', 'मकान', 'house', 'kutcha ghar', 'कच्चे घर', 'स्वतःचे घर नाही'];
+const GHARKUL_WORDS = ['gharkul', 'घरकुल', 'ghar', 'घर', 'awas', 'आवास', 'makan', 'मकान', 'house', 'kutcha ghar', 'कच्चे घर', 'स्वतःचे घर नाही', 'घरकुल हप्ता', 'gharkul hapta'];
 
 export const HOUSING: Scheme[] = [
   // Source: PIB 9 Aug 2024 (PMAY-G FY 2024-25 to 2028-29, 2 crore more houses, ₹ 1.20 lakh in plain areas, Awaas+ list) https://www.pib.gov.in/PressReleasePage.aspx?PRID=2043921 ;
