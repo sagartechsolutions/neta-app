@@ -1,7 +1,7 @@
 import type { Lang } from './format';
 import type { OfficeRef } from './api';
 import { partyByName } from '../../shared/library/parties';
-import { positionsOf, type Paper, type Position } from '../../shared/positions';
+import { mainOf, paperOf as paperOfProfile, positionsOf, type Paper, type Position } from '../../shared/positions';
 
 // Letterhead, signature and branding for an office. Stored as JSON on the office.
 export type LhLines = { name?: string; designation?: string; line2?: string; address?: string };
@@ -30,18 +30,80 @@ export type OfficeProfile = {
   paper?: Record<string, Paper>;
 };
 
+type PostOfficeRef = Pick<OfficeRef, 'level' | 'constituency' | 'district'>;
+
+/** The office's posts (removed ones included, for old letters); the main post follows the office columns. */
+export const postsOf = (office: PostOfficeRef, profile?: OfficeProfile | null): Position[] => positionsOf(office, profile);
+/** The posts in use (not removed), in the office's order. */
+export const livePosts = (office: PostOfficeRef, profile?: OfficeProfile | null): Position[] => postsOf(office, profile).filter((p) => !p.archived);
+
 /** The office's main post: the post marked main, else the first one that is not removed (shared/positions.ts positionsOf). */
-export function mainPosition(office: Pick<OfficeRef, 'level' | 'constituency' | 'district'>, profile?: OfficeProfile | null): Position {
-  const posts = positionsOf(office, profile);
-  return posts.find((p) => p.main && !p.archived) ?? posts.find((p) => !p.archived) ?? posts[0];
+export function mainPosition(office: PostOfficeRef, profile?: OfficeProfile | null): Position {
+  return mainOf(positionsOf(office, profile));
 }
 
+/** The paper a post prints on (saved per post; else from the office's old "print the letterhead" setting). */
+export const paperOf = (profile: OfficeProfile | null | undefined, postId?: string | null): Paper => paperOfProfile(profile, postId);
+
+/** Words in a language, else in the nearest one (Hindi and Marathi share the script), else any. */
+const wordIn = (w: Partial<Record<Lang, string>> | undefined, lang: Lang) =>
+  w ? w[lang] || w[lang === 'hi' ? 'mr' : lang === 'mr' ? 'hi' : 'en'] || w.en || w.mr || w.hi || '' : '';
+
+/** The post in words (its own words, else the usual title of its kind). */
+export const postTitle = (pos: Position, lang: Lang) => wordIn(pos.title, lang) || levelTitle(pos.kind, lang);
+
+const AREA_KIND_W: Record<string, Record<Lang, string>> = {
+  mla: { en: 'Assembly Constituency', mr: 'विधानसभा मतदारसंघ', hi: 'विधानसभा क्षेत्र' },
+  mp: { en: 'Lok Sabha Constituency', mr: 'लोकसभा मतदारसंघ', hi: 'लोकसभा क्षेत्र' },
+  district: { en: 'District', mr: 'जिल्हा', hi: 'जिला' },
+};
 /**
- * The name of the leader's area (constituency, ward or village) in a language, for headings like "Works in <area>".
- * For now the office's constituency as typed, or ''; the positions part fills in the ready-list names per language.
+ * The post's area as a letterhead line. Picked from the ready list: "<name> Assembly Constituency" and the like in the
+ * language; typed: as today, "constituency, district".
  */
-export function areaName(office: Pick<OfficeRef, 'constituency'>, _profile?: OfficeProfile | null, _lang?: Lang): string {
-  return office.constituency ?? '';
+export function areaLine(pos: Position, lang: Lang): string {
+  const name = wordIn(pos.area_names, lang);
+  if (name && pos.area_code) {
+    const k = pos.area_code.startsWith('MH-AC-') ? 'mla' : pos.area_code.startsWith('MH-PC-') ? 'mp' : pos.area_code.startsWith('MH-D-') ? 'district' : '';
+    if (k) return `${name} ${AREA_KIND_W[k][lang]}`;
+  }
+  return [pos.area, pos.district].filter(Boolean).join(', ');
+}
+
+/** The post a letter is written as: by id; unknown or missing: the office's first post 'p0' (old letters), else the main post. */
+export function postById(office: PostOfficeRef, profile: OfficeProfile | null | undefined, id?: string | null): Position {
+  const all = positionsOf(office, profile);
+  return all.find((p) => p.id === (id || 'p0')) ?? mainOf(all);
+}
+
+/** Letterhead and signature lines of each post a letter is written as (old letters: as before). */
+export function postLines(office: PostOfficeRef, profile: OfficeProfile | null | undefined, lang: Lang, ids?: string[] | null) {
+  const list = (ids?.length ? ids : ['p0']).map((id) => postById(office, profile, id)).filter((p, i, a) => a.findIndex((q) => q.id === p.id) === i);
+  return list.map((p) => ({ id: p.id, designation: p.lh?.[lang]?.designation || postTitle(p, lang), line2: p.lh?.[lang]?.line2 || areaLine(p, lang), address: p.lh?.[lang]?.address || '', logo_key: p.logo_key }));
+}
+
+/** The signature designation: one line per post ("designation, area"). With one post: exactly as before. */
+export const signLines = (office: PostOfficeRef, profile: OfficeProfile | null | undefined, lang: Lang, ids?: string[] | null) =>
+  postLines(office, profile, lang, ids).map((x) => [x.designation, x.line2].filter(Boolean).join(', ')).join('\n');
+
+// The posts a new letter is written as: the last choice on this phone (posts still in use, at most 3), else the main post.
+const LAST_POSTS = 'neta_letter_posts:';
+export function letterPostIds(office: OfficeRef, profile?: OfficeProfile | null): string[] {
+  const live = livePosts(office, profile).map((p) => p.id);
+  let last: unknown = null;
+  try { last = JSON.parse(localStorage.getItem(LAST_POSTS + office.id) || 'null'); } catch { /* none */ }
+  const ids = Array.isArray(last) ? live.filter((id) => last.includes(id)).slice(0, 3) : [];
+  return ids.length ? ids : [mainPosition(office, profile).id];
+}
+export const rememberLetterPosts = (officeId: string, ids: string[]) => { try { localStorage.setItem(LAST_POSTS + officeId, JSON.stringify(ids)); } catch { /* private mode */ } };
+
+/**
+ * The name of the leader's area (constituency, ward or village) in a language, for headings like "Works in <area>":
+ * the main post's area as picked from the ready list, else as typed, else the office's constituency, or ''.
+ */
+export function areaName(office: Pick<OfficeRef, 'constituency'> & Partial<PostOfficeRef>, profile?: OfficeProfile | null, lang: Lang = 'en'): string {
+  const m = mainPosition({ level: office.level ?? '', constituency: office.constituency, district: office.district }, profile);
+  return wordIn(m.area_names, lang) || m.area || office.constituency || '';
 }
 
 /**
@@ -91,14 +153,21 @@ export function levelTitle(level: string, lang: Lang) {
   return LEVEL_TITLES[level]?.[lang] ?? '';
 }
 
-/** Letterhead lines for a language, falling back to office details. */
-export function lhFor(p: OfficeProfile, o: { leader_name?: string; level?: string; constituency?: string | null; district?: string | null }, lang: Lang): Required<LhLines> {
+/**
+ * Letterhead lines for a language, falling back to office details. `ids`: the posts a letter is written as (old letters
+ * and other papers: none, so the office's first post, exactly as before); `posts` has the lines of each of them, the
+ * other keys those of the first.
+ */
+export function lhFor(p: OfficeProfile, o: { leader_name?: string; level?: string; constituency?: string | null; district?: string | null }, lang: Lang, ids?: string[] | null): Required<LhLines> & { posts: { designation: string; line2: string }[]; logo_key?: string } {
   const l = p.lh?.[lang] ?? {};
   const en = p.lh?.en ?? {};
+  const posts = postLines({ level: o.level ?? '', constituency: o.constituency, district: o.district }, p, lang, ids);
   return {
     name: l.name || (lang === 'en' ? en.name : '') || o.leader_name || '',
-    designation: l.designation || levelTitle(o.level ?? '', lang),
-    line2: l.line2 || [o.constituency, o.district].filter(Boolean).join(', '),
-    address: l.address || en.address || '',
+    designation: posts[0].designation,
+    line2: posts[0].line2,
+    address: posts[0].address || l.address || en.address || '',
+    posts: posts.map((x) => ({ designation: x.designation, line2: x.line2 })),
+    logo_key: posts[0].logo_key,
   };
 }
