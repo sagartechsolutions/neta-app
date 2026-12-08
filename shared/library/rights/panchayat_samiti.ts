@@ -33,7 +33,7 @@ export const PANCHAYAT_SAMITI: RightsDoc = {
         ),
         T(
           'The Samiti lasts five years from its first meeting, unless it is dissolved earlier under the law. (Section 59, Article 243E)',
-          'पंचायत समितीचा कार्यकाळ तिच्या पहिल्या सभेपासून पाच वर्षांचा असतो, कायद्यानुसार आधी विसर्जित झाल्यास वेगळी गोष्ट. (कलम 59, अनुच्छेद 243E)',
+          'कायद्यानुसार आधी विसर्जित झाली नाही तर पंचायत समितीचा कार्यकाळ तिच्या पहिल्या सभेपासून पाच वर्षांचा असतो. (कलम 59, अनुच्छेद 243E)',
           'पंचायत समिति का कार्यकाल उसकी पहली बैठक से पाँच वर्ष होता है, जब तक कानून के अनुसार पहले भंग न हो। (धारा 59, अनुच्छेद 243E)',
         ),
         T(
@@ -264,7 +264,7 @@ export const PANCHAYAT_SAMITI: RightsDoc = {
         T(
           'Raise the needs of your gan in Samiti meetings and follow them up in writing with the BDO. Keep copies.',
           'तुमच्या गणातील गरजा पंचायत समितीच्या सभेत मांडा आणि गटविकास अधिकाऱ्यांकडे लेखी पाठपुरावा करा. प्रती जपून ठेवा.',
-          'अपने गण की जरूरतें समिति की बैठक में रखें और खंड विकास अधिकारी के पास लिखित पाठपुरावा करें। प्रतियाँ संभालकर रखें।',
+          'अपने गण की जरूरतें समिति की बैठक में रखें और खंड विकास अधिकारी के पास लिखित रूप से अनुवर्ती कार्रवाई करें। प्रतियाँ संभालकर रखें।',
         ),
         T(
           'Stay in touch with the Sarpanchs of your gan. Gram Panchayat budgets and minutes come to the Samiti, so you can help solve their problems early.',
