@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Building2, LogIn } from 'lucide-react';
 import { api, ApiError } from '../lib/api';
 import { useSession } from '../lib/session';
-import { levelTitle } from '../lib/profile';
+import { levelTitle, stateName } from '../lib/profile';
 import { ErrorNote } from '../components/ui';
 import { PartyPicker } from '../components/Avatar';
 import { APP_NAME, LEVELS, STATES } from '../config';
@@ -101,7 +101,7 @@ export function Onboarding() {
             <div>
               <label className="label">{tr('State', 'राज्य', 'राज्य')}</label>
               <select className="input" value={f.state} onChange={set('state')}>
-                {STATES.map((s) => <option key={s}>{s}</option>)}
+                {STATES.map((s) => <option key={s} value={s}>{stateName(s, L)}</option>)}
               </select>
             </div>
             <div>

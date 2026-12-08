@@ -6,7 +6,7 @@ import { useOffice, useSession } from '../lib/session';
 import { useBrand } from '../lib/brand';
 import { LEVELS, STATES } from '../config';
 import { PALETTES, applyTheme } from '../lib/theme';
-import { levelTitle, parseProfile, type OfficeProfile } from '../lib/profile';
+import { levelTitle, parseProfile, stateName, type OfficeProfile } from '../lib/profile';
 import { DATE_STYLES, formatDate, type Lang } from '../lib/format';
 import { resourceName } from '../lib/offline';
 import { ErrorNote, Modal, Note, PageHeader, Segmented, Spinner, Tabs, toast } from '../components/ui';
@@ -342,7 +342,7 @@ function OfficeSettings() {
       </div>
       <div><label className="label">{tr('State', 'राज्य', 'राज्य')}</label>
         <select className="input" disabled={!lead} value={String(o.state)} onChange={(e) => setO({ ...o, state: e.target.value })}>
-          {STATES.map((st) => <option key={st}>{st}</option>)}
+          {STATES.map((st) => <option key={st} value={st}>{stateName(st, L)}</option>)}
         </select>
       </div>
       {field('district', tr('District', 'जिल्हा', 'जिला'))}
