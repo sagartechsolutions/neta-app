@@ -76,6 +76,8 @@ Validator for doc keys / keywords: see scratchpad vcheck.ts (not committed); `np
 - New India Samachar Aug 2026 page8: PM-KISAN continued 2026-27 to 2030-31 (Rs 6,000/yr).
 - disability.ts: divyang_vivah added (Dynamite News 19 Dec 2025 + India TV Dec 2025: 2.5 / 1.5 lakh, 40% UDID, within 1 year; GR not opened -> no url); DOCS marriage_cert
 - Left out: domestic workers board, inter-caste marriage incentive (no current official terms found)
+- women.ts ladki_bahin: re-check note added (Navbharat 4 Dec 2026: still Rs 1,500; Oct 2026 instalment funds GR 2 Dec 2026)
+- students.ts: nmmss added (PIB PRID=2305633 1 Sep 2026: Rs 12,000/yr, income 3.5 lakh, 55%, NSP)
 
 ## Next
 Swadhar / minority scholarship if an official page opens; then disability (UDID), youth (Yuva Karya Prashikshan), more farmers / women / health (JSSK/JSY zpsatara pages).

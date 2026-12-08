@@ -6,6 +6,8 @@ export const WOMEN: Scheme[] = [
   // Source: Pune district page https://pune.gov.in/scheme/mukhyamantri-majhi-ladki-bahin-yojana/ (₹ 1,500 a month by DBT, age 21 to 65, family income up to ₹ 2.5 lakh,
   // Aadhaar-linked bank account). Lokmat Times 29 Oct 2025: e-KYC every year; no family member in regular government job or drawing pension; 1 married + 1 unmarried woman per family.
   // FPJ 19 Jul 2025 reported new registrations halted, so the text does not promise new registration. ladakibahin.maharashtra.gov.in did not open from here. Checked 2026-12-04.
+  // Re-checked: Navbharat 4 Dec 2026 https://navbharatlive.com/maharashtra/ladki-bahin-yojana-october-installment-319-crore-fund-approved-maharashtra-mgb06 (still ₹ 1,500 a month;
+  // funds for the October 2026 instalment approved by GR of 2 Dec 2026).
   { id: 'ladki_bahin', cat: 'women', scope: 'maharashtra', name: T('Mukhyamantri Majhi Ladki Bahin Yojana', 'मुख्यमंत्री माझी लाडकी बहीण योजना', 'मुख्यमंत्री माझी लाडकी बहीण योजना'),
     who: T('Women of Maharashtra aged 21 to 65 with family income up to ₹ 2.5 lakh a year get ₹ 1,500 a month in an Aadhaar-linked bank account. Families with a regular government employee or pensioner are not eligible. e-KYC must be done every year to keep getting money.',
       '21 ते 65 वयोगटातील, कौटुंबिक वार्षिक उत्पन्न ₹ 2.5 लाखांपर्यंत असलेल्या महाराष्ट्रातील महिलांना दरमहा ₹ 1,500 आधार लिंक बँक खात्यात. कुटुंबात नियमित शासकीय कर्मचारी किंवा निवृत्तिवेतनधारक असल्यास अपात्र. लाभ सुरू राहण्यासाठी दरवर्षी ई-केवायसी आवश्यक.',
