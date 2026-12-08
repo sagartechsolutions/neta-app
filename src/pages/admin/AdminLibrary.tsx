@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { AlertTriangle, CheckCircle2, Loader2, Pencil, Plus, Search, Trash2, Undo2 } from 'lucide-react';
 import { api, fmtDateTime } from '../../lib/api';
 import { Empty, ErrorNote, Modal, Segmented, Spinner, toast } from '../../components/ui';
-import { refreshLibrary, GR_TOPIC_NAMES, GR_TYPE_NAMES, type LibRow } from '../../lib/library';
+import { noLongDash, refreshLibrary, GR_TOPIC_NAMES, GR_TYPE_NAMES, type LibRow } from '../../lib/library';
 import { todayIso } from '../../lib/format';
 import { FUND_SCHEMES } from '../../../shared/library/fundSchemes';
 import { LIB_GRS } from '../../../shared/library/grs';
@@ -17,7 +17,7 @@ import { GR_DOC_TYPES, GR_TOPICS, ID_RE, checkLibEntry, libRowId, type LibKind }
 type AdminRow = LibRow & { created_at?: string; created_by_name?: string | null };
 type Entry = Record<string, unknown> & { id: string };
 type Status = 'shipped' | 'added' | 'corrected' | 'hidden';
-type Item = { id: string; shipped?: Entry; row?: AdminRow; data: Entry; status: Status; on: boolean; hideOnly: boolean };
+type Item = { id: string; shipped?: Entry; row?: AdminRow; data: Entry; status: Status; on: boolean; hideOnly: boolean; broken?: boolean };
 type Edit = { kind: LibKind; data: Entry; row?: AdminRow; shipped?: Entry; isNew: boolean };
 
 const SHIPPED: Record<LibKind, Entry[]> = {
@@ -84,7 +84,9 @@ export function AdminLibrary() {
       const hideOnly = !!d && Object.keys(d).length === 1;
       const data = hideOnly || !d ? shipped ?? ({ id } as Entry) : d;
       const on = !!Number(r.active);
-      out.set(id, { id, shipped, row: r, data, on, hideOnly, status: !on ? 'hidden' : shipped ? 'corrected' : 'added' });
+      // Phones leave out a row that does not pass the rules (src/lib/library.ts): say so, so it can be corrected.
+      const broken = on && !hideOnly && (!d || checkLibEntry(kind, d).length > 0);
+      out.set(id, { id, shipped, row: r, data, on, hideOnly, broken, status: !on ? 'hidden' : shipped ? 'corrected' : 'added' });
     }
     return [...out.values()];
   }, [rows, kind]);
@@ -118,7 +120,7 @@ export function AdminLibrary() {
       <div className="card p-4">
         <h3 className="font-semibold">Ready library</h3>
         <p className="mt-1 text-sm text-slate-500">
-          Add a GR, fund, scheme or rights guide between app releases, or correct one that ships with the app. Phones pick up changes the next time the app opens.
+          Add a GR, fund, scheme or rights guide between app releases, or correct one that ships with the app. Phones get a change the next time a library screen is opened with network (an app that stays open asks again every 10 minutes).
           A correction keeps the same id and replaces the shipped entry; switching an entry off hides it everywhere. Every entry needs English, Marathi and Hindi text and an official https link.
         </p>
       </div>
@@ -142,13 +144,14 @@ export function AdminLibrary() {
                 <div className="flex flex-wrap items-center gap-2">
                   <span className={`font-medium ${x.on ? 'text-slate-900' : 'text-slate-500 line-through'}`}>{titleOf(x.data)}</span>
                   <span className={`chip ${STATUS[x.status].c}`}>{STATUS[x.status].l}</span>
+                  {x.broken && <span className="chip bg-red-100 text-red-700" title="Open Correct and press Check to see the problems"><AlertTriangle size={12} /> Has problems: phones show {x.shipped ? 'the shipped entry' : 'nothing'}</span>}
                 </div>
                 <div className="mt-0.5 break-all text-xs text-slate-500"><code>{x.id}</code>{subOf(kind, x.data) ? ` · ${subOf(kind, x.data)}` : ''}</div>
                 {x.row && <div className="mt-0.5 text-[11px] text-slate-400">Changed {x.row.updated_at ? fmtDateTime(String(x.row.updated_at).replace(' ', 'T') + 'Z') : ''}{x.row.created_by_name ? ` · added by ${x.row.created_by_name}` : ''}</div>}
               </div>
               <div className="flex shrink-0 items-center gap-1">
                 <Switch on={x.on} busy={busy === x.id} onChange={(on) => switchTo(x, on)} label={x.on ? 'Shown on phones' : 'Switched off'} />
-                <button className="btn-ghost btn-sm" onClick={() => setEdit({ kind, isNew: false, data: structuredClone(x.data), row: x.row, shipped: x.shipped })}><Pencil size={14} /> Correct</button>
+                <button className="btn-ghost btn-sm" onClick={() => setEdit({ kind, isNew: false, data: structuredClone(noLongDash(x.data)), row: x.row, shipped: x.shipped })}><Pencil size={14} /> Correct</button>
                 {x.row && <button className="btn-ghost btn-sm text-red-600" onClick={() => remove(x)} title={x.shipped ? 'Remove change' : 'Delete'}>{x.shipped ? <Undo2 size={14} /> : <Trash2 size={14} />}<span className="hidden sm:inline">{x.shipped ? 'Undo change' : 'Delete'}</span></button>}
               </div>
             </div>
@@ -222,7 +225,7 @@ function Editor({ edit, rows, onClose, onSaved }: { edit: Edit; rows: AdminRow[]
     try {
       if (edit.row && !edit.isNew) await api.patch(`/admin/library/${encodeURIComponent(edit.row.id)}`, { data: r.data });
       else await api.post('/admin/library', { kind: edit.kind, data: r.data });
-      toast('Saved. Phones get it the next time the app opens.');
+      toast('Saved. Phones get it the next time a library screen is opened.');
       onSaved();
     } catch (e) { setError((e as Error).message); } finally { setBusy(false); }
   }
