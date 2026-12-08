@@ -1,17 +1,41 @@
 import { useCallback, useEffect, useState } from 'react';
 import { BellRing, Check, Trash2 } from 'lucide-react';
-import { api, fmtDate, type Row } from '../lib/api';
-import { useOffice } from '../lib/session';
+import { api, type Row } from '../lib/api';
+import { useOffice, useSession } from '../lib/session';
 import { useMembers } from '../lib/members';
-import { todayIso } from '../lib/format';
+import { todayIso, type Lang } from '../lib/format';
 import { addDays } from '../../shared/rti';
+import { T } from '../../shared/library/types';
+import { dateIn } from '../projects/dates';
 import { toast } from './ui';
+
+// Words of the reminders box in English, Marathi and Hindi.
+const RX = {
+  title: T('Reminders', 'आठवणी', 'रिमाइंडर'),
+  none: T('No reminder set. Set one so this is not forgotten.', 'अजून आठवण लावलेली नाही. हे विसरू नये म्हणून आठवण लावा.', 'अभी कोई रिमाइंडर नहीं. यह भूल न जाए, इसलिए रिमाइंडर लगाएँ.'),
+  followUp: T('Follow up', 'पाठपुरावा', 'अनुवर्तन'),
+  overdue: T('Overdue', 'मुदत उलटली', 'समय निकला'),
+  today: T('Today', 'आज', 'आज'),
+  markDone: T('Mark done', 'झाले म्हणून खूण करा', 'हो गया, निशान लगाएँ'),
+  markNotDone: T('Mark not done', 'बाकी म्हणून खूण करा', 'बाकी, निशान लगाएँ'),
+  del: T('Delete reminder', 'आठवण काढून टाका', 'रिमाइंडर हटाएँ'),
+  delAsk: T('Delete this reminder?', 'ही आठवण काढून टाकायची?', 'यह रिमाइंडर हटाएँ?'),
+  what: T('What to follow up?', 'कशाचा पाठपुरावा करायचा?', 'किसका अनुवर्तन करना है?'),
+  eg: T('e.g.', 'उदा.', 'जैसे'),
+  anyone: T('Anyone', 'कोणीही', 'कोई भी'),
+  set: T('Set reminder', 'आठवण लावा', 'रिमाइंडर लगाएँ'),
+};
+const daysText = (d: number, L: Lang) => T(`+${d} days`, `+${d} दिवस`, `+${d} दिन`)[L];
+const setFor = (d: string, L: Lang) => T(`Reminder set for ${d}`, `${d} साठी आठवण लावली`, `${d} के लिए रिमाइंडर लगाया`)[L];
+const doneText = (show: boolean, n: number, L: Lang) => (show ? T(`Hide ${n} done`, `झालेल्या ${n} लपवा`, `पूरे हुए ${n} छिपाएँ`) : T(`Show ${n} done`, `झालेल्या ${n} दाखवा`, `पूरे हुए ${n} दिखाएँ`))[L];
 
 /** Follow-up reminders tied to any record (project, RTI, paper…). They also show in Tasks, Pending and the dashboard. */
 export function Reminders({ resource, recordId, recordTitle, suggest, onChange, compact }: {
   resource: string; recordId: string; recordTitle: string; suggest?: string; onChange?: () => void; compact?: boolean;
 }) {
   const { base, can } = useOffice();
+  const { lang } = useSession();
+  const L: Lang = lang === 'mr' || lang === 'hi' ? lang : 'en';
   const members = useMembers();
   const [items, setItems] = useState<Row[] | null>(null);
   const [title, setTitle] = useState('');
@@ -25,12 +49,12 @@ export function Reminders({ resource, recordId, recordTitle, suggest, onChange, 
 
   async function add(e?: React.FormEvent, quickDays?: number) {
     e?.preventDefault();
-    const text = title.trim() || suggest || 'Follow up';
+    const text = title.trim() || suggest || RX.followUp[L];
     const date = quickDays !== undefined ? addDays(todayIso(), quickDays) : due;
     try {
       await api.post(`${base}/r/tasks`, { title: text, due_date: date, assigned_to: who || null, priority: 'normal', link_resource: resource, link_id: recordId, link_title: recordTitle.slice(0, 300) });
       setTitle('');
-      toast(`Reminder set for ${fmtDate(date)}`);
+      toast(setFor(dateIn(date, L), L));
       load(); onChange?.();
     } catch (err) { toast((err as Error).message, 'error'); }
   }
@@ -39,7 +63,7 @@ export function Reminders({ resource, recordId, recordTitle, suggest, onChange, 
     load(); onChange?.();
   }
   async function remove(t: Row) {
-    if (!confirm('Delete this reminder?')) return;
+    if (!confirm(RX.delAsk[L])) return;
     await api.del(`${base}/r/tasks/${t.id}`).catch((e) => toast((e as Error).message, 'error'));
     load(); onChange?.();
   }
@@ -50,49 +74,52 @@ export function Reminders({ resource, recordId, recordTitle, suggest, onChange, 
 
   return (
     <div>
-      {!compact && <h3 className="mb-2 flex items-center gap-2 text-sm font-semibold"><BellRing size={15} className="text-amber-500" /> Reminders {open.length ? <span className="chip bg-amber-100 text-amber-800">{open.length}</span> : null}</h3>}
-      {items && open.length === 0 && <p className="mb-2 text-xs text-slate-500">No reminder set. Set one so this is not forgotten.</p>}
+      {!compact && <h3 className="mb-2 flex items-center gap-2 text-sm font-semibold"><BellRing size={15} className="text-amber-500" /> {RX.title[L]} {open.length ? <span className="chip bg-amber-100 text-amber-800">{open.length}</span> : null}</h3>}
+      {items && open.length === 0 && <p className="mb-2 text-xs text-slate-500">{RX.none[L]}</p>}
       <ul className="mb-2 space-y-1">
         {open.map((t) => {
           const late = String(t.due_date ?? '') < today;
           const isToday = String(t.due_date ?? '') === today;
           return (
             <li key={t.id} className="group flex items-start gap-2 rounded-lg px-1 py-1 text-sm hover:bg-slate-50">
-              <button onClick={() => toggle(t)} className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border border-slate-300 hover:border-brand-500" aria-label="Mark done" />
+              {/* A 40 px tap area around the small box. */}
+              <button onClick={() => toggle(t)} className="group/box -my-2.5 -ml-3 -mr-1 flex h-10 w-10 shrink-0 items-center justify-center" aria-label={RX.markDone[L]} title={RX.markDone[L]}>
+                <span className="h-4 w-4 rounded border border-slate-300 bg-white group-hover/box:border-brand-500" />
+              </button>
               <div className="min-w-0 flex-1">
                 <div className="text-slate-800">{String(t.title)}</div>
                 <div className={`text-xs ${late ? 'font-medium text-red-600' : isToday ? 'font-medium text-amber-700' : 'text-slate-500'}`}>
-                  {late ? 'Overdue · ' : isToday ? 'Today · ' : ''}{fmtDate(t.due_date)}{name(t.assigned_to) ? ` · ${name(t.assigned_to)}` : ''}
+                  {late ? `${RX.overdue[L]} · ` : isToday ? `${RX.today[L]} · ` : ''}{dateIn(t.due_date, L)}{name(t.assigned_to) ? ` · ${name(t.assigned_to)}` : ''}
                 </div>
               </div>
-              {can(['leader', 'pa']) && <button className="hidden text-slate-300 hover:text-red-500 group-hover:block" onClick={() => remove(t)} aria-label="Delete"><Trash2 size={14} /></button>}
+              {can(['leader', 'pa']) && <button className="-my-2.5 hidden h-10 w-10 shrink-0 items-center justify-center text-slate-400 hover:text-red-500 group-hover:flex pointer-coarse:flex" onClick={() => remove(t)} aria-label={RX.del[L]} title={RX.del[L]}><Trash2 size={14} /></button>}
             </li>
           );
         })}
       </ul>
       <form onSubmit={add} className="space-y-1.5 rounded-lg border border-dashed border-slate-200 p-2">
-        <input className="input py-1.5 text-sm" placeholder={suggest ? `e.g. ${suggest}` : 'What to follow up?'} value={title} onChange={(e) => setTitle(e.target.value)} />
+        <input className="input py-1.5 text-sm" placeholder={suggest ? `${RX.eg[L]} ${suggest}` : RX.what[L]} value={title} onChange={(e) => setTitle(e.target.value)} />
         <div className="flex flex-wrap items-center gap-1.5">
-          {[3, 7, 15, 30].map((d) => <button key={d} type="button" className="btn-ghost btn-sm border border-slate-200 px-2" onClick={() => add(undefined, d)}>+{d} days</button>)}
+          {[3, 7, 15, 30].map((d) => <button key={d} type="button" className="btn-ghost btn-sm border border-slate-200 px-2" onClick={() => add(undefined, d)}>{daysText(d, L)}</button>)}
           <input type="date" className="input w-auto py-1 text-sm" value={due} onChange={(e) => setDue(e.target.value)} />
           {members.length > 1 && (
             <select className="input w-auto py-1 text-sm" value={who} onChange={(e) => setWho(e.target.value)}>
-              <option value="">Anyone</option>
+              <option value="">{RX.anyone[L]}</option>
               {members.map((m) => <option key={String(m.user_id)} value={String(m.user_id)}>{String(m.full_name)}</option>)}
             </select>
           )}
-          <button className="btn-soft btn-sm">Set</button>
+          <button className="btn-soft btn-sm">{RX.set[L]}</button>
         </div>
       </form>
       {done.length > 0 && (
-        <button className="mt-2 text-xs text-slate-500 hover:text-brand-700" onClick={() => setShowDone((s) => !s)}>{showDone ? 'Hide' : 'Show'} {done.length} done</button>
+        <button className="mt-1 min-h-10 text-xs text-slate-500 hover:text-brand-700" onClick={() => setShowDone((s) => !s)}>{doneText(showDone, done.length, L)}</button>
       )}
       {showDone && (
         <ul className="mt-1 space-y-1">
           {done.map((t) => (
             <li key={t.id} className="flex items-center gap-2 text-xs text-slate-400">
-              <button onClick={() => toggle(t)} className="flex h-4 w-4 items-center justify-center rounded bg-emerald-500 text-white" aria-label="Mark not done"><Check size={11} /></button>
-              <span className="line-through">{String(t.title)}</span> · {fmtDate(t.due_date)}
+              <button onClick={() => toggle(t)} className="-my-3 -ml-3 -mr-1 flex h-10 w-10 shrink-0 items-center justify-center" aria-label={RX.markNotDone[L]} title={RX.markNotDone[L]}><span className="flex h-4 w-4 items-center justify-center rounded bg-emerald-500 text-white"><Check size={11} /></span></button>
+              <span className="line-through">{String(t.title)}</span> · {dateIn(t.due_date, L)}
             </li>
           ))}
         </ul>

@@ -1,7 +1,7 @@
 import { startTransition, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate, useParams, Navigate, Link } from 'react-router-dom';
 import {
-  BadgeCheck, Ban, Building2, Check, ChevronDown, CornerDownLeft, Landmark, Languages, LogOut, Menu as MenuIcon, Plus, ScanLine, Search, Settings,
+  BadgeCheck, Ban, Building2, Check, ChevronDown, CornerDownLeft, House, Landmark, Languages, Lock, LogOut, Menu as MenuIcon, Plus, ScanLine, Search, Settings,
   ShieldCheck, Sparkles, UserRound, X,
 } from 'lucide-react';
 import { api, fileUrl, type Role } from '../lib/api';
@@ -9,10 +9,10 @@ import { OfficeContext, useSession } from '../lib/session';
 import { APP_NAME } from '../config';
 import { applyTheme } from '../lib/theme';
 import { parseProfile } from '../lib/profile';
-import { FRESH_EVENT, NAV, countUse, navName, onOpenCreateSheet, screenIdOf, visibleCreate, type Icon, type NavItem } from '../lib/shortcuts';
+import { FRESH_EVENT, NAV, canOpen, countUse, navName, onOpenCreateSheet, screenIdOf, visibleCreate, type Icon, type NavItem } from '../lib/shortcuts';
 import { backStepOnTop, useBackClose } from '../lib/layers';
 import { T, type L3, type Lang } from '../../shared/library/types';
-import { Menu, MenuItem } from './ui';
+import { Empty, Menu, MenuItem } from './ui';
 import { AssistantPanel } from './Assistant';
 import { VoiceAddHost } from './Voice';
 import { Avatar } from './Avatar';
@@ -79,6 +79,12 @@ const TX = {
   searching: T('Searching…', 'शोधत आहे…', 'खोज रहे हैं…'),
   nothing: T('Nothing found', 'काही सापडले नाही', 'कुछ नहीं मिला'),
   goTo: T('Go to', 'येथे जा', 'यहाँ जाएँ'),
+  close: T('Close', 'बंद करा', 'बंद करें'),
+  closeMenu: T('Close menu', 'मेनू बंद करा', 'मेनू बंद करें'),
+  openMenu: T('Menu: all screens', 'मेनू: सर्व विभाग', 'मेनू: सभी विभाग'),
+  closed: T('This page is not open for your role', 'हे पान तुमच्या भूमिकेसाठी उघडलेले नाही', 'यह पन्ना आपकी भूमिका के लिए खुला नहीं है'),
+  closedAsk: T('Ask the office head if you need it.', 'हवे असल्यास कार्यालय प्रमुखांना विचारा.', 'ज़रूरत हो तो कार्यालय प्रमुख से पूछें.'),
+  home: T('Go to home screen', 'मुख्यपानावर जा', 'होम पर जाएँ'),
 };
 
 // The four places in the phone bottom bar, two on each side of the "+".
@@ -181,7 +187,7 @@ export function Layout() {
           <div className={`truncate text-sm font-semibold ${dark ? 'text-white' : 'text-slate-900'}`}>{APP_NAME}</div>
           <div className={`truncate text-[11px] ${dark ? 'text-white/60' : 'text-slate-500'}`}>{TX.tagline[L]}</div>
         </div>
-        <button className={`-mr-1.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-lg lg:hidden ${dark ? 'text-white/80 hover:bg-white/10' : 'text-slate-500 hover:bg-slate-100'}`} onClick={() => setOpen(false)} aria-label="Close"><X size={20} /></button>
+        <button className={`-mr-1.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-lg lg:hidden ${dark ? 'text-white/80 hover:bg-white/10' : 'text-slate-500 hover:bg-slate-100'}`} onClick={() => setOpen(false)} aria-label={TX.closeMenu[L]} title={TX.closeMenu[L]}><X size={20} /></button>
       </div>
       <div className="px-3 pb-2">
         {(() => {
@@ -277,8 +283,8 @@ export function Layout() {
                 <span className="kbd ml-auto hidden lg:inline">Ctrl K</span>
               </button>
               <div className="ml-auto flex min-w-0 items-center gap-1 sm:gap-1.5">
-                <button className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-slate-600 hover:bg-slate-100 sm:hidden" onClick={() => setSearch(true)} aria-label="Search" title={TX.search[L]}><Search size={20} /></button>
-                <NavLink to={`${base}/scan`} aria-label="Scan" title={TX.scanTitle[L]}
+                <button className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-slate-600 hover:bg-slate-100 sm:hidden" onClick={() => setSearch(true)} aria-label={TX.search[L]} title={TX.search[L]}><Search size={20} /></button>
+                <NavLink to={`${base}/scan`} aria-label={TX.scanTitle[L]} title={TX.scanTitle[L]}
                   className={({ isActive }) => `flex h-10 min-w-10 shrink-0 items-center justify-center gap-1.5 rounded-full px-2.5 text-[13px] font-semibold transition lg:hidden ${isActive ? 'bg-brand-600 text-white shadow-sm' : 'bg-brand-50 text-brand-700 ring-1 ring-inset ring-brand-200 hover:bg-brand-100'}`}>
                   <ScanLine size={19} /><span className="scan-word max-[349px]:hidden">{TX.scan[L]}</span>
                 </NavLink>
@@ -286,7 +292,7 @@ export function Layout() {
                 <button className="btn-ai hidden shrink-0 px-3.5 sm:inline-flex" onClick={() => setAssistant({})} title={TX.askAiTitle[L]}><Sparkles size={17} />{TX.askAi[L]}</button>
                 <button className="btn-primary hidden shrink-0 px-3.5 lg:inline-flex" onClick={() => setCreating(true)} title={TX.addTitle[L]} aria-haspopup="dialog"><Plus size={17} />{TX.add[L]}</button>
                 <Menu button={(o) => (
-                  <button onClick={o} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-slate-600 hover:bg-slate-100" aria-label="Language" title={TX.language[L]}><Languages size={20} /></button>
+                  <button onClick={o} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-slate-600 hover:bg-slate-100" aria-label={TX.language[L]} title={TX.language[L]}><Languages size={20} /></button>
                 )}>
                   {(close) => LANGS.map(([k, l]) => (
                     <MenuItem key={k} onClick={() => { close(); setLang(k); }} icon={<span className="flex w-4 justify-center">{L === k && <Check size={16} className="text-brand-600" />}</span>}>
@@ -295,7 +301,7 @@ export function Layout() {
                   ))}
                 </Menu>
                 <Menu button={(o) => (
-                  <button onClick={o} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full hover:ring-2 hover:ring-brand-200" aria-label="Account" title={TX.account[L]}>
+                  <button onClick={o} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full hover:ring-2 hover:ring-brand-200" aria-label={TX.account[L]} title={TX.account[L]}>
                     <Avatar name={userName} photo={me?.user?.avatar} partyId={profile.party_id} size={36} />
                   </button>
                 )}>
@@ -309,8 +315,8 @@ export function Layout() {
                           <div className="truncate text-xs text-slate-400">{me?.user?.email}</div>
                         </div>
                       </div>
-                      <MenuItem icon={<UserRound size={16} />} onClick={() => { close(); nav(`${base}/settings?tab=me`); }}>{TX.profile[L]}</MenuItem>
-                      <MenuItem icon={<Settings size={16} />} onClick={() => { close(); nav(`${base}/settings`); }}>{t('Settings')}</MenuItem>
+                      <MenuItem icon={<UserRound size={16} />} onClick={() => { close(); go(`${base}/settings?tab=me`); }}>{TX.profile[L]}</MenuItem>
+                      <MenuItem icon={<Settings size={16} />} onClick={() => { close(); go(`${base}/settings`); }}>{t('Settings')}</MenuItem>
                       <InstallButton variant="menu" onDone={close} />
                       <div className="border-y border-slate-100 px-3.5 py-2.5">
                         <div className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-slate-500"><Languages size={14} /> {TX.language[L]}</div>
@@ -320,8 +326,8 @@ export function Layout() {
                           ))}
                         </div>
                       </div>
-                      {me?.user?.is_admin ? <MenuItem icon={<ShieldCheck size={16} />} onClick={() => { close(); nav('/admin'); }}>{TX.admin[L]}</MenuItem> : null}
-                      {me?.canClaimAdmin ? <MenuItem icon={<ShieldCheck size={16} />} onClick={() => { close(); nav('/admin'); }}>{TX.adminSetup[L]}</MenuItem> : null}
+                      {me?.user?.is_admin ? <MenuItem icon={<ShieldCheck size={16} />} onClick={() => { close(); go('/admin'); }}>{TX.admin[L]}</MenuItem> : null}
+                      {me?.canClaimAdmin ? <MenuItem icon={<ShieldCheck size={16} />} onClick={() => { close(); go('/admin'); }}>{TX.adminSetup[L]}</MenuItem> : null}
                       <MenuItem icon={<LogOut size={16} />} onClick={async () => { close(); await api.post('/auth/logout'); await refresh(); nav('/'); }}>{t('Log out')}</MenuItem>
                     </div>
                   )}
@@ -334,7 +340,13 @@ export function Layout() {
           )}
           <main className="pb-bar flex-1 overflow-y-auto lg:pb-0">
             <div className={wide ? 'p-4 sm:p-6' : 'mx-auto max-w-7xl p-4 sm:p-6'}>
-              <Outlet key={fresh} />
+              {/* A screen hidden from this role in the menu shows a kind note when its address is typed (the server refuses it anyway). */}
+              {canOpen(loc.pathname.slice(base.length), office.role, office.level) ? <Outlet key={fresh} /> : (
+                <Empty icon={<Lock size={22} />} action={<Link to={base} replace className="btn-primary"><House size={16} /> {TX.home[L]}</Link>}>
+                  <p className="text-base font-semibold text-slate-800">{TX.closed[L]}</p>
+                  <p className="mt-1">{TX.closedAsk[L]}</p>
+                </Empty>
+              )}
             </div>
           </main>
           {/* Phone bottom bar: two places on each side, "+" raised in the middle. */}
@@ -342,12 +354,12 @@ export function Layout() {
             <div className="mx-auto grid h-[var(--bar-b)] max-w-xl grid-cols-5 items-stretch pl-[var(--safe-l)] pr-[var(--safe-r)]">
               {BAR_LEFT.map(barLink)}
               <div className="relative flex flex-col items-center justify-end">
-                <button onClick={() => setCreating(true)} aria-label="Add new" aria-haspopup="dialog" title={TX.addTitle[L]}
+                <button onClick={() => setCreating(true)} aria-label={TX.addTitle[L]} aria-haspopup="dialog" title={TX.addTitle[L]}
                   className="icon-badge absolute -top-5 h-14 w-14 rounded-full shadow-lg shadow-brand-900/25 ring-4 ring-white transition active:scale-95"><Plus size={28} /></button>
                 <span className="pb-[0.4rem] text-[11px] font-semibold leading-none text-brand-700" aria-hidden="true">{TX.add[L]}</span>
               </div>
               {BAR_RIGHT.map(barLink)}
-              <button onClick={() => setOpen(true)} className={`${barTab} ${open ? 'text-brand-700' : 'text-slate-500'}`} aria-label="Menu" aria-haspopup="dialog">
+              <button onClick={() => setOpen(true)} className={`${barTab} ${open ? 'text-brand-700' : 'text-slate-500'}`} aria-label={TX.openMenu[L]} aria-haspopup="dialog">
                 <span className={barIcon(open)}><MenuIcon size={20} /></span><span className="max-w-full truncate pb-0.5">{TX.more[L]}</span>
               </button>
             </div>
@@ -418,7 +430,7 @@ function SearchPalette({ base, lang: L, onClose, nav: items, quick, t }: {
             className="h-14 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-slate-400"
             placeholder={TX.searchHint[L]}
           />
-          <button className="btn-ghost h-10 w-10 shrink-0 p-0" onClick={onClose} aria-label="Close"><X size={18} /></button>
+          <button className="btn-ghost h-10 w-10 shrink-0 p-0" onClick={onClose} aria-label={TX.close[L]} title={TX.close[L]}><X size={18} /></button>
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-2">
           {q.trim().length < 2 ? (

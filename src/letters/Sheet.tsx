@@ -147,12 +147,23 @@ function highlight(s: string): ReactNode {
 
 type Mode = 'edit' | 'preview' | 'print';
 
-export function LetterSheet({ d, profile, office, img, mode, set, onDateClick }: {
+// Hints shown in the empty places of the page while it is edited (never printed), in the letter's language.
+const PH: Record<Lang, { to: string; opt: string; cc: string; heading: string; name: string; designation: string }> = {
+  en: { to: 'Recipient name, designation, office, address', opt: '(optional)', cc: '1. ... (optional)', heading: 'Heading', name: 'Name', designation: 'Designation' },
+  mr: { to: 'प्राप्तकर्त्याचे नाव, पद, कार्यालय, पत्ता', opt: '(असल्यास)', cc: '१. ... (असल्यास)', heading: 'शीर्षक', name: 'नाव', designation: 'पद' },
+  hi: { to: 'प्राप्तकर्ता का नाम, पद, कार्यालय, पता', opt: '(यदि हो)', cc: '१. ... (यदि हो)', heading: 'शीर्षक', name: 'नाम', designation: 'पद' },
+};
+const CHANGE_DATE: Record<Lang, string> = { en: 'Change date', mr: 'दिनांक बदला', hi: 'तारीख बदलें' };
+
+export function LetterSheet({ d, profile, office, img, mode, set, onDateClick, ui }: {
   d: LetterDoc; profile: OfficeProfile; office: OfficeRef; img: ImgSrc; mode: Mode;
   set?: (patch: Partial<LetterDoc>) => void;
   onDateClick?: () => void;
+  /** Language of the screen, for the few screen hints (defaults to the letter's language). */
+  ui?: Lang;
 }) {
   const P = PARTS[d.lang];
+  const ph = PH[d.lang] ?? PH.en;
   const date = formatDate(d.date, d.lang, d.date_style, d.dev_digits);
   const sig = d.show_signature ? img(profile.signature_key) : undefined;
   const stamp = d.show_stamp ? img(profile.stamp_key) : undefined;
@@ -171,21 +182,21 @@ export function LetterSheet({ d, profile, office, img, mode, set, onDateClick }:
             <span>{P.ref}:</span>
             <Block mode={mode} value={d.ref_no || (mode === 'print' ? '' : '')} onChange={ed('ref_no')} placeholder="________" style={{ minWidth: 90 }} />
           </div>
-          <div style={{ display: 'flex', gap: 6, cursor: onDateClick ? 'pointer' : undefined }} onClick={onDateClick} title={onDateClick ? 'Change date' : undefined}>
+          <div style={{ display: 'flex', gap: 6, cursor: onDateClick ? 'pointer' : undefined }} onClick={onDateClick} title={onDateClick ? CHANGE_DATE[ui ?? d.lang] : undefined}>
             <span>{P.date}:</span><span style={onDateClick ? { borderBottom: '1px dashed #94a3b8' } : undefined}>{date}</span>
           </div>
         </div>
       )}
 
       {(d.heading || (mode === 'edit' && d.kind !== 'letter')) && (
-        <Block mode={mode} value={d.heading} onChange={ed('heading', 'heading_auto')} placeholder="Heading"
+        <Block mode={mode} value={d.heading} onChange={ed('heading', 'heading_auto')} placeholder={ph.heading}
           style={{ textAlign: 'center', fontWeight: 700, fontSize: `${fs + 3.5}pt`, textDecoration: 'underline', textUnderlineOffset: 5, margin: '6px 0 18px', color: d.kind === 'press' ? brand : '#111', letterSpacing: d.lang === 'en' ? 1 : 0 }} />
       )}
 
       {(d.to || (mode === 'edit' && isLetter)) && (
         <div style={{ marginBottom: 12 }}>
           <div>{P.to}</div>
-          <Block mode={mode} value={d.to} onChange={ed('to', 'to_auto')} placeholder={d.lang === 'en' ? 'Recipient name, designation, office, address' : 'प्राप्तकर्त्याचे नाव, पद, कार्यालय, पत्ता'} style={{ paddingLeft: 28 }} />
+          <Block mode={mode} value={d.to} onChange={ed('to', 'to_auto')} placeholder={ph.to} style={{ paddingLeft: 28 }} />
         </div>
       )}
 
@@ -198,7 +209,7 @@ export function LetterSheet({ d, profile, office, img, mode, set, onDateClick }:
       {(d.reference || (mode === 'edit' && isLetter)) && (
         <div style={{ display: 'flex', gap: 6, marginBottom: 12, paddingLeft: 28, fontSize: `${fs - 0.5}pt` }}>
           <span style={{ whiteSpace: 'nowrap' }}>{P.reference}:</span>
-          <Block mode={mode} value={d.reference} onChange={ed('reference')} placeholder={d.lang === 'en' ? '(optional)' : '(असल्यास)'} style={{ flex: 1 }} />
+          <Block mode={mode} value={d.reference} onChange={ed('reference')} placeholder={ph.opt} style={{ flex: 1 }} />
         </div>
       )}
 
@@ -221,21 +232,21 @@ export function LetterSheet({ d, profile, office, img, mode, set, onDateClick }:
             {stamp && <img src={stamp} alt="" style={{ height: 78, position: 'absolute', left: -10, bottom: -14, opacity: 0.9 }} />}
             {sig && <img src={sig} alt="" style={{ maxHeight: 60, maxWidth: 190, position: 'relative' }} />}
           </div>
-          <Block mode={mode} value={d.sign_name} onChange={ed('sign_name')} placeholder="Name" style={{ fontWeight: 700 }} />
-          <Block mode={mode} value={d.sign_designation} onChange={ed('sign_designation')} placeholder="Designation" style={{ fontSize: `${fs - 1}pt` }} />
+          <Block mode={mode} value={d.sign_name} onChange={ed('sign_name')} placeholder={ph.name} style={{ fontWeight: 700 }} />
+          <Block mode={mode} value={d.sign_designation} onChange={ed('sign_designation')} placeholder={ph.designation} style={{ fontSize: `${fs - 1}pt` }} />
         </div>
       </div>
 
       {(d.enclosures || (mode === 'edit' && isLetter)) && (
         <div style={{ display: 'flex', gap: 6, marginTop: 16, fontSize: `${fs - 1}pt` }}>
           <span style={{ whiteSpace: 'nowrap' }}>{P.enclosures}:</span>
-          <Block mode={mode} value={d.enclosures} onChange={ed('enclosures')} placeholder={d.lang === 'en' ? '(optional)' : '(असल्यास)'} style={{ flex: 1 }} />
+          <Block mode={mode} value={d.enclosures} onChange={ed('enclosures')} placeholder={ph.opt} style={{ flex: 1 }} />
         </div>
       )}
       {(d.cc || (mode === 'edit' && isLetter)) && (
         <div style={{ marginTop: 10, fontSize: `${fs - 1}pt` }}>
           <div>{P.cc}:</div>
-          <Block mode={mode} value={d.cc} onChange={ed('cc')} placeholder={d.lang === 'en' ? '1. ... (optional)' : '१. ... (असल्यास)'} style={{ paddingLeft: 20 }} />
+          <Block mode={mode} value={d.cc} onChange={ed('cc')} placeholder={ph.cc} style={{ paddingLeft: 20 }} />
         </div>
       )}
 

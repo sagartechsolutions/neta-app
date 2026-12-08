@@ -4,7 +4,7 @@ import {
   type Env, type User, type Role, ROLES,
   ensureSchema, hashPassword, timingSafeEqual, randomToken, sha256, newId, joinCode,
 } from './lib';
-import { RESOURCES, checkMobile } from './resources';
+import { RESOURCES, checkMobile, checkOptions } from './resources';
 import { runAi, runVisionOcr, checkAiQuota, logAiUse, AI_TASKS, type AiTask, type Turn } from './ai';
 import { type C, type Vars, HttpError, bad, body, str, need, needStepup, istToday, logActivity, nextNumber, sqlNow } from './http';
 import { smsMode, otpChannels, sendOtp, checkOtp, phone10, validMobile } from './otp';
@@ -764,6 +764,7 @@ app.post('/o/:officeId/r/:resource', async (c) => {
   const data = clean(d, await body(c));
   for (const r of d.required) if (data[r] === undefined || data[r] === null || data[r] === '') throw bad(`${r.replace(/_/g, ' ')} is required`);
   checkMobile(d, data, true); // profiles feature: resources that declare a mobile number need a valid one
+  await checkOptions(c.req.param('resource') ?? '', data); // a select field takes only its listed values
   if (d.table === 'ledger_entries') {
     if (!['in', 'out'].includes(String(data.direction)) || !['cash', 'bank'].includes(String(data.mode))) throw bad('Invalid entry');
     if (!(Number(data.amount) >= 0)) throw bad('Amount must be a positive number');
@@ -814,6 +815,7 @@ app.patch('/o/:officeId/r/:resource/:id', async (c) => {
   need(c, d.write);
   const data = clean(d, await body(c));
   checkMobile(d, data, false); // profiles feature
+  await checkOptions(c.req.param('resource') ?? '', data, () => c.env.DB.prepare(`SELECT * FROM ${d.table} WHERE id = ? AND office_id = ?`).bind(c.req.param('id'), c.get('office').id).first());
   if (d.table === 'issues' && data.status !== undefined) {
     data.resolved_at = CLOSED.includes(String(data.status)) ? new Date().toISOString() : null;
   }

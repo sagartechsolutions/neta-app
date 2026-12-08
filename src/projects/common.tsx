@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { api, type Row } from '../lib/api';
+import { api, type Role, type Row } from '../lib/api';
 import { useOffice } from '../lib/session';
 import type { Lang } from '../lib/format';
 import { STAGE, stageLabel } from './stages';
@@ -12,16 +12,21 @@ export function StageChip({ stage, lang }: { stage: unknown; lang: Lang }) {
 }
 
 let fundCache: { base: string; p: Promise<Row[]> } | null = null;
-/** Fund heads (MLA fund, DPDC…) of this office. Empty for roles that cannot see funds. */
+/** Roles that may read fund heads (the same as `RESOURCES.funds.read` in worker/resources.ts). */
+const FUND_READERS: Role[] = ['leader', 'pa', 'staff', 'accountant'];
+/** Fund heads (MLA fund, DPDC…) of this office. Empty for roles that cannot see funds (they are not even asked for). */
 export function useFunds(reload?: unknown) {
-  const { base } = useOffice();
+  const { base, role } = useOffice();
+  const may = FUND_READERS.includes(role);
   const [items, setItems] = useState<Row[]>([]);
   useEffect(() => {
+    if (!may) return;
     if (fundCache?.base !== base || reload) fundCache = { base, p: api.get<{ items: Row[] }>(`${base}/r/funds?limit=500`).then((r) => r.items).catch(() => []) };
     fundCache.p.then(setItems);
-  }, [base, reload]);
-  return items;
+  }, [base, reload, may]);
+  return may ? items : NONE;
 }
+const NONE: Row[] = [];
 export const clearFundCache = () => { fundCache = null; };
 
 export const fundName = (f: Row | undefined) => (f ? `${String(f.name)}${f.financial_year ? ` (${String(f.financial_year)})` : ''}` : '');
