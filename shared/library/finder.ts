@@ -51,6 +51,8 @@ export type FinderResult = {
   citizen: CitizenHit[];
   /** True when the words were not recognised and the general routes for this office are shown instead. */
   general: boolean;
+  /** True when kinds of work were understood but no fund in the list allows them for this place and locality: `general` is then set too. */
+  noMatch?: boolean;
   /** What was read from the words themselves (only when the person did not choose it). */
   detected?: { area?: AreaType; community?: Community };
   /** The place and locality the answer was made for: chosen by the person, else read from the words, else from the office level. */
@@ -411,7 +413,7 @@ class Lexicon {
  * Adds up what was found for each target. Matches of one target may not use the same word twice, and a match that sits
  * inside a longer phrase of another target counts for little ("पाणी" inside "पाण्याची टाकी", "school" inside "school toilet").
  */
-function tally(matches: Match[], n: number): number[] {
+function tally(matches: Match[], n: number, insideOnly?: boolean[]): number[] {
   const by: Match[][] = Array.from({ length: n }, () => []);
   for (const m of matches) by[m.target].push(m);
   const chosen: Match[] = [];
@@ -426,10 +428,14 @@ function tally(matches: Match[], n: number): number[] {
     }
   }
   const score = new Array<number>(n).fill(0);
+  // `insideOnly` (when asked for) marks the targets found only inside a longer phrase of another target
+  const free = new Set<number>();
   for (const m of chosen) {
     const inside = chosen.some((o) => o.target !== m.target && !o.loc && o.idx.length > m.idx.length && m.idx.every((i) => o.idx.includes(i)));
     score[m.target] += inside ? m.w * 0.25 : m.w;
+    if (!inside) free.add(m.target);
   }
+  if (insideOnly) for (let i = 0; i < n; i++) insideOnly[i] = score[i] > 0 && !free.has(i);
   return score;
 }
 
@@ -571,17 +577,20 @@ const UMBRELLA = new Set(['sc_vasti_amenities', 'tribal_amenities', 'tanda_ameni
 
 function understandTokens(q: QTok[]): Understood[] {
   if (!q.length) return [];
-  const score = tally(works().match(q), WORK_TYPES.length);
-  const all = score.map((s, i) => ({ work: WORK_TYPES[i], score: s })).filter((x) => x.score > 0).sort((a, b) => b.score - a.score);
+  const inside: boolean[] = [];
+  const score = tally(works().match(q), WORK_TYPES.length, inside);
+  const all = score.map((s, i) => ({ work: WORK_TYPES[i], score: s, inside: inside[i] })).filter((x) => x.score > 0).sort((a, b) => b.score - a.score);
   if (!all.length) return [];
   // Keep what is close to the best, and anything that matched a clear, rare word of its own ("CCTV and high mast").
-  const ref = Math.max(all.find((x) => !UMBRELLA.has(x.work.id))?.score ?? 0, all[0].score * 0.5);
+  // A locality word ("आदिवासी पाडा") does not push out the work itself, even a plain one ("पाड्यात पाणी"),
+  // unless that word is only part of the locality's own phrase ("मैदान" in "ईदगाह मैदान").
+  const ref = all.find((x) => !UMBRELLA.has(x.work.id) && !x.inside)?.score ?? all[0].score;
   const floor = Math.max(1, Math.min(ref * 0.5, 4.5));
   const keep = all.filter((x) => x.score >= floor);
   // "दलित वस्तीत रस्ता": the road is the work, the locality says where
   const i = UMBRELLA.has(keep[0].work.id) ? keep.findIndex((x) => !UMBRELLA.has(x.work.id)) : -1;
   if (i > 0) keep.unshift(...keep.splice(i, 1));
-  return keep.slice(0, 4);
+  return keep.slice(0, 4).map(({ work, score }) => ({ work, score }));
 }
 
 /** The kinds of work the words point to, best first, with a score. Mostly for tests and for showing what was understood. */
@@ -638,6 +647,9 @@ export function shortWorkName(w: WorkType, L: Lang): string {
 
 const joinL3 = (parts: L3[], sep = ', '): L3 => ({ en: parts.map((p) => p.en).join(sep), mr: parts.map((p) => p.mr).join(sep), hi: parts.map((p) => p.hi).join(sep) });
 const KIND_RANK: Record<FundScheme['kind'], number> = { local_body_fund: 30, own_fund: 28, district_plan: 26, state_scheme: 16, central_scheme: 10 };
+/** For an office above the local bodies (MLA, MP, minister...), a Gram Panchayat's or a municipal body's own fund comes after the district plan. */
+const rankOf = (f: FundScheme, level?: Level) =>
+  f.kind === 'local_body_fund' && level && !LEVEL_AREA[level] && !(f.ownFundOf ?? []).includes(level) ? 22 : KIND_RANK[f.kind];
 
 /** The main entry: what was understood, the funds that fit (best first), schemes for a person, and whether it fell back to the general routes. */
 export function findSchemes(input: FinderInput, data: FinderData = {}): FinderResult {
@@ -690,12 +702,15 @@ export function findSchemes(input: FinderInput, data: FinderData = {}): FinderRe
   let general = !understood.length && !named.size && !citizen.length;
   const hits: FundHit[] = [];
   const collect = (general: boolean) => funds.forEach((f, fi) => {
+    // An entry added by hand that lacks its lists is left out rather than breaking the page
+    if (!f?.name || !Array.isArray(f.works) || !Array.isArray(f.area)) return;
     const isNamed = named.has(fi);
     if (area && !f.area.includes(area) && !isNamed) return;
     const only = (f.community ?? []).filter((c) => c !== 'general');
     // A locality fund is dropped when the person chose another kind of locality ("General" included)
     if (only.length && (comm ? !only.includes(comm) : community === 'general')) return;
-    const own = !!level && f.ownFundOf.includes(level);
+    const owners = f.ownFundOf ?? [];
+    const own = !!level && owners.includes(level);
     const matched = f.works.map((id) => WORK_TYPE[id]).filter((w): w is WorkType => !!w && rel.has(w.id));
     let score = 0;
     const reasons: L3[] = [];
@@ -705,12 +720,12 @@ export function findSchemes(input: FinderInput, data: FinderData = {}): FinderRe
       if (only.length && !comm) return;
       // Funds kept for one narrow purpose (a share for persons with disability, for women and children...) are not "usual routes".
       if (f.works.length < 6) return;
-      score = KIND_RANK[f.kind];
+      score = rankOf(f, level);
       if (!own) reasons.push(T('A usual route for local works', 'स्थानिक कामांसाठी नेहमीचा मार्ग', 'स्थानीय कामों के लिए सामान्य रास्ता'));
     } else {
       if (!matched.length && !isNamed) return;
       const cover = matched.reduce((a, w) => Math.max(a, rel.get(w.id) ?? 0), 0);
-      score = 100 * cover + 6 * Math.min(Math.max(matched.length - 1, 0), 2) + KIND_RANK[f.kind] + (f.scope === 'maharashtra' ? 1 : 0)
+      score = 100 * cover + 6 * Math.min(Math.max(matched.length - 1, 0), 2) + rankOf(f, level) + (f.scope === 'maharashtra' ? 1 : 0)
         + 8 * Math.min(1, matched.length / Math.max(1, f.works.length));
       if (isNamed) { score += 2000; reasons.push(T('You named this fund', 'तुम्ही या निधीचे नाव लिहिले आहे', 'आपने इस निधि का नाम लिखा है')); }
       if (matched.length) {
@@ -724,8 +739,8 @@ export function findSchemes(input: FinderInput, data: FinderData = {}): FinderRe
     if (own) {
       hit.score += 1000;
       reasons.push(T('This is your own fund: your letter starts it', 'हा तुमचा स्वतःचा निधी आहे: तुमच्या पत्राने काम सुरू होते', 'यह आपकी अपनी निधि है: आपके पत्र से काम शुरू होता है'));
-    } else if (f.ownFundOf.length) {
-      const via = f.ownFundOf[0];
+    } else if (owners.length) {
+      const via = owners[0];
       const n = LEVEL_NAMES[via];
       hit.via = via;
       if (n) reasons.push(T(`Ask your ${n.en} to recommend it`, `तुमच्या ${n.mrTo} शिफारस करायला सांगा`, `अपने ${n.hi} से सिफारिश करने को कहें`));
@@ -744,10 +759,12 @@ export function findSchemes(input: FinderInput, data: FinderData = {}): FinderRe
   });
   collect(general);
   // Always answer: when the kind of work was understood but no fund in the list names it, show the usual routes instead.
-  if (!general && !hits.length && !citizen.length) { general = true; collect(true); }
+  let noMatch = false;
+  if (!general && !hits.length && !citizen.length) { general = noMatch = true; collect(true); }
   hits.sort((a, b) => b.score - a.score);
 
   const res: FinderResult = { works: understood, funds: general ? hits.slice(0, 8) : hits, citizen, general };
+  if (noMatch) res.noMatch = true;
   if (detected.area || detected.community) res.detected = detected;
   if (area || community) res.used = { ...(area ? { area } : {}), ...(community ? { community } : {}) };
   return res;
@@ -773,15 +790,18 @@ export function fundShareText(f: FundScheme, L: Lang, opts: { work?: string; rea
     steps: T('Steps', 'काय करायचे (पायऱ्या)', 'क्या करना है (चरण)'), papers: T('Papers needed', 'लागणारी कागदपत्रे', 'ज़रूरी कागज़ात'),
     src: T('Official source', 'अधिकृत माहिती', 'आधिकारिक जानकारी'), checked: T('Checked on', 'माहिती तपासली', 'जानकारी जाँची गई'),
   };
-  const short = f.short?.[L] && !f.name[L].includes(f.short[L]) ? ` (${f.short[L]})` : '';
-  const lines: string[] = [`*${f.name[L]}*${short}`];
+  const name = f.name?.[L] ?? '';
+  const short = f.short?.[L] && !name.includes(f.short[L]) ? ` (${f.short[L]})` : '';
+  const lines: string[] = [`*${name}*${short}`];
   if (opts.work?.trim()) lines.push(`${h.work[L]}: ${opts.work.trim()}`);
-  lines.push(f.about[L], '');
-  lines.push(`${h.dept[L]}: ${f.department[L]}`, `${h.rec[L]}: ${f.whoRecommends[L]}`, `${h.ok[L]}: ${f.sanctionedBy[L]}`);
+  lines.push(f.about?.[L] ?? '', '');
+  if (f.department?.[L]) lines.push(`${h.dept[L]}: ${f.department[L]}`);
+  if (f.whoRecommends?.[L]) lines.push(`${h.rec[L]}: ${f.whoRecommends[L]}`);
+  if (f.sanctionedBy?.[L]) lines.push(`${h.ok[L]}: ${f.sanctionedBy[L]}`);
   if (f.limit?.[L]) lines.push(`${h.limit[L]}: ${f.limit[L]}`);
   if (f.notFor?.[L]) lines.push(`${h.not[L]}: ${f.notFor[L]}`);
-  if (f.steps.length) lines.push('', `${h.steps[L]}:`, ...f.steps.map((s, i) => `${i + 1}. ${s[L]}`));
-  if (f.papers.length) lines.push('', `${h.papers[L]}:`, ...f.papers.map((p) => `• ${p[L]}`));
+  if (f.steps?.length) lines.push('', `${h.steps[L]}:`, ...f.steps.map((s, i) => `${i + 1}. ${s[L]}`));
+  if (f.papers?.length) lines.push('', `${h.papers[L]}:`, ...f.papers.map((p) => `• ${p[L]}`));
   lines.push('', `${h.src[L]}: ${f.sourceUrl}`, `${h.checked[L]}: ${dmy(f.checkedOn)}`, '', FINDER_CAUTION[L]);
   return lines.join('\n').replace(/\n{3,}/g, '\n\n').trim();
 }

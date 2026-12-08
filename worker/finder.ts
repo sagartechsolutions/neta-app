@@ -70,8 +70,8 @@ function parseAnswer(raw: string, ids: Set<string>): { picks: { id: string; why:
 export function registerFinder(app: Hono<{ Bindings: Env; Variables: Vars }>) {
   // The AI answer: only when the person taps "Ask AI". It may only choose funds from the list it is given.
   app.post('/o/:officeId/scheme-finder/ask', async (c) => {
-    const b = await body(c);
-    const text = str(b.text, 500);
+    const b = (await body(c)) ?? {};
+    const text = typeof b.text === 'string' ? str(b.text, 500) : null;
     if (!text) throw bad('Please type the work first');
     const L: Lang = pick(b.lang, ['en', 'mr', 'hi'] as const) ?? 'mr';
     const level = pick(b.level, LEVELS), area = pick(b.area, AREAS), community = pick(b.community, COMMUNITIES);
@@ -112,8 +112,8 @@ export function registerFinder(app: Hono<{ Bindings: Env; Variables: Vars }>) {
 
   // A request the rules did not understand: kept without any user id, to improve the word lists.
   app.post('/o/:officeId/scheme-finder/miss', async (c) => {
-    const b = await body(c);
-    const text = oneLine(b.text, 200);
+    const b = (await body(c)) ?? {};
+    const text = typeof b.text === 'string' ? oneLine(b.text, 200) : '';
     if (!text) throw bad('Nothing to keep');
     const officeId = c.get('office').id;
     const day = since(864e5);

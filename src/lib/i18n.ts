@@ -2,7 +2,7 @@
 export type Lang = 'en' | 'mr' | 'hi';
 
 const dict: Record<string, { mr: string; hi: string }> = {
-  Dashboard: { mr: 'डॅशबोर्ड', hi: 'डैशबोर्ड' },
+  Dashboard: { mr: 'मुख्यपान', hi: 'होम' },
   'Issues & grievances': { mr: 'तक्रारी व समस्या', hi: 'शिकायतें व समस्याएँ' },
   'Janata Darbar': { mr: 'जनता दरबार', hi: 'जनता दरबार' },
   Citizens: { mr: 'नागरिक', hi: 'नागरिक' },

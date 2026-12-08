@@ -46,6 +46,20 @@ body { @apply text-slate-800 antialiased; background: #f4f6fa; font-feature-sett
 @utility max-h-screen-kb { max-height: calc(100dvh - var(--kb) - var(--safe-t) - 0.75rem); }
 /* While the keyboard is open the bottom bar gets out of the way. */
 html[data-kb] .hide-on-kb { display: none; }
+/* A notice strip above the bottom bar (no network, install the app, new version: Offline.tsx) must not hide the end of a
+   page or a short message: pages get room to scroll their last lines clear of it, and short messages show above it. */
+@media (max-width: 63.99rem) {
+  html:not([data-kb]):has(.hide-on-kb.fixed[role="status"]) .pb-bar { padding-bottom: calc(var(--bar-b) + var(--safe-b) + 9.5rem); }
+  html:not([data-kb]):has(.hide-on-kb.fixed[role="status"]) .bottom-bar.z-toast { bottom: calc(var(--bar-b) + var(--safe-b) + 9rem); }
+}
+@media (min-width: 64rem) {
+  html:has(.hide-on-kb.fixed[role="status"]) main.pb-bar { padding-bottom: 5.5rem; }
+  html:has(.hide-on-kb.fixed[role="status"]) .bottom-bar.z-toast { bottom: 6.5rem; }
+}
+/* A narrow phone showing "no network" or "waiting to upload" in the top bar: Scan keeps its icon and leaves its word's room to the office name. */
+@media (max-width: 379px) { header:has(.sync-slot > *) .scan-word { display: none; } }
+/* Just after a dialog, side panel or sheet opens or closes, a second quick tap is ignored (set in layers.ts). */
+html[data-shield] body { pointer-events: none; }
 /* On phones a grid box never grows wider than its column because of something long inside it (a wide preview, a long name):
    the content wraps, is cut short or scrolls inside its own box, and the page does not slide sideways. Any min-w-* class still wins. */
 @layer base {

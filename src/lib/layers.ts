@@ -74,6 +74,19 @@ if (typeof window !== 'undefined') {
 }
 /** True while a step of ours is the current history entry (a sheet is open); links chosen from the sheet should then replace it. */
 export const backStepOnTop = () => depthNow() > 0;
+
+// ---------- A quick double tap ----------
+// When a dialog, side panel or sheet opens or closes under a finger, a second quick tap would press whatever is now
+// at that spot (the bottom bar after Save, an item of the sheet the "+" just opened). Taps are ignored for a moment
+// (index.css: html[data-shield]).
+let shieldTimer = 0;
+function shieldTaps() {
+  if (typeof document === 'undefined') return;
+  document.documentElement.dataset.shield = '';
+  window.clearTimeout(shieldTimer);
+  shieldTimer = window.setTimeout(() => { delete document.documentElement.dataset.shield; }, 350);
+}
+
 /** Close this dialog / panel / sheet when the phone's Back button is pressed. */
 export function useBackClose(onClose: () => void, active = true) {
   const fn = useRef(onClose);
@@ -83,7 +96,8 @@ export function useBackClose(onClose: () => void, active = true) {
     const layer: Layer = { close: () => fn.current() };
     layers.push(layer);
     plan();
-    return () => { const i = layers.indexOf(layer); if (i >= 0) { layers.splice(i, 1); plan(); } };
+    shieldTaps();
+    return () => { const i = layers.indexOf(layer); if (i >= 0) { layers.splice(i, 1); plan(); } shieldTaps(); };
   }, [active]);
 }
 /** Close on the Escape key. */

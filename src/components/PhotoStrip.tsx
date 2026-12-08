@@ -5,6 +5,7 @@ import { api, fileUrl, type Row } from '../lib/api';
 import { useOffice, useSession } from '../lib/session';
 import { T } from '../../shared/library/types';
 import { Menu, MenuItem, toast } from './ui';
+import { QueuedMark } from './Offline';
 import { openViewer } from './Viewer';
 import { FX, sendFile, smallerNote, uiL, uploadError, viewItem } from '../lib/uploads';
 
@@ -27,14 +28,18 @@ export function PhotoStrip({ resource, recordId, tag, label, max = 3, canWrite =
   const { lang } = useSession();
   const L = uiL(lang);
   const [items, setItems] = useState<Row[] | null>(null);
+  const [mayRemove, setMayRemove] = useState<boolean | null>(null);
   const [busy, setBusy] = useState(false);
   const cam = useRef<HTMLInputElement>(null);
   const gal = useRef<HTMLInputElement>(null);
   const replacing = useRef<string | null>(null);
   const key = keyOf(resource, recordId, tag);
   const load = useCallback(() => {
-    api.get<{ items: Row[] }>(`${base}/attachments?resource=${resource}&record_id=${recordId}&tag=${encodeURIComponent(tag)}`)
-      .then((r) => setItems(r.items)).catch(() => setItems((x) => x ?? []));
+    api.get<{ items: Row[]; can_remove?: boolean }>(`${base}/attachments?resource=${resource}&record_id=${recordId}&tag=${encodeURIComponent(tag)}`)
+      .then((r) => {
+        setItems(r.items.filter((a) => a.tag === tag)); // photos waiting on this phone come back for every place: keep this place's
+        if (typeof r.can_remove === 'boolean') setMayRemove(r.can_remove);
+      }).catch(() => setItems((x) => x ?? []));
   }, [base, resource, recordId, tag]);
   useEffect(() => { load(); }, [load]);
   useEffect(() => {
@@ -45,7 +50,7 @@ export function PhotoStrip({ resource, recordId, tag, label, max = 3, canWrite =
   const changed = () => window.dispatchEvent(new CustomEvent(CHANGED, { detail: key }));
 
   const n = items?.length ?? 0;
-  const canRemove = canWrite && can(['leader', 'pa', 'staff', 'accountant']);
+  const canRemove = canWrite && (mayRemove ?? can(['leader', 'pa', 'staff', 'accountant']));
 
   function choose(src: 'camera' | 'gallery', replace: string | null = null) {
     replacing.current = replace;
@@ -106,6 +111,7 @@ export function PhotoStrip({ resource, recordId, tag, label, max = 3, canWrite =
                 <ImageOff size={22} className="absolute inset-0 m-auto text-slate-300" aria-hidden />
                 <img src={fileUrl(base, a.file_key, true)} alt="" loading="lazy" className="relative h-full w-full object-cover" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
               </button>
+              {a._queued ? <div className="pointer-events-none absolute bottom-1 left-1 max-w-[calc(100%-0.5rem)] text-[11px]"><QueuedMark row={a} /></div> : null}
               {canRemove && (
                 <div className="absolute right-0.5 top-0.5">
                   <Menu button={(o) => <button type="button" className="flex h-9 w-9 items-center justify-center rounded-full bg-white/85 text-slate-600 shadow-sm hover:bg-white pointer-coarse:h-10 pointer-coarse:w-10" onClick={o} disabled={busy} aria-label={FX.more[L]}><MoreVertical size={16} /></button>}>

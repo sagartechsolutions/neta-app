@@ -67,9 +67,14 @@ const W = {
   apply: T('Where to apply', 'अर्ज कुठे करावा', 'आवेदन कहाँ करें'),
   guide: T('Scheme guide', 'योजना मार्गदर्शक', 'योजना मार्गदर्शिका'),
   general: T(
-    'We could not recognise the exact work. Here are the usual routes for your office. Pick the kind of work below, or ask AI.',
-    'नेमके काम ओळखता आले नाही. तुमच्या कार्यालयासाठी नेहमीचे मार्ग खाली दिले आहेत. खाली कामाचा प्रकार निवडा किंवा AI ला विचारा.',
-    'ठीक-ठीक काम पहचाना नहीं जा सका. आपके कार्यालय के सामान्य रास्ते नीचे दिए हैं. नीचे काम का प्रकार चुनें या AI से पूछें.',
+    'We could not recognise the exact work. Here are the usual routes for your office. Pick the kind of work above, or ask AI.',
+    'नेमके काम ओळखता आले नाही. तुमच्या कार्यालयासाठी नेहमीचे मार्ग खाली दिले आहेत. वर कामाचा प्रकार निवडा किंवा AI ला विचारा.',
+    'ठीक-ठीक काम पहचाना नहीं जा सका. आपके कार्यालय के सामान्य रास्ते नीचे दिए हैं. ऊपर काम का प्रकार चुनें या AI से पूछें.',
+  ),
+  noMatch: T(
+    'No fund in the list names this kind of work for this place and locality. Here are the usual routes for your office. Change the place or locality above, or ask AI.',
+    'या ठिकाणासाठी व वस्तीसाठी या प्रकारचे काम यादीतील कोणत्याही निधीत नाही. तुमच्या कार्यालयासाठी नेहमीचे मार्ग खाली दिले आहेत. वर ठिकाण किंवा वस्ती बदला, किंवा AI ला विचारा.',
+    'इस जगह और बस्ती के लिए यह काम सूची की किसी निधि में नहीं है. आपके कार्यालय के सामान्य रास्ते नीचे दिए हैं. ऊपर जगह या बस्ती बदलें, या AI से पूछें.',
   ),
   usual: T('Usual routes for your office', 'तुमच्या कार्यालयाचे नेहमीचे मार्ग', 'आपके कार्यालय के सामान्य रास्ते'),
   funds: T('Funds and schemes', 'निधी व योजना', 'निधि और योजनाएँ'),
@@ -220,7 +225,9 @@ export function SchemeFinderPage() {
       const answer = await api.post<AiAnswer>(`${base}/scheme-finder/ask`, { text: q, level, area: res.used?.area, community: res.used?.community, lang: L });
       setAi({ for: q, answer });
     } catch (e) {
-      const err = e instanceof ApiError ? (e.status === 429 ? W.aiLimit : W.aiOff) : (typeof navigator !== 'undefined' && !navigator.onLine ? W.aiNet : W.aiOff);
+      // No network: the app's request helper says so with code 'offline' (status 0).
+      const offline = (e instanceof ApiError && (e.code === 'offline' || e.status === 0)) || (typeof navigator !== 'undefined' && navigator.onLine === false);
+      const err = offline ? W.aiNet : e instanceof ApiError && e.status === 429 ? W.aiLimit : W.aiOff;
       setAi({ for: q, error: err });
     }
   }
@@ -229,9 +236,10 @@ export function SchemeFinderPage() {
     return (ai?.answer?.picks ?? []).flatMap((p) => {
       const f = byId.get(p.id);
       if (!f) return [];
-      const own = !!level && f.ownFundOf.includes(level);
+      const owners = f.ownFundOf ?? [];
+      const own = !!level && owners.includes(level);
       const why = p.why ? [{ en: p.why, mr: p.why, hi: p.why }] : [];
-      return [{ fund: f, score: 0, works: [], reasons: why, own, ...(!own && f.ownFundOf[0] ? { via: f.ownFundOf[0] } : {}) } as FundHit];
+      return [{ fund: f, score: 0, works: [], reasons: why, own, ...(!own && owners[0] ? { via: owners[0] } : {}) } as FundHit];
     });
   }, [ai, lib.funds, level]);
 
@@ -246,8 +254,10 @@ export function SchemeFinderPage() {
   const writable = can(['leader', 'pa', 'staff']);
   const writeLetter = (h: FundHit) => {
     const scheme = h.fund.short?.[L] || h.fund.name[L];
-    prefillLetter({ work_name: workName, scheme, ...(h.own ? { financial_year: fyOf(todayIso()) } : {}) });
-    nav(`${base}/letters/new?tpl=${h.own ? 'fund_recommend' : 'fund_demand'}&lang=${L}`);
+    // The recommendation letter (to the Collector) is for an MLA / MP fund of one's own; any other fund gets a request letter.
+    const recommend = h.own && h.fund.kind === 'own_fund';
+    prefillLetter({ work_name: workName, scheme, ...(recommend ? { financial_year: fyOf(todayIso()) } : {}) });
+    nav(`${base}/letters/new?tpl=${recommend ? 'fund_recommend' : 'fund_demand'}&lang=${L}`);
   };
 
   return (
@@ -346,7 +356,7 @@ export function SchemeFinderPage() {
 
           {res.general && (
             <Note tone="warn">
-              <p>{W.general[L]}</p>
+              <p>{(res.noMatch ? W.noMatch : W.general)[L]}</p>
               <button type="button" className="btn-ai btn-sm mt-2 min-h-10" onClick={() => { askAi(); document.getElementById('finder-ai')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }} disabled={!!ai?.busy}>
                 <Sparkles size={14} /> {W.ask[L]}
               </button>
@@ -425,7 +435,7 @@ function WorkPicker({ L, picked, onToggle }: { L: Lang; picked: string[]; onTogg
             <div className="mt-3 rounded-xl bg-slate-50 p-2">
               <div className="flex flex-wrap gap-2">
                 {list.map((w) => (
-                  <button key={w.id} type="button" aria-pressed={picked.includes(w.id)} className={`${chip} h-auto min-h-10 whitespace-normal py-1.5 text-left ${picked.includes(w.id) ? chipOn : chipOff}`} onClick={() => onToggle(w)}>
+                  <button key={w.id} type="button" aria-pressed={picked.includes(w.id)} className={`${chip} h-auto min-h-10 max-w-full whitespace-normal py-1.5 text-left ${picked.includes(w.id) ? chipOn : chipOff}`} onClick={() => onToggle(w)}>
                     {picked.includes(w.id) && <Check size={14} className="shrink-0" />}{w.name[L]}
                   </button>
                 ))}
@@ -451,7 +461,8 @@ function FundCard({ hit, L, work, ai, onLetter }: { hit: FundHit; L: Lang; work:
   async function copy() {
     try { await navigator.clipboard.writeText(share()); toast(W.copied[L]); } catch { toast(W.copyFail[L], 'error'); }
   }
-  const short = f.short?.[L] && !f.name[L].includes(f.short[L]) ? f.short[L] : '';
+  const name = f.name?.[L] ?? f.name?.en ?? '';
+  const short = f.short?.[L] && !name.includes(f.short[L]) ? f.short[L] : '';
   return (
     <div className={`card overflow-hidden ${hit.own ? 'ring-1 ring-emerald-200' : ''}`}>
       <button type="button" className="block w-full p-3 text-left sm:p-4" onClick={() => setOpen(!open)} aria-expanded={open}>
@@ -463,8 +474,8 @@ function FundCard({ hit, L, work, ai, onLetter }: { hit: FundHit; L: Lang; work:
         </div>
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
-            <h3 className="font-semibold leading-snug text-slate-900">{f.name[L]}{short && <span className="font-normal text-slate-500"> ({short})</span>}</h3>
-            <p className="mt-0.5 line-clamp-2 text-sm text-slate-600">{f.about[L]}</p>
+            <h3 className="font-semibold leading-snug text-slate-900">{name}{short && <span className="font-normal text-slate-500"> ({short})</span>}</h3>
+            <p className="mt-0.5 line-clamp-2 text-sm text-slate-600">{f.about?.[L]}</p>
           </div>
           <ChevronRight size={18} className={`mt-0.5 shrink-0 text-slate-400 transition ${open ? 'rotate-90' : ''}`} />
         </div>
@@ -482,13 +493,13 @@ function FundCard({ hit, L, work, ai, onLetter }: { hit: FundHit; L: Lang; work:
       {open && (
         <div className="space-y-3 border-t border-slate-100 bg-slate-50/50 p-3 text-sm sm:p-4">
           <dl className="grid gap-2 sm:grid-cols-2">
-            <Row k={W.rec[L]} v={f.whoRecommends[L]} />
-            <Row k={W.ok[L]} v={f.sanctionedBy[L]} />
-            <Row k={W.dept[L]} v={f.department[L]} />
+            {f.whoRecommends?.[L] && <Row k={W.rec[L]} v={f.whoRecommends[L]} />}
+            {f.sanctionedBy?.[L] && <Row k={W.ok[L]} v={f.sanctionedBy[L]} />}
+            {f.department?.[L] && <Row k={W.dept[L]} v={f.department[L]} />}
             {f.limit?.[L] && <Row k={W.limit[L]} v={f.limit[L]} />}
             {f.notFor?.[L] && <Row k={W.notFor[L]} v={f.notFor[L]} warn />}
           </dl>
-          {f.steps.length > 0 && (
+          {f.steps?.length > 0 && (
             <div>
               <div className="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-500">{W.steps[L]}</div>
               <ol className="space-y-1.5">
@@ -498,7 +509,7 @@ function FundCard({ hit, L, work, ai, onLetter }: { hit: FundHit; L: Lang; work:
               </ol>
             </div>
           )}
-          {f.papers.length > 0 && (
+          {f.papers?.length > 0 && (
             <div>
               <div className="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-500">{W.papers[L]}</div>
               <ul className="space-y-0.5">
@@ -517,9 +528,10 @@ function FundCard({ hit, L, work, ai, onLetter }: { hit: FundHit; L: Lang; work:
           <div className="text-xs text-slate-500">
             {f.sourceUrl && (
               <a href={f.sourceUrl} target="_blank" rel="noreferrer" className="inline-flex min-h-10 items-center gap-1 font-medium text-brand-700 hover:underline">
-                <ExternalLink size={13} /> {W.source[L]}{f.sourceNote ? `: ${f.sourceNote}` : ''}
+                <ExternalLink size={13} /> {W.source[L]}
               </a>
             )}
+            {f.sourceNote && <p className="mb-1 line-clamp-2 break-words text-[11px] leading-snug text-slate-400" title={f.sourceNote}>{f.sourceNote}</p>}
             {f.checkedOn && <div>{W.checked[L]}: {formatDate(f.checkedOn, L)}</div>}
           </div>
           <div className="flex flex-wrap gap-2 border-t border-slate-100 pt-3">

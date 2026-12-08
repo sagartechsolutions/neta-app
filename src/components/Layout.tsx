@@ -208,7 +208,7 @@ export function Layout() {
           return (
             <div key={g.group}>
               <button onClick={() => groups.toggle(g.group)} aria-expanded={isOpen}
-                className={`flex w-full items-center gap-1.5 rounded-md px-2 py-1.5 text-left text-[10.5px] font-semibold uppercase tracking-wider pointer-coarse:min-h-9 ${dark ? 'text-white/50 hover:bg-white/5 hover:text-white/80' : 'text-slate-400 hover:bg-slate-50 hover:text-slate-600'}`}>
+                className={`flex w-full items-center gap-1.5 rounded-md px-2 py-1.5 text-left text-[10.5px] font-semibold uppercase tracking-wider pointer-coarse:min-h-10 ${dark ? 'text-white/50 hover:bg-white/5 hover:text-white/80' : 'text-slate-400 hover:bg-slate-50 hover:text-slate-600'}`}>
                 <span className={`h-1.5 w-1.5 rounded-full ${tone.dot}`} />
                 <span className="flex-1">{t(g.group)}</span>
                 {!isOpen && <span className={`rounded-full px-1.5 text-[10px] font-medium normal-case tracking-normal ${dark ? 'bg-white/10 text-white/70' : 'bg-slate-100 text-slate-500'}`}>{items.length}</span>}
@@ -280,13 +280,13 @@ export function Layout() {
                 <button className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-slate-600 hover:bg-slate-100 sm:hidden" onClick={() => setSearch(true)} aria-label="Search" title={TX.search[L]}><Search size={20} /></button>
                 <NavLink to={`${base}/scan`} aria-label="Scan" title={TX.scanTitle[L]}
                   className={({ isActive }) => `flex h-10 min-w-10 shrink-0 items-center justify-center gap-1.5 rounded-full px-2.5 text-[13px] font-semibold transition lg:hidden ${isActive ? 'bg-brand-600 text-white shadow-sm' : 'bg-brand-50 text-brand-700 ring-1 ring-inset ring-brand-200 hover:bg-brand-100'}`}>
-                  <ScanLine size={19} /><span className="max-[349px]:hidden">{TX.scan[L]}</span>
+                  <ScanLine size={19} /><span className="scan-word max-[349px]:hidden">{TX.scan[L]}</span>
                 </NavLink>
-                <span className="flex min-w-0 shrink items-center empty:hidden"><SyncBadge /></span>
+                <span className="sync-slot flex min-w-0 shrink items-center empty:hidden"><SyncBadge /></span>
                 <button className="btn-ai hidden shrink-0 px-3.5 sm:inline-flex" onClick={() => setAssistant({})} title={TX.askAiTitle[L]}><Sparkles size={17} />{TX.askAi[L]}</button>
                 <button className="btn-primary hidden shrink-0 px-3.5 lg:inline-flex" onClick={() => setCreating(true)} title={TX.addTitle[L]} aria-haspopup="dialog"><Plus size={17} />{TX.add[L]}</button>
                 <Menu button={(o) => (
-                  <button onClick={o} className="flex h-10 w-9 shrink-0 items-center justify-center rounded-full text-slate-600 hover:bg-slate-100 sm:w-10" aria-label="Language" title={TX.language[L]}><Languages size={20} /></button>
+                  <button onClick={o} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-slate-600 hover:bg-slate-100" aria-label="Language" title={TX.language[L]}><Languages size={20} /></button>
                 )}>
                   {(close) => LANGS.map(([k, l]) => (
                     <MenuItem key={k} onClick={() => { close(); setLang(k); }} icon={<span className="flex w-4 justify-center">{L === k && <Check size={16} className="text-brand-600" />}</span>}>
@@ -316,7 +316,7 @@ export function Layout() {
                         <div className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-slate-500"><Languages size={14} /> {TX.language[L]}</div>
                         <div className="flex gap-1.5">
                           {LANGS.map(([k, l]) => (
-                            <button key={k} className={`flex min-h-9 flex-1 items-center justify-center rounded-lg px-2 text-[13px] font-medium ${L === k ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}`} onClick={() => setLang(k)}>{l}</button>
+                            <button key={k} className={`flex min-h-10 flex-1 items-center justify-center rounded-lg px-2 text-[13px] font-medium ${L === k ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}`} onClick={() => setLang(k)}>{l}</button>
                           ))}
                         </div>
                       </div>

@@ -1,6 +1,6 @@
 // Upload helpers shared by the files list and the photo places (owned by the files feature).
 import { ApiError, fileUrl, uploadFile, type Row } from './api';
-import { MAX_UPLOAD, fmtSize, mimeOf, prepareUpload } from './compress';
+import { MAX_UPLOAD, fmtSize, getUploadQuality, mimeOf, prepareUpload } from './compress';
 import { T, type Lang } from '../../shared/library/types';
 import type { ViewItem } from '../components/Viewer';
 
@@ -17,7 +17,7 @@ export const FX = {
   loading: T('Loading…', 'उघडत आहे…', 'खुल रहा है…'),
   shrinking: T('Making smaller…', 'लहान करत आहे…', 'छोटा कर रहे हैं…'),
   uploading: T('Uploading…', 'अपलोड होत आहे…', 'अपलोड हो रहा है…'),
-  waiting: T('Waiting', 'थांबले आहे', 'रुका है'),
+  waiting: T('Waiting', 'वाट पाहत आहे', 'इंतज़ार में'),
   removeOne: T('Remove this file?', 'ही फाईल काढून टाकायची?', 'यह फ़ाइल हटाएँ?'),
   removePhoto: T('Remove this photo?', 'हा फोटो काढून टाकायचा?', 'यह फोटो हटाएँ?'),
   removed: T('Removed', 'काढून टाकले', 'हटा दिया'),
@@ -46,12 +46,26 @@ export function uploadError(e: unknown, L: Lang, name?: string): string {
     if (e.status === 503) return T('File storage is not switched on yet.', 'फाईल ठेवण्याची सोय अजून सुरू झालेली नाही.', 'फ़ाइल रखने की सुविधा अभी शुरू नहीं हुई है.')[L];
     if (e.status === 403) return T('Your role cannot add or remove files here.', 'तुमच्या भूमिकेला इथे फाईल जोडता किंवा काढता येत नाही.', 'आपकी भूमिका यहाँ फ़ाइल जोड़ या हटा नहीं सकती.')[L];
     if (e.status === 400 && /15 MB/.test(e.message)) return tooBig(name ?? '', L);
-    return e.message;
+    const known = SERVER_SAYS[e.message] ?? (e.status === 404 ? SERVER_SAYS['Record not found'] : undefined);
+    return known ? known[L] : e.message;
   }
   if ((e as Error)?.name === 'TooBig') return (e as Error).message;
   return FX.offline[L];
 }
-const tooBig = (name: string, L: Lang, shrunk = true) => (shrunk ? T(
+// The files routes answer in English: what a person may see from them, in their language.
+const notAdded = T('The file could not be added. Please try again.', 'फाईल जोडता आली नाही. पुन्हा प्रयत्न करा.', 'फ़ाइल नहीं जुड़ सकी. फिर कोशिश करें.');
+const SERVER_SAYS: Record<string, ReturnType<typeof T>> = {
+  'Only photos can be added here.': T('Only photos can be added here.', 'इथे फक्त फोटो जोडता येतात.', 'यहाँ केवल फोटो जोड़े जा सकते हैं.'),
+  'The photo to replace was not found. Please reload.': T('That photo was already changed. Please open the page again.', 'तो फोटो आधीच बदलला आहे. पान पुन्हा उघडा.', 'वह फोटो पहले ही बदल दिया गया है. पेज फिर से खोलें.'),
+  'Record not found': T('This entry is no longer there. Please open the page again.', 'ही नोंद आता उपलब्ध नाही. पान पुन्हा उघडा.', 'यह प्रविष्टि अब नहीं है. पेज फिर से खोलें.'),
+  'The file is empty': T('This file is empty.', 'ही फाईल रिकामी आहे.', 'यह फ़ाइल खाली है.'),
+  'Upload the file first': notAdded, 'The file could not be read. Please try again.': notAdded, 'No file': notAdded,
+};
+const tooBig = (name: string, L: Lang, shrunk = true) => (getUploadQuality() === 'original' ? T(
+  `${name} is larger than 15 MB. Upload size is set to "Original" on this phone: choose "Good" in Settings, or choose a smaller file.`,
+  `${name} 15 MB पेक्षा मोठी आहे. या फोनवर अपलोड आकार "मूळ" ठेवला आहे: सेटिंग्जमध्ये "चांगले" निवडा, किंवा लहान फाईल निवडा.`,
+  `${name} 15 MB से बड़ी है. इस फोन पर अपलोड का आकार "मूल" रखा है: सेटिंग्स में "अच्छा" चुनें, या छोटी फ़ाइल चुनें.`,
+) : shrunk ? T(
   `${name} is larger than 15 MB even after making it smaller. Please choose a smaller file.`,
   `${name} लहान केल्यानंतरही 15 MB पेक्षा मोठी आहे. कृपया लहान फाईल निवडा.`,
   `${name} छोटा करने के बाद भी 15 MB से बड़ी है. कृपया छोटी फ़ाइल चुनें.`,

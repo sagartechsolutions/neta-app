@@ -266,7 +266,7 @@ export function Menu({ button, children, align = 'right' }: { button: (open: () 
 }
 
 export function MenuItem({ icon, children, onClick, href, danger }: { icon?: ReactNode; children: ReactNode; onClick?: () => void; href?: string; danger?: boolean }) {
-  const cls = `flex w-full items-center gap-2.5 px-3 py-2 text-left text-sm pointer-coarse:min-h-11 pointer-coarse:px-3.5 ${danger ? 'text-red-600 hover:bg-red-50' : 'text-slate-700 hover:bg-slate-50'}`;
+  const cls = `flex w-full items-center gap-2.5 px-3 py-2 text-left text-sm [&>svg]:shrink-0 pointer-coarse:min-h-11 pointer-coarse:px-3.5 ${danger ? 'text-red-600 hover:bg-red-50' : 'text-slate-700 hover:bg-slate-50'}`;
   if (href) return <a className={cls} href={href} target="_blank" rel="noreferrer" onClick={onClick}>{icon}{children}</a>;
   return <button type="button" className={cls} onClick={onClick}>{icon}{children}</button>;
 }
