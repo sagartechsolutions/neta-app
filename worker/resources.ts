@@ -1,6 +1,8 @@
 import type { Role } from './lib';
 import { HttpError } from './http';
 import { MODULES, columnsOf } from '../shared/modules';
+import { RTI_STATUS } from '../shared/rti';
+import { EVENT_TYPES } from '../shared/voiceParse';
 
 // Office-scoped record types exposed through the generic CRUD API.
 // `fields` is the whitelist of columns a client may write.
@@ -251,6 +253,71 @@ for (const m of MODULES) {
     dateCol: m.fields.find((f) => f.type === 'date')?.key,
     titleCol: m.columns[0]?.key,
   };
+}
+
+// Allowed values of select fields, the same lists the app's forms, voice entry and scan offer (src/pages/Records.tsx,
+// Issues.tsx, Rti.tsx, Grs.tsx, Funds.tsx, Karyakartas.tsx, src/lib/departments.ts, src/projects/stages.ts, src/letters).
+// Add a value here when a form gains one. Free-text fields with suggestions are not listed.
+const PRIORITY = ['low', 'normal', 'high', 'urgent'];
+const GENDER = ['female', 'male', 'other'];
+const ISSUE_STATUS = ['new', 'in_progress', 'with_department', 'resolved', 'closed', 'rejected'];
+const PROJECT_STAGES = ['proposal', 'recommended', 'estimate', 'technical_sanction', 'admin_approval', 'tender', 'work_order', 'in_progress',
+  'completed', 'handed_over', 'raised', 'with_department', 'under_process', 'reply_received', 'done', 'stalled', 'cancelled'];
+export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
+  citizens: { gender: GENDER },
+  issues: {
+    category: ['water', 'roads', 'electricity', 'drainage_sanitation', 'health_medical_aid', 'education_admission', 'land_revenue', 'police',
+      'certificates_documents', 'pension_schemes', 'housing', 'agriculture', 'employment', 'personal_help', 'other'],
+    source: ['walk_in', 'citizen_portal', 'janata_darbar', 'phone', 'whatsapp', 'letter', 'field_visit', 'social_media', 'other'],
+    priority: PRIORITY, status: ISSUE_STATUS,
+  },
+  issue_updates: { status: ISSUE_STATUS },
+  visitors: {
+    category: ['complaint', 'work_request', 'recommendation_letter', 'medical_help', 'invitation', 'meeting', 'greeting', 'party_work', 'other'],
+    visit_status: ['waiting', 'meeting', 'done', 'left'],
+  },
+  works: { kind: ['work', 'subject'], status: PROJECT_STAGES, priority: PRIORITY },
+  project_updates: { kind: ['update', 'call', 'meeting', 'site_visit', 'letter_sent', 'reply_received', 'stage'], stage: PROJECT_STAGES },
+  departments: { level: ['village', 'block', 'city', 'district', 'division', 'state', 'central'] },
+  rti: { status: RTI_STATUS, mode: ['by_post', 'by_hand', 'online_portal', 'email'] },
+  grs: {
+    doc_type: ['gr', 'circular', 'notification', 'order', 'act_rule', 'scheme_guideline', 'court_order', 'other'],
+    valid: ['in_force', 'amended', 'superseded', 'withdrawn'],
+  },
+  funds: { source_type: ['mla_lad', 'mp_lads', 'dpdc', 'state_scheme', 'central_scheme', 'finance_commission', 'zp_fund', 'municipal_fund', 'gram_panchayat', 'csr', 'other'] },
+  documents: { direction: ['inward', 'outward', 'internal'], status: ['open', 'pending_reply', 'replied', 'closed', 'cancelled'] },
+  letters: { status: ['draft', 'final', 'sent', 'replied', 'cancelled'], lang: ['mr', 'hi', 'en'] },
+  tasks: { priority: PRIORITY },
+  events: { kind: EVENT_TYPES },
+  karyakartas: { gender: GENDER, blood_group: ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'] },
+  ledger: { direction: ['in', 'out'], mode: ['cash', 'bank'], book: ['office', 'events', 'social', 'donations', 'karyakarta', 'vehicles', 'election', 'personal', 'other'] },
+};
+for (const m of MODULES) {
+  const sel = m.fields.filter((f) => f.type === 'select' && f.options?.length);
+  if (sel.length) OPTIONS[m.id] = Object.fromEntries(sel.map((f) => [f.key, f.options!]));
+}
+
+const norm = (v: string) => v.trim().toLowerCase().replace(/[\s-]+/g, '_');
+
+/**
+ * Refuses a select value that is not one of the field's options (400, code `bad_option`). Empty values pass (required
+ * fields are checked on their own), and a value is stored in its listed spelling ("Program" becomes "program"). On an
+ * edit, `current` gives the saved row: an old row keeps an odd value it already has, so it can still be edited.
+ */
+export async function checkOptions(resource: string, data: Record<string, unknown>, current?: () => Promise<Record<string, unknown> | null>) {
+  const opts = OPTIONS[resource];
+  if (!opts) return;
+  let cur: Record<string, unknown> | null | undefined;
+  for (const [k, list] of Object.entries(opts)) {
+    const v = data[k];
+    if (v === undefined || v === null || String(v).trim() === '') continue;
+    const s = String(v);
+    const hit = list.find((o) => o === s) ?? list.find((o) => norm(o) === norm(s));
+    if (hit !== undefined) { data[k] = hit; continue; }
+    if (current && cur === undefined) cur = await current();
+    if (cur && String(cur[k] ?? '') === s) continue;
+    throw new HttpError(400, `Choose one of the listed values for ${k.replace(/_/g, ' ')}.`, 'bad_option');
+  }
 }
 
 export function allowed(rule: Role[] | 'all', role: Role): boolean {
