@@ -5,7 +5,7 @@ Started fresh (no earlier commits). Plan: 4 docs in shared/library/rights/ impor
 - municipal_council_member: DONE (session 2), shared/library/rights/municipal_council_member.ts. Draft points re-checked against sources; finished.
   Left out (single source only): monthly meeting, 1/4 requisition, quorum fractions, 10-day motion notice, budget dates (31 Dec/15 Jan/31 Jan/28 Feb),
   6-month absence, 15-day appeal (s44), years of bar after s42 removal (s42 says 5, s16(1)(b) says 6 on IK: conflict).
-- municipal_council_president: TODO
+- municipal_council_president: IN PROGRESS (session 2): sections 1-2 written (unverified-by-check WIP), rest to add.
 
 ## Sources found (opened this session)
 - MMC Act 1949 official Govt Press print (as modified to 8 June 2018), TOC gives section numbers/titles (body text truncated by fetch):
@@ -100,3 +100,8 @@ Started fresh (no earlier commits). Plan: 4 docs in shared/library/rights/ impor
 - Mah. Act VI of 2026 (=Bill I of 2026, passed LA 25 Feb 2026, LC 27 Feb 2026 per mls.org.in passed copy): President also elected as councillor holds both, one vote, casting vote on tie.
 - Bill XXXVIII of 2026 passed LA 29 Jun 2026, LC 7 Jul 2026 (mls passed copy). mls URLs too long to fetch when encoded: cite PRS copies.
 - Next: municipal_council_president.
+- President doc sources: IK s58 (preside, executive fns, 1-A sanction, (2) emergency + limits), s55/55-1/55-1A (55-1 = Ord IV 2018 official: 1/2 councillors, misconduct charges,
+  Collector, not within 2.5 yrs, inquiry 1 month max 3; 55A Govt decides within 6 months (Ord IV 2018 + IK)), s55A IK (misconduct/neglect/disgraceful, explanation, not re-eligible
+  for rest of term), s51A IK (VP elected by councillors at special meeting, Collector presides, lots on tie, 6A five years co-terminus; Ord IV 2022 SOR also 5 yrs),
+  s59 IK (VP presides in absence, acts during absence, deputed fns), s56 IK (absence from town w/o leave: numbers single-source, left out), s51A-1A(2) IK: anyone qualified as councillor
+  may contest (Bill I 2026 SOR agrees). Act XXXI 2025 (official): s341B-5 2/3 removal only for NP president elected under 341B-1 (by councillors).
