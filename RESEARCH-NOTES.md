@@ -10,5 +10,14 @@
   Rules 1987: only Rule 4 (Form III within 30 days) has two sources (IndianKanoon text + Bombay HC 16-7-2024 judgment). Rule 3/6 written without numbers.
   No 2025/2026 amendment to the 1986 Act found (checked LC Bill 14/2025, LA Bill 1/2026, LA Bill 38/2026 on mls.org.in).
 
+- election_conduct.ts + election_conduct_more.ts: VERIFIED (2026-12-08).
+  - RP Act India Code (as on 25-8-2025): s.8(1),(3), 8A, 9A, 10A, 29B, 29C, 33A. Sections 123/125/126/127A/10A/78 text from LawGist (India Code PDF cuts off) + ECI docs citing them.
+  - MCC text: ceo.uk.gov.in + ceodelhi training PDF. ECI letter 16-3-2024 on LAD funds (elections24.eci.gov.in).
+  - Limits Rs 95 lakh / 40 lakh: ECI compendium Jan 2024 + ECI Atlas 2024 + Assam 2026 report. Cash > Rs 10,000 rule, 30 days (s.78).
+  - Local body limits Oct 2025: corporations (News On AIR 31-12-2025 + FPJ + PTI); councils/NP (PTI + Lokmat Times). ZP/PS/GP limits left out (one source, partial).
+  - Criminal antecedents: PIB 11-9-2020, SC 13-2-2020 + 10-8-2021. Lily Thomas 2013. Laxmibai SC 14-2-2020 (MVP s.14B, 5 yrs).
+  - Ads/social media: News On AIR 21-3-2026, 6-4-2026; PIB 19-4-2026 (AI labels, 48-hour silence on social media).
+  - Useful for party_office_bearer: ECI letter 2-4-2026 (ceodelhi 2026 PDF): party expenditure statement within 75 days (Assembly) / 90 days (Lok Sabha), part statement 30 days.
+
 ## Next
-party_office_bearer, election_conduct, public_conduct.
+party_office_bearer, then public_conduct (only if well sourced).
