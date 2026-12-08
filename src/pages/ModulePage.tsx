@@ -1,12 +1,13 @@
 import { useParams, Navigate } from 'react-router-dom';
 import { RecordPage, type Column, type Field, type PhotoSlot } from '../components/RecordPage';
 import { Chip, Stat } from '../components/ui';
-import { fmtDate, fmtDateTime, inr, today, type Row, type Role } from '../lib/api';
+import { inr, today, type Row, type Role } from '../lib/api';
 import { useOffice, useSession } from '../lib/session';
 import { MODULES, type ModuleDef } from '../../shared/modules';
 import { T, type Lang } from '../../shared/library/types';
 import { uiL } from '../lib/uploads';
 import { modChoice, modText } from './moduleWords';
+import { dateL, dateTimeL } from './screenWords';
 
 // Small named photo places on some module records (the server allows 3 for each).
 const PHOTO_SLOTS: Record<string, { tag: string; t: ReturnType<typeof T>; hint: ReturnType<typeof T> }> = {
@@ -32,8 +33,8 @@ function cell(r: Row, c: ModuleDef['columns'][number], base: string, L: Lang) {
   let main: React.ReactNode;
   switch (c.kind) {
     case 'chip': main = <Chip value={v} text={modChoice(v, L)} />; break;
-    case 'date': main = fmtDate(v); break;
-    case 'datetime': main = fmtDateTime(v); break;
+    case 'date': main = dateL(v, L); break;
+    case 'datetime': main = dateTimeL(v, L); break;
     case 'money': main = v === null || v === undefined || v === '' ? '' : inr(v); break;
     case 'phone': main = v ? <a className="text-brand-700 hover:underline" href={`tel:${v}`} onClick={(e) => e.stopPropagation()}>{String(v)}</a> : null; break;
     case 'file': main = r.file_key ? <a className="text-brand-700 hover:underline" href={`/api${base}/files/${encodeURIComponent(String(r.file_key))}`} onClick={(e) => e.stopPropagation()}>{T('Open file', 'फाईल उघडा', 'फ़ाइल खोलें')[L]}</a> : null; break;

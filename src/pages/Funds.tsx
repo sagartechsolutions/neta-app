@@ -18,6 +18,44 @@ import { clearFundCache, uiLang } from '../projects/common';
 type Use = { n: number; est: number; sanc: number; rel: number; spent: number; done: number };
 type Summary = { funds: (Row & { use: Use })[]; unlinked: { k: string; n: number; est: number; sanc: number; rel: number; spent: number }[] };
 
+// Words of the funds list (the scheme guide below has its own).
+const FW = {
+  title: T('Funds', 'निधी', 'निधि'),
+  sub: T(
+    'Your development fund heads for each year: how much is allotted, recommended, sanctioned and spent on works. A record for the office; no money moves here.',
+    'प्रत्येक वर्षाचे तुमचे विकास निधीचे लेखाशीर्ष: किती तरतूद आहे, किती कामांची शिफारस झाली, किती मंजूर झाले आणि किती खर्च झाला. ही फक्त कार्यालयीन नोंद आहे; इथे पैसे हलत नाहीत.',
+    'हर साल के आपके विकास निधि के मद: कितना आवंटन, कितनी सिफ़ारिश, कितना स्वीकृत और कामों पर कितना खर्च. यह केवल कार्यालय का रिकॉर्ड है; यहाँ पैसा नहीं चलता.',
+  ),
+  print: T('Print', 'छापा', 'छापें'),
+  add: T('Add fund head', 'निधी लेखाशीर्ष जोडा', 'निधि मद जोड़ें'),
+  edit: T('Edit fund head', 'निधी लेखाशीर्ष बदला', 'निधि मद बदलें'),
+  allYears: T('All years', 'सर्व वर्षे', 'सभी वर्ष'),
+  year: T('Financial year', 'आर्थिक वर्ष', 'वित्तीय वर्ष'),
+  allocation: T('Allocation', 'तरतूद', 'आवंटन'),
+  recommendedEst: T('Recommended (estimates)', 'शिफारस केलेली (अंदाजे)', 'सिफ़ारिश की गई (अनुमान)'),
+  sanctioned: T('Sanctioned', 'मंजूर', 'स्वीकृत'),
+  toSanction: T('Still to sanction', 'मंजुरी बाकी', 'स्वीकृति बाकी'),
+  recommended: T('Recommended', 'शिफारस', 'सिफ़ारिश'),
+  spent: T('Spent', 'खर्च', 'खर्च'),
+  left: T('Left', 'शिल्लक', 'शेष'),
+  unlinkedTitle: T('Works with a fund name but no fund head', 'निधीचे नाव आहे पण लेखाशीर्ष नाही अशी कामे', 'जिन कामों में निधि का नाम है पर मद नहीं'),
+  unlinkedSub: T(
+    'These projects name a fund in text. Create the fund head and pick it on the project to see them above.',
+    'या प्रकल्पांमध्ये निधीचे नाव फक्त लिहिलेले आहे. लेखाशीर्ष तयार करून ते प्रकल्पात निवडा, म्हणजे ते वर दिसतील.',
+    'इन परियोजनाओं में निधि का नाम केवल लिखा है. मद बनाकर परियोजना में चुनें, तब वे ऊपर दिखेंगी.',
+  ),
+  make: T('Make fund head', 'लेखाशीर्ष तयार करा', 'मद बनाएँ'),
+  edited: T('Edit', 'बदला', 'बदलें'),
+  deleted: T('Deleted', 'काढून टाकले', 'हटा दिया'),
+  saved: T('Saved', 'जतन केले', 'सहेजा गया'),
+  works: T('Works', 'कामे', 'कार्य'),
+  balance: T('Balance', 'शिल्लक', 'शेष'),
+  fundHead: T('Fund head', 'निधी लेखाशीर्ष', 'निधि मद'),
+};
+const pctOfAlloc = (n: number, L: Lang) => T(`${n}% of allocation`, `तरतुदीच्या ${n}%`, `आवंटन का ${n}%`)[L];
+const spentSoFar = (v: string, L: Lang) => T(`Spent so far ${v}`, `आतापर्यंत खर्च ${v}`, `अब तक खर्च ${v}`)[L];
+const worksN = (n: number, done: number, L: Lang) => T(`${n} work${n === 1 ? '' : 's'}${done ? `, ${done} completed` : ''}`, `${n} कामे${done ? `, ${done} पूर्ण` : ''}`, `${n} कार्य${done ? `, ${done} पूर्ण` : ''}`)[L];
+
 export function FundsPage() {
   const { base, can } = useOffice();
   const { lang } = useSession();
@@ -32,13 +70,14 @@ export function FundsPage() {
   }, [base, fy]);
   useEffect(() => { load(); }, [load]);
   const writable = can(['leader', 'pa', 'staff']);
+  const tr = (en: string, mr: string, hi: string) => T(en, mr, hi)[L];
   const fields: Field[] = [
-    { key: 'name', label: 'Fund head', required: true, full: true, suggest: FUND_TYPES.map((f) => FUND_TYPE[f][L]), placeholder: 'e.g. MLA local development fund' },
-    { key: 'source_type', label: 'Type', type: 'select', options: FUND_TYPES, optionLabels: Object.fromEntries(FUND_TYPES.map((f) => [f, FUND_TYPE[f][L]])), default: () => 'mla_lad' },
-    { key: 'financial_year', label: 'Financial year', type: 'select', options: fyList(todayIso()), default: () => fy || fyOf(todayIso()) },
-    { key: 'allocation', label: 'Allocation for the year (₹)', type: 'number' },
-    { key: 'authority', label: 'Sanctioning / implementing office', placeholder: 'e.g. District Planning Office' },
-    { key: 'notes', label: 'Notes', type: 'textarea' },
+    { key: 'name', label: FW.fundHead[L], required: true, full: true, suggest: FUND_TYPES.map((f) => FUND_TYPE[f][L]), placeholder: tr('e.g. MLA local development fund', 'उदा. आमदार स्थानिक विकास निधी', 'जैसे विधायक स्थानीय विकास निधि') },
+    { key: 'source_type', label: tr('Type', 'प्रकार', 'प्रकार'), type: 'select', options: FUND_TYPES, optionLabels: Object.fromEntries(FUND_TYPES.map((f) => [f, FUND_TYPE[f][L]])), default: () => 'mla_lad' },
+    { key: 'financial_year', label: FW.year[L], type: 'select', options: fyList(todayIso()), default: () => fy || fyOf(todayIso()) },
+    { key: 'allocation', label: tr('Allocation for the year (₹)', 'या वर्षीची तरतूद (₹)', 'इस वर्ष का आवंटन (₹)'), type: 'number' },
+    { key: 'authority', label: tr('Sanctioning / implementing office', 'मंजुरी देणारे / काम करणारे कार्यालय', 'स्वीकृति देने वाला / काम करने वाला कार्यालय'), placeholder: tr('e.g. District Planning Office', 'उदा. जिल्हा नियोजन कार्यालय', 'जैसे ज़िला योजना कार्यालय') },
+    { key: 'notes', label: tr('Notes', 'नोंदी', 'नोट्स'), type: 'textarea' },
   ];
   const t = useMemo(() => (data?.funds ?? []).reduce((a, f) => ({ alloc: a.alloc + Number(f.allocation || 0), est: a.est + f.use.est, sanc: a.sanc + f.use.sanc, spent: a.spent + f.use.spent }), { alloc: 0, est: 0, sanc: 0, spent: 0 }), [data]);
 
@@ -46,9 +85,9 @@ export function FundsPage() {
     const cell = { padding: '4px 6px', borderBottom: '1px solid #ccc' };
     printContent(
       <div className="sheet" style={{ fontFamily: 'var(--font-sans)', fontSize: '10pt' }}>
-        <ReportHead title={`Fund use ${fy || '(all years)'}`} />
+        <ReportHead title={`${tr('Fund use', 'निधीचा वापर', 'निधि का उपयोग')} ${fy || `(${FW.allYears[L]})`}`} />
         <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-          <thead><tr>{['Fund head', 'Allocation', 'Works', 'Recommended (est.)', 'Sanctioned', 'Spent', 'Balance'].map((h) => <th key={h} style={{ ...cell, borderBottom: '1.5px solid #333', textAlign: 'left' }}>{h}</th>)}</tr></thead>
+          <thead><tr>{[FW.fundHead[L], FW.allocation[L], FW.works[L], tr('Recommended (est.)', 'शिफारस (अंदाजे)', 'सिफ़ारिश (अनुमान)'), FW.sanctioned[L], FW.spent[L], FW.balance[L]].map((h) => <th key={h} style={{ ...cell, borderBottom: '1.5px solid #333', textAlign: 'left' }}>{h}</th>)}</tr></thead>
           <tbody>{(data?.funds ?? []).map((f) => (
             <tr key={f.id}><td style={cell}>{String(f.name)} {f.financial_year ? `(${f.financial_year})` : ''}</td><td style={cell}>{inr(f.allocation)}</td><td style={cell}>{f.use.n}</td><td style={cell}>{inr(f.use.est)}</td><td style={cell}>{inr(f.use.sanc)}</td><td style={cell}>{inr(f.use.spent)}</td><td style={cell}>{inr(Number(f.allocation || 0) - f.use.sanc)}</td></tr>
           ))}</tbody>
@@ -59,29 +98,33 @@ export function FundsPage() {
 
   return (
     <div>
-      <PageHeader icon={<Wallet size={22} />} title="Funds"
-        subtitle="Your development fund heads for each year: how much is allotted, recommended, sanctioned and spent on works. A record for the office; no money moves here."
+      <PageHeader icon={<Wallet size={22} />} title={FW.title[L]}
+        subtitle={FW.sub[L]}
         actions={<>
-          <button className="btn-outline" onClick={printReport} disabled={!data?.funds.length}><Printer size={16} /> Print</button>
-          {writable && <button className="btn-primary" onClick={() => setEditing({})}><Plus size={16} /> Add fund head</button>}
+          <button className="btn-outline" onClick={printReport} disabled={!data?.funds.length}><Printer size={16} /> {FW.print[L]}</button>
+          {writable && <button className="btn-primary" onClick={() => setEditing({})}><Plus size={16} /> {FW.add[L]}</button>}
         </>} />
       <div className="mb-4 flex flex-wrap items-center gap-2">
-        <select className="input w-auto" value={fy} onChange={(e) => setFy(e.target.value)}>
-          <option value="">All years</option>
+        <select className="input w-auto" value={fy} onChange={(e) => setFy(e.target.value)} aria-label={FW.year[L]}>
+          <option value="">{FW.allYears[L]}</option>
           {fyList(todayIso()).map((y) => <option key={y} value={y}>{y}</option>)}
         </select>
       </div>
       <ErrorNote error={error} />
       {!data ? <Spinner /> : (<>
         <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <Stat icon={<Wallet size={18} />} label="Allocation" value={inr(t.alloc)} />
-          <Stat icon={<HardHat size={18} />} tone="sky" label="Recommended (estimates)" value={inr(t.est)} hint={t.alloc ? `${Math.round((t.est / t.alloc) * 100)}% of allocation` : undefined} />
-          <Stat icon={<IndianRupee size={18} />} tone="violet" label="Sanctioned" value={inr(t.sanc)} />
-          <Stat icon={<IndianRupee size={18} />} tone={t.alloc - t.sanc < 0 ? 'red' : 'green'} label="Still to sanction" value={inr(t.alloc - t.sanc)} hint={`Spent so far ${inr(t.spent)}`} />
+          <Stat icon={<Wallet size={18} />} label={FW.allocation[L]} value={inr(t.alloc)} />
+          <Stat icon={<HardHat size={18} />} tone="sky" label={FW.recommendedEst[L]} value={inr(t.est)} hint={t.alloc ? pctOfAlloc(Math.round((t.est / t.alloc) * 100), L) : undefined} />
+          <Stat icon={<IndianRupee size={18} />} tone="violet" label={FW.sanctioned[L]} value={inr(t.sanc)} />
+          <Stat icon={<IndianRupee size={18} />} tone={t.alloc - t.sanc < 0 ? 'red' : 'green'} label={FW.toSanction[L]} value={inr(t.alloc - t.sanc)} hint={spentSoFar(inr(t.spent), L)} />
         </div>
         {data.funds.length === 0 ? (
-          <Empty icon={<Wallet size={22} />} action={writable ? <button className="btn-primary" onClick={() => setEditing({})}><Plus size={16} /> Add fund head</button> : undefined}>
-            No fund heads for {fy || 'any year'} yet. Add your MLA / MP fund, DPDC share or Finance Commission grant with this year's allocation, then pick it on each project.
+          <Empty icon={<Wallet size={22} />} action={writable ? <button className="btn-primary" onClick={() => setEditing({})}><Plus size={16} /> {FW.add[L]}</button> : undefined}>
+            {T(
+              `No fund heads for ${fy || 'any year'} yet. Add your MLA / MP fund, DPDC share or Finance Commission grant with this year's allocation, then pick it on each project.`,
+              `${fy ? `${fy} साठी` : 'कोणत्याही वर्षासाठी'} अजून निधी लेखाशीर्ष नाहीत. आमदार / खासदार निधी, जिल्हा नियोजन समितीचा वाटा किंवा वित्त आयोगाचे अनुदान या वर्षीच्या तरतुदीसह जोडा, मग प्रत्येक प्रकल्पात ते निवडा.`,
+              `${fy ? `${fy} के लिए` : 'किसी भी वर्ष के लिए'} अभी कोई निधि मद नहीं. विधायक / सांसद निधि, ज़िला योजना समिति का हिस्सा या वित्त आयोग का अनुदान इस वर्ष की राशि के साथ जोड़ें, फिर हर परियोजना में उसे चुनें.`,
+            )[L]}
           </Empty>
         ) : (
           <div className="grid gap-3 md:grid-cols-2">
@@ -95,7 +138,7 @@ export function FundsPage() {
                       <div className="font-semibold text-slate-900">{String(f.name)}</div>
                       <div className="text-xs text-slate-500">{[f.financial_year, FUND_TYPE[String(f.source_type)]?.[L], f.authority].filter(Boolean).join(' · ')}</div>
                     </div>
-                    {writable && <button className="btn-ghost btn-sm px-2" onClick={() => setEditing(f)} aria-label="Edit"><Pencil size={14} /></button>}
+                    {writable && <button className="btn-ghost btn-sm px-2" onClick={() => setEditing(f)} aria-label={FW.edited[L]} title={FW.edited[L]}><Pencil size={14} /></button>}
                   </div>
                   <div className="mt-3 text-2xl font-semibold tracking-tight">{inr(alloc)}</div>
                   <div className="relative mt-2 h-2.5 overflow-hidden rounded-full bg-slate-100">
@@ -104,12 +147,12 @@ export function FundsPage() {
                     <div className="absolute inset-y-0 left-0 bg-emerald-500" style={{ width: `${pct(f.use.spent)}%` }} />
                   </div>
                   <div className="mt-2 grid grid-cols-2 gap-x-3 gap-y-0.5 text-xs text-slate-600 sm:grid-cols-4">
-                    <span><i className="mr-1 inline-block h-2 w-2 rounded-full bg-sky-300" />Recommended {inr(f.use.est)}</span>
-                    <span><i className="mr-1 inline-block h-2 w-2 rounded-full bg-violet-500" />Sanctioned {inr(f.use.sanc)}</span>
-                    <span><i className="mr-1 inline-block h-2 w-2 rounded-full bg-emerald-500" />Spent {inr(f.use.spent)}</span>
-                    <span className={alloc - f.use.sanc < 0 ? 'font-medium text-red-600' : 'font-medium text-slate-800'}>Left {inr(alloc - f.use.sanc)}</span>
+                    <span><i className="mr-1 inline-block h-2 w-2 rounded-full bg-sky-300" />{FW.recommended[L]} {inr(f.use.est)}</span>
+                    <span><i className="mr-1 inline-block h-2 w-2 rounded-full bg-violet-500" />{FW.sanctioned[L]} {inr(f.use.sanc)}</span>
+                    <span><i className="mr-1 inline-block h-2 w-2 rounded-full bg-emerald-500" />{FW.spent[L]} {inr(f.use.spent)}</span>
+                    <span className={alloc - f.use.sanc < 0 ? 'font-medium text-red-600' : 'font-medium text-slate-800'}>{FW.left[L]} {inr(alloc - f.use.sanc)}</span>
                   </div>
-                  <button className="btn-ghost btn-sm mt-2 -ml-2" onClick={() => nav(`${base}/projects?tab=all&fund=${f.id}`)}><HardHat size={14} /> {f.use.n} work{f.use.n === 1 ? '' : 's'}{f.use.done ? `, ${f.use.done} completed` : ''}</button>
+                  <button className="btn-ghost btn-sm mt-2 -ml-2" onClick={() => nav(`${base}/projects?tab=all&fund=${f.id}`)}><HardHat size={14} /> {worksN(f.use.n, f.use.done, L)}</button>
                 </div>
               );
             })}
@@ -117,14 +160,14 @@ export function FundsPage() {
         )}
         {data.unlinked.length > 0 && (
           <div className="card mt-4 p-4">
-            <h3 className="mb-1 text-sm font-semibold">Works with a fund name but no fund head</h3>
-            <p className="mb-2 text-xs text-slate-500">These projects name a fund in text. Create the fund head and pick it on the project to see them above.</p>
+            <h3 className="mb-1 text-sm font-semibold">{FW.unlinkedTitle[L]}</h3>
+            <p className="mb-2 text-xs text-slate-500">{FW.unlinkedSub[L]}</p>
             <ul className="divide-y divide-slate-100 text-sm">
               {data.unlinked.map((u) => (
                 <li key={u.k} className="flex flex-wrap items-center gap-3 py-2">
                   <span className="min-w-0 flex-1 font-medium">{u.k}</span>
-                  <span className="text-xs text-slate-500">{u.n} works · est. {inr(u.est)} · sanctioned {inr(u.sanc)}</span>
-                  {writable && <button className="btn-outline btn-sm" onClick={() => setEditing({ name: u.k })}><Plus size={14} /> Make fund head</button>}
+                  <span className="text-xs text-slate-500">{T(`${u.n} works · est. ${inr(u.est)} · sanctioned ${inr(u.sanc)}`, `${u.n} कामे · अंदाजे ${inr(u.est)} · मंजूर ${inr(u.sanc)}`, `${u.n} कार्य · अनुमानित ${inr(u.est)} · स्वीकृत ${inr(u.sanc)}`)[L]}</span>
+                  {writable && <button className="btn-outline btn-sm" onClick={() => setEditing({ name: u.k })}><Plus size={14} /> {FW.make[L]}</button>}
                 </li>
               ))}
             </ul>
@@ -132,9 +175,9 @@ export function FundsPage() {
         )}
       </>)}
       {editing && (
-        <RecordForm resource="funds" title={'id' in editing ? 'Edit fund head' : 'Add fund head'} fields={fields} row={'id' in editing ? (editing as Row) : null}
+        <RecordForm resource="funds" title={'id' in editing ? FW.edit[L] : FW.add[L]} fields={fields} row={'id' in editing ? (editing as Row) : null}
           initial={'id' in editing ? undefined : editing} canDelete={can(['leader', 'pa'])}
-          onClose={() => setEditing(null)} onSaved={(_, deleted) => { setEditing(null); clearFundCache(); load(); toast(deleted ? 'Deleted' : 'Saved'); }} />
+          onClose={() => setEditing(null)} onSaved={(_, deleted) => { setEditing(null); clearFundCache(); load(); toast(deleted ? FW.deleted[L] : FW.saved[L]); }} />
       )}
     </div>
   );
