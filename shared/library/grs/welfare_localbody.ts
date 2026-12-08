@@ -3,6 +3,7 @@
 import { T, type LibGr } from '../types';
 
 const RDD = T('Rural Development Department', 'ग्रामविकास विभाग', 'ग्रामीण विकास विभाग');
+const UDD = T('Urban Development Department', 'नगर विकास विभाग', 'नगर विकास विभाग');
 
 export const GRS_WELFARE_LOCALBODY: LibGr[] = [
   {
@@ -79,5 +80,50 @@ export const GRS_WELFARE_LOCALBODY: LibGr[] = [
       'या शासन निर्णयानुसार रक्कम (1 जुलै 2019 पासून): सरपंच दरमहा ₹ 3,000, ₹ 4,000, ₹ 5,000 आणि उपसरपंच ₹ 1,000, ₹ 1,500, ₹ 2,000. राज्य मंत्रिमंडळाने दिनांक 23 सप्टेंबर 2024 रोजी हे मानधन दुप्पट केले: सरपंच दरमहा ₹ 6,000, ₹ 8,000, ₹ 10,000 आणि उपसरपंच ₹ 2,000, ₹ 3,000, ₹ 4,000. 2024 च्या शासन निर्णयाचा क्रमांक, दिनांक आणि ग्रामपंचायतीचा हिस्सा गटविकास अधिकाऱ्यांकडून घेऊनच तो उद्धृत करावा.',
       'इस शासन निर्णय के अनुसार राशि (1 जुलाई 2019 से): सरपंच हर महीने ₹ 3,000, ₹ 4,000, ₹ 5,000 और उपसरपंच ₹ 1,000, ₹ 1,500, ₹ 2,000. राज्य मंत्रिमंडल ने दिनांक 23 सितंबर 2024 को यह मानदेय दोगुना किया: सरपंच हर महीने ₹ 6,000, ₹ 8,000, ₹ 10,000 और उपसरपंच ₹ 2,000, ₹ 3,000, ₹ 4,000. 2024 के शासन निर्णय का क्रमांक, दिनांक और ग्राम पंचायत का हिस्सा खंड विकास अधिकारी से लेकर ही उसका हवाला दें.',
     ),
+  },
+  {
+    id: 'municipal_councils_act_1965',
+    doc_type: 'act_rule',
+    topic: 'urban_development',
+    department: UDD,
+    title: T(
+      'Maharashtra Municipal Councils, Nagar Panchayats and Industrial Townships Act, 1965',
+      'महाराष्ट्र नगरपरिषदा, नगरपंचायती व औद्योगिक नगरी अधिनियम, 1965',
+      'महाराष्ट्र नगर परिषद, नगर पंचायत और औद्योगिक नगरी अधिनियम, 1965',
+    ),
+    gr_no: 'Maharashtra Act No. XL of 1965',
+    gr_date: '1965-09-10',
+    summary: T(
+      'The law for every Municipal Council and Nagar Panchayat in Maharashtra: councillors, the President and Vice-President, committees, duties, property tax, budget and staff. Section 51-1A is on reservation of the President\'s post and section 51A-1A on direct election of the President by the voters. Section 40 is on the duration of the Council.',
+      'महाराष्ट्रातील प्रत्येक नगरपरिषद व नगरपंचायतीचा कायदा: नगरसेवक, नगराध्यक्ष व उपाध्यक्ष, समित्या, कर्तव्ये, मालमत्ता कर, अर्थसंकल्प आणि कर्मचारी. कलम 51-1अ नगराध्यक्ष पदाच्या आरक्षणाबाबत, तर कलम 51अ-1अ मतदारांमधून नगराध्यक्षाच्या थेट निवडणुकीबाबत आहे. कलम 40 परिषदेच्या कालावधीबाबत आहे.',
+      'महाराष्ट्र की हर नगर परिषद और नगर पंचायत का कानून: पार्षद, नगराध्यक्ष और उपाध्यक्ष, समितियां, कर्तव्य, संपत्ति कर, बजट और कर्मचारी. धारा 51-1अ नगराध्यक्ष पद के आरक्षण पर, और धारा 51अ-1अ मतदाताओं द्वारा नगराध्यक्ष के सीधे चुनाव पर है. धारा 40 परिषद की अवधि पर है.',
+    ),
+    url: 'https://www.indiacode.nic.in/handle/123456789/16073',
+    verifiedFrom:
+      'India Code record opened (Act 40 of 1965, enacted 10 September 1965, Urban Development Department) and the consolidated text as on 4 April 2025 (contents list: sections 40, 51-1A, 51A-1A). 2025 and 2026 amendment Bills opened on prsindia.org.',
+    checkedOn: '2026-12-04',
+    amendedNote: T(
+      'An Ordinance of 30 April 2025 let a Council, with State approval, give a rebate in the 2% a month penalty on unpaid property tax (Bill LXII of 2025 to replace it). An Ordinance of 26 December 2025 lets a directly elected President also hold a councillor seat, with only one vote and a casting vote on a tie (Bill I of 2026, introduced on 24 February 2026, to replace it). Check the passed Acts before quoting.',
+      'दिनांक 30 एप्रिल 2025 च्या अध्यादेशाने थकीत मालमत्ता करावरील दरमहा 2 टक्के शास्तीत शासनाच्या मान्यतेने सूट देण्याचा अधिकार परिषदेला दिला (तो बदलण्यासाठी विधेयक क्र. 62, 2025). दिनांक 26 डिसेंबर 2025 च्या अध्यादेशानुसार थेट निवडून आलेला नगराध्यक्ष नगरसेवक पदही धारण करू शकतो, त्याला एकच मत आणि समान मते पडल्यास निर्णायक मत (तो बदलण्यासाठी विधेयक क्र. 1, 2026, दिनांक 24 फेब्रुवारी 2026 रोजी मांडले). उद्धृत करण्यापूर्वी संमत अधिनियम पाहावा.',
+      'दिनांक 30 अप्रैल 2025 के अध्यादेश ने बकाया संपत्ति कर पर हर महीने 2 प्रतिशत दंड में शासन की मंजूरी से छूट देने का अधिकार परिषद को दिया (उसे बदलने के लिए विधेयक क्र. 62, 2025). दिनांक 26 दिसंबर 2025 के अध्यादेश के अनुसार सीधे चुना गया नगराध्यक्ष पार्षद पद भी रख सकता है, उसे एक ही मत और बराबर मत होने पर निर्णायक मत (उसे बदलने के लिए विधेयक क्र. 1, 2026, दिनांक 24 फरवरी 2026 को पेश). हवाला देने से पहले पारित अधिनियम देखें.',
+    ),
+  },
+  {
+    id: 'municipal_corporations_act_1949',
+    doc_type: 'act_rule',
+    topic: 'urban_development',
+    department: UDD,
+    title: T('Maharashtra Municipal Corporations Act, 1949', 'महाराष्ट्र महानगरपालिका अधिनियम, 1949', 'महाराष्ट्र महानगरपालिका अधिनियम, 1949'),
+    gr_no: 'Act No. 59 of 1949',
+    gr_date: '1949-12-29',
+    summary: T(
+      'The law under which the Municipal Corporations of Maharashtra work: corporators, the Mayor and Deputy Mayor, the Standing Committee and ward committees, the Municipal Commissioner, taxes, budget and civic duties. Earlier known as the Bombay Provincial Municipal Corporations Act.',
+      'महाराष्ट्रातील महानगरपालिकांचा कायदा: नगरसेवक, महापौर व उपमहापौर, स्थायी समिती व प्रभाग समित्या, महापालिका आयुक्त, कर, अर्थसंकल्प आणि नागरी कर्तव्ये. पूर्वी मुंबई प्रांतिक महानगरपालिका अधिनियम या नावाने ओळखला जात असे.',
+      'महाराष्ट्र की महानगरपालिकाओं का कानून: पार्षद, महापौर और उपमहापौर, स्थायी समिति और प्रभाग समितियां, महानगरपालिका आयुक्त, कर, बजट और नागरिक कर्तव्य. पहले बॉम्बे प्रांतीय महानगरपालिका अधिनियम के नाम से जाना जाता था.',
+    ),
+    url: 'https://www.indiacode.nic.in/handle/123456789/16071',
+    verifiedFrom:
+      'India Code record opened: short title, Act 59 of 1949, enacted 29 December 1949, Urban Development Department. Government text as modified up to 8 June 2018 opened on a district file store (cdnbbsr.s3waas.gov.in): old name replaced by Mah. 23 of 2012; contents list Mayor and Deputy Mayor (s. 19), Standing Committee (s. 20), Ward Committees (s. 29A), Commissioner (s. 36).',
+    checkedOn: '2026-12-04',
   },
 ];

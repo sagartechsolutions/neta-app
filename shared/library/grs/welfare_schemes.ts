@@ -217,4 +217,29 @@ export const GRS_WELFARE_SCHEMES: LibGr[] = [
       'अंत्योदय योजना सबसे गरीब परिवारों के लिए: विधवा, असाध्य रोगी या दिव्यांग, 60 वर्ष से अधिक या बिना सहारे का अकेला व्यक्ति परिवार प्रमुख हो ऐसे परिवार, भूमिहीन खेतिहर मजदूर, ग्रामीण कारीगर, झुग्गीवासी और दिहाड़ी मजदूर. आदिम जनजाति के परिवारों को प्राथमिकता.',
     ),
   },
+  {
+    id: 'gharkul_jaga_kharedi_landless',
+    doc_type: 'scheme_guideline',
+    topic: 'housing',
+    department: T('Rural Development Department', 'ग्रामविकास विभाग', 'ग्रामीण विकास विभाग'),
+    title: T(
+      'Pandit Deendayal Upadhyay Gharkul Jaga Kharedi Arthsahay Yojana: help to buy a house site for landless rural housing beneficiaries',
+      'पंडित दीनदयाळ उपाध्याय घरकुल जागा खरेदी अर्थसहाय्य योजना',
+      'पंडित दीनदयाल उपाध्याय घरकुल जगह खरीद आर्थिक सहायता योजना',
+    ),
+    summary: T(
+      'For a rural family that is approved for a house under PM Awas Yojana (Gramin) or a State housing scheme (Ramai, Shabari, Adim Awas and others) but has no land to build on. The State pays the actual cost of the site or up to ₹ 1 lakh, whichever is less (raised from ₹ 50,000 by the Cabinet on 10 January 2024). Two or three beneficiaries may buy one site together and build a G+1 or G+2 building. Apply through the Gram Panchayat.',
+      'प्रधानमंत्री आवास योजना (ग्रामीण) किंवा राज्य पुरस्कृत घरकुल योजनेत (रमाई, शबरी, आदिम आवास इत्यादी) घरकुल मंजूर झालेल्या, पण बांधकामासाठी जागा नसलेल्या ग्रामीण लाभार्थ्यांसाठी. जागेची प्रत्यक्ष किंमत किंवा ₹ 1 लाख, यापैकी कमी असेल ती रक्कम शासन देते (मंत्रिमंडळाने दिनांक 10 जानेवारी 2024 रोजी ₹ 50,000 वरून ₹ 1 लाख केली). दोन किंवा तीन लाभार्थी मिळून एक जागा घेऊन G+1 किंवा G+2 इमारत बांधू शकतात. अर्ज ग्रामपंचायतीमार्फत.',
+      'प्रधानमंत्री आवास योजना (ग्रामीण) या राज्य की घरकुल योजना (रमाई, शबरी, आदिम आवास आदि) में घर मंजूर, लेकिन निर्माण के लिए जमीन न होने वाले ग्रामीण लाभार्थियों के लिए. जगह की वास्तविक कीमत या ₹ 1 लाख, जो कम हो, वह राशि शासन देता है (मंत्रिमंडल ने दिनांक 10 जनवरी 2024 को ₹ 50,000 से ₹ 1 लाख की). दो या तीन लाभार्थी मिलकर एक जगह लेकर G+1 या G+2 इमारत बना सकते हैं. आवेदन ग्राम पंचायत के माध्यम से.',
+    ),
+    url: 'https://www.zpsatara.gov.in/?p=9023',
+    verifiedFrom:
+      'Satara Zilla Parishad scheme page opened (up to ₹ 1,00,000, joint G+1 or G+2 building, apply through the Gram Panchayat). Cabinet decisions of 10 January 2024 (item 6, ₹ 50,000 raised to ₹ 1 lakh) read on a district file store (cdnbbsr.s3waas.gov.in). Maha Awas Abhiyan GR of 1 January 2025 (code 202501011645451420) names this scheme as one way to give sites to the landless. The scheme GR and its number were not seen.',
+    checkedOn: '2026-12-04',
+    amendedNote: T(
+      'Other ways to give a site to a landless housing beneficiary, named in the Maha Awas Abhiyan GR of 1 January 2025: allotting government land, and regularising an existing encroachment where the rules allow.',
+      'महा आवास अभियान (दिनांक 1 जानेवारी 2025 चा शासन निर्णय) नुसार भूमिहीन घरकुल लाभार्थ्यांना जागा देण्याचे इतर मार्ग: शासकीय जागा उपलब्ध करून देणे आणि नियमानुसार अतिक्रमण नियमित करणे.',
+      'महा आवास अभियान (दिनांक 1 जनवरी 2025 का शासन निर्णय) के अनुसार भूमिहीन घरकुल लाभार्थियों को जगह देने के अन्य रास्ते: शासकीय जमीन देना और नियम के अनुसार अतिक्रमण नियमित करना.',
+    ),
+  },
 ];

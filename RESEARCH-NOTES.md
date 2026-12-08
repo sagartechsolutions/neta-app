@@ -38,6 +38,9 @@ File: shared/library/grs.welfare.ts imports group files in shared/library/grs/.
 - welfare_schemes.ts: vayoshri_gr_2024: jalgaon.gov.in/?p=33686 (GR date 6 Feb 2024), nashik.gov.in/?p=30842, s3waas status report 20250428428616763.pdf.
 - welfare_schemes.ts: nfsa_ration_maharashtra_2013: mahafood.gov.in PHH + AAY pages; PIB PRID=1980686.
 - LEFT OUT Annapurna: only FPJ / Lokmat news, no official page or GR found.
+- welfare_schemes.ts: gharkul_jaga_kharedi_landless: zpsatara ?p=9023; cabinet 10 Jan 2024 s3waas 2024020934283773.pdf; Maha Awas GR 1 Jan 2025 s3waas 2025062695615561.pdf.
+- welfare_localbody.ts: municipal_councils_act_1965 (India Code 16073 + text 4 Apr 2025; PRS Bill62of2025MH, Bill1of2026MH); municipal_corporations_act_1949 (India Code 16071; s3waas 2025021039910564.pdf text 2018).
+- LEFT OUT CM Relief Fund: no official page/GR found (myscheme page error; newsonair has no amounts).
 
 ## Note
 WebSearch budget ran out in session 2 (only WebFetch of already-seen URLs possible after that).
