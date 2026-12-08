@@ -11,3 +11,5 @@ Entries checked (done):
 - students.ts: post_matric, girls_free_higher_education, shahu_fee_reimbursement, punjabrao_hostel_allowance, swadhar ("more in bigger cities" softened), pm_vidyalaxmi, nmmss (Class 7 marks)
 - business.ts: mudra, svanidhi, vishwakarma, cmegp (Class 10 above ₹ 25 lakh added), annasaheb_patil, stand_up_india
 - workers.ts: bocw, eshram, pm_sym (family pension only for death after 60), vb_g_ram_g
+- disability.ts: udid, adip, divyang_vivah (kept)
+- seniors.ts: rashtriya_vayoshri (keyword 'chashma' removed), st_senior_concession (kept)
