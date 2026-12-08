@@ -5,7 +5,7 @@ import { RecordForm, RecordPage, type Field } from '../components/RecordPage';
 import { Chip, ErrorNote, KV, Menu, MenuItem, Spinner, Tabs, printContent, toast } from '../components/ui';
 import { Attachments } from '../components/Attachments';
 import { WaIcon, WhatsAppShare } from '../components/WhatsApp';
-import { api, fmtDate, fmtDateTime, type Row } from '../lib/api';
+import { api, type Row } from '../lib/api';
 import { useOffice, useSession } from '../lib/session';
 import { useBrand } from '../lib/brand';
 import { useMembers, usePublicLink } from '../lib/members';
@@ -22,6 +22,7 @@ import { T } from '../../shared/library/types';
 import { ISSUE_CAT_W, ISSUE_STATUS_W, LETTER_W, PRIORITY_W, SOURCE_W, word, wordsOf } from '../lib/words';
 import { chipCol } from '../lib/chips';
 import { uiL } from '../lib/uploads';
+import { dateL, dateTimeL } from './screenWords';
 
 export const ISSUE_STATUS = ['new', 'in_progress', 'with_department', 'resolved', 'closed', 'rejected'];
 export const PRIORITY = ['low', 'normal', 'high', 'urgent'];
@@ -97,7 +98,7 @@ export function IssuesPage() {
           chipCol('priority', tr('Priority', 'प्राधान्य', 'प्राथमिकता'), PRIORITY_W, L),
           chipCol('status', tr('Status', 'स्थिती', 'स्थिति'), ISSUE_STATUS_W, L),
           { key: 'created_at', label: tr('Age', 'किती दिवस', 'कितने दिन'), text: (r) => { const d = Math.max(0, daysBetween(String(r.created_at), today)); return T(`${d} days`, `${d} दिवस`, `${d} दिन`)[L]; }, render: (r) => { const d = Math.max(0, daysBetween(String(r.created_at), today)); return <span className={d > 30 && !['resolved', 'closed', 'rejected'].includes(String(r.status)) ? 'font-medium text-red-600' : 'text-slate-600'}>{T(`${d}d`, `${d} दि.`, `${d} दि.`)[L]}</span>; } },
-          { key: 'due_date', label: tr('Follow-up', 'पाठपुरावा', 'अनुवर्तन'), text: (r) => fmtDate(r.due_date), render: (r) => r.due_date ? <span className={String(r.due_date) < today && !['resolved', 'closed', 'rejected'].includes(String(r.status)) ? 'font-medium text-red-600' : ''}>{fmtDate(r.due_date)}</span> : null },
+          { key: 'due_date', label: tr('Follow-up', 'पाठपुरावा', 'अनुवर्तन'), text: (r) => dateL(r.due_date, L), render: (r) => r.due_date ? <span className={String(r.due_date) < today && !['resolved', 'closed', 'rejected'].includes(String(r.status)) ? 'font-medium text-red-600' : ''}>{dateL(r.due_date, L)}</span> : null },
         ]}
       />
     </div>
@@ -201,7 +202,7 @@ export function IssueDetail() {
             {overdue && <Chip value="overdue" text={tr('past follow-up', 'पाठपुरावा चुकला', 'अनुवर्तन बीता')} />}
           </div>
           <h1 className="text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">{String(issue.title)}</h1>
-          <div className="mt-1 text-sm text-slate-500">{tr('Received', 'आली', 'मिली')} {fmtDate(issue.created_at)} · {age < 1 ? tr('today', 'आज', 'आज') : T(`${age} day${age === 1 ? '' : 's'} ago`, `${age} दिवसांपूर्वी`, `${age} दिन पहले`)[UL]} · {word(ISSUE_CAT_W, issue.category, UL)}</div>
+          <div className="mt-1 text-sm text-slate-500">{tr('Received', 'आली', 'मिली')} {dateL(issue.created_at, UL)} · {age < 1 ? tr('today', 'आज', 'आज') : T(`${age} day${age === 1 ? '' : 's'} ago`, `${age} दिवसांपूर्वी`, `${age} दिन पहले`)[UL]} · {word(ISSUE_CAT_W, issue.category, UL)}</div>
         </div>
         <div className="flex flex-wrap gap-2">
           {issue.citizen_phone ? (
@@ -232,8 +233,8 @@ export function IssueDetail() {
               <KV k={tr('Village / ward', 'गाव / प्रभाग', 'गाँव / वार्ड')} v={issue.area as string} />
               <KV k={tr('Came through', 'कशी आली', 'कैसे आई')} v={issue.source ? word(SOURCE_W, issue.source, UL) : null} />
               <KV k={tr('Department', 'विभाग', 'विभाग')} v={issue.department as string} />
-              <KV k={tr('Follow-up', 'पाठपुरावा', 'अनुवर्तन')} v={issue.due_date ? <span className={overdue ? 'font-medium text-red-600' : ''}>{fmtDate(issue.due_date)}</span> : null} />
-              <KV k={tr('Resolved on', 'सुटल्याची तारीख', 'हल होने की तारीख')} v={issue.resolved_at ? fmtDate(issue.resolved_at) : null} />
+              <KV k={tr('Follow-up', 'पाठपुरावा', 'अनुवर्तन')} v={issue.due_date ? <span className={overdue ? 'font-medium text-red-600' : ''}>{dateL(issue.due_date, UL)}</span> : null} />
+              <KV k={tr('Resolved on', 'सुटल्याची तारीख', 'हल होने की तारीख')} v={issue.resolved_at ? dateL(issue.resolved_at, UL) : null} />
               <div className="grid grid-cols-[minmax(7rem,35%)_1fr] items-center gap-3 py-1.5 text-sm">
                 <div className="text-slate-500">{tr('Assigned to', 'कोणाकडे', 'किसे सौंपी')}</div>
                 <select className="input py-1" value={String(issue.assigned_to ?? '')} onChange={(e) => assign(e.target.value)} aria-label={tr('Assigned to', 'कोणाकडे', 'किसे सौंपी')}>
@@ -258,7 +259,7 @@ export function IssueDetail() {
                 {otherIssues.slice(0, 6).map((x) => (
                   <li key={x.id}><button className="text-left hover:text-brand-700" onClick={() => nav(`${base}/issues/${x.id}`)}><span className="font-mono text-xs text-slate-400">{String(x.ref_no)}</span> {String(x.title)} <Chip value={x.status} text={word(ISSUE_STATUS_W, x.status, UL)} /></button></li>
                 ))}
-                {history.visits.length > 0 && <li className="text-xs text-slate-500">{T(`${history.visits.length} Janata Darbar visit${history.visits.length > 1 ? 's' : ''}, last on ${fmtDate(history.visits[0].visit_date)}`, `जनता दरबारात ${history.visits.length} वेळा आले, शेवटचे ${fmtDate(history.visits[0].visit_date)} रोजी`, `जनता दरबार में ${history.visits.length} बार आए, आख़िरी बार ${fmtDate(history.visits[0].visit_date)} को`)[UL]}</li>}
+                {history.visits.length > 0 && <li className="text-xs text-slate-500">{T(`${history.visits.length} Janata Darbar visit${history.visits.length > 1 ? 's' : ''}, last on ${dateL(history.visits[0].visit_date, UL)}`, `जनता दरबारात ${history.visits.length} वेळा आले, शेवटचे ${dateL(history.visits[0].visit_date, UL)} रोजी`, `जनता दरबार में ${history.visits.length} बार आए, आख़िरी बार ${dateL(history.visits[0].visit_date, UL)} को`)[UL]}</li>}
               </ul>
             </div>
           )}
@@ -278,13 +279,13 @@ export function IssueDetail() {
           <ol className="relative space-y-4 border-l-2 border-slate-100 pl-5">
             <li className="relative text-sm">
               <span className="absolute -left-[27px] top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-sky-500 ring-4 ring-white" />
-              <div className="text-xs text-slate-500">{fmtDateTime(String(issue.created_at).replace(' ', 'T') + (String(issue.created_at).includes('Z') ? '' : 'Z'))}</div>
+              <div className="text-xs text-slate-500">{dateTimeL(String(issue.created_at).replace(' ', 'T') + (String(issue.created_at).includes('Z') ? '' : 'Z'), UL)}</div>
               <p>{tr('Issue registered', 'तक्रार नोंदवली', 'समस्या दर्ज हुई')}{issue.source ? ` (${word(SOURCE_W, issue.source, UL)})` : ''}</p>
             </li>
             {updates.map((u) => (
               <li key={u.id} className="relative text-sm">
                 <span className={`absolute -left-[27px] top-0.5 h-4 w-4 rounded-full ring-4 ring-white ${u.status === 'resolved' || u.status === 'closed' ? 'bg-emerald-500' : u.status ? 'bg-amber-400' : 'bg-slate-300'}`} />
-                <div className="flex items-center gap-2 text-xs text-slate-500">{fmtDateTime(String(u.created_at).replace(' ', 'T') + 'Z')} {u.status ? <Chip value={u.status} text={word(ISSUE_STATUS_W, u.status, UL)} /> : null}</div>
+                <div className="flex items-center gap-2 text-xs text-slate-500">{dateTimeL(String(u.created_at).replace(' ', 'T') + 'Z', UL)} {u.status ? <Chip value={u.status} text={word(ISSUE_STATUS_W, u.status, UL)} /> : null}</div>
                 <p className="whitespace-pre-wrap text-slate-800">{String(u.note)}</p>
               </li>
             ))}
