@@ -4,30 +4,40 @@ import type { Env } from './lib';
 import { newId } from './lib';
 import { type C, type Vars, HttpError, bad, body, str, needRes, mayResC, istToday, sqlNow, logActivity } from './http';
 import { OPTIONS } from './resources';
-import { rtiNext } from '../shared/rti';
+import { addDays, rtiNext } from '../shared/rti';
 
 export const CLOSED_STAGES = ['completed', 'handed_over', 'done', 'cancelled'];
 
 // ---------- Stages a project may be moved to (the same lists as src/projects/stages.ts) ----------
 // Development works keep their ten steps plus Stalled and Cancelled. Follow-up subjects have four steps and four
-// "if stuck" stages. Any other saved value is an old one: it may stay as it is, but no project is moved to it.
+// "if stuck" stages. Any other saved value is an old one: it may stay as it is, and only an older app version sets it (below).
 const STAGES_OF = {
   work: ['proposal', 'recommended', 'estimate', 'technical_sanction', 'admin_approval', 'tender', 'work_order', 'in_progress', 'completed', 'handed_over', 'stalled', 'cancelled'],
   subject: ['raised', 'reply_received', 'under_process', 'done', 'no_reply', 'to_escalate', 'escalated', 'cancelled'],
 };
-// Values an older app version still sends when it adds a project (also from entries saved on a phone without network).
-// They are stored as sent, never rewritten, and shown with today's words (With department shows as Raised).
+// Values an older app version still sends when it adds a project (also from entries saved on a phone without network),
+// and, for a follow-up subject, when it moves or edits one: the round4 stage picker and edit form offer With department and
+// Stalled, and an app opened before an update keeps running until it is opened again. Refusing them there would leave that
+// person with an error in English (and the next follow-up date already saved). They are stored as sent, never rewritten,
+// and shown with today's words (With department as Raised, Stalled under "If stuck").
 const OLD_ON_ADD = { work: ['proposed', 'sanctioned', 'tendered'], subject: ['with_department', 'stalled'] };
+const OLD_ON_MOVE = { work: [] as string[], subject: OLD_ON_ADD.subject };
 const kindOf = (k: unknown): 'work' | 'subject' => (k === 'subject' ? 'subject' : 'work');
 const isIsoDate = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s)) && new Date(s).toISOString().slice(0, 10) === s;
+/** The day in India of a time saved in UTC ('YYYY-MM-DD HH:MM:SS'), so day counts match istToday(); a plain date stays as it is. */
+const istDay = (v: unknown) => {
+  const s = String(v ?? '');
+  const t = s.length > 10 ? Date.parse(s.replace(' ', 'T') + (/[TZ+]/.test(s.slice(10)) ? '' : 'Z')) : NaN;
+  return Number.isNaN(t) ? s.slice(0, 10) : new Date(t + 5.5 * 3600e3).toISOString().slice(0, 10);
+};
 
 /**
  * Throws a 400 (code `bad_stage`) unless `stage` may be set on a project of this kind: one of the kind's stages, or the
- * value the project already has (same kind). A new project may also take a value an older app version sends.
+ * value the project already has (same kind). A value an older app version sends is also taken (OLD_ON_ADD, OLD_ON_MOVE).
  */
 export function checkStage(kind: unknown, stage: unknown, current: { kind?: unknown; status?: unknown } | null, adding = false) {
   const k = kindOf(kind), s = String(stage ?? '');
-  if (STAGES_OF[k].includes(s) || (adding && OLD_ON_ADD[k].includes(s))) return;
+  if (STAGES_OF[k].includes(s) || (adding ? OLD_ON_ADD : OLD_ON_MOVE)[k].includes(s)) return;
   if (current && kindOf(current.kind) === k && String(current.status ?? '') === s) return;
   throw new HttpError(400, k === 'subject'
     ? 'This stage is not one of the stages of a follow-up subject. Please choose a stage from the list.'
@@ -78,7 +88,7 @@ export function registerProjects(app: Hono<{ Bindings: Env; Variables: Vars }>) 
     if (!p) throw new HttpError(404, 'Project not found');
     const q = (sql: string, ...b: unknown[]) => c.env.DB.prepare(sql).bind(...b);
     const r = await c.env.DB.batch([
-      q('SELECT * FROM project_updates WHERE office_id = ? AND project_id = ? ORDER BY COALESCE(update_date, created_at) DESC, created_at DESC', o, id),
+      q('SELECT * FROM project_updates WHERE office_id = ? AND project_id = ? ORDER BY COALESCE(update_date, created_at) DESC, created_at DESC, rowid DESC', o, id),
       q('SELECT id, direction, ref_no, doc_date, subject, from_to, status, due_date, file_key, file_name, created_at FROM documents WHERE office_id = ? AND project_id = ? ORDER BY doc_date DESC, created_at DESC', o, id),
       q('SELECT id, ref_no, subject, addressed_to, status, letter_date, followup_date, template_id, created_at FROM letters WHERE office_id = ? AND project_id = ? ORDER BY COALESCE(letter_date, created_at) DESC', o, id),
       q("SELECT * FROM tasks WHERE office_id = ? AND link_resource = 'works' AND link_id = ? ORDER BY done ASC, due_date IS NULL, due_date ASC", o, id),
@@ -127,7 +137,8 @@ export function registerProjects(app: Hono<{ Bindings: Env; Variables: Vars }>) 
     const note = str(b.note, 4000) || 'Stage changed';
     const today = istToday();
     const date = b.date === undefined || b.date === null || b.date === '' ? today : String(b.date);
-    if (!isIsoDate(date)) throw new HttpError(400, 'The date is not right. Please pick the date again.', 'bad_date');
+    // A real day from 2000 up to tomorrow (a phone's clock may be ahead): an odd year would make "days in this stage" huge.
+    if (!isIsoDate(date) || date < '2000-01-01' || date > addDays(today, 1)) throw new HttpError(400, 'The date is not right. Please pick the date again.', 'bad_date');
     const p = await c.env.DB.prepare('SELECT kind, status FROM works WHERE id = ? AND office_id = ?').bind(id, o).first<{ kind: string | null; status: string | null }>();
     if (!p) throw new HttpError(404, 'Project not found');
     checkStage(p.kind, stage, p);
@@ -267,7 +278,7 @@ export function registerProjects(app: Hono<{ Bindings: Env; Variables: Vars }>) 
     const res = await c.env.DB.batch(jobs.map((j) => j.stmt));
     jobs.forEach((j, i) => {
       for (const r of res[i].results as Record<string, string | number | null>[]) {
-        const created = String(r.created_at ?? today).slice(0, 10);
+        const created = istDay(r.created_at ?? today);
         if (j.key === 'paper') {
           const since = String(r.doc_date || created);
           items.push({ kind: 'paper', id: String(r.id), title: String(r.subject), sub: String(r.from_to ?? ''), department: String(r.department ?? ''), since, due: (r.due_date as string) ?? null,
@@ -280,7 +291,7 @@ export function registerProjects(app: Hono<{ Bindings: Env; Variables: Vars }>) 
           items.push({ kind: 'issue', id: String(r.id), title: String(r.title), sub: String(r.citizen_name ?? ''), department: String(r.department ?? ''), since: created, due: (r.due_date as string) ?? null,
             age: daysBetween(created, today), overdue: !!r.due_date && String(r.due_date) < today, route: `issues/${r.id}`, ref: r.ref_no as string });
         } else if (j.key === 'project') {
-          const since = String(r.stage_changed_at || r.created_at || today).slice(0, 10);
+          const since = istDay(r.stage_changed_at || r.created_at || today);
           items.push({ kind: 'project', id: String(r.id), title: String(r.title), sub: String(r.status ?? ''), department: String(r.department ?? ''), since, due: (r.next_followup as string) ?? null,
             age: daysBetween(since, today), overdue: !!r.next_followup && String(r.next_followup) <= today, route: `projects/${r.id}`, ref: r.ref_no as string, extra: { stage: r.status, kind: r.kind } });
         } else if (j.key === 'rti') {

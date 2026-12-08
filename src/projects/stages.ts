@@ -82,6 +82,18 @@ export function stagePicker(kind: unknown, current: unknown) {
 }
 export const GROUP_WORDS = { steps: T('Steps', 'टप्पे', 'चरण'), stuck: T('If stuck', 'अडले असल्यास', 'अटका हो तो') };
 
+/**
+ * The day (YYYY-MM-DD, by this phone's clock, as todayIso counts) a project reached its present stage, or was added. The
+ * server saves these times in UTC: their first ten letters alone are the day before from midnight to 5:30 in India.
+ */
+export function stageSince(r: Record<string, unknown>): string {
+  const s = String(r.stage_changed_at || r.created_at || '');
+  const d = s.length > 10 ? new Date(/[TZ]/.test(s) ? s : s.replace(' ', 'T') + 'Z') : null;
+  if (!d || Number.isNaN(d.getTime())) return s.slice(0, 10);
+  d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+  return d.toISOString().slice(0, 10);
+}
+
 /** After this many days at "Raised with department" a follow-up subject shows the "No reply" hint. */
 export const NO_REPLY_AFTER = 15;
 /**
@@ -91,7 +103,7 @@ export const NO_REPLY_AFTER = 15;
  */
 export function noReplyDays(r: Record<string, unknown>, today: string): number | null {
   if (r.kind !== 'subject' || stageAs(r.status) !== 'raised') return null;
-  const from = String(r.stage_changed_at || r.created_at || '').slice(0, 10);
+  const from = stageSince(r);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(from)) return null;
   const n = daysBetween(from, today);
   return n >= NO_REPLY_AFTER ? n : null;

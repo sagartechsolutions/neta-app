@@ -21,7 +21,7 @@ import { ReportHeader } from '../letters/Sheet';
 import { TEMPLATES, CATEGORIES } from '../letters/templates';
 import { docFields } from '../pages/Records';
 import { addDays, rtiNext } from '../../shared/rti';
-import { CLOSED, GROUP_WORDS, KINDS, MARK_NO_REPLY, STAGE_LETTERS, STUCK, UPDATE_KIND, isClosed, noReplyDays, projectShareText, stageAs, stageLabel, stagePicker, stagesFor } from './stages';
+import { CLOSED, GROUP_WORDS, KINDS, MARK_NO_REPLY, STAGE_LETTERS, STUCK, UPDATE_KIND, isClosed, noReplyDays, projectShareText, stageAs, stageLabel, stagePicker, stageSince, stagesFor } from './stages';
 import { T, type L3 } from '../../shared/library/types';
 import { DOC_W, LETTER_W, PRIORITY_W, RTI_W, word } from '../lib/words';
 import { NoReplyChip, StageChip, fundName, mailto, prefillLetter, uiLang, useFunds } from './common';
@@ -136,7 +136,7 @@ export function ProjectDetail() {
     catch (e) { toast(stageError(e, L), 'error'); } finally { setMarking(false); }
   }
   const late = !!(!closed && p.next_followup && String(p.next_followup) <= today);
-  const inStage = Math.max(0, daysBetween(String(p.stage_changed_at || p.created_at), today));
+  const inStage = Math.max(0, daysBetween(stageSince(p), today));
   const stageDates: Record<string, string> = {};
   for (const u of [...data.updates].reverse()) if (u.kind === 'stage' && u.stage) stageDates[stageAs(u.stage)] = String(u.update_date || u.created_at).slice(0, 10);
   const fundTxt = data.fund ? fundName(data.fund) : String(p.fund_source ?? '');
@@ -744,7 +744,7 @@ function StageModal({ project, initial, onClose, onDone }: { project: Row; initi
           </div>
         ))}
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <div><label className="label">{tr('Date', 'दिनांक', 'दिनांक')}</label><input type="date" className="input" value={date} onChange={(e) => setDate(e.target.value)} /></div>
+          <div><label className="label">{tr('Date', 'दिनांक', 'दिनांक')}</label><input type="date" className="input" min="2000-01-01" max={todayIso()} value={date} onChange={(e) => setDate(e.target.value)} /></div>
           {extra[stage]}
         </div>
         <div>

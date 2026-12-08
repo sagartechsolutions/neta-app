@@ -8,7 +8,7 @@ import { useOffice, useSession } from '../lib/session';
 import { useMembers } from '../lib/members';
 import { useDepartments } from '../lib/departments';
 import { daysBetween, todayIso } from '../lib/format';
-import { CLOSED, KINDS, MARK_NO_REPLY, STUCK, SUBJECT_STAGES, WORK_STAGES, fyList, isClosed, noReplyDays, stageAs, stageGroup, stageLabel } from './stages';
+import { CLOSED, KINDS, MARK_NO_REPLY, STUCK, SUBJECT_STAGES, WORK_STAGES, fyList, isClosed, noReplyDays, stageAs, stageGroup, stageLabel, stageSince } from './stages';
 import { NoReplyChip, StageChip, fundName, uiLang, useFunds } from './common';
 import { moveStage, stageError } from './stageApi';
 import { dateIn } from './dates';
@@ -183,9 +183,9 @@ export function ProjectsPage() {
             const late = String(r.next_followup) <= today;
             return <span className={late ? 'font-medium text-red-600' : 'text-slate-700'}>{late && String(r.next_followup) < today ? `${tr('Overdue', 'मुदत उलटली', 'समय निकला')} · ` : String(r.next_followup) === today ? `${tr('Today', 'आज', 'आज')} · ` : ''}{dt(r.next_followup)}</span>;
           } },
-          { key: 'stage_changed_at', label: tr('In this stage', 'या टप्प्यात', 'इस चरण में'), text: (r) => (r.stage_changed_at ? `${Math.max(0, daysBetween(marked[r.id] ? today : String(r.stage_changed_at), today))} ${tr('days', 'दिवस', 'दिन')}` : ''), render: (r) => {
+          { key: 'stage_changed_at', label: tr('In this stage', 'या टप्प्यात', 'इस चरण में'), text: (r) => (r.stage_changed_at ? `${Math.max(0, daysBetween(marked[r.id] ? today : stageSince(r), today))} ${tr('days', 'दिवस', 'दिन')}` : ''), render: (r) => {
             if (isClosed(r.status)) return r.completed_date ? <span className="inline-flex items-center gap-1 text-xs text-emerald-700"><CircleCheckBig size={12} /> {dt(r.completed_date)}</span> : null;
-            const d = Math.max(0, daysBetween(marked[r.id] ? today : String(r.stage_changed_at || r.created_at), today));
+            const d = Math.max(0, daysBetween(marked[r.id] ? today : stageSince(r), today));
             return <span className={d > 60 ? 'font-medium text-amber-700' : 'text-slate-500'}>{d} {tr('d', 'दि.', 'दि.')}</span>;
           } },
         ]}

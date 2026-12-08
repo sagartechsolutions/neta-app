@@ -23,6 +23,10 @@ import { LETTER_W, word } from '../lib/words';
 
 export const LANGS: { k: Lang; l: string }[] = [{ k: 'mr', l: 'मराठी' }, { k: 'hi', l: 'हिंदी' }, { k: 'en', l: 'English' }];
 const uiLang = (l: string): Lang => (l === 'mr' || l === 'hi' ? l : 'en');
+// Two boxes side by side, or one under the other when the person's text size leaves half the width too narrow for a date or
+// "Yours faithfully," (on a 360 px phone from Large up, on 390 px from Larger up). A box needs about 6rem of text at that
+// size plus 3rem of edges; a desktop keeps two.
+const PAIR = 'grid gap-3 grid-cols-[repeat(auto-fit,minmax(min(100%,max(calc(6rem*var(--ts)_+_3rem),calc(50%_-_0.375rem))),1fr))]';
 
 // Words of the letter screen (not the letter itself) in English, Marathi and Hindi.
 const CX = {
@@ -563,7 +567,7 @@ export function LetterComposer() {
             )}
 
             <Section title={CX.numDate[L]}>
-              <div className="grid grid-cols-2 gap-3">
+              <div className={PAIR}>
                 <div>
                   <label className="label">{CX.outwardNo[L]}</label>
                   <input className="input" value={doc.ref_no} placeholder={CX.givenOnFinal[L]} onChange={(e) => set({ ref_no: e.target.value })} />
@@ -583,7 +587,7 @@ export function LetterComposer() {
                   <input className="input" value={doc.place} onChange={(e) => set({ place: e.target.value })} placeholder={CX.placeEg[L]} />
                 </div>
                 {doc.lang !== 'en' && (
-                  <label className="col-span-2 flex items-center gap-2 text-sm">
+                  <label className="col-span-full flex items-center gap-2 text-sm">
                     <input type="checkbox" checked={doc.dev_digits} onChange={(e) => set({ dev_digits: e.target.checked })} />
                     {CX.devDigits[L]}
                   </label>
@@ -612,14 +616,14 @@ export function LetterComposer() {
                     <input className="input" value={doc.heading} onChange={(e) => set({ heading: e.target.value, heading_auto: false })} />
                   </Labeled>
                 )}
-                <div className="grid grid-cols-2 gap-3">
+                <div className={PAIR}>
                   <Labeled L={L} l={CX.salutation[L]}><input className="input" value={doc.salutation} onChange={(e) => set({ salutation: e.target.value, salutation_auto: false })} /></Labeled>
                   <Labeled L={L} l={CX.closing[L]}><input className="input" value={doc.closing} onChange={(e) => set({ closing: e.target.value, closing_auto: false })} /></Labeled>
                 </div>
                 <Labeled L={L} l={CX.body[L]} reset={!doc.body_auto && !!tpl ? () => { if (confirm(CX.replaceAsk[L])) set({ body_auto: true }); } : undefined}>
                   <textarea className="input min-h-56 font-serif leading-relaxed" value={doc.body} onChange={(e) => set({ body: e.target.value, body_auto: false })} />
                 </Labeled>
-                <div className="grid grid-cols-2 gap-3">
+                <div className={PAIR}>
                   <Labeled L={L} l={CX.signedBy[L]}><input className="input" value={doc.sign_name} onChange={(e) => set({ sign_name: e.target.value })} /></Labeled>
                   <Labeled L={L} l={CX.designation[L]}><input className="input" value={doc.sign_designation} onChange={(e) => set({ sign_designation: e.target.value })} /></Labeled>
                 </div>

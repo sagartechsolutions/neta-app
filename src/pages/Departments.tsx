@@ -9,7 +9,8 @@ import { useBrand } from '../lib/brand';
 import { COMMON_DEPARTMENTS, DEPT_LEVELS, refreshDepartments } from '../lib/departments';
 import { todayIso, waLink, type Lang } from '../lib/format';
 import { rtiNext } from '../../shared/rti';
-import { StageChip, uiLang } from '../projects/common';
+import { NoReplyChip, StageChip, uiLang } from '../projects/common';
+import { noReplyDays } from '../projects/stages';
 import { PendingList, pendingText, printAgenda, usePending } from './Pending';
 import { T, type L3 } from '../../shared/library/types';
 import { DOC_W, ISSUE_STATUS_W, LETTER_W, RTI_W, word } from '../lib/words';
@@ -341,7 +342,7 @@ export function DepartmentView() {
             {v.projects.length === 0 ? <p className="py-6 text-center text-sm text-slate-500">{D.noProjects[L]}</p> : (
               <ul className="divide-y divide-slate-100">
                 {v.projects.map((p) => row(String(p.title), [p.ref_no, p.location, p.sanctioned_amount ? inr(p.sanctioned_amount) : p.estimated_cost ? T(`${inr(p.estimated_cost)} est.`, `अंदाजे ${inr(p.estimated_cost)}`, `अनुमानित ${inr(p.estimated_cost)}`)[L] : null, p.next_followup ? T(`follow up ${dateL(p.next_followup, L)}`, `पाठपुरावा ${dateL(p.next_followup, L)}`, `अनुवर्तन ${dateL(p.next_followup, L)}`)[L] : null].filter(Boolean).join(' · '),
-                  () => nav(`${base}/projects/${p.id}`), <StageChip stage={p.status} lang={L} />, p.id))}
+                  () => nav(`${base}/projects/${p.id}`), <div className="flex flex-col items-end gap-1"><StageChip stage={p.status} lang={L} kind={p.kind} /><NoReplyChip days={noReplyDays(p, today)} lang={L} /></div>, p.id))}
               </ul>
             )}
           </>)}
