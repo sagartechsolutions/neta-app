@@ -866,6 +866,7 @@ app.delete('/o/:officeId/r/:resource/:id', async (c) => {
   if (!row) throw new HttpError(404, 'Not found');
   const files: string[] = [];
   if (typeof row.file_key === 'string' && row.file_key.startsWith(officeId + '/')) files.push(row.file_key);
+  if (typeof row.photo_key === 'string' && row.photo_key.startsWith(officeId + '/')) files.push(row.photo_key); // profiles feature: a karyakarta's photo goes with the entry
   const att = await c.env.DB.prepare('SELECT file_key FROM attachments WHERE office_id = ? AND resource = ? AND record_id = ?').bind(officeId, c.req.param('resource'), id).all<{ file_key: string }>();
   files.push(...att.results.map((a) => a.file_key).filter((k) => k.startsWith(officeId + '/')));
   if (c.env.DOCS && files.length) await c.env.DOCS.delete(files);
