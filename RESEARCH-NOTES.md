@@ -8,7 +8,16 @@ Same scheme: head 2515-1238, RDD, "मा. लोकप्रतिनिधी�
 - Verified: district note https://cdnbbsr.s3waas.gov.in/s387fc87983167155bc333219c2abf239f/uploads/2025/06/202506051214149722.pdf : GP-owned land, Form 26 for road, site map, order to ZP.
 - Cremation-ground priority: only news (PTI via newsdrum 25 Feb 2026: GR 23 Feb 2026; FPJ 20 Jul 2026). GR not found. Kept as "news says, check with ZP".
 
+## Gap 2: corporator fund street_light / drainage (searched, NOT added so far)
+- MCGM ward committee page (sourceUrl) lists 11 items under s.50TT(8): no street lights, no drains. Re-checked 2026-12-08.
+- No official page of any corporation found that lists works allowed from corporator fund. Only news:
+  FPJ 31 Aug 2026 (BMC corporator says fund is for gutter repairs, toilet repairs, road concreting), FPJ 4 Dec 2026 (KDMC ₹1 crore fund, tenders for drainage, roads, footpaths). Same paper, different cities: not enough.
+- MBMC budget 2025-26 (official, https://www.mbmc.gov.in/assets/uploads/file-7872.pdf) has a "नगरसेवक निधी" head (₹ 15 crore?) but no works list (OCR garbled).
+
+## Gap 4: Mayor fund (report only)
+- No state rule found (searched GR / Acts). Each corporation sets it in its own budget.
+- MBMC budget rev. 2024-25 / 2025-26 (file-7872.pdf above): separate heads for Mayor's, Deputy Mayor's, Standing Committee Chair's, Opposition Leader's and group leaders' discretionary funds (महापौर स्वेच्छा निधी etc.), small token amounts; OCR garbled so figures uncertain.
+- BMC: FPJ 9 May 2026 "Mayor's Development Fund" ₹206.5 crore, made by reallocating money from departments, given to corporators on Mayor's recommendation, cleared by General Body (news only).
+
 ## Next
-- Gap 2 corporator ward fund street_light / drainage
 - Gap 1 slum_improvement
-- Gap 4 mayor fund (report only unless state rule)
