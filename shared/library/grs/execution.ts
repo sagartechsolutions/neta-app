@@ -55,9 +55,9 @@ export const GRS_EXECUTION: LibGr[] = [
     ),
     gr_date: '2021-05-11', unique_code: '202105111646307611',
     summary: T(
-      'Withdraws the earlier e-tender orders of the General Administration Department (including the ₹ 3 lakh rule of 26 November 2014). From now on, e-tender matters follow the purchase GRs of the Industries, Energy and Labour Department (1 December 2016 and 7 May 2021). Also raises the quotation purchase limit to ₹ 10 lakh.',
-      'सामान्य प्रशासन विभागाचे ई-निविदेबाबतचे पूर्वीचे आदेश (26 नोव्हेंबर 2014 चा ₹ 3 लाखांचा नियम धरून) अधिक्रमित केले. यापुढे ई-निविदेबाबत उद्योग, ऊर्जा व कामगार विभागाचे खरेदीविषयक शासन निर्णय (1 डिसेंबर 2016 व 7 मे 2021) लागू. दरपत्रकाद्वारे खरेदीची मर्यादाही ₹ 10 लाख केली.',
-      'सामान्य प्रशासन विभाग के ई-निविदा संबंधी पहले के आदेश (26 नवंबर 2014 के ₹ 3 लाख नियम सहित) अधिक्रमित किए. आगे से ई-निविदा के मामलों में उद्योग, ऊर्जा और श्रम विभाग के खरीद संबंधी शासन निर्णय (1 दिसंबर 2016 और 7 मई 2021) लागू. दरपत्रक से खरीद की सीमा भी ₹ 10 लाख की गई.',
+      'Withdraws the earlier e-tender orders of the General Administration Department (including the ₹ 3 lakh rule of 26 November 2014). From now on, e-tender matters follow the purchase GRs of the Industries, Energy and Labour Department (1 December 2016 and 7 May 2021). It also records that the Industries GR of 7 May 2021 raised the quotation purchase limit to ₹ 10 lakh.',
+      'सामान्य प्रशासन विभागाचे ई-निविदेबाबतचे पूर्वीचे आदेश (26 नोव्हेंबर 2014 चा ₹ 3 लाखांचा नियम धरून) अधिक्रमित केले. यापुढे ई-निविदेबाबत उद्योग, ऊर्जा व कामगार विभागाचे खरेदीविषयक शासन निर्णय (1 डिसेंबर 2016 व 7 मे 2021) लागू. उद्योग विभागाच्या 7 मे 2021 च्या शासन निर्णयाने दरपत्रकाद्वारे खरेदीची मर्यादा ₹ 10 लाख केल्याचेही यात नमूद आहे.',
+      'सामान्य प्रशासन विभाग के ई-निविदा संबंधी पहले के आदेश (26 नवंबर 2014 के ₹ 3 लाख नियम सहित) अधिक्रमित किए. आगे से ई-निविदा के मामलों में उद्योग, ऊर्जा और श्रम विभाग के खरीद संबंधी शासन निर्णय (1 दिसंबर 2016 और 7 मई 2021) लागू. उद्योग विभाग के 7 मई 2021 के शासन निर्णय से दरपत्रक से खरीद की सीमा ₹ 10 लाख होने का उल्लेख भी इसमें है.',
     ),
     url: 'https://www.mbmc.gov.in/assets/uploads/file-2987.pdf',
     verifiedFrom: 'GR PDF opened on the Mira-Bhayandar Municipal Corporation website; date and code read from it (GR number not clearly legible, left out). The 26 November 2014 GR it replaces was opened on eprocure.gov.in.',
@@ -103,9 +103,9 @@ export const GRS_EXECUTION: LibGr[] = [
     verifiedFrom: 'GR PDF opened on mahaswayam.gov.in (Skills Department portal); date, code and limits read from it. The GR number prints in a broken font, so it is left out.',
     checkedOn: '2026-12-04',
     amendedNote: T(
-      'Earlier limits: ₹ 5 lakh (GRs of 2002 and 2006), then ₹ 3 lakh (2015). The GR follows the Public Works Department GR of 29 July 2021, under which works below ₹ 10 lakh go through district committees and e-tender is required above ₹ 10 lakh.',
-      'आधीची मर्यादा: ₹ 5 लाख (2002 व 2006 चे शासन निर्णय), नंतर ₹ 3 लाख (2015). हा शासन निर्णय सार्वजनिक बांधकाम विभागाच्या 29 जुलै 2021 च्या शासन निर्णयाच्या धर्तीवर आहे. त्यानुसार ₹ 10 लाखांखालील कामे जिल्हा समित्यांमार्फत आणि ₹ 10 लाखांवरील कामे ई-निविदेने दिली जातात.',
-      'पहले की सीमा: ₹ 5 लाख (2002 और 2006 के शासन निर्णय), फिर ₹ 3 लाख (2015). यह शासन निर्णय लोक निर्माण विभाग के 29 जुलाई 2021 के शासन निर्णय की तर्ज पर है. उसके अनुसार ₹ 10 लाख से कम के काम जिला समितियों के जरिए और ₹ 10 लाख से ऊपर के काम ई-निविदा से दिए जाते हैं.',
+      'Earlier limits: ₹ 5 lakh (GR of 1 February 2006), then ₹ 3 lakh (GR of 11 December 2015). The GR follows the Public Works Department GR of 29 July 2021, under which works below ₹ 10 lakh go through district committees and e-tender is required above ₹ 10 lakh.',
+      'आधीची मर्यादा: ₹ 5 लाख (1 फेब्रुवारी 2006 चा शासन निर्णय), नंतर ₹ 3 लाख (11 डिसेंबर 2015 चा शासन निर्णय). हा शासन निर्णय सार्वजनिक बांधकाम विभागाच्या 29 जुलै 2021 च्या शासन निर्णयाच्या धर्तीवर आहे. त्यानुसार ₹ 10 लाखांखालील कामे जिल्हा समित्यांमार्फत आणि ₹ 10 लाखांवरील कामे ई-निविदेने दिली जातात.',
+      'पहले की सीमा: ₹ 5 लाख (1 फरवरी 2006 का शासन निर्णय), फिर ₹ 3 लाख (11 दिसंबर 2015 का शासन निर्णय). यह शासन निर्णय लोक निर्माण विभाग के 29 जुलाई 2021 के शासन निर्णय की तर्ज पर है. उसके अनुसार ₹ 10 लाख से कम के काम जिला समितियों के जरिए और ₹ 10 लाख से ऊपर के काम ई-निविदा से दिए जाते हैं.',
     ),
   },
   {
