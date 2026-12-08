@@ -18,4 +18,5 @@ Step 1 (committed): keywords only, 98 of 107 fresh questions right, all 2820 old
 Step 2 (committed): finder.ts citizen side: "पास" after बस/एसटी, चावल exact, who-word stop list, "majhi", मानधन in names,
 divyang_senior aids, buildings for some people, "to go" places, two needs joined by "and". 107 of 107, all 2820 old checks pass.
 Held-out round q2.tsv (45, written after step 2's first fixes): 37 of 45 at first, 45 of 45 after (हप्ता, मानधन, hostel, गिरणी, majur).
-Next: add q1 + q2 as checks in scripts/finder-cases.ts (CITIZEN2 table), then screen check on port 8823.
+Step 3 (committed): q1 + q2 added at the end of the CITIZEN table; 3354 checks pass.
+Next: tsc, oxlint, build; screen check on port 8823 (sarpanch and corporator, Marathi, 390 px).
