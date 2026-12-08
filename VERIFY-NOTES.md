@@ -4,5 +4,6 @@ Entries checked and done:
 - mla (done)
 - mlc (done)
 - mp (done)
+- minister (done)
 
-In progress: minister
+Remaining: final check run, delete this file.

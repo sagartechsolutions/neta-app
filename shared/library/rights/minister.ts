@@ -18,8 +18,8 @@ export const RIGHTS_MINISTER: RightsDoc = {
       points: [
         T(
           'The Governor appoints the Chief Minister, and appoints the other ministers on the advice of the Chief Minister. Ministers hold office during the pleasure of the Governor. (Article 164)',
-          'राज्यपाल मुख्यमंत्र्यांची नियुक्ती करतात आणि मुख्यमंत्र्यांच्या सल्ल्याने इतर मंत्र्यांची नियुक्ती करतात. मंत्री राज्यपालांच्या मर्जीपर्यंत पदावर राहतात. (अनुच्छेद 164)',
-          'राज्यपाल मुख्यमंत्री की नियुक्ति करते हैं और मुख्यमंत्री की सलाह पर अन्य मंत्रियों की नियुक्ति करते हैं. मंत्री राज्यपाल के प्रसादपर्यंत पद पर रहते हैं. (अनुच्छेद 164)',
+          'राज्यपाल मुख्यमंत्र्यांची नियुक्ती करतात आणि मुख्यमंत्र्यांच्या सल्ल्याने इतर मंत्र्यांची नियुक्ती करतात. राज्यपालांची मर्जी असेपर्यंत मंत्री पदावर राहतात. (अनुच्छेद 164)',
+          'राज्यपाल मुख्यमंत्री की नियुक्ति करते हैं और मुख्यमंत्री की सलाह पर अन्य मंत्रियों की नियुक्ति करते हैं. मंत्री तब तक पद पर रहते हैं जब तक राज्यपाल चाहें (प्रसादपर्यंत). (अनुच्छेद 164)',
         ),
         T(
           'Before taking office, the Governor gives you the oath of office and the oath of secrecy. (Article 164)',
@@ -33,7 +33,7 @@ export const RIGHTS_MINISTER: RightsDoc = {
         ),
         T(
           'The Council of Ministers, with the Chief Minister at its head, aids and advises the Governor, except where the Constitution leaves a matter to the Governor\'s discretion. (Article 163)',
-          'मुख्यमंत्र्यांच्या नेतृत्वाखालील मंत्रिपरिषद राज्यपालांना साहाय्य व सल्ला देते; मात्र संविधानाने राज्यपालांच्या स्वविवेकावर सोडलेल्या बाबी वगळून. (अनुच्छेद 163)',
+          'संविधानाने राज्यपालांच्या स्वविवेकावर सोडलेल्या बाबी वगळता, मुख्यमंत्र्यांच्या नेतृत्वाखालील मंत्रिपरिषद राज्यपालांना साहाय्य व सल्ला देते. (अनुच्छेद 163)',
           'मुख्यमंत्री के नेतृत्व वाली मंत्रिपरिषद राज्यपाल को सहायता और सलाह देती है, सिवाय उन मामलों के जो संविधान ने राज्यपाल के विवेक पर छोड़े हैं. (अनुच्छेद 163)',
         ),
         T(
@@ -47,19 +47,19 @@ export const RIGHTS_MINISTER: RightsDoc = {
       heading: T('The Council of Ministers', 'मंत्रिपरिषद', 'मंत्रिपरिषद'),
       points: [
         T(
-          'The Council of Ministers, including the Chief Minister, cannot exceed 15% of the members of the Legislative Assembly, and cannot be fewer than 12. With 288 MLAs in Maharashtra, the ceiling is 43. (Article 164)',
-          'मुख्यमंत्र्यांसह मंत्रिपरिषदेची संख्या विधानसभा सदस्यसंख्येच्या 15% पेक्षा जास्त आणि 12 पेक्षा कमी असू शकत नाही. महाराष्ट्रात 288 आमदार असल्याने कमाल मर्यादा 43 आहे. (अनुच्छेद 164)',
-          'मुख्यमंत्री सहित मंत्रिपरिषद की संख्या विधानसभा सदस्यों के 15% से अधिक और 12 से कम नहीं हो सकती. महाराष्ट्र में 288 विधायक होने से अधिकतम सीमा 43 है. (अनुच्छेद 164)',
+          'The Council of Ministers, including the Chief Minister, cannot exceed 15% of the members of the Legislative Assembly, and cannot be fewer than 12. With 288 members in the Maharashtra Legislative Assembly, the ceiling is 43. (Article 164)',
+          'मुख्यमंत्र्यांसह मंत्रिपरिषदेची संख्या विधानसभा सदस्यसंख्येच्या 15% पेक्षा जास्त आणि 12 पेक्षा कमी असू शकत नाही. महाराष्ट्र विधानसभेचे 288 सदस्य असल्याने कमाल मर्यादा 43 मंत्री इतकी आहे. (अनुच्छेद 164)',
+          'मुख्यमंत्री सहित मंत्रिपरिषद की संख्या विधानसभा सदस्यों के 15% से अधिक और 12 से कम नहीं हो सकती. महाराष्ट्र विधानसभा में 288 सदस्य होने से अधिकतम सीमा 43 मंत्री है. (अनुच्छेद 164)',
         ),
         T(
-          'A member disqualified for defection under the Tenth Schedule cannot be made a minister until the end of the term for which he was elected, or until he is elected again, whichever comes first. (Article 164)',
-          'दहाव्या अनुसूचीनुसार पक्षांतरामुळे अपात्र ठरलेल्या सदस्याला त्याच्या सदस्यत्वाची मुदत संपेपर्यंत, किंवा तो पुन्हा निवडून येईपर्यंत, यापैकी जे आधी होईल तोपर्यंत मंत्री करता येत नाही. (अनुच्छेद 164)',
-          'दसवीं अनुसूची के तहत दल-बदल के कारण अयोग्य सदस्य को उसकी सदस्यता की अवधि समाप्त होने तक, या फिर से चुने जाने तक, जो भी पहले हो, मंत्री नहीं बनाया जा सकता. (अनुच्छेद 164)',
+          'A member disqualified for defection under the Tenth Schedule cannot be made a minister until the end of the term for which he was elected. If he contests an election before that and is declared elected, the bar ends on that date. (Article 164)',
+          'दहाव्या अनुसूचीनुसार पक्षांतरामुळे अपात्र ठरलेल्या सदस्याला त्याच्या सदस्यत्वाची मुदत संपेपर्यंत मंत्री करता येत नाही. त्याआधी तो निवडणूक लढवून निवडून आल्याचे घोषित झाल्यास, त्या दिवशी ही बंदी संपते. (अनुच्छेद 164)',
+          'दसवीं अनुसूची के तहत दल-बदल के कारण अयोग्य सदस्य को उसकी सदस्यता की अवधि समाप्त होने तक मंत्री नहीं बनाया जा सकता. उससे पहले वह चुनाव लड़कर निर्वाचित घोषित हो जाए, तो उसी दिन यह रोक समाप्त होती है. (अनुच्छेद 164)',
         ),
         T(
-          'The Council of Ministers is collectively responsible to the Legislative Assembly. Once the Cabinet decides, every minister stands by the decision in public and in the House. (Article 164)',
-          'मंत्रिपरिषद विधानसभेला सामूहिकरीत्या जबाबदार असते. मंत्रिमंडळाने निर्णय घेतल्यानंतर प्रत्येक मंत्री जाहीरपणे व सभागृहात त्या निर्णयाच्या पाठीशी उभा राहतो. (अनुच्छेद 164)',
-          'मंत्रिपरिषद विधानसभा के प्रति सामूहिक रूप से उत्तरदायी है. मंत्रिमंडल के निर्णय के बाद हर मंत्री सार्वजनिक रूप से और सदन में उस निर्णय के साथ खड़ा रहता है. (अनुच्छेद 164)',
+          'The Council of Ministers is collectively responsible to the Legislative Assembly. (Article 164) In practice, once the Cabinet decides, every minister stands by the decision in public and in the House.',
+          'मंत्रिपरिषद विधानसभेला सामूहिकरीत्या जबाबदार असते. (अनुच्छेद 164) प्रत्यक्षात, मंत्रिमंडळाने निर्णय घेतल्यानंतर प्रत्येक मंत्री जाहीरपणे व सभागृहात त्या निर्णयाच्या पाठीशी उभा राहतो.',
+          'मंत्रिपरिषद विधानसभा के प्रति सामूहिक रूप से उत्तरदायी है. (अनुच्छेद 164) व्यवहार में, मंत्रिमंडल के निर्णय के बाद हर मंत्री सार्वजनिक रूप से और सदन में उस निर्णय के साथ खड़ा रहता है.',
         ),
         T(
           'The Chief Minister must tell the Governor all decisions of the Council of Ministers. If the Governor asks, a matter decided by one minister alone must be placed before the Council. (Article 167)',
@@ -78,8 +78,8 @@ export const RIGHTS_MINISTER: RightsDoc = {
         ),
         T(
           'The Governor makes the Rules of Business, which divide the work of the Government among ministers. You decide matters of the departments given to you, within these rules. (Article 166)',
-          'राज्यपाल कामकाज नियम तयार करतात आणि त्यानुसार शासनाचे काम मंत्र्यांमध्ये वाटले जाते. आपल्याला दिलेल्या विभागांचे निर्णय आपण या नियमांच्या चौकटीत घेता. (अनुच्छेद 166)',
-          'राज्यपाल कार्य नियम बनाते हैं, जिनसे सरकार का काम मंत्रियों में बाँटा जाता है. आपको दिए गए विभागों के निर्णय आप इन नियमों के भीतर लेते हैं. (अनुच्छेद 166)',
+          'राज्यपाल शासनाच्या कामकाजाचे नियम करतात आणि त्यानुसार शासनाचे काम मंत्र्यांमध्ये वाटले जाते. आपल्याला दिलेल्या विभागांचे निर्णय आपण या नियमांच्या चौकटीत घेता. (अनुच्छेद 166)',
+          'राज्यपाल सरकार के कामकाज के नियम बनाते हैं, जिनसे सरकार का काम मंत्रियों में बाँटा जाता है. आपको दिए गए विभागों के निर्णय आप इन नियमों के भीतर लेते हैं. (अनुच्छेद 166)',
         ),
         T(
           'Courts cannot inquire whether, or what, advice the ministers gave to the Governor. (Article 163)',
@@ -119,7 +119,7 @@ export const RIGHTS_MINISTER: RightsDoc = {
         T(
           'A minister is not a private member, so you do not bring private members\' Bills or resolutions. Government Bills on your subjects are moved by you.',
           'मंत्री हे अशासकीय सदस्य नसतात, त्यामुळे आपण अशासकीय विधेयक किंवा ठराव मांडत नाही. आपल्या विषयांवरील शासकीय विधेयके आपण मांडता.',
-          'मंत्री गैर-सरकारी सदस्य नहीं होते, इसलिए आप अशासकीय विधेयक या संकल्प नहीं रखते. आपके विषयों के सरकारी विधेयक आप पेश करते हैं.',
+          'मंत्री गैर-सरकारी सदस्य नहीं होते, इसलिए आप गैर-सरकारी सदस्यों के विधेयक या संकल्प नहीं लाते. आपके विषयों के सरकारी विधेयक आप पेश करते हैं.',
         ),
       ],
     },
@@ -153,32 +153,42 @@ export const RIGHTS_MINISTER: RightsDoc = {
       points: [
         T(
           'Within two months of taking office, give the Chief Minister details of the assets, liabilities and business interests of yourself and your family.',
-          'पदभार घेतल्यापासून दोन महिन्यांत स्वतःची व कुटुंबाची मालमत्ता, देणी आणि व्यावसायिक हितसंबंध यांचा तपशील मुख्यमंत्र्यांना द्यावा.',
+          'पदभार घेतल्यापासून दोन महिन्यांत स्वतःची व कुटुंबाची मालमत्ता, दायित्वे (देणी) आणि व्यावसायिक हितसंबंध यांचा तपशील मुख्यमंत्र्यांना द्यावा.',
           'पद ग्रहण करने के दो महीने के भीतर अपनी और परिवार की संपत्ति, देनदारियों और व्यावसायिक हितों का विवरण मुख्यमंत्री को दें.',
         ),
         T(
           'Every year, by 31 August, give a declaration of your assets and liabilities for the previous financial year.',
-          'दरवर्षी 31 ऑगस्टपर्यंत मागील आर्थिक वर्षाच्या मालमत्ता व देण्यांचे विवरणपत्र द्यावे.',
+          'दरवर्षी 31 ऑगस्टपर्यंत मागील आर्थिक वर्षाच्या मालमत्ता व दायित्वांचे विवरणपत्र द्यावे.',
           'हर वर्ष 31 अगस्त तक पिछले वित्तीय वर्ष की संपत्ति और देनदारियों की घोषणा दें.',
         ),
         T(
-          'Cut all links with any business you ran before becoming minister, short of giving up ownership. Make sure your family does not start or join a business that supplies the Government or depends on its licences.',
-          'मंत्री होण्यापूर्वीच्या व्यवसायाशी, मालकी सोडण्याखेरीज, सर्व संबंध तोडावेत. शासनाला पुरवठा करणाऱ्या किंवा शासकीय परवान्यांवर चालणाऱ्या व्यवसायात कुटुंबीय सुरू करणार नाहीत किंवा सहभागी होणार नाहीत, याची काळजी घ्यावी.',
-          'मंत्री बनने से पहले के व्यवसाय से, स्वामित्व छोड़ने को छोड़कर, सभी संबंध तोड़ें. ध्यान रखें कि परिवार सरकार को आपूर्ति करने वाले या सरकारी लाइसेंस पर चलने वाले व्यवसाय को शुरू न करे या उसमें भाग न ले.',
+          'Give up the running and management of any business you had before becoming minister. You may keep the ownership.',
+          'मंत्री होण्यापूर्वी असलेल्या व्यवसायाचे कामकाज व व्यवस्थापन यांच्याशी असलेले सर्व संबंध सोडावेत. मालकी मात्र ठेवता येते.',
+          'मंत्री बनने से पहले के व्यवसाय के संचालन और प्रबंधन से सभी संबंध छोड़ें. स्वामित्व आप रख सकते हैं.',
         ),
         T(
-          'Do not accept contributions for any purpose, political, charitable or other. Raising funds is allowed only for registered societies, charitable bodies, recognised institutions and political parties, as the Code lays down. Do not accept valuable gifts except from close relatives.',
-          'राजकीय, धर्मादाय किंवा अन्य कोणत्याही कारणासाठी देणग्या स्वीकारू नयेत. आचारसंहितेनुसार निधी गोळा करण्यास फक्त नोंदणीकृत संस्था, धर्मादाय संस्था, मान्यताप्राप्त संस्था व राजकीय पक्ष यांच्यासाठीच परवानगी आहे. जवळच्या नातेवाइकांखेरीज इतरांकडून मौल्यवान भेटवस्तू स्वीकारू नयेत.',
-          'राजनीतिक, धर्मार्थ या किसी अन्य कारण से चंदा स्वीकार न करें. आचार संहिता के अनुसार धन जुटाने की अनुमति केवल पंजीकृत संस्थाओं, धर्मार्थ संस्थाओं, मान्यता प्राप्त संस्थानों और राजनीतिक दलों के लिए है. करीबी रिश्तेदारों को छोड़कर किसी से मूल्यवान उपहार स्वीकार न करें.',
+          'If that business supplies goods or services to the Government, or depends mainly on Government licences or permits, give up both ownership and management. Make sure your family does not start or join such a business.',
+          'तो व्यवसाय शासनाला वस्तू किंवा सेवा पुरवत असेल, किंवा मुख्यतः शासकीय परवाने व परवानग्यांवर चालत असेल, तर मालकी व व्यवस्थापन दोन्ही सोडावे. असा व्यवसाय कुटुंबीय सुरू करणार नाहीत किंवा त्यात सहभागी होणार नाहीत, याची काळजी घ्यावी.',
+          'वह व्यवसाय सरकार को सामान या सेवाएँ देता हो, या मुख्य रूप से सरकारी लाइसेंस और परमिट पर चलता हो, तो स्वामित्व और प्रबंधन दोनों छोड़ें. ध्यान रखें कि परिवार ऐसा व्यवसाय शुरू न करे या उसमें भाग न ले.',
         ),
         T(
-          'On tour, stay in your own or Government accommodation, or in a recognised hotel.',
-          'दौऱ्यावर असताना स्वतःच्या किंवा शासकीय निवासात, किंवा मान्यताप्राप्त हॉटेलमध्ये मुक्काम करावा.',
-          'दौरे पर अपने या सरकारी आवास में, या मान्यता प्राप्त होटल में ठहरें.',
+          'Do not accept contributions for any purpose, political, charitable or other. You may help raise funds only for registered societies, charitable bodies, recognised institutions and political parties, and the money must go to their office-bearers, not to you.',
+          'राजकीय, धर्मादाय किंवा अन्य कोणत्याही कारणासाठी देणग्या स्वीकारू नयेत. निधी गोळा करण्यास फक्त नोंदणीकृत संस्था, धर्मादाय संस्था, मान्यताप्राप्त संस्था व राजकीय पक्ष यांच्यासाठीच मदत करता येते, आणि ती रक्कम आपल्याकडे न येता त्यांच्या पदाधिकाऱ्यांकडे जमा झाली पाहिजे.',
+          'राजनीतिक, धर्मार्थ या किसी अन्य कारण से चंदा स्वीकार न करें. धन जुटाने में मदद केवल पंजीकृत संस्थाओं, धर्मार्थ संस्थाओं, मान्यता प्राप्त संस्थानों और राजनीतिक दलों के लिए कर सकते हैं, और पैसा आपके पास नहीं, उनके पदाधिकारियों के पास जाना चाहिए.',
+        ),
+        T(
+          'Do not accept valuable gifts except from close relatives. Neither you nor your family should accept gifts from anyone who has official dealings with you.',
+          'जवळच्या नातेवाइकांखेरीज इतरांकडून मौल्यवान भेटवस्तू स्वीकारू नयेत. ज्यांचे आपल्याशी शासकीय कामकाज आहे, त्यांच्याकडून आपण किंवा आपल्या कुटुंबीयांनी कोणतीही भेटवस्तू स्वीकारू नये.',
+          'करीबी रिश्तेदारों को छोड़कर किसी से मूल्यवान उपहार स्वीकार न करें. जिनका आपसे सरकारी काम पड़ता है, उनसे न आप उपहार लें, न आपका परिवार.',
+        ),
+        T(
+          'On tour, stay as far as possible in your own or Government accommodation, or in a recognised hotel.',
+          'दौऱ्यावर असताना शक्यतो स्वतःच्या किंवा शासकीय निवासात (विश्रामगृह), किंवा मान्यताप्राप्त हॉटेलमध्ये मुक्काम करावा.',
+          'दौरे पर यथासंभव अपने या सरकारी आवास (विश्राम गृह) में, या मान्यता प्राप्त होटल में ठहरें.',
         ),
         T(
           'This Code is issued by the Union Ministry of Home Affairs for both Union and State ministers. It is not an Act of the Legislature; for a State minister, the declarations under it go to the Chief Minister.',
-          'ही आचारसंहिता केंद्रीय गृह मंत्रालयाने केंद्र व राज्य अशा दोन्ही मंत्र्यांसाठी जारी केली आहे. हा विधिमंडळाचा कायदा नाही; राज्याच्या मंत्र्यांची विवरणपत्रे मुख्यमंत्र्यांकडे दिली जातात.',
+          'ही आचारसंहिता केंद्रीय गृह मंत्रालयाने केंद्र व राज्य अशा दोन्ही मंत्र्यांसाठी जारी केली आहे. ही संहिता विधानमंडळाने केलेला कायदा नाही; राज्याच्या मंत्र्यांची विवरणपत्रे मुख्यमंत्र्यांकडे दिली जातात.',
           'यह आचार संहिता केंद्रीय गृह मंत्रालय ने केंद्र और राज्य दोनों के मंत्रियों के लिए जारी की है. यह विधानमंडल का अधिनियम नहीं है; राज्य के मंत्री की घोषणाएँ मुख्यमंत्री को दी जाती हैं.',
         ),
       ],
@@ -187,14 +197,14 @@ export const RIGHTS_MINISTER: RightsDoc = {
       heading: T('What can cost you the post', 'मंत्रिपद कशामुळे जाऊ शकते', 'मंत्री पद किन कारणों से जा सकता है'),
       points: [
         T(
-          'You hold office during the pleasure of the Governor, who acts on the advice of the Chief Minister in choosing ministers. (Article 164)',
-          'आपण राज्यपालांच्या मर्जीपर्यंत पदावर असता; मंत्र्यांच्या निवडीबाबत राज्यपाल मुख्यमंत्र्यांच्या सल्ल्याने कार्य करतात. (अनुच्छेद 164)',
-          'आप राज्यपाल के प्रसादपर्यंत पद पर रहते हैं; मंत्रियों के चयन में राज्यपाल मुख्यमंत्री की सलाह से काम करते हैं. (अनुच्छेद 164)',
+          'You hold office during the pleasure of the Governor, who appoints ministers on the advice of the Chief Minister. (Article 164)',
+          'राज्यपालांची मर्जी असेपर्यंत आपण पदावर असता. राज्यपाल मुख्यमंत्र्यांच्या सल्ल्याने मंत्र्यांची नियुक्ती करतात. (अनुच्छेद 164)',
+          'आप तब तक पद पर रहते हैं जब तक राज्यपाल चाहें (प्रसादपर्यंत). राज्यपाल मुख्यमंत्री की सलाह पर मंत्रियों की नियुक्ति करते हैं. (अनुच्छेद 164)',
         ),
         T(
-          'The Council of Ministers is collectively responsible to the Assembly. If it loses the confidence of the Assembly, the whole Council, including you, has to go. (Article 164)',
-          'मंत्रिपरिषद विधानसभेला सामूहिकरीत्या जबाबदार असते. विधानसभेचा विश्वास गमावल्यास आपल्यासह संपूर्ण मंत्रिपरिषदेला पद सोडावे लागते. (अनुच्छेद 164)',
-          'मंत्रिपरिषद विधानसभा के प्रति सामूहिक रूप से उत्तरदायी है. विधानसभा का विश्वास खोने पर आप सहित पूरी मंत्रिपरिषद को पद छोड़ना पड़ता है. (अनुच्छेद 164)',
+          'The Council of Ministers is collectively responsible to the Assembly. (Article 164) By settled practice, if it loses the confidence of the Assembly, the whole Council, including you, has to resign.',
+          'मंत्रिपरिषद विधानसभेला सामूहिकरीत्या जबाबदार असते. (अनुच्छेद 164) प्रस्थापित प्रथेनुसार, विधानसभेचा विश्वास गमावल्यास आपल्यासह संपूर्ण मंत्रिपरिषदेला राजीनामा द्यावा लागतो.',
+          'मंत्रिपरिषद विधानसभा के प्रति सामूहिक रूप से उत्तरदायी है. (अनुच्छेद 164) स्थापित परंपरा के अनुसार, विधानसभा का विश्वास खोने पर आप सहित पूरी मंत्रिपरिषद को इस्तीफ़ा देना पड़ता है.',
         ),
         T(
           'If you are not a member of the Legislature for six months in a row, you stop being a minister. (Article 164)',
@@ -203,13 +213,13 @@ export const RIGHTS_MINISTER: RightsDoc = {
         ),
         T(
           'Everything that can cost an MLA or MLC the seat applies to you as a member too: disqualification under Article 191, conviction under Section 8 of the RP Act 1951, defection under the Tenth Schedule. See the MLA and MLC notes.',
-          'आमदाराचे सदस्यत्व ज्या कारणांनी जाऊ शकते ती सर्व कारणे सदस्य म्हणून आपल्यालाही लागू आहेत: अनुच्छेद 191 नुसार अपात्रता, लोकप्रतिनिधित्व अधिनियम 1951 च्या कलम 8 नुसार दोषसिद्धी, दहाव्या अनुसूचीनुसार पक्षांतर. विधानसभा व विधानपरिषद सदस्यांविषयीची माहिती पाहा.',
-          'विधायक की सदस्यता जिन कारणों से जा सकती है, वे सब सदस्य के रूप में आप पर भी लागू हैं: अनुच्छेद 191 के तहत अयोग्यता, लोक प्रतिनिधित्व अधिनियम 1951 की धारा 8 के तहत दोषसिद्धि, दसवीं अनुसूची के तहत दल-बदल. विधानसभा और विधान परिषद सदस्यों की जानकारी देखें.',
+          'विधानसभा किंवा विधानपरिषद सदस्याचे सदस्यत्व ज्या कारणांनी जाऊ शकते ती सर्व कारणे सदस्य म्हणून आपल्यालाही लागू आहेत: अनुच्छेद 191 नुसार अपात्रता, लोकप्रतिनिधित्व अधिनियम 1951 च्या कलम 8 नुसार दोषसिद्धी, दहाव्या अनुसूचीनुसार पक्षांतर. विधानसभा व विधानपरिषद सदस्यांविषयीची माहिती पाहा.',
+          'विधायक या विधान परिषद सदस्य की सदस्यता जिन कारणों से जा सकती है, वे सब सदस्य के रूप में आप पर भी लागू हैं: अनुच्छेद 191 के तहत अयोग्यता, लोक प्रतिनिधित्व अधिनियम 1951 की धारा 8 के तहत दोषसिद्धि, दसवीं अनुसूची के तहत दल-बदल. विधानसभा और विधान परिषद सदस्यों की जानकारी देखें.',
         ),
         T(
-          'A member disqualified for defection cannot be re-appointed a minister until the end of that term or until elected again, whichever is earlier. (Article 164)',
-          'पक्षांतरामुळे अपात्र ठरलेल्या सदस्याची ती मुदत संपेपर्यंत किंवा पुन्हा निवडून येईपर्यंत, यापैकी जे आधी होईल तोपर्यंत, पुन्हा मंत्री म्हणून नियुक्ती होऊ शकत नाही. (अनुच्छेद 164)',
-          'दल-बदल के कारण अयोग्य सदस्य को उस अवधि के अंत तक या फिर से चुने जाने तक, जो भी पहले हो, दोबारा मंत्री नियुक्त नहीं किया जा सकता. (अनुच्छेद 164)',
+          'A member disqualified for defection cannot be appointed a minister again until that term ends, or until he is declared elected in an election held before then. (Article 164)',
+          'पक्षांतरामुळे अपात्र ठरलेल्या सदस्याची ती मुदत संपेपर्यंत, किंवा त्याआधीच्या निवडणुकीत तो निवडून आल्याचे घोषित होईपर्यंत, पुन्हा मंत्री म्हणून नियुक्ती होऊ शकत नाही. (अनुच्छेद 164)',
+          'दल-बदल के कारण अयोग्य सदस्य को उस अवधि के अंत तक, या उससे पहले हुए चुनाव में निर्वाचित घोषित होने तक, दोबारा मंत्री नियुक्त नहीं किया जा सकता. (अनुच्छेद 164)',
         ),
       ],
     },
@@ -222,24 +232,24 @@ export const RIGHTS_MINISTER: RightsDoc = {
           'मंत्रियों का वेतन और भत्ते राज्य विधानमंडल कानून द्वारा तय करता है: महाराष्ट्र मंत्री वेतन और भत्ते अधिनियम 1956. (अनुच्छेद 164)',
         ),
         T(
-          'A Minister (including the Chief Minister) gets a salary equal to the basic pay and dearness allowance of the Chief Secretary. A Minister of State gets that of an Additional Chief Secretary. Both are revised from time to time. (Section 3)',
-          'मंत्र्यांना (मुख्यमंत्र्यांसह) मुख्य सचिवांच्या मूळ वेतन व महागाई भत्त्याइतके वेतन मिळते. राज्यमंत्र्यांना अपर मुख्य सचिवांच्या मूळ वेतन व महागाई भत्त्याइतके वेतन मिळते. दोन्ही वेळोवेळी सुधारतात. (कलम 3)',
-          'मंत्री (मुख्यमंत्री सहित) को मुख्य सचिव के मूल वेतन और महंगाई भत्ते के बराबर वेतन मिलता है. राज्य मंत्री को अपर मुख्य सचिव के बराबर. दोनों समय-समय पर संशोधित होते हैं. (धारा 3)',
+          'A Minister (including the Chief Minister) gets a salary equal to the basic pay and dearness allowance of the Chief Secretary. A Minister of State gets that of an Additional Chief Secretary. When their pay is revised, yours changes with it. (Section 3)',
+          'मंत्र्यांना (मुख्यमंत्र्यांसह) मुख्य सचिवांच्या मूळ वेतन व महागाई भत्त्याइतके वेतन मिळते. राज्यमंत्र्यांना अपर मुख्य सचिवांच्या मूळ वेतन व महागाई भत्त्याइतके वेतन मिळते. त्यांच्या वेतनात सुधारणा झाली की आपल्या वेतनातही ती लागू होते. (कलम 3)',
+          'मंत्री (मुख्यमंत्री सहित) को मुख्य सचिव के मूल वेतन और महंगाई भत्ते के बराबर वेतन मिलता है. राज्य मंत्री को अपर मुख्य सचिव के बराबर. उनके वेतन में संशोधन होने पर आपका वेतन भी उसी के अनुसार बदलता है. (धारा 3)',
         ),
         T(
-          'The Act also provides a residence in Mumbai or a house allowance, a car, travel and daily allowance on tour, and free medical treatment for you and your dependants. (Sections 4, 5, 9 and 10)',
-          'याच अधिनियमानुसार मुंबईत निवासस्थान किंवा घरभाडे भत्ता, वाहन, दौऱ्यावर प्रवास व दैनिक भत्ता, आणि आपल्यासाठी व अवलंबितांसाठी मोफत वैद्यकीय उपचार मिळतात. (कलम 4, 5, 9 व 10)',
-          'इसी अधिनियम के तहत मुंबई में आवास या मकान भत्ता, वाहन, दौरे पर यात्रा और दैनिक भत्ता, और आपके व आश्रितों के लिए मुफ्त चिकित्सा मिलती है. (धारा 4, 5, 9 और 10)',
+          'The Act also provides a residence in Mumbai or a house allowance, a car, travel and daily allowance on tour, and free medical treatment for you and your dependent family members. (Sections 4, 5, 9 and 10)',
+          'याच अधिनियमानुसार मुंबईत निवासस्थान किंवा घरभाडे भत्ता, वाहन, दौऱ्यावर प्रवास व दैनिक भत्ता, आणि आपल्यासाठी व आपल्यावर अवलंबून असलेल्या कुटुंबीयांसाठी मोफत वैद्यकीय उपचार मिळतात. (कलम 4, 5, 9 व 10)',
+          'इसी अधिनियम के तहत मुंबई में आवास या मकान भत्ता, वाहन, दौरे पर यात्रा और दैनिक भत्ता, और आपके और आप पर आश्रित परिवार के सदस्यों के लिए मुफ्त चिकित्सा मिलती है. (धारा 4, 5, 9 और 10)',
         ),
         T(
           'While you are a minister you do not draw a member\'s salary and allowances as a legislator. (Section 12; also Section 7 of the Legislature Members\' Salaries Act)',
-          'मंत्री असताना आपल्याला आमदार म्हणून सदस्याचे वेतन व भत्ते मिळत नाहीत. (कलम 12; तसेच विधानमंडळ सदस्य वेतन अधिनियमाचे कलम 7)',
+          'मंत्री असताना आपल्याला विधानमंडळ सदस्य म्हणून वेतन व भत्ते मिळत नाहीत. (कलम 12; तसेच विधानमंडळ सदस्य वेतन अधिनियमाचे कलम 7)',
           'मंत्री रहते हुए आपको विधायक के रूप में सदस्य का वेतन और भत्ते नहीं मिलते. (धारा 12; साथ ही विधानमंडल सदस्य वेतन अधिनियम की धारा 7)',
         ),
         T(
-          'For current amounts and facilities, ask the General Administration Department.',
-          'चालू रकमा व सुविधांसाठी सामान्य प्रशासन विभागाकडे विचारणा करा.',
-          'वर्तमान राशियों और सुविधाओं के लिए सामान्य प्रशासन विभाग से पूछें.',
+          'For the current amounts and facilities, ask the General Administration Department, which handles the budget for the Council of Ministers.',
+          'सध्याच्या रकमा व सुविधांसाठी सामान्य प्रशासन विभागाकडे विचारणा करा. मंत्रिपरिषदेचा अर्थसंकल्पीय खर्च याच विभागाकडे असतो.',
+          'वर्तमान राशियों और सुविधाओं के लिए सामान्य प्रशासन विभाग से पूछें. मंत्रिपरिषद का बजट इसी विभाग के पास होता है.',
         ),
       ],
     },
@@ -289,7 +299,9 @@ export const RIGHTS_MINISTER: RightsDoc = {
     { label: 'Ministry of Home Affairs: Code of Conduct for Ministers (both Union and State)', url: 'https://xn--i1b5bzbybhfo5c8b4bxh.xn--11b7cb3a6a.xn--h2brj9c/sites/default/files/2023-03/CodeofConduct2021_29072021%5B1%5D%5B1%5D.pdf' },
     { label: 'Lok Sabha unstarred question 6329, 4 May 2010: Code of Conduct for Ministers (two months, 31 August)', url: 'https://eparlib.nic.in/bitstream/123456789/583475/1/87783.pdf' },
     { label: 'Maharashtra Ministers\' Salaries and Allowances Act 1956 (India Code)', url: 'https://www.indiacode.nic.in/bitstream/123456789/17281/1/ministers_salaries_act_%281%29.pdf' },
+    { label: 'Maharashtra Act XLIV of 2022 (salaries amendment; changes only Section 10C of the Ministers\' Act, not Section 3)', url: 'https://cdnbbsr.s3waas.gov.in/s36a4cbdaedcbda0fa8ddc7ea32073c475/uploads/2025/02/202502082051519440.pdf' },
     { label: 'Maharashtra Legislature Members\' Salaries and Allowances Act 1956, Section 7 (Law and Judiciary Department)', url: 'https://cdnbbsr.s3waas.gov.in/s36a4cbdaedcbda0fa8ddc7ea32073c475/uploads/2025/02/20250206610242539.pdf' },
+    { label: 'Maharashtra Budget 2021-22: major head 2013 Council of Ministers under the General Administration Department (Demand A-1)', url: 'https://mls.org.in/budget-2021/pdf/Part-II-Major%20Head-cum-Dept.wise%20Summary%20of%20Exp%20&%20Public%20AC.pdf' },
     { label: 'GAD corrigendum dated 28 April 2026 (form "by order and in the name of the Governor of Maharashtra")', url: 'https://gr.maharashtra.gov.in/Site/Upload/Government%20Resolutions/Marathi/202604281126359307.pdf' },
   ],
   checkedOn: '2026-12-04',
