@@ -24,9 +24,9 @@ export const GRS_EXECUTION: LibGr[] = [
     verifiedFrom: 'GR PDF opened on the Mira-Bhayandar Municipal Corporation website; number, date and code read from it. Also cited as the base manual in the 7 May 2021 Industries GR and the 1 July 2025 Home Department purchase GR.',
     checkedOn: '2026-12-04',
     amendedNote: T(
-      'The limits in it (₹ 3 lakh for quotations, e-tender above ₹ 3 lakh) were raised to ₹ 10 lakh by the GR of 7 May 2021. A GR of 24 August 2017 deals with purchases through the Government e-Marketplace (GeM) portal. Later department GRs (for example Home Department, 1 July 2025) ask offices to buy through GeM first.',
-      'यातील मर्यादा (दरपत्रकाने ₹ 3 लाखांपर्यंत खरेदी, ₹ 3 लाखांवर ई-निविदा) 7 मे 2021 च्या शासन निर्णयाने ₹ 10 लाख केल्या. 24 ऑगस्ट 2017 चा शासन निर्णय गव्हर्नमेंट ई-मार्केटप्लेस (GeM) पोर्टलवरील खरेदीबाबत आहे. नंतरच्या विभागीय शासन निर्णयांत (उदा. गृह विभाग, 1 जुलै 2025) आधी GeM वरून खरेदी करण्यास सांगितले आहे.',
-      'इसकी सीमाएं (दरपत्रक से ₹ 3 लाख तक खरीद, ₹ 3 लाख से ऊपर ई-निविदा) 7 मई 2021 के शासन निर्णय से ₹ 10 लाख की गईं. 24 अगस्त 2017 का शासन निर्णय गवर्नमेंट ई-मार्केटप्लेस (GeM) पोर्टल से खरीद के बारे में है. बाद के विभागीय शासन निर्णयों (जैसे गृह विभाग, 1 जुलाई 2025) में पहले GeM से खरीदने को कहा गया है.',
+      'The limits in it (₹ 3 lakh for quotations, e-tender above ₹ 3 lakh) were raised to ₹ 10 lakh by the GR of 7 May 2021. A GR of 24 August 2017 deals with purchases through the Government e-Marketplace (GeM) portal. Later department GRs (for example Home Department, 1 July 2025) ask offices to use GeM as much as possible and to compare its prices with the market.',
+      'यातील मर्यादा (दरपत्रकाने ₹ 3 लाखांपर्यंत खरेदी, ₹ 3 लाखांवर ई-निविदा) 7 मे 2021 च्या शासन निर्णयाने ₹ 10 लाख केल्या. 24 ऑगस्ट 2017 चा शासन निर्णय गव्हर्नमेंट ई-मार्केटप्लेस (GeM) पोर्टलवरील खरेदीबाबत आहे. नंतरच्या विभागीय शासन निर्णयांत (उदा. गृह विभाग, 1 जुलै 2025) खरेदीसाठी GeM चा जास्तीत जास्त वापर करावा आणि तेथील दरांची बाजारभावाशी तुलना करावी, असे सांगितले आहे.',
+      'इसकी सीमाएं (दरपत्रक से ₹ 3 लाख तक खरीद, ₹ 3 लाख से ऊपर ई-निविदा) 7 मई 2021 के शासन निर्णय से ₹ 10 लाख की गईं. 24 अगस्त 2017 का शासन निर्णय गवर्नमेंट ई-मार्केटप्लेस (GeM) पोर्टल से खरीद के बारे में है. बाद के विभागीय शासन निर्णयों (जैसे गृह विभाग, 1 जुलाई 2025) में खरीद के लिए GeM का अधिक से अधिक उपयोग करने और वहां के दाम बाजार भाव से मिलाने को कहा गया है.',
     ),
   },
   {

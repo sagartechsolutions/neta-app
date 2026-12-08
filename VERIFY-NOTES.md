@@ -16,3 +16,5 @@ Entries checked (done):
 - pwd_etender_10_lakh_2021 (kept)
 - unemployed_societies_works_10_lakh_2024 (corrected: earlier-limit GR dates)
 - matoshree_gp_building_2018: source PDF gives server error, retry at end
+- purchase_manual_2016 (softened GeM note)
+- gem_purchase_2017 (kept)
