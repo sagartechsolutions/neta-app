@@ -59,6 +59,9 @@ Validator for doc keys / keywords: see scratchpad vcheck.ts (not committed); `np
 - Lead: "Punyashlok Ahilyadevi Holkar karjmafi yojana 2026" (crop loan waiver) -> verify.
 - farmers.ts: ahilyadevi_karjmukti added (newsonair.gov.in/mr 10 Aug 2026 official name + Scroll 3 Jun 2026 + Navbharat Jul/Aug 2026 + FPJ 31 Aug 2026; GR not opened)
 - housing.ts: pm_surya_ghar added (New India Samachar Feb 2026 page35 + PIB pdf 13 Mar 2025; loan rate left out; new DOCS key electricity_bill)
+- students.ts: swadhar added (sjsa scheme page updated 15.04.2025: 2.5 lakh, 50%, Rs 38,000 taluka; hmas.mahait.org; Navbharat 9 Jan 2026)
+- health.ts: jsy_jssk added (PIB PRID=2239637 13 Mar 2026 + ZP Akola JSY sheet 22-09-2025 on cdnbbsr: 700 / 600 / 500 + zpsatara ?p=8978)
+- Left out: CM Yuva Karya Prashikshan (GR 11 Mar 2025 on mahaswayam: 11 months, no further extension; 2026 status not confirmed)
 
 ## Next
 Swadhar / minority scholarship if an official page opens; then disability (UDID), youth (Yuva Karya Prashikshan), more farmers / women / health (JSSK/JSY zpsatara pages).
