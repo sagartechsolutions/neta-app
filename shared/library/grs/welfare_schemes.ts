@@ -177,7 +177,7 @@ export const GRS_WELFARE_SCHEMES: LibGr[] = [
     ),
     gr_date: '2024-02-06',
     summary: T(
-      'One-time help of up to ₹ 3,000 by DBT to a person aged 65 or more (age reached by 31 December 2023), family income within ₹ 2 lakh a year, to buy aids and devices for old age and disability, or for yoga and mental health centres. Aadhaar check is needed. Applications are taken on the scheme's online portal.',
+      'One-time help of up to ₹ 3,000 by DBT to a person aged 65 or more (age reached by 31 December 2023), family income within ₹ 2 lakh a year, to buy aids and devices for old age and disability, or for yoga and mental health centres. Aadhaar check is needed. Applications are taken on the online portal of the scheme.',
       '65 वर्षे व त्यावरील (31 डिसेंबर 2023 पर्यंत 65 वर्षे पूर्ण), कुटुंबाचे वार्षिक उत्पन्न ₹ 2 लाखांच्या आत असलेल्या ज्येष्ठ नागरिकांना वयोमानानुसार व अपंगत्वानुसार लागणारी साधने व उपकरणे खरेदीसाठी, किंवा योगोपचार व मनःस्वास्थ्य केंद्रांसाठी एकरकमी ₹ 3,000 पर्यंत थेट बँक खात्यात (DBT). आधार पडताळणी आवश्यक. अर्ज योजनेच्या ऑनलाईन पोर्टलवर घेतले जातात.',
       '65 वर्ष और उससे अधिक (31 दिसंबर 2023 तक 65 वर्ष पूरे), परिवार की वार्षिक आय ₹ 2 लाख के भीतर वाले वरिष्ठ नागरिकों को उम्र और दिव्यांगता के अनुसार जरूरी साधन व उपकरण खरीदने, या योग और मानसिक स्वास्थ्य केंद्रों के लिए एकमुश्त ₹ 3,000 तक सीधे बैंक खाते में (DBT). आधार सत्यापन जरूरी. आवेदन योजना के ऑनलाइन पोर्टल पर लिए जाते हैं.',
     ),
