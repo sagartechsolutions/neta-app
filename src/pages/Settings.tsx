@@ -6,7 +6,7 @@ import { useOffice, useSession } from '../lib/session';
 import { useBrand } from '../lib/brand';
 import { LEVELS, STATES } from '../config';
 import { PALETTES, applyTheme } from '../lib/theme';
-import { levelTitle, parseProfile, type OfficeProfile } from '../lib/profile';
+import { levelTitle, parseProfile, stateName, type OfficeProfile } from '../lib/profile';
 import { DATE_STYLES, formatDate, type Lang } from '../lib/format';
 import { resourceName } from '../lib/offline';
 import { ErrorNote, Modal, Note, PageHeader, Segmented, Spinner, Tabs, toast } from '../components/ui';
@@ -15,6 +15,7 @@ import { Letterhead } from '../letters/Sheet';
 import { Scaled, LANGS } from '../letters/Composer';
 import { formatOutwardPreview } from './settingsUtil';
 import { MobileWithCode } from '../components/Security';
+import { said } from '../lib/codeWords';
 import { InstallCard } from '../components/Offline';
 import { UploadQualityCard } from '../components/UploadSettings';
 import { VoiceSettingsCard } from '../components/Voice';
@@ -77,7 +78,7 @@ export function SettingsPage() {
       {tab === 'office' && <OfficeSettings />}
       {tab === 'me' && <MySettings />}
       {tab === 'device' && <DeviceSettings />}
-      {tab === 'activity' && <ActivityLog />}
+      {tab === 'activity' && can(['leader', 'pa']) && <ActivityLog />}
     </div>
   );
 }
@@ -305,7 +306,7 @@ function OfficeSettings() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
-    api.get<{ office: Row }>(`${base}/info`).then((r) => { setO(r.office); setPartyId(parseProfile(r.office as { profile?: string | null }).party_id ?? null); }).catch((e) => setError(e.message));
+    api.get<{ office: Row }>(`${base}/info`).then((r) => { setO(r.office); setPartyId(parseProfile({ profile: r.office.profile as string | null }).party_id ?? null); /* as saved: a typed party stays as typed */ }).catch((e) => setError(e.message));
   }, [base]);
   async function saveOffice(e: React.FormEvent) {
     e.preventDefault();
@@ -341,7 +342,7 @@ function OfficeSettings() {
       </div>
       <div><label className="label">{tr('State', 'राज्य', 'राज्य')}</label>
         <select className="input" disabled={!lead} value={String(o.state)} onChange={(e) => setO({ ...o, state: e.target.value })}>
-          {STATES.map((st) => <option key={st}>{st}</option>)}
+          {STATES.map((st) => <option key={st} value={st}>{stateName(st, L)}</option>)}
         </select>
       </div>
       {field('district', tr('District', 'जिल्हा', 'जिला'))}
@@ -355,7 +356,7 @@ function OfficeSettings() {
 
 function MySettings() {
   const { me, refresh, lang } = useSession();
-  const { tr } = useL();
+  const { L, tr } = useL();
   const { office } = useOffice();
   const sms = !!me?.sms;
   const [name, setName] = useState(me?.user?.full_name ?? '');
@@ -367,7 +368,7 @@ function MySettings() {
   const [busy, setBusy] = useState<string | null>(null);
   async function run(k: string, fn: () => Promise<unknown>, ok: string) {
     setBusy(k);
-    try { await fn(); await refresh(); toast(ok); return true; } catch (err) { toast((err as Error).message, 'error'); return false; } finally { setBusy(null); }
+    try { await fn(); await refresh(); toast(ok); return true; } catch (err) { toast(said(err, L), 'error'); return false; } finally { setBusy(null); }
   }
   const u = me?.user;
   return (

@@ -219,7 +219,8 @@ app.patch('/me/prefs', async (c) => {
   const b = await body(c);
   const u = c.get('user');
   const key = String(b.key ?? '');
-  if (!/^[a-z_]{1,24}$/.test(key)) throw bad('Unknown setting');
+  // Plain choices only: a name that looks like it holds something secret is refused (Tijori stays on the phone, encrypted).
+  if (!/^[a-z_]{1,24}$/.test(key) || /tijori|vault|secret|passw|otp|token|pin_?code/.test(key)) throw bad('Unknown setting');
   const row = await c.env.DB.prepare('SELECT prefs FROM users WHERE id = ?').bind(u.id).first<{ prefs: string | null }>();
   const prefs = readPrefs(row?.prefs);
   if (b.value === undefined || b.value === null) delete prefs[key]; else prefs[key] = b.value;
@@ -418,7 +419,7 @@ app.post('/o/:officeId/public', async (c) => {
 app.get('/o/:officeId/members', async (c) => {
   const r = await c.env.DB.prepare(
     `SELECT m.user_id, u.full_name, u.email, u.phone, u.avatar, m.role, m.area, m.active FROM office_members m JOIN users u ON u.id = m.user_id
-     WHERE m.office_id = ? ORDER BY m.active DESC, m.role, u.full_name`,
+     WHERE m.office_id = ? ORDER BY m.active DESC, CASE m.role WHEN 'leader' THEN 0 WHEN 'pa' THEN 1 WHEN 'staff' THEN 2 WHEN 'associate' THEN 3 ELSE 4 END, u.full_name`,
   ).bind(c.get('office').id).all();
   return c.json({ items: r.results });
 });
@@ -865,6 +866,7 @@ app.delete('/o/:officeId/r/:resource/:id', async (c) => {
   if (!row) throw new HttpError(404, 'Not found');
   const files: string[] = [];
   if (typeof row.file_key === 'string' && row.file_key.startsWith(officeId + '/')) files.push(row.file_key);
+  if (typeof row.photo_key === 'string' && row.photo_key.startsWith(officeId + '/')) files.push(row.photo_key); // profiles feature: a karyakarta's photo goes with the entry
   const att = await c.env.DB.prepare('SELECT file_key FROM attachments WHERE office_id = ? AND resource = ? AND record_id = ?').bind(officeId, c.req.param('resource'), id).all<{ file_key: string }>();
   files.push(...att.results.map((a) => a.file_key).filter((k) => k.startsWith(officeId + '/')));
   if (c.env.DOCS && files.length) await c.env.DOCS.delete(files);

@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Building2, LogIn } from 'lucide-react';
-import { api } from '../lib/api';
+import { api, ApiError } from '../lib/api';
 import { useSession } from '../lib/session';
-import { levelTitle } from '../lib/profile';
+import { levelTitle, stateName } from '../lib/profile';
 import { ErrorNote } from '../components/ui';
 import { PartyPicker } from '../components/Avatar';
 import { APP_NAME, LEVELS, STATES } from '../config';
@@ -42,7 +42,10 @@ export function Onboarding() {
       const r = await api.post<{ name: string }>('/offices/join', { code });
       setJoined(r.name);
       await refresh();
-    } catch (err) { setError((err as Error).message); } finally { setBusy(false); }
+    } catch (err) {
+      const wrong = err instanceof ApiError && err.status === 400;
+      setError(wrong ? tr('This office code is not right. Please check it with the leader or PA.', 'हा कार्यालय कोड बरोबर नाही. नेते किंवा स्वीय सहायकांकडून तपासून घ्या.', 'यह कार्यालय कोड सही नहीं है. नेता या निजी सहायक से जाँच लें.') : (err as Error).message);
+    } finally { setBusy(false); }
   }
 
   const set = (k: string) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setF({ ...f, [k]: e.target.value });
@@ -98,7 +101,7 @@ export function Onboarding() {
             <div>
               <label className="label">{tr('State', 'राज्य', 'राज्य')}</label>
               <select className="input" value={f.state} onChange={set('state')}>
-                {STATES.map((s) => <option key={s}>{s}</option>)}
+                {STATES.map((s) => <option key={s} value={s}>{stateName(s, L)}</option>)}
               </select>
             </div>
             <div>

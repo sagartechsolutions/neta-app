@@ -10,8 +10,8 @@
 // - Other states' recognised parties that contest in Maharashtra, with their reserved symbols (same ECI notification): Samajwadi Party (Bicycle),
 //   AIMIM (Kite), Communist Party of India (Ears of Corn and Sickle).
 // - Registered parties holding seats in the Maharashtra Assembly after the 2024 election, or in local bodies after the 2025-26 local polls.
-// - Re-checked 2026-12-05: NCP and NCP (SP) are still two parties (news of 26 October 2026: the ruling NCP ruled out a merger);
-//   Shiv Sena (UBT) and MNS fought the 2026 civic polls as allies, not as one party.
+// - Re-checked 2026-12-05: NCP and NCP (SP) are still two separate parties (news of 26 October 2026: no merger);
+//   Shiv Sena (UBT) and MNS are still two separate parties.
 //   Registered but unrecognised parties have no reserved symbol: a symbol is given to them at each election, so none is shown.
 // Order: national parties A to Z, then Maharashtra state parties A to Z, then others A to Z (by English name). No ranking of any kind.
 import { T, type Lang, type Party } from './types';
@@ -53,11 +53,57 @@ export const PARTY = Object.fromEntries(PARTIES.map((p) => [p.id, p]));
 /** Not a party: shown as its own choice in the picker. Saved as party_id 'independent'; no badge is drawn for it. */
 export const INDEPENDENT = { id: 'independent', name: T('Independent', 'अपक्ष', 'निर्दलीय') };
 
-/** The party whose English name matches the text saved on an office (for offices that typed their party before the list existed). */
+// Other common ways of writing a party's name, for offices that typed it before the list existed. Used only to find the badge;
+// what the office typed is never changed. Only names that point to one party (a bare "RPI" could be several, so it is not here).
+const ALIASES: Record<string, string[]> = {
+  aap: ['Aam Aadmi', 'आम आदमी पक्ष'],
+  bsp: ['बहुजन समाज पक्ष'],
+  bjp: ['B.J.P.', 'भाजपा', 'Bhajap', 'Bhartiya Janata Party', 'Bharatiya Janta Party', 'Bhartiya Janta Party', 'Bharatiya Janata Paksha'],
+  cpim: ['CPM', 'CPIM', 'CPI (Marxist)', 'माकपा', 'मार्क्सवादी कम्युनिस्ट पक्ष', 'भारतीय कम्युनिस्ट पक्ष (मार्क्सवादी)'],
+  inc: ['Congress', 'Congress (I)', 'Indian Congress', 'Cong', 'काँग्रेस (आय)', 'राष्ट्रीय काँग्रेस', 'भारतीय राष्ट्रीय काँग्रेस पक्ष'],
+  mns: ['M.N.S.', 'Maharashtra Navanirman Sena', 'Manase'],
+  ncp: ['N.C.P.', 'NCP (Ajit Pawar)', 'Rashtrawadi', 'Rashtravadi', 'Rashtrawadi Congress', 'Rashtravadi Congress', 'राष्ट्रवादी काँग्रेस', 'राष्ट्रवादी (अजित पवार)', 'राष्ट्रवादी काँग्रेस (अजित पवार)'],
+  ncp_sp: ['NCP-SP', 'NCP (SCP)', 'NCP-SCP', 'NCP (Sharad Pawar)', 'NCP Sharad Pawar', 'NCP (Sharadchandra Pawar)', 'Nationalist Congress Party (Sharadchandra Pawar)', 'Nationalist Congress Party (Sharad Pawar)',
+    'राष्ट्रवादी (शरद पवार)', 'राष्ट्रवादी काँग्रेस (शरद पवार)', 'राष्ट्रवादी काँग्रेस पार्टी (शरदचंद्र पवार)', 'राष्ट्रवादी शरदचंद्र पवार'],
+  shs: ['Shivsena', 'SHS', 'Shiv Sena (Shinde)', 'Shivsena (Shinde)', 'शिवसेना (शिंदे)'],
+  shs_ubt: ['SS (UBT)', 'Shivsena (UBT)', 'Shiv Sena UBT', 'Shivsena UBT', 'Shiv Sena (Uddhav Thackeray)', 'Shivsena (Uddhav Balasaheb Thackeray)', 'शिवसेना (उबाठा)', 'शिवसेना (उद्धव ठाकरे)', 'शिवसेना (ठाकरे)'],
+  aimim: ['MIM', 'A.I.M.I.M.', 'एमआयएम', 'मजलिस', 'एमआईएम'],
+  bva: ['Bahujan Vikas Aghadi', 'बविआ'],
+  cpi: ['भाकपा', 'भारतीय कम्युनिस्ट पार्टी'],
+  jss: ['Jansurajya Shakti', 'Jan Surajya', 'जनसुराज्य शक्ति', 'जन सुराज्य शक्ती'],
+  pwpi: ['PWP', 'Shetkari Kamgar Paksha', 'Shekap', 'शेतकरी कामगार पार्टी'],
+  rpi_a: ['RPI (Athawale)', 'RPI Athawale', 'RPI-A', 'रिपाइं (ए)', 'आरपीआय (आठवले)', 'रिपब्लिकन पक्ष (आठवले)'],
+  rsp: ['Rashtriya Samaj Party', 'राष्ट्रीय समाज पार्टी'],
+  rysp: ['Yuva Swabhiman', 'Yuva Swabhiman Party', 'युवा स्वाभिमान पक्ष'],
+  sp: ['Samajwadi', 'S.P.', 'समाजवादी पक्ष', 'सपा'],
+  vba: ['Vanchit', 'Vanchit Bahujan Aghadi', 'वंचित बहुजन आघाडी'],
+};
+/**
+ * A name reduced to its letters, so common spellings meet: small letters, no spaces, dots, brackets or dashes, without the
+ * word "party" / "paksha" (पक्ष, पार्टी), and with the Marathi and Hindi ways of writing the same sound made one (काँग्रेस = कॉंग्रेस = कांग्रेस).
+ */
+const squash = (s: string) => s.normalize('NFC').toLowerCase()
+  .replace(/\b(party|paksha|paksh)\b/g, ' ').replace(/पार्टी|पक्ष/g, ' ')
+  .replace(/[ँं़]/g, '').replace(/ॉ/g, 'ा').replace(/ॅ/g, 'े')
+  .replace(/[^\p{L}\p{M}\p{N}]+/gu, '');
+let NAMES: Map<string, Party> | null = null;
+/** Every name of every party, squashed. Built on first use. */
+function names() {
+  if (NAMES) return NAMES;
+  NAMES = new Map();
+  for (const p of PARTIES) {
+    for (const n of [p.name.en, p.name.mr, p.name.hi, p.abbr.en, p.abbr.mr, p.abbr.hi, ...(ALIASES[p.id] ?? [])]) {
+      const k = squash(n);
+      if (k && !NAMES.has(k)) NAMES.set(k, p);
+    }
+  }
+  return NAMES;
+}
+
+/** The party a typed name points to (for offices that typed their party before the list existed). Nothing when it is unclear. */
 export function partyByName(text: string | null | undefined): Party | undefined {
-  const t = (text ?? '').trim().toLowerCase();
-  if (!t) return undefined;
-  return PARTIES.find((p) => p.name.en.toLowerCase() === t || p.abbr.en.toLowerCase() === t || p.name.mr === text?.trim() || p.name.hi === text?.trim());
+  const k = squash(text ?? '');
+  return k ? names().get(k) : undefined;
 }
 
 /** What a saved value means: a party from the list, Independent, a typed name, or nothing. `value` is a party id or a name. */

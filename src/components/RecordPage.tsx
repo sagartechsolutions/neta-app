@@ -133,7 +133,10 @@ const RX = {
   photoOptional: T('Optional', 'हवा असल्यास', 'चाहें तो'),
   photoBad: T('This photo could not be opened. Please choose another.', 'हा फोटो उघडला नाही. कृपया दुसरा निवडा.', 'यह फ़ोटो नहीं खुली. कृपया दूसरी चुनें.'),
   waTitle: T('Send on WhatsApp', 'WhatsApp वर पाठवा', 'WhatsApp पर भेजें'),
+  noAccess: T('This list is not open for your role. Ask the leader or PA if you need it.', 'ही यादी तुमच्या भूमिकेसाठी खुली नाही. गरज असल्यास नेते किंवा स्वीय सहायकांना विचारा.', 'यह सूची आपकी भूमिका के लिए खुली नहीं है. ज़रूरत हो तो नेता या निजी सहायक से पूछें.'),
 };
+/** Marks a list this role may not open (said in the person's language when shown). */
+const NO_ACCESS = '\u0000no-access';
 const lx = (lang: string): Lang => (lang === 'mr' || lang === 'hi' ? lang : 'en');
 /** A singular name given as plain text (already in the person's language) or in three languages. */
 const nameIn = (s: string | L3, L: Lang) => (typeof s === 'string' ? s : s[L] || s.en);
@@ -222,8 +225,9 @@ export function RecordPage(p: RecordPageProps) {
       setTotal(r.total ?? r.items.length);
       setError(null);
     } catch (e) {
-      setError((e as Error).message);
-      setRows([]);
+      // Keep what is already on screen (e.g. the network went away); a list this role may not open says so plainly.
+      setError(e instanceof ApiError && e.status === 403 ? NO_ACCESS : (e as Error).message);
+      setRows((x) => x ?? []);
     }
   }, [base, p.resource, qs, size]);
   const rowsRef = useRef(rows);
@@ -362,10 +366,10 @@ export function RecordPage(p: RecordPageProps) {
           )}
         </div>
       )}
-      <ErrorNote error={error} />
+      <ErrorNote error={error === NO_ACCESS ? RX.noAccess[L] : error} />
       {rows === null ? (
         <Spinner />
-      ) : rows.length === 0 ? (
+      ) : rows.length === 0 ? (error ? null :
         <Empty action={writable && !q && !activeFilters ? <button className="btn-primary" onClick={() => (p.onAdd ? p.onAdd() : setEditing('new'))}><Plus size={16} /> {addText(one, L)}</button> : undefined}>
           {q || activeFilters ? RX.noMatch[L] : p.emptyText ?? T(`No ${p.title.toLowerCase()} yet.`, `${p.title}: अजून एकही नोंद नाही.`, `${p.title}: अभी कोई प्रविष्टि नहीं.`)[L]}
         </Empty>
@@ -422,7 +426,7 @@ export function RecordPage(p: RecordPageProps) {
         </>
       )}
 
-      {wa && <WhatsAppShare title={wa.title ?? RX.waTitle[L]} phone={wa.phone} messages={wa.messages} onClose={() => setWa(null)} />}
+      {wa && <WhatsAppShare title={wa.title ?? RX.waTitle[L]} phone={wa.phone} messages={wa.messages} defaultLang={L} onClose={() => setWa(null)} />}
       {viewing && (
         <Drawer
           title={String(viewing.name || viewing.title || viewing.subject || viewing.full_name || viewing.description || viewing[p.columns[0].key] || one).slice(0, 120)}
