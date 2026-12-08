@@ -1,5 +1,7 @@
 // What the law and the party ask of every elected representative and party office bearer:
-// anti-defection, whip and party discipline, election conduct and accounts. Empty in the scaffold.
+// anti-defection, whip and party discipline, election conduct and accounts.
+// One document per file in ./rights/.
 import type { RightsDoc } from './types';
+import { ANTI_DEFECTION } from './rights/anti_defection';
 
-export const RIGHTS_PARTY: RightsDoc[] = [];
+export const RIGHTS_PARTY: RightsDoc[] = [ANTI_DEFECTION];
