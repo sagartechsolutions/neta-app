@@ -7,3 +7,4 @@ Entries checked (done):
 - health.ts: pmjay, mjpjay (url to ZP Yavatmal page with current rules), ayushman_vay_vandana, cm_relief_fund, jsy_jssk, pmndp_dialysis, rbsk
 - women.ts: ladki_bahin, lek_ladki, pmmvy, ujjwala, sukanya (age and deposit limits added from PIB 21 Jan 2026, url to PIB), st_mahila_sanman (NCMC card for women deferred to 1 Jan 2027), umed_shg
 - pension.ts: sgnay, shravanbal, indira_gandhi_pensions (amounts added from Gadchiroli page), nfbs (accident or natural death, not "any cause"), apy, bal_sangopan (single parent / CWC softened)
+- insurance.ts: pmjjby, pmsby (kept)
