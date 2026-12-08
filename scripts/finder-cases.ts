@@ -5,6 +5,7 @@
 import { T, type AreaType, type Community, type FundKind, type FundScheme, type L3, type Level } from '../shared/library/types';
 import { WORK_TYPES } from '../shared/library/workTypes';
 import { FUND_SCHEMES } from '../shared/library/fundSchemes';
+import { SCHEMES, SCHEME_CATS } from '../shared/library/citizenSchemes';
 import { findSchemes, fundShareText, sharedForms, understand, type FinderInput, type FinderResult } from '../shared/library/finder';
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -685,6 +686,253 @@ const CASES: Case[] = [
 const UNKNOWN: string[] = ['xyz abc qwerty', 'नमस्कार साहेब', 'kay chalu ahe', 'hello', 'धन्यवाद', 'please help', 'काहीतरी करायचे आहे', '12345'];
 
 // ---------------------------------------------------------------------------------------------------------------------
+// Help for a person or a family, and the schemes expected (real list of schemes in shared/library/schemes/*)
+// [text, must be among the first 3 schemes, may also come first, office level]
+//  - `want`: ids separated by spaces must each be among the first 3; "a|b" means one of them is enough. Empty: no scheme at all.
+//  - `also`: other ids that may come first. "!id" means this scheme must not be shown at all.
+//  - The first scheme is always one of `want` or `also` (nothing unrelated first).
+// ---------------------------------------------------------------------------------------------------------------------
+
+type CitCase = [text: string, want: string, also?: string, level?: Level];
+
+const HEALTH_ALL = 'pmjay mjpjay cm_relief_fund ayushman_vay_vandana';
+const OLD_AGE = 'shravanbal indira_gandhi_pensions';
+const WIDOW = 'sgnay indira_gandhi_pensions';
+const STUDY = 'post_matric girls_free_higher_education shahu_fee_reimbursement';
+const HOUSE = 'pmay_g pmay_u';
+
+const CITIZEN: CitCase[] = [
+  // --- farmers ---
+  ['शेतकऱ्याला वर्षाला सहा हजार रुपये', 'pm_kisan', 'namo_shetkari'],
+  ['pm kisan ka paisa nahi aaya', 'pm_kisan', 'namo_shetkari'],
+  ['किसान सम्मान निधि की किस्त नहीं आई', 'pm_kisan', 'namo_shetkari'],
+  ['नमो शेतकरी योजनेचा हप्ता', 'namo_shetkari', 'pm_kisan'],
+  ['pm kisan kyc karaychi ahe', 'pm_kisan'],
+  ['pik vima bharaycha ahe', 'pmfby'],
+  ['फसल बीमा का क्लेम नहीं मिला', 'pmfby'],
+  ['अवकाळी पावसाने पिकाचे नुकसान झाले', 'crop_loss_relief|pmfby', 'crop_loss_relief pmfby'],
+  ['गारपिटीमुळे शेतीचे नुकसान, भरपाई मिळावी', 'crop_loss_relief', 'pmfby'],
+  ['ativrushti nuksan madat', 'crop_loss_relief', 'pmfby'],
+  ['crop damaged due to heavy rain', 'crop_loss_relief|pmfby', 'crop_loss_relief pmfby'],
+  ['शेतकरी अपघात', 'gopinath_munde_accident'],
+  ['शेतकऱ्याचा सर्पदंशाने मृत्यू झाला', 'gopinath_munde_accident'],
+  ['शेतात विजेचा धक्का लागून शेतकरी मेला', 'gopinath_munde_accident', 'nfbs pmsby'],
+  ['shetkari apghat vima', 'gopinath_munde_accident', 'pmsby'],
+  ['किसान की दुर्घटना में मौत', 'gopinath_munde_accident', 'pmsby nfbs'],
+  ['शेतीसाठी सोलर पंप पाहिजे', 'magel_tyala_saur_pump'],
+  ['magel tyala saur pump', 'magel_tyala_saur_pump'],
+  ['शेती पंपाचे वीज बिल माफ', 'baliraja_free_power'],
+  ['कृषी पंपाचे लाईट बिल', 'baliraja_free_power'],
+  ['ट्रॅक्टर अनुदान', 'mahadbt_farmer'],
+  ['tractor subsidy for farmer', 'mahadbt_farmer'],
+  ['फळबाग लागवड अनुदान', 'mahadbt_farmer'],
+  ['दलित शेतकऱ्याला विहीर अनुदान', 'ambedkar_krishi_swavalamban', 'birsa_munda_krishi_kranti'],
+  ['आदिवासी शेतकऱ्याला नवीन विहीर', 'birsa_munda_krishi_kranti', 'ambedkar_krishi_swavalamban'],
+  ['sc farmer well subsidy', 'ambedkar_krishi_swavalamban'],
+  ['कर्जमाफी कधी मिळणार', 'ahilyadevi_karjmukti'],
+  ['shetkari karj mafi yadi', 'ahilyadevi_karjmukti'],
+  ['किसान कर्ज माफी', 'ahilyadevi_karjmukti'],
+  ['पीक कर्ज बिनव्याजी', 'crop_loan_interest', 'ahilyadevi_karjmukti'],
+  ['kisan credit card banvaycha ahe', 'crop_loan_interest'],
+  ['शेतकऱ्याला म्हातारपणी पेन्शन', 'pm_kisan_maandhan', OLD_AGE],
+  ['किसान पेंशन योजना', 'pm_kisan_maandhan'],
+  ['गावातील शेतकऱ्यांसाठी योजना', 'pm_kisan|namo_shetkari|pmfby|mahadbt_farmer', 'crop_loan_interest crop_loss_relief magel_tyala_saur_pump'],
+  // --- housing ---
+  ['gharkul pahije', 'pmay_g', 'pmay_u', 'sarpanch'],
+  ['घरकुल पाहिजे', 'pmay_u', 'pmay_g', 'corporator'],
+  ['बेघर कुटुंबाला घर', 'pmay_g|pmay_u', HOUSE],
+  ['कच्चे घर आहे, पक्के घर हवे', 'pmay_g|pmay_u', HOUSE],
+  ['गरीब परिवार को पक्का मकान', 'pmay_g|pmay_u', HOUSE],
+  ['house for a poor family', 'pmay_g|pmay_u', HOUSE],
+  ['प्रधानमंत्री आवास योजना ग्रामीण', 'pmay_g'],
+  ['pm awas yojana urban', 'pmay_u'],
+  ['गावातील गरीब लोकांना घरकुल', 'pmay_g', 'ramai shabari modi_awas', 'sarpanch'],
+  ['दलित कुटुंबाला घरकुल', 'ramai'],
+  ['बौद्ध समाजासाठी घरकुल योजना', 'ramai'],
+  ['दलित वस्तीतील कुटुंबांना घरकुल', 'ramai', '', 'sarpanch'],
+  ['आदिवासी कुटुंबाला घरकुल', 'shabari'],
+  ['shabari gharkul yojana', 'shabari'],
+  ['धनगर समाजासाठी घरकुल', 'ahilyadevi_holkar_gharkul'],
+  ['ओबीसी कुटुंबांसाठी घरकुल', 'modi_awas'],
+  ['मोदी आवास योजना', 'modi_awas'],
+  ['भटक्या जमातीसाठी घरकुल', 'yashwantrao_mukta_vasahat'],
+  ['banjara samajasathi gharkul', 'yashwantrao_mukta_vasahat'],
+  ['घरकुलासाठी जागा नाही', 'pdu_jaga_kharedi'],
+  ['gharkul sathi plot kharedi', 'pdu_jaga_kharedi'],
+  ['घराच्या छतावर सोलर बसवायचे', 'pm_surya_ghar'],
+  ['rooftop solar subsidy', 'pm_surya_ghar'],
+  ['घरासाठी सोलर पॅनल अनुदान', 'pm_surya_ghar'],
+  // --- health ---
+  ['दवाखान्याचा खर्च', 'pmjay|mjpjay', HEALTH_ALL],
+  ['आयुष्मान कार्ड कसे काढायचे', 'pmjay'],
+  ['ayushman card banvaycha ahe', 'pmjay'],
+  ['मोफत ऑपरेशन करायचे आहे', 'mjpjay|pmjay', HEALTH_ALL],
+  ['साहेब माझ्या वडिलांचे ऑपरेशन आहे, पैसे नाहीत', 'mjpjay|pmjay|cm_relief_fund', HEALTH_ALL],
+  ['कॅन्सरच्या उपचारासाठी पैसे', 'cm_relief_fund', 'pmjay mjpjay'],
+  ['किडनी खराब आहे डायलिसिस करायचे', 'pmndp_dialysis', 'cm_relief_fund'],
+  ['dialysis free kuthe milel', 'pmndp_dialysis'],
+  ['70 वर्षांवरील आजोबांना आयुष्मान कार्ड', 'ayushman_vay_vandana', 'pmjay'],
+  ['vay vandana card', 'ayushman_vay_vandana'],
+  ['गरोदर महिलेला मदत', 'pmmvy|jsy_jssk', 'pmmvy jsy_jssk'],
+  ['सरकारी दवाखान्यात मोफत डिलिव्हरी', 'jsy_jssk'],
+  ['delivery ka kharcha', 'jsy_jssk|pmmvy', 'jsy_jssk pmmvy'],
+  ['लहान मुलाच्या हृदयाचे ऑपरेशन', 'rbsk', 'mjpjay pmjay cm_relief_fund'],
+  ['मुख्यमंत्री सहायता निधीसाठी अर्ज', 'cm_relief_fund'],
+  ['इलाज के लिए पैसे नहीं हैं', 'pmjay|mjpjay|cm_relief_fund', HEALTH_ALL],
+  ['गरीबों के लिए मुफ्त इलाज', 'pmjay|mjpjay', HEALTH_ALL],
+  ['free treatment in hospital', 'pmjay|mjpjay', HEALTH_ALL],
+  ['upcharasathi madat', 'pmjay|mjpjay|cm_relief_fund', HEALTH_ALL],
+  // --- women and girls ---
+  ['लाडकी बहीण केवायसी', 'ladki_bahin'],
+  ['ladki bahin che paise aale nahi', 'ladki_bahin'],
+  ['महिलांना दरमहा 1500 रुपये', 'ladki_bahin'],
+  ['ladki bahin yojna', 'ladki_bahin'],
+  ['मुलगी जन्मली तर कोणती योजना', 'lek_ladki', 'sukanya'],
+  ['मुलीच्या जन्मानंतर पैसे मिळतात ती योजना', 'lek_ladki', 'sukanya'],
+  ['lek ladki yojana form', 'lek_ladki'],
+  ['मुलीसाठी बचत खाते', 'sukanya'],
+  ['बेटी के लिए बचत खाता', 'sukanya'],
+  ['मुलीच्या शिक्षणासाठी मदत', 'girls_free_higher_education', 'lek_ladki sukanya post_matric shahu_fee_reimbursement !rbsk'],
+  ['मुलीच्या शिक्षणाचा खर्च', 'girls_free_higher_education', 'lek_ladki sukanya post_matric shahu_fee_reimbursement !rbsk'],
+  ['लड़की की पढ़ाई के लिए मदद', 'girls_free_higher_education', 'lek_ladki sukanya post_matric !rbsk'],
+  ['scholarship for girls', 'girls_free_higher_education', 'post_matric'],
+  ['मुलींना मोफत उच्च शिक्षण', 'girls_free_higher_education'],
+  ['गॅस कनेक्शन पाहिजे', 'ujjwala'],
+  ['मोफत गॅस सिलेंडर', 'ujjwala'],
+  ['ujwala gas', 'ujjwala'],
+  ['महिलांना एसटी प्रवासात सवलत', 'st_mahila_sanman'],
+  ['शाळेच्या मुलींना मोफत एसटी पास', 'st_mahila_sanman'],
+  ['महिला बचत गटाला कर्ज', 'umed_shg'],
+  ['lakhpati didi', 'umed_shg'],
+  ['गरोदरपणात पैसे मिळणारी योजना', 'pmmvy', 'jsy_jssk'],
+  ['मातृ वंदना', 'pmmvy'],
+  ['pregnant woman money', 'pmmvy|jsy_jssk', 'pmmvy jsy_jssk'],
+  ['विधवा महिलेला पेन्शन', 'sgnay', WIDOW],
+  ['परित्यक्ता महिलेला मदत', 'sgnay'],
+  ['गावातील विधवा महिलांसाठी', 'sgnay', WIDOW],
+  ['विधवा पेंशन कैसे मिलेगी', 'sgnay|indira_gandhi_pensions', WIDOW],
+  ['vidva pension', 'sgnay', WIDOW],
+  ['pension for widow', 'sgnay', WIDOW],
+  ['महिलेला व्यवसायासाठी कर्ज', 'mudra|stand_up_india|umed_shg', 'mudra stand_up_india umed_shg cmegp'],
+  // --- pension and support ---
+  ['वृद्ध आईला पेन्शन', 'shravanbal', OLD_AGE],
+  ['आजोबांना पेन्शन चालू करायची आहे', 'shravanbal', OLD_AGE],
+  ['म्हाताऱ्या माणसाला पेन्शन', 'shravanbal', OLD_AGE],
+  ['बुजुर्ग को पेंशन', 'shravanbal|indira_gandhi_pensions', OLD_AGE],
+  ['बुढ़ापा पेंशन', 'shravanbal|indira_gandhi_pensions', OLD_AGE],
+  ['vrudh pension', 'shravanbal', OLD_AGE],
+  ['old age pension for my father', 'shravanbal|indira_gandhi_pensions', OLD_AGE],
+  ['shravan bal yojna', 'shravanbal'],
+  ['sanjay gandi niradhar', 'sgnay'],
+  ['निराधार महिलेला मानधन', 'sgnay', WIDOW],
+  ['अनाथ मुलाला दरमहा मदत', 'bal_sangopan', 'sgnay'],
+  ['bal sangopan yojana', 'bal_sangopan'],
+  ['आई वडील नसलेल्या मुलासाठी योजना', 'bal_sangopan'],
+  ['घरातील कमावता माणूस वारला', 'nfbs'],
+  ['कुटुंब प्रमुखाचा मृत्यू झाला, मदत पाहिजे', 'nfbs'],
+  ['atal pension yojana', 'apy'],
+  ['साठ वर्षांनंतर पेन्शन मिळेल अशी बचत', 'apy|pm_sym|pm_kisan_maandhan', 'apy pm_sym pm_kisan_maandhan'],
+  ['इंदिरा गांधी पेन्शन', 'indira_gandhi_pensions'],
+  ['bpl widow pension', 'indira_gandhi_pensions|sgnay', WIDOW],
+  ['apang pension', 'sgnay|indira_gandhi_pensions', WIDOW],
+  ['दिव्यांग व्यक्तीला पेन्शन', 'sgnay|indira_gandhi_pensions', WIDOW],
+  ['आमच्या आईला पेन्शन चालू करायची आहे', 'shravanbal|sgnay', OLD_AGE + ' sgnay'],
+  // --- insurance ---
+  ['20 रुपयांचा अपघात विमा', 'pmsby'],
+  ['अपघात विमा', 'pmsby', 'gopinath_munde_accident'],
+  ['जीवन विमा 436 रुपये', 'pmjjby'],
+  ['life insurance scheme', 'pmjjby'],
+  ['बँक खात्यातून विम्याचे पैसे कापले', 'pmjjby|pmsby', 'pmjjby pmsby'],
+  ['accident insurance claim after death', 'pmsby', 'pmjjby gopinath_munde_accident'],
+  ['जीवन ज्योती विमा क्लेम', 'pmjjby'],
+  // --- students ---
+  ['मुलाला शिष्यवृत्ती', 'post_matric', STUDY],
+  ['mulila scholarship', 'girls_free_higher_education|post_matric', STUDY],
+  ['कॉलेजची फी माफ', 'girls_free_higher_education|shahu_fee_reimbursement|post_matric', STUDY],
+  ['इंजिनिअरिंग फी परतावा', 'shahu_fee_reimbursement', STUDY],
+  ['ओपन प्रवर्गातील विद्यार्थ्यांना शिष्यवृत्ती', 'shahu_fee_reimbursement', STUDY],
+  ['होस्टेलसाठी भत्ता', 'punjabrao_hostel_allowance', 'swadhar'],
+  ['वसतिगृहात प्रवेश मिळाला नाही', 'swadhar', 'punjabrao_hostel_allowance'],
+  ['swadhar yojana', 'swadhar'],
+  ['शिक्षणासाठी कर्ज', 'pm_vidyalaxmi'],
+  ['education loan without guarantee', 'pm_vidyalaxmi'],
+  ['आठवीच्या मुलांसाठी शिष्यवृत्ती परीक्षा', 'nmmss', 'post_matric'],
+  ['nmms scholarship', 'nmmss'],
+  ['एससी विद्यार्थ्यांना शिष्यवृत्ती', 'post_matric', 'swadhar'],
+  ['आदिवासी पाड्यावरील मुलांना शिष्यवृत्ती', 'post_matric', ''],
+  ['छात्रवृत्ति', 'post_matric', STUDY + ' nmmss'],
+  ['scholarshp', 'post_matric', STUDY + ' nmmss'],
+  // --- self-employment ---
+  ['दुकानासाठी कर्ज', 'mudra'],
+  ['बिना गारंटी लोन चाहिए', 'mudra', 'pm_vidyalaxmi stand_up_india svanidhi'],
+  ['धंदा सुरू करायला कर्ज', 'mudra|cmegp', 'mudra cmegp stand_up_india annasaheb_patil'],
+  ['छोटे व्यापार के लिए लोन', 'mudra', 'cmegp svanidhi'],
+  ['loan for small business', 'mudra', 'cmegp stand_up_india'],
+  ['mudra lon', 'mudra'],
+  ['हातगाडीवाल्याला कर्ज', 'svanidhi'],
+  ['फेरीवाल्यांसाठी योजना', 'svanidhi'],
+  ['भाजीपाला विकणाऱ्यांना कर्ज', 'svanidhi', 'mudra'],
+  ['sutar lohar yojana', 'vishwakarma'],
+  ['शिंपी काम करणाऱ्याला मदत', 'vishwakarma'],
+  ['कारागिरांसाठी योजना', 'vishwakarma'],
+  ['उद्योग सुरू करण्यासाठी अनुदान', 'cmegp', 'mudra stand_up_india'],
+  ['cmegp loan', 'cmegp'],
+  ['मराठा तरुणांना कर्जाचे व्याज परत', 'annasaheb_patil'],
+  ['अण्णासाहेब पाटील महामंडळ कर्ज', 'annasaheb_patil'],
+  ['महिला उद्योजक कर्ज', 'stand_up_india', 'mudra umed_shg cmegp'],
+  ['stand up india loan', 'stand_up_india'],
+  ['स्वयंरोजगारासाठी कर्ज', 'mudra|cmegp', 'mudra cmegp annasaheb_patil stand_up_india'],
+  // --- workers ---
+  ['gavandi kamgar card', 'bocw'],
+  ['labour card banvana hai', 'bocw|eshram', 'bocw eshram'],
+  ['मजदूर कार्ड बनवाना है', 'bocw|eshram', 'bocw eshram'],
+  ['ई श्रम कार्ड', 'eshram'],
+  ['घरकाम करणाऱ्या महिलांसाठी योजना', 'eshram'],
+  ['मजुरांना पेन्शन', 'pm_sym', 'bocw'],
+  ['shram yogi mandhan', 'pm_sym'],
+  ['रोजगार हमीचे काम पाहिजे', 'vb_g_ram_g'],
+  ['जॉब कार्ड काढायचे आहे', 'vb_g_ram_g'],
+  ['मनरेगाची मजुरी मिळाली नाही', 'vb_g_ram_g'],
+  ['शेतमजुरांसाठी योजना', 'eshram', 'vb_g_ram_g gopinath_munde_accident pm_sym'],
+  ['बांधकाम कामगारांना भांडी संच', 'bocw'],
+  // --- persons with disability ---
+  ['अपंग व्यक्तीला मदत', 'udid|adip|sgnay', 'udid adip sgnay indira_gandhi_pensions !divyang_vivah'],
+  ['अपंग प्रमाणपत्र काढायचे', 'udid'],
+  ['udid card kase kadhave', 'udid'],
+  ['अपंग व्यक्तीला तीनचाकी सायकल', 'adip'],
+  ['कर्णबधिर मुलासाठी कानाचे मशीन', 'adip'],
+  ['divyang vivah anudan', 'divyang_vivah'],
+  ['अपंग मुलाचे लग्न', 'divyang_vivah'],
+  ['विकलांग को व्हीलचेयर', 'adip', 'rashtriya_vayoshri'],
+  ['help for disabled person', 'udid|adip|sgnay', 'udid adip sgnay indira_gandhi_pensions !divyang_vivah'],
+  // --- senior citizens ---
+  ['ज्येष्ठ नागरिकांना एसटी मोफत प्रवास', 'st_senior_concession'],
+  ['75 वर्षांवरील लोकांना एसटी प्रवास', 'st_senior_concession'],
+  ['आजीला काठी आणि श्रवणयंत्र', 'rashtriya_vayoshri'],
+  ['walker and hearing aid for old people', 'rashtriya_vayoshri'],
+  ['ज्येष्ठ नागरिकांसाठी योजना', 'shravanbal|rashtriya_vayoshri|st_senior_concession|ayushman_vay_vandana', OLD_AGE + ' rashtriya_vayoshri st_senior_concession ayushman_vay_vandana'],
+  // --- youth and skills ---
+  ['बेरोजगार तरुणांना नोकरी', 'pm_internship|pmkvy', 'pm_internship pmkvy'],
+  ['मोफत कौशल्य प्रशिक्षण', 'pmkvy'],
+  ['internship yojana', 'pm_internship'],
+  ['ITI pass mulala training', 'pmkvy|pm_internship', 'pmkvy pm_internship'],
+  ['skill training for youth', 'pmkvy', 'pm_internship'],
+  // --- ration and documents ---
+  ['रेशन कार्ड नवीन काढायचे', 'ration_card', 'pmgkay'],
+  ['रेशन कार्डमध्ये नाव वाढवणे', 'ration_card'],
+  ['rashan card me naam jodna', 'ration_card'],
+  ['राशन कार्ड बनवाना है', 'ration_card', 'pmgkay'],
+  ['मोफत धान्य मिळत नाही', 'pmgkay'],
+  ['free ration', 'pmgkay'],
+  ['अंत्योदय कार्ड', 'pmgkay', 'ration_card'],
+  // --- public works only, greetings and plain requests: no scheme for a person ---
+  ['गावात रस्ता', ''], ['स्मशानभूमी शेड', ''], ['please help', ''], ['नमस्कार साहेब', ''], ['मदत पाहिजे', ''], ['साहेब काम आहे', ''],
+  ['hello sir', ''], ['ग्रामपंचायत इमारत', ''], ['अंगणवाडी इमारत दुरुस्ती', ''], ['शाळेची संरक्षक भिंत', ''], ['हायमास्ट दिवा', ''],
+  ['सौर पथदिवे', ''], ['शेत रस्ता', ''], ['जिल्हा रुग्णालयाची इमारत', ''], ['सामाजिक सभागृह', ''], ['बस स्टॉप शेड', ''],
+  ['व्यायामशाळा', ''], ['धन्यवाद', ''], ['काय चालू आहे', ''], ['कृपया मदत करा', ''],
+];
+
+// ---------------------------------------------------------------------------------------------------------------------
 // Running
 // ---------------------------------------------------------------------------------------------------------------------
 
@@ -914,6 +1162,35 @@ function main() {
     for (const text of ['गावात सिमेंट रस्ता करायचा आहे', 'open gym chahiye', 'स्मशानभूमी शेड', 'ward madhe gutter', 'पाण्याची टाकी', 'street light', 'school building repair', 'समाज मंदिर']) {
       ok(`"${text}" brings no scheme for a person`, run(text).citizen.length === 0, run(text).citizen.map((c) => c.scheme.id).join(' '));
     }
+  }
+
+  // 9b. Questions for a person or a family, against the real list of schemes
+  {
+    const ids = new Set(SCHEMES.map((s) => s.id));
+    const catOf = new Map(SCHEMES.map((s) => [s.id, s.cat as string]));
+    const perCat = new Map<string, number>();
+    let good = 0;
+    for (const [text, want, also = '', level] of CITIZEN) {
+      const named = [...want.split(/[\s|]+/), ...also.split(/\s+/).map((x) => x.replace(/^!/, ''))].filter(Boolean);
+      for (const id of named) ok(`citizen case "${text}": id ${id} exists`, ids.has(id));
+      const first = want.split(/[\s|]+/)[0];
+      if (first) perCat.set(catOf.get(first) ?? '?', (perCat.get(catOf.get(first) ?? '?') ?? 0) + 1);
+      const r = run(text, level ? { level } : {});
+      const got = r.citizen.map((c) => c.scheme.id);
+      const top3 = got.slice(0, 3);
+      const allowed = new Set([...want.split(/[\s|]+/), ...also.split(/\s+/)].filter((x) => x && !x.startsWith('!')));
+      const banned = also.split(/\s+/).filter((x) => x.startsWith('!')).map((x) => x.slice(1));
+      const fine = !want
+        ? got.length === 0
+        : want.split(/\s+/).every((g) => g.split('|').some((id) => top3.includes(id))) && allowed.has(got[0]) && !banned.some((id) => got.includes(id));
+      checks++;
+      if (fine) { good++; if (verbose) console.log(`  ok   ${text}  →  ${got.join(' ') || 'no scheme'}`); }
+      else fail(`"${text}"${level ? ' (' + level + ')' : ''}  expected ${want || 'no scheme'}${also ? ' [' + also + ']' : ''}  got ${r.citizen.map((c) => c.scheme.id + ':' + c.score.toFixed(1)).join(' ') || 'no scheme'}`);
+    }
+    console.log(`  questions for a person or family answered: ${good} of ${CITIZEN.length}`);
+    ok('at least 150 questions for a person or family', CITIZEN.length >= 150, String(CITIZEN.length));
+    for (const c of SCHEME_CATS) ok(`at least 4 questions for the scheme group ${c.k}`, (perCat.get(c.k) ?? 0) >= 4, `has ${perCat.get(c.k) ?? 0}`);
+    ok('at least 15 questions that must bring no scheme', CITIZEN.filter((c) => !c[1]).length >= 15);
   }
 
   // 10. Odd input never breaks it
