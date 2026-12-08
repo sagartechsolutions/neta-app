@@ -593,7 +593,9 @@ export function RecordForm({ resource, title, fields, row, canDelete, onClose, o
       }
     } catch (err) {
       const code = err instanceof ApiError ? err.code : undefined;
-      setError(code === 'mobile_required' ? RX.mobileNeeded[L] : code === 'mobile_invalid' ? RX.mobileWrong[L] : (err as Error).message);
+      setError(code === 'mobile_required' ? RX.mobileNeeded[L] : code === 'mobile_invalid' ? RX.mobileWrong[L]
+        : code === 'bad_option' ? T('One of the choices is not in the list. Please choose it again from the list and save.', 'एक निवड यादीत नाही. कृपया ती यादीतून पुन्हा निवडा आणि जतन करा.', 'एक चुनाव सूची में नहीं है. कृपया उसे सूची से फिर से चुनें और सहेजें.')[L] // options check
+        : (err as Error).message);
     } finally {
       setBusy(false);
     }

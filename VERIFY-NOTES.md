@@ -17,4 +17,4 @@ Cross-check script: /tmp/claude-0/r4/v-options/t/lists.ts (esbuild bundle, node)
 4. RecordPage shows English server text for bad_option in mr/hi.
 
 ## Status
-- [ ] fix 1-3 in resources.ts  - [ ] fix 4 RecordPage  - [ ] run + Playwright  - [ ] checks
+- [x] fix 1-3 in resources.ts (LOOSE map, legacy stages, row gone)  - [x] fix 4 RecordPage (one line)  - [ ] run + Playwright  - [ ] checks
