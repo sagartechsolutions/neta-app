@@ -9,3 +9,4 @@ Entries checked (done):
 - pension.ts: sgnay, shravanbal, indira_gandhi_pensions (amounts added from Gadchiroli page), nfbs (accident or natural death, not "any cause"), apy, bal_sangopan (single parent / CWC softened)
 - insurance.ts: pmjjby, pmsby (kept)
 - students.ts: post_matric, girls_free_higher_education, shahu_fee_reimbursement, punjabrao_hostel_allowance, swadhar ("more in bigger cities" softened), pm_vidyalaxmi, nmmss (Class 7 marks)
+- business.ts: mudra, svanidhi, vishwakarma, cmegp (Class 10 above ₹ 25 lakh added), annasaheb_patil, stand_up_india
