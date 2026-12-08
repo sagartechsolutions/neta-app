@@ -2,7 +2,7 @@
 Started fresh (no earlier commits). Plan: 4 docs in shared/library/rights/ imported into rights.urban.ts.
 - corporator: DONE, written in shared/library/rights/corporator.ts (sources listed in file; verified as per notes above)
 - mayor: DONE (shared/library/rights/mayor.ts). Not included: casting vote of Mayor, Deputy Mayor presiding (no source).
-- municipal_council_member: TODO
+- municipal_council_member: IN PROGRESS (session 2). Untracked draft found (79 lines, cut off) - being checked and finished.
 - municipal_council_president: TODO
 
 ## Sources found (opened this session)
@@ -74,3 +74,14 @@ Started fresh (no earlier commits). Plan: 4 docs in shared/library/rights/ impor
   12 months for 2025-26 winners (Ord IX 2026; enactment of Bill XXXVIII 2026 NOT confirmed), SEC 3-yr disqualification (IK + FPJ news Bhiwandi),
   two-child rule (IK + thefederal/ETV news), illegal construction (SC 2019 judgment + Bombay HC FB 26 Mar 2021 via LiveLaw + IK).
 - Files: shared/library/rights/corporator.ts, mayor.ts, municipal_council_member.ts, municipal_council_president.ts -> rights.urban.ts
+
+## Session 2 (successor) notes
+- Official TOC of Councils Act on India Code confirmed (text as on 4 Apr 2025): s81 'Provisions in regard to meetings of Council', s82, s83, 83A deemed sanction,
+  s84 'Power of Council or Committee to require information, documents, etc., from Chief Officer', 87A disclosure, 62-73 committees, 75/77 CO.
+  India Code and the 2013 Govt print (cdnbbsr .../2025/02/20250210426851805.pdf) only give TOC + early sections (fetch truncates).
+- s81 body (IK only): https://future.indiankanoon.org/doc/69708740/ monthly ordinary meeting, President fixes dates, special meeting on 1/4 requisition,
+  Collector if President fails, notice 7/3 clear days on office + website, motions 10 clear days, CO remarks on agenda items, quorum 1/3 / 1/2,
+  casting vote to presiding authority, minutes open to any inhabitant, resolutions on Council + Director website.
+- L.A. Bill LV of 2025 (official PRS copy): s341B-5 NP president removal by 2/3 of councillors, not within 1 yr; SOR says NP president elected by councillors (s341B-1) as of June 2025.
+- L.A. Bill I of 2026 (PRS copy https://prsindia.org/files/bills_acts/bills_states/maharashtra/2026/Bill1of2026MH.pdf): SOR says Presidents of Councils AND Nagar Panchayats
+  are directly elected; adds 51A-1A(3A) and 341B-1A(3A). Replaces Ord XIII of 2025 (26 Dec 2025). Enactment status: still to check.
