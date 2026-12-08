@@ -130,4 +130,22 @@ export const GRS_WORKS_MORE: LibGr[] = [
       'यह जलयुक्त शिवार अभियान 2.0 पर मृदा एवं जल संरक्षण विभाग के 3 जनवरी 2023 के शासन निर्णय को लागू करता है.',
     ),
   },
+  {
+    id: 'minority_rural_amenities_2015', doc_type: 'gr', topic: 'minority_obc',
+    department: T('Minority Development Department', 'अल्पसंख्याक विकास विभाग', 'अल्पसंख्यक विकास विभाग'),
+    title: T(
+      'Basic infrastructure facilities in minority-dominated rural areas',
+      'अल्पसंख्याक बहुल ग्रामीण क्षेत्रात मूलभूत / पायाभूत सुविधा पुरविणे',
+      'अल्पसंख्यक बहुल ग्रामीण क्षेत्रों में बुनियादी सुविधाएं देना',
+    ),
+    gr_date: '2015-09-22',
+    summary: T(
+      'A Gram Panchayat with at least 100 people from minority communities can get basic works: a protective wall for a graveyard or burial ground, a public or wedding hall, drinking water, electricity, Idgah, drainage, internal roads, street lights and public toilets. The Gram Sabha chooses the work by resolution. A district committee chaired by the Collector recommends, and the Government gives final approval.',
+      'किमान 100 अल्पसंख्याक लोकसंख्या असलेल्या ग्रामपंचायतीला मूलभूत कामे मिळू शकतात: कब्रस्तान / स्मशानभूमीला संरक्षक भिंत, सार्वजनिक सभागृह / शादीखाना, पिण्याचे पाणी, वीज, ईदगाह, गटार, अंतर्गत रस्ते, पथदिवे आणि सार्वजनिक शौचालय. काम ग्रामसभा ठरावाने निवडते. जिल्हाधिकारी अध्यक्ष असलेली जिल्हा समिती शिफारस करते आणि अंतिम मान्यता शासन देते.',
+      'कम से कम 100 अल्पसंख्यक आबादी वाली ग्राम पंचायत को बुनियादी काम मिल सकते हैं: कब्रिस्तान / श्मशान की सुरक्षा दीवार, सामुदायिक / शादी हॉल, पेयजल, बिजली, ईदगाह, नाली, अंदरूनी सड़कें, स्ट्रीट लाइट और सार्वजनिक शौचालय. काम ग्राम सभा प्रस्ताव से चुनती है. जिलाधिकारी की अध्यक्षता वाली जिला समिति सिफारिश करती है और अंतिम मंजूरी शासन देता है.',
+    ),
+    url: 'https://cdnbbsr.s3waas.gov.in/s387fc87983167155bc333219c2abf239f/uploads/2025/06/202506051480496444.pdf',
+    verifiedFrom: 'Scheme note of a Zilla Parishad (district S3WaaS file store, uploaded 2025) that cites the Minority Development Department GR of 22.09.2015 (number given only in English letters, so left out). GR copy not opened; no amount limits stated, so none given.',
+    checkedOn: '2026-12-04',
+  },
 ];
