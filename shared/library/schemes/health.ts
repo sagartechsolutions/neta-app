@@ -16,11 +16,12 @@ export const HEALTH: Scheme[] = [
 
   // Source: ZP Yavatmal https://zpyavatmal.gov.in/?p=7617 (integrated MJPJAY and PM-JAY from 1 Jul 2024: ₹ 5 lakh per family per year, universal for all citizens of Maharashtra,
   // paperless, Arogya Mitra at each network hospital); jeevandayee.gov.in opened (toll-free 155 388 and 1800 233 2200). FPJ 5 Nov 2025: list to grow from 1,356 to 2,399 treatments in phases. Checked 2026-12-04.
+  // Checker 2026-12-08: url moved to the ZP Yavatmal page, because the jeevandayee.gov.in home page still shows the old income limit (Rs 1 lakh) and could mislead.
   { id: 'mjpjay', cat: 'health', scope: 'maharashtra', name: T('Mahatma Jyotirao Phule Jan Arogya Yojana', 'महात्मा ज्योतिराव फुले जन आरोग्य योजना', 'महात्मा ज्योतिराव फुले जन आरोग्य योजना'),
     who: T('All families in Maharashtra get cashless treatment up to ₹ 5 lakh per family per year for listed surgeries and treatments at empanelled government and private hospitals. Toll-free 155388 or 1800 233 2200.',
       'महाराष्ट्रातील सर्व कुटुंबांना यादीतील शस्त्रक्रिया व उपचारांसाठी अंगीकृत शासकीय व खासगी रुग्णालयांत प्रति कुटुंब दरवर्षी ₹ 5 लाखांपर्यंत कॅशलेस उपचार. टोल फ्री 155388 किंवा 1800 233 2200.',
       'महाराष्ट्र के सभी परिवारों को सूचीबद्ध सर्जरी व इलाज के लिए सूचीबद्ध सरकारी व निजी अस्पतालों में प्रति परिवार प्रति वर्ष ₹ 5 लाख तक कैशलेस इलाज. टोल फ्री 155388 या 1800 233 2200.'),
-    docs: ['ration', 'aadhaar', 'domicile'], where: T('Arogya Mitra at the empanelled hospital (show ration card and Aadhaar at admission)', 'अंगीकृत रुग्णालयातील आरोग्य मित्र (दाखल होताना रेशन कार्ड व आधार दाखवा)', 'सूचीबद्ध अस्पताल में आरोग्य मित्र (भर्ती के समय राशन कार्ड व आधार दिखाएं)'), url: 'https://www.jeevandayee.gov.in',
+    docs: ['ration', 'aadhaar', 'domicile'], where: T('Arogya Mitra at the empanelled hospital (show ration card and Aadhaar at admission)', 'अंगीकृत रुग्णालयातील आरोग्य मित्र (दाखल होताना रेशन कार्ड व आधार दाखवा)', 'सूचीबद्ध अस्पताल में आरोग्य मित्र (भर्ती के समय राशन कार्ड व आधार दिखाएं)'), url: 'https://zpyavatmal.gov.in/?p=7617',
     keywords: [...HOSPITAL_WORDS, 'jan arogya', 'जन आरोग्य', 'mahatma phule', 'महात्मा फुले', 'mjpjay', 'mpjay', 'jeevandayee', 'जीवनदायी', 'rajiv gandhi jeevandayee', 'phule yojana', 'फुले योजना', 'arogya mitra', 'आरोग्य मित्र', 'surgery free', 'शस्त्रक्रिया'] },
 
   // Source: NHA FAQ for senior citizens https://www.nha.gov.in/img/resources/English_FAQs_related_to_the_benefits_for_senior_citizens.pdf (70+ regardless of income; separate card;
