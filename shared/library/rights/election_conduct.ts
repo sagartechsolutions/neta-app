@@ -36,9 +36,9 @@ export const ELECTION_CONDUCT: RightsDoc = {
         T('The code binds every candidate and party, and also sitting members and ministers, even if they are not contesting.',
           'ही आचारसंहिता प्रत्येक उमेदवार आणि पक्षाला लागू आहे. विद्यमान सदस्य आणि मंत्री स्वतः निवडणूक लढवत नसले तरी त्यांनाही ती लागू आहे.',
           'यह संहिता हर उम्मीदवार और दल पर लागू है। मौजूदा सदस्यों और मंत्रियों पर भी, भले वे स्वयं चुनाव न लड़ रहे हों।'),
-        T('Anyone can report a breach of the code with photo or video on the Election Commission\'s C-Vigil facility.',
-          'आचारसंहितेचा भंग झाल्यास कोणीही फोटो किंवा व्हिडिओसह निवडणूक आयोगाच्या सी-व्हिजिल (C-Vigil) सुविधेवर तक्रार करू शकतो.',
-          'आचार संहिता के उल्लंघन की शिकायत कोई भी फोटो या वीडियो के साथ निर्वाचन आयोग की सी-विजिल (C-Vigil) सुविधा पर कर सकता है।'),
+        T('Anyone can report a breach of the code on the Election Commission\'s C-Vigil facility.',
+          'आचारसंहितेचा भंग झाल्यास कोणीही निवडणूक आयोगाच्या सी-व्हिजिल (C-Vigil) सुविधेवर तक्रार करू शकतो.',
+          'आचार संहिता के उल्लंघन की शिकायत कोई भी निर्वाचन आयोग की सी-विजिल (C-Vigil) सुविधा पर कर सकता है।'),
       ],
     },
     {
