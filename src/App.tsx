@@ -39,6 +39,9 @@ const FundsPage = lazyPage(() => import('./pages/Funds').then((m) => ({ default:
 const SchemeGuidePage = lazyPage(() => import('./pages/Funds').then((m) => ({ default: m.SchemeGuidePage })));
 const SchemeFinderPage = lazyPage(() => import('./pages/SchemeFinder').then((m) => ({ default: m.SchemeFinderPage })));
 const RightsPage = lazyPage(() => import('./pages/Rights').then((m) => ({ default: m.RightsPage })));
+// Round 5 pages, stubs for now: nothing links to them yet (the "area" menu item is hidden).
+const AreaPage = lazyPage(() => import('./pages/Area').then((m) => ({ default: m.AreaPage })));
+const JoinPage = lazyPage(() => import('./pages/Join').then((m) => ({ default: m.JoinPage })));
 
 // Old links to "Development works" open the new Projects screen.
 function WorksRedirect() {
@@ -69,6 +72,7 @@ function Routed() {
       <Route path="/" element={<Home />} />
       <Route path="/start" element={<Onboarding />} />
       <Route path="/admin" element={<AdminPage />} />
+      <Route path="/join" element={<JoinPage />} />
       <Route path="/o/:officeId" element={<Layout />}>
         <Route index element={<Dashboard />} />
         <Route path="issues" element={<IssuesPage />} />
@@ -78,6 +82,7 @@ function Routed() {
         <Route path="works" element={<WorksRedirect />} />
         <Route path="projects" element={<ProjectsPage />} />
         <Route path="projects/:projectId" element={<ProjectDetail />} />
+        <Route path="area" element={<AreaPage />} />
         <Route path="departments" element={<DepartmentsPage />} />
         <Route path="departments/view" element={<DepartmentView />} />
         <Route path="pending" element={<PendingPage />} />
