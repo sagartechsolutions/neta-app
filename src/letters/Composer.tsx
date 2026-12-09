@@ -2,14 +2,14 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, typ
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft, BookmarkPlus, Check, ChevronDown, Copy, FileDown, FileText, Hash, LayoutTemplate, Loader2, MoreHorizontal, Printer,
-  RotateCcw, Send, Sparkles, UserRound, Users, Wand2, Files, MailCheck, HardHat, AtSign, Ban, History,
+  RotateCcw, Send, Sparkles, UserRound, Users, Wand2, Files, MailCheck, HardHat, AtSign, Ban, History, Eye, Lock,
 } from 'lucide-react';
 import { api, label, type ApiError, type Row } from '../lib/api';
 import { addDays as addDaysIso } from '../../shared/rti';
 import { useOffice, useSession } from '../lib/session';
 import { useBrand } from '../lib/brand';
 import { DATE_STYLES, formatDate, todayIso, type Lang, type DateStyle } from '../lib/format';
-import { Chip, Drawer, ErrorNote, Menu, MenuItem, Modal, Segmented, Spinner, printContent, toast } from '../components/ui';
+import { Chip, Drawer, Empty, ErrorNote, Menu, MenuItem, Modal, Segmented, Spinner, printContent, toast } from '../components/ui';
 import { PickModal } from '../components/Pickers';
 import { CATEGORIES, TEMPLATES, fieldLabel, tplById, type Template } from './templates';
 import { applyTemplate, blanksIn, docToRow, newDoc, parseDoc, plainText, switchLang, type CustomTpl, type LetterDoc } from './model';
@@ -78,6 +78,8 @@ const CX = {
   history: T('History of changes', 'बदलांचा इतिहास', 'बदलावों का इतिहास'),
   cancelLetter: T('Cancel letter', 'पत्र रद्द करा', 'पत्र रद्द करें'),
   cancelled: T('Cancelled', 'रद्द', 'रद्द'),
+  viewOnly: T('You can read, print and share this letter. Changing letters is not open for you.', 'तुम्ही हे पत्र वाचू, छापू व पाठवू शकता. पत्रांमध्ये बदल करणे तुमच्यासाठी उघडलेले नाही.', 'आप यह पत्र पढ़, छाप और भेज सकते हैं. पत्रों में बदलाव आपके लिए खुला नहीं है.'),
+  noWrite: T('Writing letters is not open for you. Ask the office head if you need it.', 'पत्र लिहिणे तुमच्यासाठी उघडलेले नाही. हवे असल्यास कार्यालय प्रमुखांना विचारा.', 'पत्र लिखना आपके लिए खुला नहीं है. ज़रूरत हो तो कार्यालय प्रमुख से पूछें.'),
   lockedNote: T('The letter stays in the records and its number is not used again. Changes are locked.', 'पत्र नोंदीत राहते आणि त्याचा क्रमांक पुन्हा वापरला जात नाही. बदल करता येत नाहीत.', 'पत्र रिकॉर्ड में रहता है और उसका क्रमांक दोबारा इस्तेमाल नहीं होता. बदलाव बंद हैं.'),
   copyAgain: T('Make a copy to send again', 'पुन्हा पाठवण्यासाठी प्रत बनवा', 'दोबारा भेजने के लिए प्रति बनाएँ'),
   waTitle: T('Send the letter on WhatsApp', 'पत्र WhatsApp वर पाठवा', 'पत्र WhatsApp पर भेजें'),
@@ -179,7 +181,9 @@ export function LetterComposer() {
   const created = useRef<string | null>(null);
   const [sp] = useSearchParams();
   const nav = useNavigate();
-  const { base, mayDo } = useOffice();
+  const { base, mayDo, mayRes } = useOffice();
+  // Letters at View (the office set the person's Papers part to View): the letter opens read-only, like a cancelled one.
+  const readOnly = !mayRes('letters', 'write');
   const { lang: ui } = useSession();
   const L = uiLang(ui);
   const { profile, img, office } = useBrand();
@@ -207,6 +211,7 @@ export function LetterComposer() {
   useEffect(() => {
     let live = true;
     if (letterId && letterId === created.current) return; // just saved this new letter; keep editing as is
+    if (!letterId && readOnly) return; // no new letters at View
     (async () => {
       try {
         api.get<{ items: CustomTpl[] }>(`${base}/r/letter_templates?limit=200`).then((r) => live && setCustom(r.items)).catch(() => {});
@@ -377,13 +382,14 @@ export function LetterComposer() {
 
   const tpl = useMemo(() => tplById(doc?.template_id), [doc?.template_id]);
 
+  if (!letterId && readOnly) return <Empty icon={<Lock size={22} />} action={<button className="btn-outline" onClick={() => nav(`${base}/letters`)}><ArrowLeft size={16} /> {CX.back[L]}</button>}>{CX.noWrite[L]}</Empty>;
   if (error && !doc) return <ErrorNote error={error} />;
   if (!doc) return <Spinner />;
 
   const status = String(row?.status ?? 'draft');
-  locked.current = status === 'cancelled';
+  locked.current = status === 'cancelled' || readOnly;
   const blanks = blanksIn(doc);
-  const sheet = (mode: 'edit' | 'print', imgFn = img) => (
+  const sheet = (mode: 'edit' | 'preview' | 'print', imgFn = img) => (
     <LetterSheet d={doc} profile={profile} office={office} img={imgFn} mode={mode} set={mode === 'edit' ? set : undefined} ui={L}
       onDateClick={mode === 'edit' ? () => { try { dateRef.current?.showPicker(); } catch { dateRef.current?.focus(); } } : undefined} />
   );
@@ -492,8 +498,8 @@ export function LetterComposer() {
           </div>
         </div>
         {blanks.length > 0 && <span className="chip hidden bg-amber-100 text-amber-800 md:inline-flex" title={blanks.join(', ')}>{blanksText(blanks.length, L)}</span>}
-        {status !== 'cancelled' && <button className="btn-outline btn-sm" onClick={() => save()} disabled={saving}><Check size={15} /> {CX.save[L]}</button>}
-        {status === 'draft' ? (
+        {status !== 'cancelled' && !readOnly && <button className="btn-outline btn-sm" onClick={() => save()} disabled={saving}><Check size={15} /> {CX.save[L]}</button>}
+        {readOnly ? null : status === 'draft' ? (
           <button className="btn-soft btn-sm" onClick={finalize} title={CX.finalizeTitle[L]}><Hash size={15} /> {CX.finalize[L]}</button>
         ) : status === 'final' ? (
           <button className="btn-soft btn-sm" onClick={markSent}><Send size={15} /> {CX.markSent[L]}</button>
@@ -501,7 +507,7 @@ export function LetterComposer() {
           <button className="btn-soft btn-sm" onClick={markReplied} title={row?.followup_date ? followOn(dateIn(row.followup_date, L), L) : undefined}><MailCheck size={15} /> {CX.replyReceived[L]}</button>
         ) : null}
         {/* Round 5, work part: write the next letter of the chain */}
-        {status === 'sent' && id && <FollowMenu base={base} followId={id} lang={doc.lang} next={nextAfter(doc.template_id)} L={L} />}
+        {status === 'sent' && id && !readOnly && <FollowMenu base={base} followId={id} lang={doc.lang} next={nextAfter(doc.template_id)} L={L} />}
         {doc.project_id && <button className="btn-ghost btn-sm hidden md:inline-flex" onClick={() => nav(`${base}/projects/${doc.project_id}`)}><HardHat size={15} /> {CX.project[L]}</button>}
         <button className="btn-wa btn-sm" onClick={() => setWa('pdf')} title={CX.waPdf[L]} aria-label={CX.waPdf[L]}><WaIcon size={15} /> <span className="hidden sm:inline">WhatsApp</span></button>
         <button className="btn-primary btn-sm" onClick={() => printContent(sheet('print'))}><Printer size={15} /> {CX.print[L]}</button>
@@ -513,9 +519,9 @@ export function LetterComposer() {
               <MenuItem icon={<FileDown size={16} />} onClick={() => { close(); downloadPdf(); }}>{CX.pdf[L]}</MenuItem>
               <MenuItem icon={<Send size={16} />} onClick={() => { close(); setWa('text'); }}>{CX.waText[L]}</MenuItem>
               <MenuItem icon={<AtSign size={16} />} href={`mailto:?subject=${encodeURIComponent(doc.subject)}&body=${encodeURIComponent(plainText(doc))}`} onClick={close}>{CX.email[L]}</MenuItem>
-              <MenuItem icon={<Files size={16} />} onClick={() => { close(); duplicate(); }}>{CX.makeCopy[L]}</MenuItem>
-              <MenuItem icon={<BookmarkPlus size={16} />} onClick={() => { close(); saveAsFormat(); }}>{CX.saveFormat[L]}</MenuItem>
-              <MenuItem icon={<Sparkles size={16} />} onClick={() => { close(); improve(); }}>{CX.improveMenu[L]}</MenuItem>
+              {!readOnly && <MenuItem icon={<Files size={16} />} onClick={() => { close(); duplicate(); }}>{CX.makeCopy[L]}</MenuItem>}
+              {mayRes('letter_templates', 'write') && <MenuItem icon={<BookmarkPlus size={16} />} onClick={() => { close(); saveAsFormat(); }}>{CX.saveFormat[L]}</MenuItem>}
+              {!readOnly && <MenuItem icon={<Sparkles size={16} />} onClick={() => { close(); improve(); }}>{CX.improveMenu[L]}</MenuItem>}
               {id && <MenuItem icon={<History size={16} />} onClick={() => { close(); setHistory(true); }}>{CX.history[L]}</MenuItem>}
               {id && status !== 'cancelled' && mayDo('papers.cancel') && <MenuItem danger icon={<Ban size={16} />} onClick={() => { close(); setCancelling(true); }}>{CX.cancelLetter[L]}</MenuItem>}
             </>
@@ -528,8 +534,11 @@ export function LetterComposer() {
         <div className="no-print flex flex-wrap items-center gap-2 border-b border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-800">
           <Ban size={16} /> <b>{CX.cancelled[L]}</b>{row?.cancelled_at ? cancelledOn(dateIn(String(row.cancelled_at).slice(0, 10), L), L) : ''}{row?.cancel_reason ? `: ${String(row.cancel_reason)}` : ''}.
           <span className="text-red-700/80">{CX.lockedNote[L]}</span>
-          <button className="btn-outline btn-sm ml-auto" onClick={duplicate}><Files size={14} /> {CX.copyAgain[L]}</button>
+          {!readOnly && <button className="btn-outline btn-sm ml-auto" onClick={duplicate}><Files size={14} /> {CX.copyAgain[L]}</button>}
         </div>
+      )}
+      {readOnly && status !== 'cancelled' && (
+        <div className="no-print flex items-start gap-2 border-b border-slate-200 bg-slate-50 px-4 py-2.5 text-sm text-slate-700"><Eye size={16} className="mt-0.5 shrink-0" /> {CX.viewOnly[L]}</div>
       )}
       {wa && (
         <WhatsAppShare title={CX.waTitle[L]} defaultLang={doc.lang}
@@ -540,6 +549,8 @@ export function LetterComposer() {
         onDone={(reason) => { setCancelling(false); setRow((x) => ({ ...(x ?? { id }), status: 'cancelled', cancel_reason: reason, cancelled_at: new Date().toISOString() })); toast(CX.cancelledToast[L]); }} />}
       {history && id && <LetterHistory base={base} id={id} L={L} onClose={() => setHistory(false)} />}
 
+      {/* At View: the letter only, nothing to fill in. */}
+      {readOnly ? <div className="bg-slate-200/70"><Scaled>{sheet('preview')}</Scaled></div> : <>
       <div className="no-print flex border-b border-slate-200 bg-white px-3 lg:hidden">
         {(['details', 'letter'] as const).map((k) => (
           <button key={k} onClick={() => setTab(k)} className={`flex-1 border-b-2 py-2 text-sm font-medium ${tab === k ? 'border-brand-600 text-brand-700' : 'border-transparent text-slate-500'}`}>
@@ -679,6 +690,7 @@ export function LetterComposer() {
           <Scaled>{sheet('edit')}</Scaled>
         </div>
       </div>
+      </>}
 
       {sending && (
         <Modal title={CX.sentTitle[L]} onClose={() => setSending(null)}

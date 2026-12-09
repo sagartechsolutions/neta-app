@@ -112,7 +112,8 @@ function RtiTimeline({ r, L }: { r: Row; L: Lang }) {
 }
 
 export function RtiPage() {
-  const { base } = useOffice();
+  const { base, mayRes } = useOffice();
+  const rtiW = mayRes('rti', 'write'), lettersW = mayRes('letters', 'write'); // RTI or Letters at View: no buttons the server refuses
   const { lang } = useSession();
   const L: Lang = lang === 'mr' || lang === 'hi' ? lang : 'en';
   const tr = (en: string, mr: string, hi: string) => T(en, mr, hi)[L];
@@ -188,24 +189,24 @@ export function RtiPage() {
           } },
         ]}
         detailActions={(r, reloadRow) => (<>
-          <Menu button={(o) => <button className="btn-primary btn-sm" onClick={o}><FileText size={14} /> {tr('Letter', 'पत्र', 'पत्र')}</button>}>
+          {lettersW && <Menu button={(o) => <button className="btn-primary btn-sm" onClick={o}><FileText size={14} /> {tr('Letter', 'पत्र', 'पत्र')}</button>}>
             {(close) => (<>
               <MenuItem onClick={() => { close(); letter('rti_application', r); }}>{tr('RTI application (Form A)', 'माहिती अधिकार अर्ज (नमुना अ)', 'RTI आवेदन (फ़ॉर्म A)')}</MenuItem>
               <MenuItem onClick={() => { close(); letter('rti_first_appeal', r); }}>{tr('First appeal', 'प्रथम अपील', 'पहली अपील')}</MenuItem>
               <MenuItem onClick={() => { close(); letter('rti_second_appeal', r); }}>{tr('Second appeal to the Commission', 'आयोगाकडे द्वितीय अपील', 'आयोग में दूसरी अपील')}</MenuItem>
             </>)}
-          </Menu>
-          {['filed', 'transferred', 'draft'].includes(String(r.status)) && <button className="btn-outline btn-sm" onClick={() => setStatus(r, r.status === 'draft' ? { status: 'filed', application_date: r.application_date || today } : { status: 'reply_received', reply_date: today }, reloadRow)}>{r.status === 'draft' ? tr('Mark filed today', 'आज दाखल केला', 'आज दायर किया') : tr('Reply received today', 'आज उत्तर मिळाले', 'आज जवाब मिला')}</button>}
-          {['filed', 'transferred', 'reply_received', 'info_incomplete'].includes(String(r.status)) && <button className="btn-outline btn-sm" onClick={() => setStatus(r, { status: 'first_appeal', first_appeal_date: today }, reloadRow)}>{tr('First appeal filed today', 'आज प्रथम अपील दाखल केली', 'आज पहली अपील दायर की')}</button>}
-          {r.status === 'first_appeal' && <button className="btn-outline btn-sm" onClick={() => setStatus(r, { status: 'first_appeal_decided', first_appeal_order_date: today }, reloadRow)}>{tr('Order received today', 'आज आदेश मिळाला', 'आज आदेश मिला')}</button>}
-          {r.status === 'first_appeal_decided' && <button className="btn-outline btn-sm" onClick={() => setStatus(r, { status: 'second_appeal', second_appeal_date: today }, reloadRow)}>{tr('Second appeal filed today', 'आज द्वितीय अपील दाखल केली', 'आज दूसरी अपील दायर की')}</button>}
-          {r.status !== 'closed' && <button className="btn-ghost btn-sm" onClick={() => setStatus(r, { status: 'closed' }, reloadRow)}><CheckCircle2 size={14} /> {tr('Close', 'बंद करा', 'बंद करें')}</button>}
+          </Menu>}
+          {rtiW && ['filed', 'transferred', 'draft'].includes(String(r.status)) && <button className="btn-outline btn-sm" onClick={() => setStatus(r, r.status === 'draft' ? { status: 'filed', application_date: r.application_date || today } : { status: 'reply_received', reply_date: today }, reloadRow)}>{r.status === 'draft' ? tr('Mark filed today', 'आज दाखल केला', 'आज दायर किया') : tr('Reply received today', 'आज उत्तर मिळाले', 'आज जवाब मिला')}</button>}
+          {rtiW && ['filed', 'transferred', 'reply_received', 'info_incomplete'].includes(String(r.status)) && <button className="btn-outline btn-sm" onClick={() => setStatus(r, { status: 'first_appeal', first_appeal_date: today }, reloadRow)}>{tr('First appeal filed today', 'आज प्रथम अपील दाखल केली', 'आज पहली अपील दायर की')}</button>}
+          {rtiW && r.status === 'first_appeal' && <button className="btn-outline btn-sm" onClick={() => setStatus(r, { status: 'first_appeal_decided', first_appeal_order_date: today }, reloadRow)}>{tr('Order received today', 'आज आदेश मिळाला', 'आज आदेश मिला')}</button>}
+          {rtiW && r.status === 'first_appeal_decided' && <button className="btn-outline btn-sm" onClick={() => setStatus(r, { status: 'second_appeal', second_appeal_date: today }, reloadRow)}>{tr('Second appeal filed today', 'आज द्वितीय अपील दाखल केली', 'आज दूसरी अपील दायर की')}</button>}
+          {rtiW && r.status !== 'closed' && <button className="btn-ghost btn-sm" onClick={() => setStatus(r, { status: 'closed' }, reloadRow)}><CheckCircle2 size={14} /> {tr('Close', 'बंद करा', 'बंद करें')}</button>}
           {r.project_id ? <button className="btn-ghost btn-sm" onClick={() => nav(`${base}/projects/${r.project_id}`)}><HardHat size={14} /> {tr('Project', 'प्रकल्प', 'परियोजना')}</button> : null}
         </>)}
         detail={(r) => (
           <div className="space-y-5">
             <RtiTimeline r={r} L={L} />
-            <div className="border-t border-slate-100 pt-4"><Reminders resource="rti" recordId={r.id} recordTitle={String(r.subject)} suggest={tr('Check if reply has come', 'उत्तर आले का ते पाहा', 'जवाब आया या नहीं देखें')} compact={false} /></div>
+            {mayRes('tasks', 'read') && <div className="border-t border-slate-100 pt-4"><Reminders resource="rti" recordId={r.id} recordTitle={String(r.subject)} suggest={tr('Check if reply has come', 'उत्तर आले का ते पाहा', 'जवाब आया या नहीं देखें')} compact={false} /></div>}
           </div>
         )}
         emptyText={tr('No RTI applications yet.', 'अजून माहिती अधिकाराचे अर्ज नाहीत.', 'अभी कोई RTI आवेदन नहीं.')}

@@ -75,7 +75,9 @@ export function DarbarPage() {
 }
 
 function DarbarQueue() {
-  const { base } = useOffice();
+  const { base, mayRes } = useOffice();
+  // Darbar at View: the queue only, no token form or status buttons (the server refuses them).
+  const canWrite = mayRes('visitors', 'write');
   const { L, tr } = useTr();
   const nav = useNavigate();
   const [sp, setSp] = useSearchParams();
@@ -147,13 +149,13 @@ function DarbarQueue() {
         </div>
       </div>
       <div className="mt-2 flex flex-wrap gap-1.5">
-        {(r.visit_status || 'waiting') === 'waiting' && <button className="btn-primary btn-sm" onClick={() => setStatus(r, 'meeting')}><DoorOpen size={14} /> {tr('Call in', 'आत बोलवा', 'अंदर बुलाएँ')}</button>}
-        {r.visit_status === 'meeting' && <button className="btn-primary btn-sm" onClick={() => setStatus(r, 'done')}><Check size={14} /> {tr('Done', 'झाले', 'हो गया')}</button>}
-        {['waiting', 'meeting', undefined, null, ''].includes(r.visit_status as string) && <button className="btn-ghost btn-sm" onClick={() => setStatus(r, 'left')}><X size={14} /> {tr('Left', 'निघून गेले', 'चले गए')}</button>}
+        {canWrite && (r.visit_status || 'waiting') === 'waiting' && <button className="btn-primary btn-sm" onClick={() => setStatus(r, 'meeting')}><DoorOpen size={14} /> {tr('Call in', 'आत बोलवा', 'अंदर बुलाएँ')}</button>}
+        {canWrite && r.visit_status === 'meeting' && <button className="btn-primary btn-sm" onClick={() => setStatus(r, 'done')}><Check size={14} /> {tr('Done', 'झाले', 'हो गया')}</button>}
+        {canWrite && ['waiting', 'meeting', undefined, null, ''].includes(r.visit_status as string) && <button className="btn-ghost btn-sm" onClick={() => setStatus(r, 'left')}><X size={14} /> {tr('Left', 'निघून गेले', 'चले गए')}</button>}
         {r.issue_id
           ? <button className="btn-ghost btn-sm" onClick={() => nav(`${base}/issues/${r.issue_id}`)}><Flag size={14} /> {tr('View issue', 'तक्रार पाहा', 'शिकायत देखें')}</button>
-          : <button className="btn-outline btn-sm" onClick={() => toIssue(r)}><Flag size={14} /> {tr('Make issue', 'तक्रार नोंदवा', 'शिकायत दर्ज करें')}</button>}
-        {r.phone ? <button className="btn-ghost btn-sm" onClick={() => saveCitizen(r)} title={tr('Save to citizens', 'नागरिकांमध्ये जतन करा', 'नागरिकों में सहेजें')} aria-label={tr('Save to citizens', 'नागरिकांमध्ये जतन करा', 'नागरिकों में सहेजें')}><UserPlus size={14} /></button> : null}
+          : canWrite && mayRes('issues', 'write') && <button className="btn-outline btn-sm" onClick={() => toIssue(r)}><Flag size={14} /> {tr('Make issue', 'तक्रार नोंदवा', 'शिकायत दर्ज करें')}</button>}
+        {r.phone && mayRes('citizens', 'write') ? <button className="btn-ghost btn-sm" onClick={() => saveCitizen(r)} title={tr('Save to citizens', 'नागरिकांमध्ये जतन करा', 'नागरिकों में सहेजें')} aria-label={tr('Save to citizens', 'नागरिकांमध्ये जतन करा', 'नागरिकों में सहेजें')}><UserPlus size={14} /></button> : null}
       </div>
     </div>
   );
@@ -172,7 +174,7 @@ function DarbarQueue() {
           {!isToday && <button className="btn-ghost btn-sm" onClick={() => setDate(today())}>{tr('Today', 'आज', 'आज')}</button>}
         </div>
       </div>
-      <form onSubmit={add} className="card mb-4 grid gap-2 p-3 sm:grid-cols-2 lg:grid-cols-[1.2fr_1fr_1fr_1fr_2fr_auto]">
+      {canWrite && <form onSubmit={add} className="card mb-4 grid gap-2 p-3 sm:grid-cols-2 lg:grid-cols-[1.2fr_1fr_1fr_1fr_2fr_auto]">
         <input id="darbar-name" className="input" placeholder={`${tr('Visitor name', 'भेटायला आलेल्याचे नाव', 'आगंतुक का नाम')} *`} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} required />
         <input className="input" placeholder={tr('Mobile', 'मोबाईल', 'मोबाइल')} inputMode="tel" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} />
         <input className="input" placeholder={tr('Village / ward', 'गाव / प्रभाग', 'गाँव / वार्ड')} value={f.village_ward} onChange={(e) => setF({ ...f, village_ward: e.target.value })} />
@@ -186,7 +188,7 @@ function DarbarQueue() {
             {hist.issues[0] ? <> {tr('Latest:', 'शेवटची:', 'पिछली:')} <button type="button" className="font-medium underline" onClick={() => nav(`${base}/issues/${hist.issues[0].id}`)}>{String(hist.issues[0].ref_no)} {String(hist.issues[0].title)}</button></> : null}
           </div>
         )}
-      </form>
+      </form>}
       {!rows ? <Spinner /> : (
         <div className="grid gap-4 lg:grid-cols-3">
           {[
@@ -338,7 +340,7 @@ export const docFields = (depts: string[], hideProject = true, L: Lang = 'en'): 
 };
 
 export function DocumentsPage() {
-  const { base, mayDo } = useOffice();
+  const { base, mayDo, mayRes } = useOffice();
   const { t } = useSession();
   const { L, tr } = useTr();
   const nav = useNavigate();
@@ -362,10 +364,10 @@ export function DocumentsPage() {
       ]}
       detailActions={(r, reload) => (<>
         {r.project_id ? <button className="btn-outline btn-sm" onClick={() => nav(`${base}/projects/${r.project_id}`)}><HardHat size={14} /> {tr('Open project', 'प्रकल्प उघडा', 'परियोजना खोलें')}</button> : null}
-        {r.direction === 'inward' && r.status !== 'replied' && (
+        {r.direction === 'inward' && r.status !== 'replied' && mayRes('letters', 'write') && (
           <button className="btn-outline btn-sm" onClick={() => nav(`${base}/letters/new?tpl=reply_ack&doc=${r.id}`)}>{tr('Write reply', 'उत्तर लिहा', 'जवाब लिखें')}</button>
         )}
-        {r.status !== 'replied' && r.status !== 'cancelled' && r.direction === 'inward' && <button className="btn-ghost btn-sm" onClick={async () => { await api.patch(`${base}/r/documents/${r.id}`, { status: 'replied' }); reload(); }}><Check size={14} /> {tr('Mark replied', 'उत्तर दिले', 'जवाब दिया')}</button>}
+        {r.status !== 'replied' && r.status !== 'cancelled' && r.direction === 'inward' && mayRes('documents', 'write') && <button className="btn-ghost btn-sm" onClick={async () => { await api.patch(`${base}/r/documents/${r.id}`, { status: 'replied' }); reload(); }}><Check size={14} /> {tr('Mark replied', 'उत्तर दिले', 'जवाब दिया')}</button>}
         {r.status !== 'cancelled' && mayDo('papers.cancel') && <button className="btn-ghost btn-sm text-red-600" onClick={async () => {
           const reason = prompt(tr('Register entries are never deleted. Why is this entry cancelled?', 'नोंदवहीतील नोंदी कधीही पुसल्या जात नाहीत. ही नोंद रद्द का करत आहात?', 'रजिस्टर की प्रविष्टियाँ कभी नहीं मिटाई जातीं. यह प्रविष्टि क्यों रद्द कर रहे हैं?'));
           if (!reason?.trim()) return;
@@ -379,7 +381,7 @@ export function DocumentsPage() {
 
 // ---------- Tasks ----------
 export function TasksPage() {
-  const { base } = useOffice();
+  const { base, mayRes } = useOffice();
   const nav = useNavigate();
   const { t, me } = useSession();
   const { L, tr } = useTr();
@@ -414,11 +416,11 @@ export function TasksPage() {
         chipCol('priority', tr('Priority', 'प्राधान्य', 'प्राथमिकता'), PRIORITY_W, L),
         { key: 'due_date', label: tr('Due', 'अंतिम तारीख', 'नियत तिथि'), text: (r) => dateL(r.due_date, L), render: (r) => <span className={!Number(r.done) && r.due_date && String(r.due_date) < today() ? 'font-medium text-red-600' : ''}>{dateL(r.due_date, L)}</span> },
       ]}
-      rowActions={(r, reload) => (
+      rowActions={mayRes('tasks', 'write') ? (r, reload) => (
         <button className={Number(r.done) ? 'btn-ghost btn-sm' : 'btn-outline btn-sm'} onClick={async () => { await api.patch(`${base}/r/tasks/${r.id}`, { done: Number(r.done) ? 0 : 1 }); reload(); }}>
           {Number(r.done) ? tr('Reopen', 'पुन्हा उघडा', 'फिर खोलें') : <><Check size={14} /> {tr('Done', 'झाले', 'पूरा')}</>}
         </button>
-      )}
+      ) : undefined}
     />
   );
 }

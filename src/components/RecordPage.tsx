@@ -244,7 +244,8 @@ export function RecordPage(p: RecordPageProps) {
 
   // Deep links: ?new=1 opens the add form, ?open=<id> opens a record.
   useEffect(() => {
-    if (sp.get('new') === '1') { if (p.onAdd) p.onAdd(); else setEditing('new'); sp.delete('new'); setSp(sp, { replace: true }); }
+    // The add form only for people who may add this kind of record (others would fill a form the server refuses).
+    if (sp.get('new') === '1') { if (mayRes(p.resource, 'write')) { if (p.onAdd) p.onAdd(); else setEditing('new'); } sp.delete('new'); setSp(sp, { replace: true }); }
     const open = sp.get('open');
     if (open) {
       api.get<{ item: Row }>(`${base}/r/${p.resource}/${open}`).then((r) => (p.onRowClick ? p.onRowClick(r.item) : setViewing(r.item))).catch(() => {});

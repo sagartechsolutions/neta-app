@@ -98,8 +98,9 @@ const TX = {
 /** Is this address the page already open? Choosing it from a menu then only closes the menu, so no Back is spent on the same page. */
 const openNow = (to: string) => { const [p, q = ''] = to.split('?'); return p.replace(/\/+$/, '') === location.pathname.replace(/\/+$/, '') && (q ? `?${q}` : '') === location.search; };
 
-// The four places in the phone bottom bar, two on each side of the "+".
-const BAR_LEFT = ['', 'issues'], BAR_RIGHT = ['darbar'];
+// The four places in the phone bottom bar, two on each side of the "+". A place the person may not open (the office set
+// that part to None for them) gives way to the first spare one they may open, else stays empty.
+const BAR_LEFT = ['', 'issues'], BAR_RIGHT = ['darbar'], BAR_SPARE = ['projects', 'tasks', 'events', 'letters'];
 const navItem = (to: string) => NAV.flatMap((g) => g.items).find((i) => i.to === to)!;
 
 /** The full menu as a panel from the side on phones. The Back button closes it. */
@@ -276,6 +277,9 @@ export function Layout() {
   );
   const barTab = 'flex min-w-0 flex-col items-center justify-center gap-0.5 px-1 text-[11px] font-medium leading-none';
   const barIcon = (on: boolean) => `flex h-7 w-12 items-center justify-center rounded-full transition ${on ? 'bg-brand-100 text-brand-700' : ''}`;
+  const spare = BAR_SPARE.filter((to) => visible(navItem(to)));
+  const bar = [...BAR_LEFT, ...BAR_RIGHT].map((to) => (visible(navItem(to)) ? to : spare.shift() ?? null));
+  const barCell = (to: string | null, n: number) => (to === null ? <span key={`empty${n}`} aria-hidden="true" /> : barLink(to));
   const barLink = (to: string) => {
     const i = navItem(to);
     return (
@@ -375,13 +379,13 @@ export function Layout() {
           {/* Phone bottom bar: two places on each side, "+" raised in the middle. */}
           <nav className="hide-on-kb no-print fixed inset-x-0 bottom-0 z-bar border-t border-slate-200/80 bg-white/95 pb-[var(--safe-b)] shadow-[0_-4px_16px_-8px_rgb(15_23_42/0.12)] backdrop-blur lg:hidden" aria-label={TX.menu[L]}>
             <div className="mx-auto grid h-[var(--bar-b)] max-w-xl grid-cols-5 items-stretch pl-[var(--safe-l)] pr-[var(--safe-r)]">
-              {BAR_LEFT.map(barLink)}
+              {bar.slice(0, BAR_LEFT.length).map(barCell)}
               <div className="relative flex flex-col items-center justify-end">
                 <button onClick={() => setCreating(true)} aria-label={TX.addTitle[L]} aria-haspopup="dialog" title={TX.addTitle[L]}
                   className="icon-badge absolute -top-5 h-14 w-14 rounded-full shadow-lg shadow-brand-900/25 ring-4 ring-white transition active:scale-95"><Plus size={28} /></button>
                 <span className="pb-[0.4rem] text-[11px] font-semibold leading-none text-brand-700" aria-hidden="true">{TX.add[L]}</span>
               </div>
-              {BAR_RIGHT.map(barLink)}
+              {bar.slice(BAR_LEFT.length).map((to, n) => barCell(to, BAR_LEFT.length + n))}
               <button onClick={() => setOpen(true)} className={`${barTab} ${open ? 'text-brand-700' : 'text-slate-500'}`} aria-label={TX.openMenu[L]} aria-haspopup="dialog">
                 <span className={barIcon(open)}><MenuIcon size={20} /></span><span className="max-w-full truncate pb-0.5">{TX.more[L]}</span>
               </button>

@@ -129,6 +129,8 @@ export function IssueDetail() {
   const issueForm = useMemo(() => issueFields(UL), [UL]);
 
   const canLetters = mayRes('letters', 'read'); // letters are not shown to associates and the accountant
+  // Complaints at View: no edit, assign, update form or new photos and files (the server refuses them).
+  const canWrite = mayRes('issues', 'write'), canUpdate = mayRes('issue_updates', 'write');
   const load = useCallback(async () => {
     try {
       const [i, u] = await Promise.all([
@@ -220,7 +222,7 @@ export function IssueDetail() {
           )}
           <button className="btn-outline" onClick={printAck}><Printer size={16} /> {tr('Receipt', 'पोच पावती', 'पावती')}</button>
           {mayRes('works', 'write') && <button className="btn-outline" onClick={() => setToProject(true)} title={tr('Follow it up as a development work or a subject with the department', 'विकासकाम किंवा विभागाकडील विषय म्हणून पाठपुरावा करा', 'विकास कार्य या विभाग के विषय के रूप में अनुवर्तन करें')}><HardHat size={16} /> {tr('Make a project', 'प्रकल्प बनवा', 'परियोजना बनाएँ')}</button>}
-          <button className="btn-outline" onClick={() => setEditing(true)}><Pencil size={16} /> {tr('Edit', 'बदला', 'बदलें')}</button>
+          {canWrite && <button className="btn-outline" onClick={() => setEditing(true)}><Pencil size={16} /> {tr('Edit', 'बदला', 'बदलें')}</button>}
         </div>
       </div>
       <ErrorNote error={error} />
@@ -237,18 +239,20 @@ export function IssueDetail() {
               <KV k={tr('Resolved on', 'सुटल्याची तारीख', 'हल होने की तारीख')} v={issue.resolved_at ? dateL(issue.resolved_at, UL) : null} />
               <div className="grid grid-cols-[minmax(7rem,35%)_1fr] items-center gap-3 py-1.5 text-sm">
                 <div className="text-slate-500">{tr('Assigned to', 'कोणाकडे', 'किसे सौंपी')}</div>
-                <select className="input py-1" value={String(issue.assigned_to ?? '')} onChange={(e) => assign(e.target.value)} aria-label={tr('Assigned to', 'कोणाकडे', 'किसे सौंपी')}>
-                  <option value="">{tr('Nobody', 'कोणीही नाही', 'कोई नहीं')}</option>
-                  {members.filter(canTake('issues', issue.assigned_to)).map((m) => <option key={String(m.user_id)} value={String(m.user_id)}>{String(m.full_name)} ({ROLE_W[String(m.role)]?.[UL === 'mr' ? 1 : UL === 'hi' ? 2 : 0] ?? String(m.role)})</option>)}
-                </select>
+                {canWrite ? (
+                  <select className="input py-1" value={String(issue.assigned_to ?? '')} onChange={(e) => assign(e.target.value)} aria-label={tr('Assigned to', 'कोणाकडे', 'किसे सौंपी')}>
+                    <option value="">{tr('Nobody', 'कोणीही नाही', 'कोई नहीं')}</option>
+                    {members.filter(canTake('issues', issue.assigned_to)).map((m) => <option key={String(m.user_id)} value={String(m.user_id)}>{String(m.full_name)} ({ROLE_W[String(m.role)]?.[UL === 'mr' ? 1 : UL === 'hi' ? 2 : 0] ?? String(m.role)})</option>)}
+                  </select>
+                ) : <div className="font-medium text-slate-800">{issue.assigned_to ? String(members.find((m) => m.user_id === issue.assigned_to)?.full_name ?? '') : tr('Nobody', 'कोणीही नाही', 'कोई नहीं')}</div>}
               </div>
             </div>
             {issue.description ? <div className="mt-3 border-t border-slate-100 pt-3"><div className="mb-1 text-xs text-slate-500">{tr('Details', 'तपशील', 'विवरण')}</div><p className="whitespace-pre-wrap text-sm">{String(issue.description)}</p></div> : null}
           </div>
           <div className="card space-y-4 p-4">
-            <PhotoStrip resource="issues" recordId={issue.id} tag="problem" max={2}
+            <PhotoStrip resource="issues" recordId={issue.id} tag="problem" max={2} canWrite={canWrite}
               label={tr('Photo of the problem', 'समस्येचा फोटो', 'समस्या का फोटो')} />
-            <PhotoStrip resource="issues" recordId={issue.id} tag="solved" max={2}
+            <PhotoStrip resource="issues" recordId={issue.id} tag="solved" max={2} canWrite={canWrite}
               label={tr('Photo after it was solved', 'काम झाल्यानंतरचा फोटो', 'हल होने के बाद का फोटो')}
               hint={open ? tr('Add once the work is done, to show the citizen.', 'काम झाल्यावर जोडा, नागरिकाला दाखवण्यासाठी.', 'काम होने के बाद जोड़ें, नागरिक को दिखाने के लिए.') : undefined} />
           </div>
@@ -271,7 +275,7 @@ export function IssueDetail() {
               </ul>
             </div>
           )}
-          <div className="card p-4"><Attachments resource="issues" recordId={issue.id} /></div>
+          <div className="card p-4"><Attachments resource="issues" recordId={issue.id} canWrite={canWrite} /></div>
         </div>
 
         <div className="card p-4 lg:col-span-2">
@@ -290,7 +294,7 @@ export function IssueDetail() {
               </li>
             ))}
           </ol>
-          <form onSubmit={addUpdate} className="mt-5 space-y-2 border-t border-slate-100 pt-4">
+          {canUpdate && <form onSubmit={addUpdate} className="mt-5 space-y-2 border-t border-slate-100 pt-4">
             <textarea className="input min-h-20" placeholder={tr('What happened? e.g. Called the BDO, file forwarded to PWD', 'काय झाले? उदा. बीडीओंना फोन केला, फाईल बांधकाम विभागाकडे पाठवली', 'क्या हुआ? जैसे बीडीओ को फोन किया, फ़ाइल PWD को भेजी')} value={note} onChange={(e) => setNote(e.target.value)} />
             <div className="flex flex-wrap items-center gap-2">
               <select className="input w-auto" value={status} onChange={(e) => setStatus(e.target.value)} aria-label={tr('Status', 'स्थिती', 'स्थिति')}>
@@ -306,7 +310,7 @@ export function IssueDetail() {
               )}
             </div>
             {issue.citizen_phone ? <p className="flex items-center gap-1 text-xs text-slate-500"><UserRound size={12} /> {tr('After a change, use "Update citizen" to send the new status on WhatsApp.', 'बदल झाल्यावर "नागरिकाला कळवा" वापरून नवीन स्थिती WhatsApp वर पाठवा.', 'बदलाव के बाद "नागरिक को बताएँ" से नई स्थिति WhatsApp पर भेजें.')}</p> : null}
-          </form>
+          </form>}
         </div>
       </div>
       {toProject && (

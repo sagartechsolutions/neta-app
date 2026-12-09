@@ -354,9 +354,9 @@ export function Dashboard() {
               )}
             </div>}
           </div>
-          <div className="mt-6 flex justify-center">
+          {mayRes('issues', 'write') && <div className="mt-6 flex justify-center">
             <Link to={`${base}/issues?new=1`} className="btn-ghost h-auto text-center text-sm"><Plus size={15} className="shrink-0" /> {TX.atTheDoor[L]}</Link>
-          </div>
+          </div>}
         </>
       )}
     </div>

@@ -266,7 +266,9 @@ function summaryOf(d: Draft, L: Lang, members: Row[]): string {
 export function VoiceAddButton({ kind = 'any', className, label }: { kind?: VoiceKind; className?: string; label?: string }) {
   const L = useL();
   const office = useContext(OfficeContext) as { mayRes?: (res: string, op: 'write') => boolean } | null;
-  if (kind === 'event' && office?.mayRes && !office.mayRes('events', 'write')) return null;
+  // Shown only to people who may add what it saves: events, tasks, or either one ("any").
+  const may = (res: string) => !office?.mayRes || office.mayRes(res, 'write');
+  if (kind === 'event' ? !may('events') : kind === 'task' ? !may('tasks') : !may('tasks') && !may('events')) return null;
   return (
     <button type="button" className={className ?? 'btn-outline min-h-10'} onClick={() => openVoiceAdd(kind)} title={V.button[L]}>
       <Mic size={16} className="text-brand-600" /> {label ?? V.button[L]}

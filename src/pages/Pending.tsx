@@ -115,6 +115,8 @@ export function usePending(department?: string) {
   return { items, error, load };
 }
 
+/** The record type each kind of pending item is (what its "later" and "done" change). */
+const OWN_RES: Record<PendingItem['kind'], string> = { paper: 'documents', letter: 'letters', issue: 'issues', project: 'works', rti: 'rti', reminder: 'tasks' };
 const subOf = (i: PendingItem, L: Lang) => (i.kind === 'project' ? stageL(i.extra?.stage, L) : i.kind === 'rti' ? rtiNoteL(i.sub, L) : i.sub);
 /** Round 5: one of our letters sent and past its reply-by date ("No reply"): days since its date; null otherwise. */
 const letterNoReply = (i: PendingItem, today = todayIso()) => (i.kind === 'letter' && i.extra?.status === 'sent' && !!i.due && i.due < today ? i.age : null);
@@ -161,8 +163,10 @@ export function PendingList({ items, onChange, showDept = true }: { items: Pendi
   const nav = useNavigate();
   const today = todayIso();
   const letterLang = useBrand().profile.default_lang || 'mr';
-  // The follow-up menu (write a reply or a reminder, later, done) is for the office people who follow works up.
-  const writable = mayRes('works', 'write');
+  // Each action of the menu needs write on what it changes: a letter it writes needs Letters, "later" and "done" need the
+  // item's own kind of record (a project, letter, paper, complaint or reminder). No action left: no menu.
+  const lettersW = mayRes('letters', 'write');
+  const ownW = (i: PendingItem) => mayRes(OWN_RES[i.kind], 'write');
 
   async function later(i: PendingItem, days = 7) {
     const d = addDays(today, days);
@@ -207,7 +211,7 @@ export function PendingList({ items, onChange, showDept = true }: { items: Pendi
   // A reply to a letter of a follow-up subject: mark it, then move the subject to "Reply received" on its page.
   async function replied(i: PendingItem) {
     const pid = String(i.extra?.project_id ?? '');
-    if (i.kind !== 'letter' || i.extra?.project_kind !== 'subject' || !pid) return done(i);
+    if (i.kind !== 'letter' || i.extra?.project_kind !== 'subject' || !pid || !mayRes('works', 'write')) return done(i);
     try { await api.patch(`${base}/r/letters/${i.id}`, { status: 'replied', followup_date: null }); } catch (e) { toast((e as Error).message, 'error'); return; }
     const note = T(`Reply received to letter${i.ref ? ` No. ${i.ref}` : ''}: ${i.title}`, `पत्राला उत्तर आले${i.ref ? ` (जा.क्र. ${i.ref})` : ''}: ${i.title}`, `पत्र का जवाब आया${i.ref ? ` (क्र. ${i.ref})` : ''}: ${i.title}`)[L];
     nav(`${base}/projects/${pid}?stage=reply_received&reply=1&note=${encodeURIComponent(note)}`);
@@ -217,6 +221,16 @@ export function PendingList({ items, onChange, showDept = true }: { items: Pendi
       {items.map((i) => {
         const K = KIND[i.kind];
         const late = i.overdue;
+        const own = ownW(i);
+        const can = {
+          reply: i.kind === 'paper' && lettersW,
+          remind: ['letter', 'project', 'issue'].includes(i.kind) && lettersW,
+          escalate: i.kind === 'project' && ['to_escalate', 'escalated'].includes(String(i.extra?.stage)) && lettersW,
+          noReply: noReplyOf(i) !== null && own,
+          rti: i.kind === 'rti' && own,
+          later: i.kind !== 'rti' && own,
+          done: ['letter', 'paper', 'reminder'].includes(i.kind) && own,
+        };
         return (
           <li key={i.kind + i.id} className="flex items-start gap-3 px-3 py-3 sm:px-4">
             <div className={`mt-0.5 hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg sm:flex ${K.tone}`}><K.icon size={16} /></div>
@@ -236,17 +250,17 @@ export function PendingList({ items, onChange, showDept = true }: { items: Pendi
               <div className={`font-semibold ${i.age > 30 ? 'text-red-600' : i.age > 7 ? 'text-amber-700' : 'text-slate-700'}`}>{daysL(i.age, L)}</div>
               {i.due ? <div className={late ? 'font-medium text-red-600' : 'text-slate-500'}>{dueText(i.due, late, L)}</div> : null}
             </div>
-            {writable && (
+            {Object.values(can).some(Boolean) && (
               <Menu button={(o) => <button className="btn-ghost btn-sm -mr-1 px-1.5" onClick={o} aria-label={W.actions[L]}><MoreHorizontal size={16} /></button>}>
                 {(close) => (<>
-                  {i.kind === 'paper' && <MenuItem icon={<Mail size={15} />} onClick={() => { close(); nav(`${base}/letters/new?tpl=reply_ack&doc=${i.id}&lang=${letterLang}`); }}>{W.writeReply[L]}</MenuItem>}
-                  {['letter', 'project', 'issue'].includes(i.kind) && <MenuItem icon={<Send size={15} />} onClick={() => { close(); remind(i); }}>{W.writeReminder[L]}</MenuItem>}
-                  {i.kind === 'project' && ['to_escalate', 'escalated'].includes(String(i.extra?.stage)) && mayRes('letters', 'write') && <MenuItem icon={<TrendingUp size={15} />} onClick={() => { close(); escalate(i); }}>{ESC_W.write[L]}</MenuItem>}
-                  {noReplyOf(i) !== null && <MenuItem icon={<Hourglass size={15} />} onClick={() => { close(); markNoReply(i); }}>{MARK_NO_REPLY[L]}</MenuItem>}
-                  {i.kind === 'rti' && <MenuItem icon={<ScrollText size={15} />} onClick={() => { close(); nav(`${base}/${i.route}`); }}>{W.openRti[L]}{RTI_STEP[String(i.extra?.next ?? '')] ? ` (${RTI_STEP[String(i.extra?.next)][L]})` : ''}</MenuItem>}
-                  {i.kind !== 'rti' && <MenuItem icon={<CalendarPlus size={15} />} onClick={() => { close(); later(i, 7); }}>{W.after7[L]}</MenuItem>}
-                  {i.kind !== 'rti' && <MenuItem icon={<CalendarPlus size={15} />} onClick={() => { close(); later(i, 15); }}>{W.after15[L]}</MenuItem>}
-                  {['letter', 'paper', 'reminder'].includes(i.kind) && <MenuItem icon={<Check size={15} />} onClick={() => { close(); replied(i); }}>{i.kind === 'letter' ? W.replyReceived[L] : i.kind === 'paper' ? W.markReplied[L] : W.markDone[L]}</MenuItem>}
+                  {can.reply && <MenuItem icon={<Mail size={15} />} onClick={() => { close(); nav(`${base}/letters/new?tpl=reply_ack&doc=${i.id}&lang=${letterLang}`); }}>{W.writeReply[L]}</MenuItem>}
+                  {can.remind && <MenuItem icon={<Send size={15} />} onClick={() => { close(); remind(i); }}>{W.writeReminder[L]}</MenuItem>}
+                  {can.escalate && <MenuItem icon={<TrendingUp size={15} />} onClick={() => { close(); escalate(i); }}>{ESC_W.write[L]}</MenuItem>}
+                  {can.noReply && <MenuItem icon={<Hourglass size={15} />} onClick={() => { close(); markNoReply(i); }}>{MARK_NO_REPLY[L]}</MenuItem>}
+                  {can.rti && <MenuItem icon={<ScrollText size={15} />} onClick={() => { close(); nav(`${base}/${i.route}`); }}>{W.openRti[L]}{RTI_STEP[String(i.extra?.next ?? '')] ? ` (${RTI_STEP[String(i.extra?.next)][L]})` : ''}</MenuItem>}
+                  {can.later && <MenuItem icon={<CalendarPlus size={15} />} onClick={() => { close(); later(i, 7); }}>{W.after7[L]}</MenuItem>}
+                  {can.later && <MenuItem icon={<CalendarPlus size={15} />} onClick={() => { close(); later(i, 15); }}>{W.after15[L]}</MenuItem>}
+                  {can.done && <MenuItem icon={<Check size={15} />} onClick={() => { close(); replied(i); }}>{i.kind === 'letter' ? W.replyReceived[L] : i.kind === 'paper' ? W.markReplied[L] : W.markDone[L]}</MenuItem>}
                 </>)}
               </Menu>
             )}

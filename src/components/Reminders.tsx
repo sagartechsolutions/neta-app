@@ -13,6 +13,7 @@ import { toast } from './ui';
 const RX = {
   title: T('Reminders', 'आठवणी', 'रिमाइंडर'),
   none: T('No reminder set. Set one so this is not forgotten.', 'अजून आठवण लावलेली नाही. हे विसरू नये म्हणून आठवण लावा.', 'अभी कोई रिमाइंडर नहीं. यह भूल न जाए, इसलिए रिमाइंडर लगाएँ.'),
+  noneView: T('No reminder set.', 'अजून आठवण लावलेली नाही.', 'अभी कोई रिमाइंडर नहीं.'),
   followUp: T('Follow up', 'पाठपुरावा', 'अनुवर्तन'),
   overdue: T('Overdue', 'मुदत उलटली', 'समय निकला'),
   today: T('Today', 'आज', 'आज'),
@@ -34,6 +35,8 @@ export function Reminders({ resource, recordId, recordTitle, suggest, onChange, 
   resource: string; recordId: string; recordTitle: string; suggest?: string; onChange?: () => void; compact?: boolean;
 }) {
   const { base, mayRes } = useOffice();
+  // Reminders are tasks: the box only for people who may see tasks, the form and ticks only for those who may add them.
+  const canRead = mayRes('tasks', 'read'), canWrite = mayRes('tasks', 'write');
   const { lang } = useSession();
   const L: Lang = lang === 'mr' || lang === 'hi' ? lang : 'en';
   const members = useMembers();
@@ -43,8 +46,9 @@ export function Reminders({ resource, recordId, recordTitle, suggest, onChange, 
   const [who, setWho] = useState('');
   const [showDone, setShowDone] = useState(false);
   const load = useCallback(() => {
+    if (!canRead) return;
     api.get<{ items: Row[] }>(`${base}/r/tasks?link_resource=${resource}&link_id=${recordId}&limit=200`).then((r) => setItems(r.items)).catch(() => setItems([]));
-  }, [base, resource, recordId]);
+  }, [base, resource, recordId, canRead]);
   useEffect(() => { load(); }, [load]);
 
   async function add(e?: React.FormEvent, quickDays?: number) {
@@ -71,11 +75,12 @@ export function Reminders({ resource, recordId, recordTitle, suggest, onChange, 
   const open = (items ?? []).filter((t) => !Number(t.done));
   const done = (items ?? []).filter((t) => Number(t.done));
   const name = (id: unknown) => members.find((m) => m.user_id === id)?.full_name as string | undefined;
+  if (!canRead) return null;
 
   return (
     <div>
       {!compact && <h3 className="mb-2 flex items-center gap-2 text-sm font-semibold"><BellRing size={15} className="text-amber-500" /> {RX.title[L]} {open.length ? <span className="chip bg-amber-100 text-amber-800">{open.length}</span> : null}</h3>}
-      {items && open.length === 0 && <p className="mb-2 text-xs text-slate-500">{RX.none[L]}</p>}
+      {items && open.length === 0 && <p className="mb-2 text-xs text-slate-500">{(canWrite ? RX.none : RX.noneView)[L]}</p>}
       <ul className="mb-2 space-y-1">
         {open.map((t) => {
           const late = String(t.due_date ?? '') < today;
@@ -83,9 +88,11 @@ export function Reminders({ resource, recordId, recordTitle, suggest, onChange, 
           return (
             <li key={t.id} className="group flex items-start gap-2 rounded-lg px-1 py-1 text-sm hover:bg-slate-50">
               {/* A 40 px tap area around the small box. */}
-              <button onClick={() => toggle(t)} className="group/box -my-2.5 -ml-3 -mr-1 flex h-10 w-10 shrink-0 items-center justify-center" aria-label={RX.markDone[L]} title={RX.markDone[L]}>
-                <span className="h-4 w-4 rounded border border-slate-300 bg-white group-hover/box:border-brand-500" />
-              </button>
+              {canWrite ? (
+                <button onClick={() => toggle(t)} className="group/box -my-2.5 -ml-3 -mr-1 flex h-10 w-10 shrink-0 items-center justify-center" aria-label={RX.markDone[L]} title={RX.markDone[L]}>
+                  <span className="h-4 w-4 rounded border border-slate-300 bg-white group-hover/box:border-brand-500" />
+                </button>
+              ) : <BellRing size={14} className="mt-1 shrink-0 text-amber-500" />}
               <div className="min-w-0 flex-1">
                 <div className="text-slate-800">{String(t.title)}</div>
                 <div className={`text-xs ${late ? 'font-medium text-red-600' : isToday ? 'font-medium text-amber-700' : 'text-slate-500'}`}>
@@ -97,7 +104,7 @@ export function Reminders({ resource, recordId, recordTitle, suggest, onChange, 
           );
         })}
       </ul>
-      <form onSubmit={add} className="space-y-1.5 rounded-lg border border-dashed border-slate-200 p-2">
+      {canWrite && <form onSubmit={add} className="space-y-1.5 rounded-lg border border-dashed border-slate-200 p-2">
         <input className="input py-1.5 text-sm" placeholder={suggest ? `${RX.eg[L]} ${suggest}` : RX.what[L]} value={title} onChange={(e) => setTitle(e.target.value)} />
         <div className="flex flex-wrap items-center gap-1.5">
           {[3, 7, 15, 30].map((d) => <button key={d} type="button" className="btn-ghost btn-sm border border-slate-200 px-2" onClick={() => add(undefined, d)}>{daysText(d, L)}</button>)}
@@ -110,7 +117,7 @@ export function Reminders({ resource, recordId, recordTitle, suggest, onChange, 
           )}
           <button className="btn-soft btn-sm">{RX.set[L]}</button>
         </div>
-      </form>
+      </form>}
       {done.length > 0 && (
         <button className="mt-1 min-h-10 text-xs text-slate-500 hover:text-brand-700" onClick={() => setShowDone((s) => !s)}>{doneText(showDone, done.length, L)}</button>
       )}
@@ -118,7 +125,8 @@ export function Reminders({ resource, recordId, recordTitle, suggest, onChange, 
         <ul className="mt-1 space-y-1">
           {done.map((t) => (
             <li key={t.id} className="flex items-center gap-2 text-xs text-slate-400">
-              <button onClick={() => toggle(t)} className="-my-3 -ml-3 -mr-1 flex h-10 w-10 shrink-0 items-center justify-center" aria-label={RX.markNotDone[L]} title={RX.markNotDone[L]}><span className="flex h-4 w-4 items-center justify-center rounded bg-emerald-500 text-white"><Check size={11} /></span></button>
+              {canWrite ? <button onClick={() => toggle(t)} className="-my-3 -ml-3 -mr-1 flex h-10 w-10 shrink-0 items-center justify-center" aria-label={RX.markNotDone[L]} title={RX.markNotDone[L]}><span className="flex h-4 w-4 items-center justify-center rounded bg-emerald-500 text-white"><Check size={11} /></span></button>
+                : <Check size={14} className="shrink-0 text-emerald-500" />}
               <span className="line-through">{String(t.title)}</span> · {dateIn(t.due_date, L)}
             </li>
           ))}

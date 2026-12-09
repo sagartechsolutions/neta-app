@@ -22,7 +22,8 @@ export function ShortcutTile({ s, lang, onClick, className = '' }: { s: Shortcut
 }
 
 export function CreateSheet({ onClose }: { onClose: () => void }) {
-  const { office, who } = useOffice();
+  const { office, who, mayRes } = useOffice();
+  const voice = mayRes('tasks', 'write') || mayRes('events', 'write'); // speak to add saves a task or an event
   const { lang } = useSession();
   const L: Lang = lang === 'mr' || lang === 'hi' ? lang : 'en';
   const { items } = useShortcuts(office.id, who, office.level);
@@ -48,13 +49,13 @@ export function CreateSheet({ onClose }: { onClose: () => void }) {
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-[max(1.25rem,var(--safe-b))] pt-1">
           <div className="grid grid-cols-2 gap-2">
-            <button type="button" onClick={() => { countUse(office.id, 'a:voice'); onClose(); openVoiceAdd('any'); }}
+            {voice && <button type="button" onClick={() => { countUse(office.id, 'a:voice'); onClose(); openVoiceAdd('any'); }}
               className="btn-primary min-h-14 justify-start gap-2.5 rounded-2xl px-3 text-left leading-tight">
               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/20"><Mic size={18} /></span>
               <span className="min-w-0 break-words">{T('Speak to add', 'बोलून जोडा', 'बोलकर जोड़ें')[L]}</span>
-            </button>
+            </button>}
             <button type="button" onClick={() => choose({ id: 'a:ai', kind: 'ai', ai: '' })}
-              className="btn-ai min-h-14 justify-start gap-2.5 rounded-2xl px-3 text-left leading-tight">
+              className={`btn-ai min-h-14 justify-start gap-2.5 rounded-2xl px-3 text-left leading-tight ${voice ? '' : 'col-span-2'}`}>
               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/20"><Sparkles size={18} /></span>
               <span className="min-w-0 break-words">{T('Ask AI', 'AI ला विचारा', 'AI से पूछें')[L]}</span>
             </button>
