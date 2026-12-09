@@ -238,7 +238,8 @@ export function TeamPage() {
         </div>
       )}
 
-      {sheet?.kind === 'add' && <MemberSheet base={base} officeName={office.name} editor={who} mayGiveAccountant={mayDo('team.accountant')} L={L} onClose={() => setSheet(null)} onDone={load} />}
+      {sheet?.kind === 'add' && <MemberSheet base={base} officeName={office.name} editor={who} mayGiveAccountant={mayDo('team.accountant')} L={L} onClose={() => setSheet(null)} onDone={load}
+        taken={(items ?? []).filter((m) => m.active && m.phone).map((m) => String(m.phone).replace(/\D/g, '').slice(-10))} />}
       {sheet?.kind === 'edit' && <MemberSheet base={base} officeName={office.name} editor={who} mayGiveAccountant={mayDo('team.accountant')} L={L} member={sheet.m} onClose={() => setSheet(null)} onDone={load} />}
       {sheet?.kind === 'handover' && <HandoverSheet base={base} officeName={office.name} member={sheet.m} L={L} onClose={() => setSheet(null)} onDone={done} />}
       {sheet?.kind === 'remove' && <RemoveSheet base={base} member={sheet.m} others={active.filter((x) => x.user_id !== sheet.m.user_id)} L={L} onClose={() => setSheet(null)} onDone={done} />}

@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { CheckCircle2, Loader2, LogIn, Smartphone, UserPlus } from 'lucide-react';
 import { ErrorNote } from '../components/ui';
-import { api } from '../lib/api';
+import { api, ApiError } from '../lib/api';
 import { said } from '../lib/codeWords';
 import { useSession } from '../lib/session';
 import { T } from '../../shared/library/types';
@@ -30,6 +30,7 @@ const J = {
   code: T('Code you received', 'मिळालेला कोड', 'मिला हुआ कोड'),
   testCode: (c: string) => T(`Test code: ${c}`, `चाचणी कोड: ${c}`, `परीक्षण कोड: ${c}`),
   join: T('Join the team', 'टीममध्ये सामील व्हा', 'टीम से जुड़ें'),
+  loginFirst: T('This mobile number already has an account. Log in to it first (with this mobile number or your email and its password); then this page comes back and you can join.', 'या मोबाईल नंबरचे खाते आधीच आहे. आधी त्या खात्यात लॉग इन करा (हा मोबाईल नंबर किंवा तुमचा ईमेल व त्याचा पासवर्ड); मग हे पान परत येईल आणि तुम्ही सामील होऊ शकाल.', 'इस मोबाइल नंबर का खाता पहले से है. पहले उस खाते में लॉग इन करें (यह मोबाइल नंबर या आपका ईमेल और उसका पासवर्ड); फिर यह पेज वापस आएगा और आप जुड़ सकेंगे.'),
   haveAccount: T('Already use the app with an email? Log in first, then this page comes back.', 'आधीपासून ईमेलने ॲप वापरता? आधी लॉग इन करा, मग हे पान परत येईल.', 'पहले से ईमेल से ऐप इस्तेमाल करते हैं? पहले लॉग इन करें, फिर यह पेज वापस आएगा.'),
   logIn: T('Log in', 'लॉग इन करा', 'लॉग इन करें'),
   signedInAs: (n: string) => T(`You are logged in as ${n}.`, `तुम्ही ${n} म्हणून लॉग इन आहात.`, `आप ${n} के रूप में लॉग इन हैं.`),
@@ -64,6 +65,7 @@ export function JoinPage({ onLogin }: { onLogin?: () => void }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [doneWaiting, setDoneWaiting] = useState(false);
+  const [loginFirst, setLoginFirst] = useState(false);
   const signedIn = !!me?.user;
 
   // Another link opened while this page is open (same page, new fragment): start again with it.
@@ -71,7 +73,7 @@ export function JoinPage({ onLogin }: { onLogin?: () => void }) {
     const h = () => {
       const t = joinToken();
       if (!t) return;
-      setToken(t); setOpened((n) => n + 1); setLook(null); setDoneWaiting(false); setError(null); setSent(null); setCode(''); setName('');
+      setToken(t); setOpened((n) => n + 1); setLook(null); setDoneWaiting(false); setLoginFirst(false); setError(null); setSent(null); setCode(''); setName('');
     };
     window.addEventListener('hashchange', h);
     return () => window.removeEventListener('hashchange', h);
@@ -94,7 +96,11 @@ export function JoinPage({ onLogin }: { onLogin?: () => void }) {
       history.replaceState(null, '', '/join');
       if (r.active) { nav(`/o/${r.office_id}`, { replace: true }); await refresh(); }
       else { setDoneWaiting(true); await refresh(); }
-    } catch (err) { setError(said(err, L)); } finally { setBusy(false); }
+    } catch (err) {
+      // The mobile number already has an account: log in to it and join with it (no second account).
+      if (err instanceof ApiError && err.code === 'login_first') setLoginFirst(true);
+      else setError(said(err, L));
+    } finally { setBusy(false); }
   }
   async function logOut() {
     try { await api.post('/auth/logout'); } catch { /* already out */ }
@@ -135,7 +141,12 @@ export function JoinPage({ onLogin }: { onLogin?: () => void }) {
               </>}
           </>
         ) : (
-          <>
+          loginFirst ? (
+            <div className="space-y-3">
+              <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm leading-relaxed text-amber-900">{J.loginFirst[L]}</p>
+              {onLogin && <button type="button" className="btn-primary min-h-11 w-full" onClick={onLogin}><LogIn size={16} /> {J.logIn[L]}</button>}
+            </div>
+          ) : <>
             <div>
               <label className="label" htmlFor="j-name">{J.name[L]} *</label>
               <input id="j-name" className="input" required autoComplete="name" maxLength={120} value={name} onChange={(e) => setName(e.target.value)} />

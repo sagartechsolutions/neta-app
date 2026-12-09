@@ -387,7 +387,7 @@ function MySettings() {
         <PhotoCard name={u?.full_name} photo={u?.avatar ?? null} partyId={parseProfile(office).party_id} onSaved={refresh} />
         <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); run('name', () => api.patch('/me', { full_name: name }), tr('Name saved', 'नाव जतन केले', 'नाम सहेजा गया')); }}>
           <div><label className="label">{tr('Full name', 'पूर्ण नाव', 'पूरा नाम')}</label><input className="input" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" /></div>
-          <div className="break-all text-xs text-slate-500">{tr('Email', 'ईमेल', 'ईमेल')}: <b className="text-slate-700">{u?.email}</b></div>
+          {u?.email && <div className="break-all text-xs text-slate-500">{tr('Email', 'ईमेल', 'ईमेल')}: <b className="text-slate-700">{u.email}</b></div>}
           <button className="btn-primary" disabled={busy === 'name' || !name.trim() || name === u?.full_name}>{tr('Save name', 'नाव जतन करा', 'नाम सहेजें')}</button>
         </form>
       </div>

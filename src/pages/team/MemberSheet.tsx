@@ -5,7 +5,7 @@ import { ChevronDown } from 'lucide-react';
 import { Modal, ErrorNote } from '../../components/ui';
 import { api } from '../../lib/api';
 import { said } from '../../lib/codeWords';
-import { ROLES_BY_LEADER, ROLES_BY_OTHERS, startAccess, type Access, type Role, type StaffType, type Who } from '../../../shared/access';
+import { ROLES_BY_LEADER, ROLES_BY_OTHERS, roleLevel, startAccess, type Access, type Role, type StaffType, type Who } from '../../../shared/access';
 import type { Lang } from '../../../shared/library/types';
 import { AccessEditor } from './AccessEditor';
 import { LinkNote, MobileBox } from './Parts';
@@ -23,9 +23,11 @@ type Props = {
   base: string; officeName: string; editor: Who; mayGiveAccountant: boolean; L: Lang; onClose: () => void; onDone: () => void;
   /** Change this member, or approve them when they are waiting. No member: add someone new. */
   member?: Member;
+  /** Mobile numbers of people already in the team (from the list on screen): adding one says so here, not by the server. */
+  taken?: string[];
 };
 
-export function MemberSheet({ base, officeName, editor, mayGiveAccountant, L, onClose, onDone, member }: Props) {
+export function MemberSheet({ base, officeName, editor, mayGiveAccountant, L, onClose, onDone, member, taken }: Props) {
   const mode: 'add' | 'edit' | 'approve' = !member ? 'add' : member.active ? 'edit' : 'approve';
   const roles = editor.role === 'leader' && mayGiveAccountant ? ROLES_BY_LEADER : ROLES_BY_OTHERS;
   const cap = ceilingOf(editor);
@@ -40,7 +42,9 @@ export function MemberSheet({ base, officeName, editor, mayGiveAccountant, L, on
   const [role, setRole] = useState<Role>(firstRole);
   const [roleTouched, setRoleTouched] = useState(mode === 'edit');
   const start = (r: Role, t: StaffType | null, extra?: Access) => clampAccess(r, { ...(startAccess(r, t) ?? {}), ...(extra ?? {}) }, cap);
-  const [access, setAccess] = useState<Access | null>(() => (mode === 'add' ? start(firstRole, firstType) : mode === 'approve' ? start(firstRole, firstType) : member?.access ?? null));
+  // Approving starts from what the invitation gave (or the role's usual), within what the editor may give.
+  const [access, setAccess] = useState<Access | null>(() => (mode === 'add' ? start(firstRole, firstType)
+    : mode === 'approve' ? (member?.access ? clampAccess(firstRole, member.access, cap) : start(firstRole, firstType)) : member?.access ?? null));
   // Access is sent only when it was set here (an unreadable stored access stays as it is until changed).
   const [accessDirty, setAccessDirty] = useState(mode !== 'edit');
   const [open, setOpen] = useState(false);
@@ -59,10 +63,13 @@ export function MemberSheet({ base, officeName, editor, mayGiveAccountant, L, on
   const changeRole = (r: Role) => { setRole(r); setRoleTouched(true); reset(r, type); };
   const changeType = (t: StaffType) => { setType(t); setTypeTouched(true); reset(role, t); };
   const changed = changedParts(role, access);
+  // Parts set lower than usual only because the editor does not have them (a Government PA and party work, say).
+  const held = cap ? changed.filter((p) => levelIn(role, access, p) === cap[p] && roleLevel(role, p) > cap[p]) : [];
 
   async function save(e: React.FormEvent) {
     e.preventDefault();
     if (mode === 'add' && (!name.trim() || !validMobile(phone))) { setError(W.required[L]); return; }
+    if (mode === 'add' && taken?.includes(phone)) { setError(W.inTeam[L]); return; }
     setBusy(true); setError(null);
     const what: Record<string, unknown> = { designation: post.trim() || null, role, area: area.trim() || null };
     if (type && (mode !== 'edit' || typeTouched)) what.staff_type = type;
@@ -136,6 +143,7 @@ export function MemberSheet({ base, officeName, editor, mayGiveAccountant, L, on
           {member?.access_bad && !accessDirty ? <div className="mt-0.5 text-sm text-amber-800">{W.accessBad[L]}</div> : changed.length === 0
             ? <div className="mt-0.5 text-sm font-medium text-slate-800">{W.usualFor(ROLE_W[role][L])[L]}</div>
             : <div className="mt-0.5 text-sm text-slate-800"><b className="font-medium">{W.changedFor[L]}:</b> {changed.map((p) => `${PART_W[p].name[L]} ${LEVEL_W[levelIn(role, access, p)].name[L]}`).join(' · ')}</div>}
+          {held.length > 0 && <p className="mt-1.5 rounded-lg bg-amber-50 px-2.5 py-1.5 text-xs leading-relaxed text-amber-900">{W.heldBack(held.map((p) => PART_W[p].name[L]).join(', '))[L]}</p>}
           <button type="button" className="btn-soft mt-2 min-h-10 w-full justify-between" aria-expanded={open} onClick={() => setOpen(!open)}>
             {open ? W.hideChange[L] : W.change[L]} <ChevronDown size={16} className={`transition ${open ? 'rotate-180' : ''}`} />
           </button>

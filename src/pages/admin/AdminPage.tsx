@@ -372,7 +372,7 @@ function UsersTab() {
             <tbody className="divide-y divide-slate-100">
               {items.map((u) => (
                 <tr key={u.id}>
-                  <td className="px-3 py-2.5"><div className="flex items-center gap-1.5 font-medium">{String(u.full_name)}{Number(u.is_admin) ? <ShieldCheck size={14} className="text-brand-600" /> : null}{Number(u.disabled) ? <Chip value="suspended" text="disabled" /> : null}</div><div className="text-xs text-slate-500">{String(u.email)} {u.phone ? `· ${u.phone}` : ''}</div></td>
+                  <td className="px-3 py-2.5"><div className="flex items-center gap-1.5 font-medium">{String(u.full_name)}{Number(u.is_admin) ? <ShieldCheck size={14} className="text-brand-600" /> : null}{Number(u.disabled) ? <Chip value="suspended" text="disabled" /> : null}</div><div className="text-xs text-slate-500">{[u.email, u.phone].filter(Boolean).map(String).join(' · ')}</div></td>
                   <td className="max-w-xs truncate px-3 py-2.5 text-xs text-slate-600" title={String(u.office_names ?? '')}>{String(u.office_names ?? '—')}</td>
                   <td className="px-3 py-2.5 text-xs">{fmtDate(u.created_at)}</td>
                   <td className="px-3 py-2.5 text-xs">{u.last_login_at ? fmtDateTime(String(u.last_login_at).replace(' ', 'T') + 'Z') : '—'}</td>

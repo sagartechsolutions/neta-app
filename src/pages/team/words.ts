@@ -145,6 +145,8 @@ export const W = {
   cancel: T('Cancel', 'रद्द करा', 'रद्द करें'),
   close: T('Close', 'बंद करा', 'बंद करें'),
   required: T('Enter the name and a 10-digit mobile number.', 'नाव आणि 10 अंकी मोबाईल नंबर लिहा.', 'नाम और 10 अंकों का मोबाइल नंबर लिखें.'),
+  inTeam: T('This mobile number is already in the team.', 'हा मोबाईल नंबर आधीच टीममध्ये आहे.', 'यह मोबाइल नंबर पहले से टीम में है.'),
+  heldBack: (parts: string) => T(`${parts}: you cannot give more than you have yourself. The leader can give more later.`, `${parts}: तुमच्याकडे आहे त्यापेक्षा जास्त तुम्ही देऊ शकत नाही. नेते नंतर जास्त देऊ शकतात.`, `${parts}: आपके पास जितना है उससे ज़्यादा आप नहीं दे सकते. नेता बाद में ज़्यादा दे सकते हैं.`),
   // Access editor
   usual: T('usual', 'नेहमीचे', 'सामान्य'),
   backToUsual: T('Back to the usual for this role', 'या भूमिकेचे नेहमीचे परत आणा', 'इस भूमिका का सामान्य वापस लाएँ'),
