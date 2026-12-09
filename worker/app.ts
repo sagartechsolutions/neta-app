@@ -2,7 +2,7 @@ import { Hono } from 'hono';
 import { getCookie, setCookie, deleteCookie } from 'hono/cookie';
 import {
   type Env, type User, type Role,
-  ensureSchema, hashPassword, timingSafeEqual, randomToken, sha256, newId, joinCode,
+  ensureSchema, hashPassword, mobileSalt, timingSafeEqual, randomToken, sha256, newId, joinCode,
 } from './lib';
 import { RESOURCES, checkMobile, checkOptions } from './resources';
 import { runAi, runVisionOcr, checkAiQuota, logAiUse, AI_TASKS, type AiTask, type Turn } from './ai';
@@ -14,7 +14,7 @@ import { registerExtra, issueNumber } from './extra';
 import { registerFinder } from './finder';
 import { registerLibrary } from './library';
 import { registerVoice } from './voice';
-import { registerTeam, isPlaceholder } from './team';
+import { registerTeam, isPlaceholder, phoneAccounts, PHONE_TRIES, type PhoneAccount } from './team';
 import { accessStamp, storedAccess } from '../shared/access';
 import { idempotency } from './offline';
 import { INDEPENDENT, PARTY } from '../shared/library/parties';
@@ -116,11 +116,12 @@ app.post('/auth/signup', async (c) => {
   return c.json({ ok: true });
 });
 
-// Log in with an email, or a 10-digit mobile number, and the password. A mobile number works only for accounts whose number
-// is verified or that were made from an office invitation; when more than one such account has the number, the person is
-// asked for the email. Wrong tries are limited per account (10 an hour, not on a phone that logged in to it before) and per
+// Log in with an email, or a 10-digit mobile number, and the password. A mobile number works for accounts whose number is
+// verified or that were made from an office invitation; when several such accounts have the number, the one with this
+// password logs in (two with the same password: the person is asked for the email). See phoneAccounts in team.ts. Wrong
+// tries are limited per account and per mobile number (10 an hour, not on a phone that logged in to it before) and per
 // device (30 an hour).
-const LOGIN_FAILS = { account: 10, device: 30 };
+const LOGIN_FAILS = { account: PHONE_TRIES, device: 30 };
 app.post('/auth/login', async (c) => {
   const b = await body(c);
   const typed = str(b.email, 200)?.toLowerCase() ?? '';
@@ -131,37 +132,48 @@ app.post('/auth/login', async (c) => {
   const ipKey = 'i:' + await sha256('ip:' + clientIp(c));
   if (await fails(ipKey) >= LOGIN_FAILS.device) throw new HttpError(429, 'Too many wrong tries from this device. Please try again after an hour.', 'too_many');
   const mobile = /^[+\d\s-]{10,16}$/.test(typed) && validMobile(phone10(typed)) ? phone10(typed) : null;
-  type Acc = { id: string; pw_hash: string; pw_salt: string; disabled: number };
-  let rows: Acc[] = [];
+  let keys: string[], seen: PhoneAccount[], held: boolean, shared = false, match: (pw: string) => Promise<PhoneAccount[]>;
   if (mobile) {
-    rows = (await db.prepare('SELECT id, pw_hash, pw_salt, disabled FROM users WHERE phone = ? AND disabled = 0 AND (phone_verified = 1 OR added_by IS NOT NULL) ORDER BY last_login_at DESC LIMIT 5')
-      .bind(mobile).all<Acc>()).results;
-  } else if (typed && !isPlaceholder(typed)) {
-    const r = await db.prepare('SELECT id, pw_hash, pw_salt, disabled FROM users WHERE email = ?').bind(typed).first<Acc>();
-    if (r) rows = [r];
+    const p = await phoneAccounts(db, mobile);
+    ({ keys, seen, held, shared } = p);
+    match = p.match;
+  } else {
+    const r = typed && !isPlaceholder(typed) ? await db.prepare('SELECT id, pw_hash, pw_salt, disabled FROM users WHERE email = ?').bind(typed).first<PhoneAccount>() : null;
+    keys = ['a:' + (r ? r.id : await sha256('id:' + typed))];
+    seen = r ? [r] : [];
+    held = await fails(keys[0]) >= LOGIN_FAILS.account;
+    match = async (pw) => { const { hash } = await hashPassword(pw, r?.pw_salt ?? 'AAAAAAAAAAAAAAAAAAAAAA=='); return r && timingSafeEqual(hash, r.pw_hash) ? [r] : []; };
   }
-  const acctKey = 'a:' + (rows.length === 1 ? rows[0].id : await sha256('id:' + typed));
   const marks = knownMarks(c);
-  let known = false;
-  for (const r of rows) if (marks.includes(await knownMark(r))) known = true;
-  if (!known && await fails(acctKey) >= LOGIN_FAILS.account) throw new HttpError(429, 'Too many wrong tries for this account. Please try again after an hour, or log in on a phone you used before.', 'too_many');
-  let match: Acc | null = null;
-  for (const r of rows.length ? rows : [null]) {
-    const { hash } = await hashPassword(password, r?.pw_salt ?? 'AAAAAAAAAAAAAAAAAAAAAA==');
-    if (r && timingSafeEqual(hash, r.pw_hash)) { match = r; break; }
+  const known = async (r: PhoneAccount) => marks.includes(await knownMark(r));
+  let isKnown = false;
+  for (const r of seen) if (await known(r)) isKnown = true;
+  const tooMany = new HttpError(429, 'Too many wrong tries for this account. Please try again after an hour, or log in on a phone you used before.', 'too_many');
+  // A number with many accounts may leave this phone's account out of `seen`: then the account whose password it is counts.
+  if (held && !isKnown && !(mobile && marks.length)) throw tooMany;
+  let matches = await match(password);
+  // While held back, only an account this phone logged in to before (so tries tell nothing about the others).
+  if (held) {
+    const mine: PhoneAccount[] = [];
+    for (const r of matches) if (await known(r)) mine.push(r);
+    if (!isKnown && !mine.length) { await db.batch(failRows(db, [ipKey])); throw tooMany; }
+    matches = mine;
   }
-  if (!match) {
-    await db.batch(failRows(db, [acctKey, ipKey]));
+  if (!matches.length) {
+    await db.batch(failRows(db, [...keys, ipKey]));
     throw new HttpError(401, mobile ? 'Wrong mobile number or password' : 'Wrong email or password');
   }
-  // Only someone who knows the password learns that the number is shared by several accounts.
-  if (rows.length > 1) throw new HttpError(409, 'More than one account uses this mobile number. Please log in with your email.', 'phone_many');
-  if (match.disabled) throw new HttpError(403, 'This account has been disabled. Please contact support.');
+  // On a number with several accounts every try counts, also a right one.
+  if (shared) await db.batch(failRows(db, keys));
+  // Only someone who knows the password learns that it opens more than one account on the number.
+  if (matches.length > 1) throw new HttpError(409, 'More than one account uses this mobile number. Please log in with your email.', 'phone_many');
+  const [m] = matches;
+  if (m.disabled) throw new HttpError(403, 'This account has been disabled. Please contact support.');
   await db.batch([
-    db.prepare("UPDATE users SET last_login_at = datetime('now') WHERE id = ?").bind(match.id),
-    db.prepare('DELETE FROM auth_fails WHERE key = ?').bind(acctKey),
+    db.prepare("UPDATE users SET last_login_at = datetime('now') WHERE id = ?").bind(m.id),
+    ...(shared ? [] : keys.map((k) => db.prepare('DELETE FROM auth_fails WHERE key = ?').bind(k))),
   ]);
-  await startSession(c, match.id);
+  await startSession(c, m.id);
   return c.json({ ok: true });
 });
 
@@ -349,7 +361,9 @@ app.post('/me/password', async (c) => {
   needStepup(c);
   const next = String(b.new_password ?? '');
   if (next.length < 8) throw bad('New password must be at least 8 characters');
-  const { hash, salt } = await hashPassword(next);
+  // An account made from an office link keeps its number's salt (mobile log-in, phoneAccounts in team.ts).
+  const row = await c.env.DB.prepare('SELECT phone, added_by FROM users WHERE id = ?').bind(u.id).first<{ phone: string | null; added_by: string | null }>();
+  const { hash, salt } = await hashPassword(next, row?.added_by && row.phone ? await mobileSalt(row.phone) : undefined);
   await c.env.DB.batch([
     c.env.DB.prepare('UPDATE users SET pw_hash = ?, pw_salt = ? WHERE id = ?').bind(hash, salt, u.id),
     c.env.DB.prepare('DELETE FROM sessions WHERE user_id = ? AND token_hash != ?').bind(u.id, u.sid),

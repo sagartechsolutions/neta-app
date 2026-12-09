@@ -14,7 +14,7 @@
 //   when they join, for a handover).
 // - Phone numbers and emails of members go only to people who may manage the team. Activity lines name people, never numbers.
 import type { Hono } from 'hono';
-import { type Env, type Role, type User, ROLES, hashPassword, newId, randomToken, sha256 } from './lib';
+import { type Env, type Role, type User, ROLES, hashPassword, mobileSalt, newId, randomToken, sha256, timingSafeEqual } from './lib';
 import { type C, type Vars, HttpError, bad, body, str, needDo, mayDoC, whoOf, logActivity, istToday, sqlNow, failRows } from './http';
 import { ACCESS_PARTS, STAFF_TYPES, canManage, mayChange, levelOf, readAccess, startAccess, storedAccess, type Access, type StaffType, type Who } from '../shared/access';
 import { checkOtp, phone10, sendOtp, smsMode, validMobile } from './otp';
@@ -32,6 +32,48 @@ export function placeholderEmail() {
 
 const ago = (ms: number) => new Date(Date.now() - ms).toISOString().replace('T', ' ').slice(0, 19);
 const later = (ms: number) => new Date(Date.now() + ms).toISOString().replace('T', ' ').slice(0, 19);
+
+// ---------- Log-in by mobile number (/auth/login, and making an account from a link) ----------
+// An account logs in by a mobile number when a code confirmed the number (phone_verified) or when it was made from an office
+// link to it (users.added_by). While codes cannot be sent nobody proves a number, and anyone can send a link from an office of
+// their own, so one number may hold several accounts: each logs in with its own password, and an account nobody proved never
+// stops the number's owner making theirs from their office's link. Accounts made from a link use one salt per number
+// (mobileSalt), so one hash finds the right one among any number of them; the others (confirmed by a code, so few) are tried
+// one by one. Tries count per number: wrong ones always, and every one when the number has several accounts, so an account of
+// one's own on the number cannot be used to test another's password. 10 an hour, then the number is held back.
+export const PHONE_TRIES = 10;
+const ON_PHONE = 'phone = ? AND disabled = 0 AND (phone_verified = 1 OR added_by IS NOT NULL)';
+export type PhoneAccount = { id: string; pw_hash: string; pw_salt: string; disabled: number };
+export async function phoneAccounts(db: D1Database, phone: string) {
+  const salt = await mobileSalt(phone);
+  const [count, recent, rest] = await db.batch([
+    db.prepare(`SELECT COUNT(*) n, COALESCE(SUM(pw_salt = ?), 0) k, MIN(id) id FROM users WHERE ${ON_PHONE}`).bind(salt, phone),
+    db.prepare(`SELECT id, pw_hash, pw_salt, disabled FROM users WHERE ${ON_PHONE} ORDER BY last_login_at DESC LIMIT 5`).bind(phone),
+    db.prepare(`SELECT id, pw_hash, pw_salt, disabled FROM users WHERE ${ON_PHONE} AND pw_salt != ? ORDER BY phone_verified DESC, last_login_at DESC LIMIT 5`).bind(phone, salt),
+  ]);
+  const c = count.results[0] as { n: number; k: number; id: string | null };
+  const others = rest.results as PhoneAccount[];
+  const only = c.n === 1 ? c.id : null;
+  // Wrong tries on the number count together whichever account they were meant for (and on the account when it is the only one).
+  const keys = ['n:' + (await sha256('phone:' + phone)), ...(only ? ['a:' + only] : [])];
+  const tries = await db.batch(keys.map((k) => db.prepare('SELECT COUNT(*) n FROM auth_fails WHERE key = ? AND created_at > ?').bind(k, ago(3600e3))));
+  return {
+    count: c.n, keys, shared: c.n > 1,
+    held: tries.some((r) => ((r.results[0] as { n: number })?.n ?? 0) >= PHONE_TRIES),
+    /** Accounts this phone may have logged in to before (its marks are checked against these). */
+    seen: [...(recent.results as PhoneAccount[]), ...others],
+    /** The accounts on the number whose password this is. */
+    async match(password: string) {
+      const out: PhoneAccount[] = [];
+      if (c.k || !c.n) {
+        const { hash } = await hashPassword(password, salt);
+        if (c.k) out.push(...(await db.prepare(`SELECT id, pw_hash, pw_salt, disabled FROM users WHERE ${ON_PHONE} AND pw_salt = ? AND pw_hash = ? LIMIT 5`).bind(phone, salt, hash).all<PhoneAccount>()).results);
+      }
+      for (const r of others) if (timingSafeEqual((await hashPassword(password, r.pw_salt)).hash, r.pw_hash)) out.push(r);
+      return out;
+    },
+  };
+}
 const OPEN_ISSUE = "status IN ('new','in_progress','with_department')";
 const OPEN_WORK = "COALESCE(status, '') NOT IN ('completed','handed_over','done','cancelled')";
 
@@ -411,12 +453,18 @@ export function registerTeam(app: App, auth: { currentUser: (c: C) => Promise<Us
       const full_name = str(b.full_name, 120) ?? i.full_name;
       let verified = 0;
       if (smsMode(c.env, c.req.url)) { await checkOtp(c.env, { otpId: b.otp_id, code: b.code, phone: i.phone, purpose: 'invite', userId: null }); verified = 1; }
-      // One account per mobile number for mobile log-in: when the number already has an account that logs in by mobile,
-      // the person logs in to it first and joins with it (a second account would stop mobile log-in for both). Only someone
-      // with the link learns this, and with codes on only after the code sent to that mobile.
-      const has = await db.prepare('SELECT 1 FROM users WHERE phone = ? AND disabled = 0 AND (phone_verified = 1 OR added_by IS NOT NULL) LIMIT 1').bind(i.phone).first();
-      if (has) throw new HttpError(409, 'This mobile number already has an account. Please log in to it first, then open this link again.', 'login_first');
-      const { hash, salt } = await hashPassword(password);
+      // A number confirmed by a code belongs to that account: the person logs in to it first and joins with it. Accounts made
+      // from other links to the number do not stop this one (nobody proved the number, see phoneAccounts); only the same
+      // person typing that account's password is sent to log in to it, so they do not get a second account. That check is a
+      // try on the number (as a log-in) and is left out while the number is held back. Only someone with the link learns
+      // this, and with codes on only after the code sent to that mobile.
+      let same = !!(await db.prepare('SELECT 1 FROM users WHERE phone = ? AND disabled = 0 AND phone_verified = 1 LIMIT 1').bind(i.phone).first());
+      if (!same) {
+        const p = await phoneAccounts(db, i.phone);
+        if (p.count && !p.held) { await db.batch(failRows(db, p.keys)); same = (await p.match(password)).length > 0; }
+      }
+      if (same) throw new HttpError(409, 'This mobile number already has an account. Please log in to it first, then open this link again.', 'login_first');
+      const { hash, salt } = await hashPassword(password, await mobileSalt(i.phone));
       const id = newId();
       newAccount = db.prepare("INSERT INTO users (id, email, full_name, phone, phone_verified, pw_hash, pw_salt, last_login_at, added_by) VALUES (?, ?, ?, ?, ?, ?, ?, datetime('now'), ?)")
         .bind(id, placeholderEmail(), full_name, i.phone, verified, hash, salt, i.created_by);

@@ -1,7 +1,7 @@
 // Platform admin (the team that runs the app). Separate from any office: admins see accounts and usage,
 // verify offices, pause accounts and post announcements. They cannot read an office's records.
 import type { Hono } from 'hono';
-import { type Env, type Role, ROLES, hashPassword, timingSafeEqual, newId, randomToken } from './lib';
+import { type Env, type Role, ROLES, hashPassword, mobileSalt, timingSafeEqual, newId, randomToken } from './lib';
 import { type Vars, HttpError, bad, body, str } from './http';
 import { handOver, isPlaceholder, makeInvite, memberRow, removeMember } from './team';
 import { STAFF_TYPES, startAccess, type StaffType } from '../shared/access';
@@ -196,7 +196,9 @@ export function registerAdmin(app: Hono<{ Bindings: Env; Variables: Vars }>) {
   app.post('/admin/users/:id/reset-password', async (c) => {
     const id = c.req.param('id');
     const temp = randomToken(6).replace(/[-_]/g, 'x').slice(0, 8) + '-' + Math.floor(100 + Math.random() * 900);
-    const { hash, salt } = await hashPassword(temp);
+    // An account made from an office link keeps its number's salt (mobile log-in, phoneAccounts in team.ts).
+    const row = await c.env.DB.prepare('SELECT phone, added_by FROM users WHERE id = ?').bind(id).first<{ phone: string | null; added_by: string | null }>();
+    const { hash, salt } = await hashPassword(temp, row?.added_by && row.phone ? await mobileSalt(row.phone) : undefined);
     const r = await c.env.DB.prepare('UPDATE users SET pw_hash = ?, pw_salt = ? WHERE id = ?').bind(hash, salt, id).run();
     if (!r.meta.changes) throw new HttpError(404, 'User not found');
     await c.env.DB.prepare('DELETE FROM sessions WHERE user_id = ?').bind(id).run();
