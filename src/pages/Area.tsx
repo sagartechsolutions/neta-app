@@ -528,7 +528,7 @@ function TickModal({ base, post, root, places, taluka, index, L, onClose, onDone
       const rows: PlaceRow[] = [];
       if (!root) rows.push(rootRow(post, L));
       if (!places.some((p) => p.code === code)) rows.push({ code, parent: ROOT_CODE, kind: 'taluka', name: geoName(geo.n, L), name_en: geo.n.en, figures: all ? geo.f ?? null : null, fig_year: geo.fy ?? '2011', fig_source: geo.fs ?? 'census2011', part: !all });
-      for (const v of file.places) if (picked.has(v.c)) rows.push({ code: v.c, parent: code, kind: v.k, name: v.n.mr || v.n.en, name_en: v.n.en, figures: v.f ?? null, fig_year: file.fy, fig_source: file.fs });
+      for (const v of file.places) if (picked.has(v.c)) rows.push({ code: v.c, parent: code, kind: v.k, name: L === 'mr' ? v.n.mr || v.n.en : v.n.en, name_en: v.n.en, figures: v.f ?? null, fig_year: file.fy, fig_source: file.fs });
       const r = await sendPlaces(base, post.id, rows);
       toast(W.added(picked.size)[L]);
       void r;
@@ -553,7 +553,7 @@ function TickModal({ base, post, root, places, taluka, index, L, onClose, onDone
                 <li key={v.c}>
                   <label className={`flex min-h-11 items-center gap-3 px-3 py-1.5 text-sm ${inList ? 'text-slate-400' : 'cursor-pointer'}`}>
                     <input type="checkbox" disabled={inList} checked={inList || picked.has(v.c)} onChange={(e) => { const n = new Set(picked); if (e.target.checked) n.add(v.c); else n.delete(v.c); setPicked(n); }} />
-                    <span className="min-w-0 flex-1">{L === 'en' ? v.n.en : v.n.mr || v.n.en}{v.k === 'town' && <span className="text-xs text-slate-500"> · {KIND_W.town[L]}</span>}{inList && <span className="text-xs"> · {W.already[L]}</span>}</span>
+                    <span className="min-w-0 flex-1">{L === 'mr' ? v.n.mr || v.n.en : v.n.en}{v.k === 'town' && <span className="text-xs text-slate-500"> · {KIND_W.town[L]}</span>}{inList && <span className="text-xs"> · {W.already[L]}</span>}</span>
                     <span className="shrink-0 text-xs tabular-nums text-slate-500">{num(v.f?.population)}</span>
                   </label>
                 </li>

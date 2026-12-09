@@ -1,730 +1,730 @@
-id,c11,en,mr,src
-MH-D-nandurbar,497,Nandurbar,नंदुरबार,typed
-MH-D-dhule,498,Dhule,धुळे,typed
-MH-D-jalgaon,499,Jalgaon,जळगाव,typed
-MH-D-buldhana,500,Buldhana,बुलढाणा,typed
-MH-D-akola,501,Akola,अकोला,typed
-MH-D-washim,502,Washim,वाशिम,typed
-MH-D-amravati,503,Amravati,अमरावती,typed
-MH-D-wardha,504,Wardha,वर्धा,typed
-MH-D-nagpur,505,Nagpur,नागपूर,typed
-MH-D-bhandara,506,Bhandara,भंडारा,typed
-MH-D-gondiya,507,Gondiya,गोंदिया,typed
-MH-D-gadchiroli,508,Gadchiroli,गडचिरोली,typed
-MH-D-chandrapur,509,Chandrapur,चंद्रपूर,typed
-MH-D-yavatmal,510,Yavatmal,यवतमाळ,typed
-MH-D-nanded,511,Nanded,नांदेड,typed
-MH-D-hingoli,512,Hingoli,हिंगोली,typed
-MH-D-parbhani,513,Parbhani,परभणी,typed
-MH-D-jalna,514,Jalna,जालना,typed
-MH-D-chhatrapati-sambhajinagar,515,Aurangabad,औरंगाबाद,typed
-MH-D-nashik,516,Nashik,नाशिक,typed
-MH-D-thane,517,Thane,ठाणे,typed
-MH-D-palghar,517,Palghar,पालघर,typed
-MH-D-mumbai-suburban,518,Mumbai Suburban,मुंबई उपनगर,typed
-MH-D-mumbai-city,519,Mumbai City,मुंबई शहर,typed
-MH-D-raigad,520,Raigad,रायगड,typed
-MH-D-pune,521,Pune,पुणे,typed
-MH-D-ahilyanagar,522,Ahmednagar,अहमदनगर,typed
-MH-D-beed,523,Beed,बीड,typed
-MH-D-latur,524,Latur,लातूर,typed
-MH-D-dharashiv,525,Osmanabad,उस्मानाबाद,typed
-MH-D-solapur,526,Solapur,सोलापूर,typed
-MH-D-satara,527,Satara,सातारा,typed
-MH-D-ratnagiri,528,Ratnagiri,रत्नागिरी,typed
-MH-D-sindhudurg,529,Sindhudurg,सिंधुदुर्ग,typed
-MH-D-kolhapur,530,Kolhapur,कोल्हापूर,typed
-MH-D-sangli,531,Sangli,सांगली,typed
-MH-T-nandurbar-akkalkuwa,497-03950,Akkalkuwa,अक्कलकुवा,typed
-MH-T-nandurbar-akrani,497-03951,Akrani,अक्राणी,typed
-MH-T-nandurbar-talode,497-03952,Talode,तळोदा,typed
-MH-T-nandurbar-shahade,497-03953,Shahade,शहादा,typed
-MH-T-nandurbar-nandurbar,497-03954,Nandurbar,नंदुरबार,typed
-MH-T-nandurbar-nawapur,497-03955,Nawapur,नवापूर,typed
-MH-T-dhule-shirpur,498-03956,Shirpur,शिरपूर,typed
-MH-T-dhule-sindkhede,498-03957,Sindkhede,शिंदखेडा,typed
-MH-T-dhule-sakri,498-03958,Sakri,साक्री,typed
-MH-T-dhule-dhule,498-03959,Dhule,धुळे,typed
-MH-T-jalgaon-chopda,499-03960,Chopda,चोपडा,typed
-MH-T-jalgaon-yawal,499-03961,Yawal,यावल,typed
-MH-T-jalgaon-raver,499-03962,Raver,रावेर,typed
-MH-T-jalgaon-muktainagar,499-03963,Muktainagar,मुक्ताईनगर,typed
-MH-T-jalgaon-bodvad,499-03964,Bodvad,बोदवड,typed
-MH-T-jalgaon-bhusawal,499-03965,Bhusawal,भुसावळ,typed
-MH-T-jalgaon-jalgaon,499-03966,Jalgaon,जळगाव,typed
-MH-T-jalgaon-erandol,499-03967,Erandol,एरंडोल,typed
-MH-T-jalgaon-dharangaon,499-03968,Dharangaon,धरणगाव,typed
-MH-T-jalgaon-amalner,499-03969,Amalner,अमळनेर,typed
-MH-T-jalgaon-parola,499-03970,Parola,पारोळा,typed
-MH-T-jalgaon-bhadgaon,499-03971,Bhadgaon,भडगाव,typed
-MH-T-jalgaon-chalisgaon,499-03972,Chalisgaon,चाळीसगाव,typed
-MH-T-jalgaon-pachora,499-03973,Pachora,पाचोरा,typed
-MH-T-jalgaon-jamner,499-03974,Jamner,जामनेर,typed
-MH-T-buldhana-jalgaon-jamod,500-03975,Jalgaon (Jamod),जळगाव (जामोद),typed
-MH-T-buldhana-sangrampur,500-03976,Sangrampur,संग्रामपूर,typed
-MH-T-buldhana-shegaon,500-03977,Shegaon,शेगाव,typed
-MH-T-buldhana-nandura,500-03978,Nandura,नांदुरा,typed
-MH-T-buldhana-malkapur,500-03979,Malkapur,मलकापूर,typed
-MH-T-buldhana-motala,500-03980,Motala,मोताळा,typed
-MH-T-buldhana-khamgaon,500-03981,Khamgaon,खामगाव,typed
-MH-T-buldhana-mehkar,500-03982,Mehkar,मेहकर,typed
-MH-T-buldhana-chikhli,500-03983,Chikhli,चिखली,typed
-MH-T-buldhana-buldana,500-03984,Buldana,बुलढाणा,typed
-MH-T-buldhana-deolgaon-raja,500-03985,Deolgaon Raja,देऊळगाव राजा,typed
-MH-T-buldhana-sindkhed-raja,500-03986,Sindkhed Raja,सिंदखेड राजा,typed
-MH-T-buldhana-lonar,500-03987,Lonar,लोणार,typed
-MH-T-akola-telhara,501-03988,Telhara,तेल्हारा,typed
-MH-T-akola-akot,501-03989,Akot,अकोट,typed
-MH-T-akola-balapur,501-03990,Balapur,बाळापूर,typed
-MH-T-akola-akola,501-03991,Akola,अकोला,typed
-MH-T-akola-murtijapur,501-03992,Murtijapur,मूर्तिजापूर,typed
-MH-T-akola-patur,501-03993,Patur,पातूर,typed
-MH-T-akola-barshitakli,501-03994,Barshitakli,बार्शीटाकळी,typed
-MH-T-washim-malegaon,502-03995,Malegaon,मालेगाव,typed
-MH-T-washim-mangrulpir,502-03996,Mangrulpir,मंगरूळपीर,typed
-MH-T-washim-karanja,502-03997,Karanja,कारंजा,typed
-MH-T-washim-manora,502-03998,Manora,मानोरा,typed
-MH-T-washim-washim,502-03999,Washim,वाशिम,typed
-MH-T-washim-risod,502-04000,Risod,रिसोड,typed
-MH-T-amravati-dharni,503-04001,Dharni,धारणी,typed
-MH-T-amravati-chikhaldara,503-04002,Chikhaldara,चिखलदरा,typed
-MH-T-amravati-anjangaon-surji,503-04003,Anjangaon Surji,अंजनगाव सुर्जी,typed
-MH-T-amravati-achalpur,503-04004,Achalpur,अचलपूर,typed
-MH-T-amravati-chandurbazar,503-04005,Chandurbazar,चांदूर बाजार,typed
-MH-T-amravati-morshi,503-04006,Morshi,मोर्शी,typed
-MH-T-amravati-warud,503-04007,Warud,वरूड,typed
-MH-T-amravati-teosa,503-04008,Teosa,तिवसा,typed
-MH-T-amravati-amravati,503-04009,Amravati,अमरावती,typed
-MH-T-amravati-bhatkuli,503-04010,Bhatkuli,भातकुली,typed
-MH-T-amravati-daryapur,503-04011,Daryapur,दर्यापूर,typed
-MH-T-amravati-nandgaon-khandeshwar,503-04012,Nandgaon-Khandeshwar,नांदगाव खंडेश्वर,typed
-MH-T-amravati-chandur-railway,503-04013,Chandur Railway,चांदूर रेल्वे,typed
-MH-T-amravati-dhamangaon-railway,503-04014,Dhamangaon Railway,धामणगाव रेल्वे,typed
-MH-T-wardha-ashti,504-04015,Ashti,आष्टी,typed
-MH-T-wardha-karanja,504-04016,Karanja,कारंजा,typed
-MH-T-wardha-arvi,504-04017,Arvi,आर्वी,typed
-MH-T-wardha-seloo,504-04018,Seloo,सेलू,typed
-MH-T-wardha-wardha,504-04019,Wardha,वर्धा,typed
-MH-T-wardha-deoli,504-04020,Deoli,देवळी,typed
-MH-T-wardha-hinganghat,504-04021,Hinganghat,हिंगणघाट,typed
-MH-T-wardha-samudrapur,504-04022,Samudrapur,समुद्रपूर,typed
-MH-T-nagpur-narkhed,505-04023,Narkhed,नरखेड,typed
-MH-T-nagpur-katol,505-04024,Katol,काटोल,typed
-MH-T-nagpur-kalameshwar,505-04025,Kalameshwar,कळमेश्वर,typed
-MH-T-nagpur-savner,505-04026,Savner,सावनेर,typed
-MH-T-nagpur-parseoni,505-04027,Parseoni,पारशिवनी,typed
-MH-T-nagpur-ramtek,505-04028,Ramtek,रामटेक,typed
-MH-T-nagpur-mauda,505-04029,Mauda,मौदा,typed
-MH-T-nagpur-kamptee,505-04030,Kamptee,कामठी,typed
-MH-T-nagpur-nagpur-rural,505-04031,Nagpur (Rural),नागपूर (ग्रामीण),typed
-MH-T-nagpur-nagpur-urban,505-04032,Nagpur (Urban),नागपूर (शहर),typed
-MH-T-nagpur-hingna,505-04033,Hingna,हिंगणा,typed
-MH-T-nagpur-umred,505-04034,Umred,उमरेड,typed
-MH-T-nagpur-kuhi,505-04035,Kuhi,कुही,typed
-MH-T-nagpur-bhiwapur,505-04036,Bhiwapur,भिवापूर,typed
-MH-T-bhandara-tumsar,506-04037,Tumsar,तुमसर,typed
-MH-T-bhandara-mohadi,506-04038,Mohadi,मोहाडी,typed
-MH-T-bhandara-bhandara,506-04039,Bhandara,भंडारा,typed
-MH-T-bhandara-sakoli,506-04040,Sakoli,साकोली,typed
-MH-T-bhandara-lakhani,506-04041,Lakhani,लाखनी,typed
-MH-T-bhandara-pauni,506-04042,Pauni,पवनी,typed
-MH-T-bhandara-lakhandur,506-04043,Lakhandur,लाखांदूर,typed
-MH-T-gondiya-tirora,507-04044,Tirora,तिरोडा,typed
-MH-T-gondiya-goregaon,507-04045,Goregaon,गोरेगाव,typed
-MH-T-gondiya-gondiya,507-04046,Gondiya,गोंदिया,typed
-MH-T-gondiya-amgaon,507-04047,Amgaon,आमगाव,typed
-MH-T-gondiya-salekasa,507-04048,Salekasa,सालेकसा,typed
-MH-T-gondiya-sadak-arjuni,507-04049,Sadak-Arjuni,सडक अर्जुनी,typed
-MH-T-gondiya-arjuni-morgaon,507-04050,Arjuni Morgaon,अर्जुनी मोरगाव,typed
-MH-T-gondiya-deori,507-04051,Deori,देवरी,typed
-MH-T-gadchiroli-desaiganj-vadasa,508-04052,Desaiganj (Vadasa),देसाईगंज (वडसा),typed
-MH-T-gadchiroli-armori,508-04053,Armori,आरमोरी,typed
-MH-T-gadchiroli-kurkheda,508-04054,Kurkheda,कुरखेडा,typed
-MH-T-gadchiroli-korchi,508-04055,Korchi,कोरची,typed
-MH-T-gadchiroli-dhanora,508-04056,Dhanora,धानोरा,typed
-MH-T-gadchiroli-gadchiroli,508-04057,Gadchiroli,गडचिरोली,typed
-MH-T-gadchiroli-chamorshi,508-04058,Chamorshi,चामोर्शी,typed
-MH-T-gadchiroli-mulchera,508-04059,Mulchera,मुलचेरा,typed
-MH-T-gadchiroli-etapalli,508-04060,Etapalli,एटापल्ली,typed
-MH-T-gadchiroli-bhamragad,508-04061,Bhamragad,भामरागड,typed
-MH-T-gadchiroli-aheri,508-04062,Aheri,अहेरी,typed
-MH-T-gadchiroli-sironcha,508-04063,Sironcha,सिरोंचा,typed
-MH-T-chandrapur-warora,509-04064,Warora,वरोरा,typed
-MH-T-chandrapur-chimur,509-04065,Chimur,चिमूर,typed
-MH-T-chandrapur-nagbhir,509-04066,Nagbhir,नागभीड,typed
-MH-T-chandrapur-brahmapuri,509-04067,Brahmapuri,ब्रह्मपुरी,typed
-MH-T-chandrapur-sawali,509-04068,Sawali,सावली,typed
-MH-T-chandrapur-sindewahi,509-04069,Sindewahi,सिंदेवाही,typed
-MH-T-chandrapur-bhadravati,509-04070,Bhadravati,भद्रावती,typed
-MH-T-chandrapur-chandrapur,509-04071,Chandrapur,चंद्रपूर,typed
-MH-T-chandrapur-mul,509-04072,Mul,मूल,typed
-MH-T-chandrapur-pombhurna,509-04073,Pombhurna,पोंभुर्णा,typed
-MH-T-chandrapur-ballarpur,509-04074,Ballarpur,बल्लारपूर,typed
-MH-T-chandrapur-korpana,509-04075,Korpana,कोरपना,typed
-MH-T-chandrapur-jiwati,509-04076,Jiwati,जिवती,typed
-MH-T-chandrapur-rajura,509-04077,Rajura,राजुरा,typed
-MH-T-chandrapur-gondpipri,509-04078,Gondpipri,गोंडपिपरी,typed
-MH-T-yavatmal-ner,510-04079,Ner,नेर,typed
-MH-T-yavatmal-babulgaon,510-04080,Babulgaon,बाभुळगाव,typed
-MH-T-yavatmal-kalamb,510-04081,Kalamb,कळंब,typed
-MH-T-yavatmal-yavatmal,510-04082,Yavatmal,यवतमाळ,typed
-MH-T-yavatmal-darwha,510-04083,Darwha,दारव्हा,typed
-MH-T-yavatmal-digras,510-04084,Digras,दिग्रस,typed
-MH-T-yavatmal-pusad,510-04085,Pusad,पुसद,typed
-MH-T-yavatmal-umarkhed,510-04086,Umarkhed,उमरखेड,typed
-MH-T-yavatmal-mahagaon,510-04087,Mahagaon,महागाव,typed
-MH-T-yavatmal-arni,510-04088,Arni,आर्णी,typed
-MH-T-yavatmal-ghatanji,510-04089,Ghatanji,घाटंजी,typed
-MH-T-yavatmal-kelapur,510-04090,Kelapur,केळापूर,typed
-MH-T-yavatmal-ralegaon,510-04091,Ralegaon,राळेगाव,typed
-MH-T-yavatmal-maregaon,510-04092,Maregaon,मारेगाव,typed
-MH-T-yavatmal-zari-jamani,510-04093,Zari-Jamani,झरी जामणी,typed
-MH-T-yavatmal-wani,510-04094,Wani,वणी,typed
-MH-T-nanded-mahoor,511-04095,Mahoor,माहूर,typed
-MH-T-nanded-kinwat,511-04096,Kinwat,किनवट,typed
-MH-T-nanded-himayatnagar,511-04097,Himayatnagar,हिमायतनगर,typed
-MH-T-nanded-hadgaon,511-04098,Hadgaon,हदगाव,typed
-MH-T-nanded-ardhapur,511-04099,Ardhapur,अर्धापूर,typed
-MH-T-nanded-nanded,511-04100,Nanded,नांदेड,typed
-MH-T-nanded-mudkhed,511-04101,Mudkhed,मुदखेड,typed
-MH-T-nanded-bhokar,511-04102,Bhokar,भोकर,typed
-MH-T-nanded-umri,511-04103,Umri,उमरी,typed
-MH-T-nanded-dharmabad,511-04104,Dharmabad,धर्माबाद,typed
-MH-T-nanded-biloli,511-04105,Biloli,बिलोली,typed
-MH-T-nanded-naigaon-khairgaon,511-04106,Naigaon (Khairgaon),नायगाव (खैरगाव),typed
-MH-T-nanded-loha,511-04107,Loha,लोहा,typed
-MH-T-nanded-kandhar,511-04108,Kandhar,कंधार,typed
-MH-T-nanded-mukhed,511-04109,Mukhed,मुखेड,typed
-MH-T-nanded-deglur,511-04110,Deglur,देगलूर,typed
-MH-T-hingoli-sengaon,512-04111,Sengaon,सेनगाव,typed
-MH-T-hingoli-hingoli,512-04112,Hingoli,हिंगोली,typed
-MH-T-hingoli-aundha-nagnath,512-04113,Aundha (Nagnath),औंढा (नागनाथ),typed
-MH-T-hingoli-kalamnuri,512-04114,Kalamnuri,कळमनुरी,typed
-MH-T-hingoli-basmath,512-04115,Basmath,वसमत,typed
-MH-T-parbhani-sailu,513-04116,Sailu,सेलू,typed
-MH-T-parbhani-jintur,513-04117,Jintur,जिंतूर,typed
-MH-T-parbhani-parbhani,513-04118,Parbhani,परभणी,typed
-MH-T-parbhani-manwath,513-04119,Manwath,मानवत,typed
-MH-T-parbhani-pathri,513-04120,Pathri,पाथरी,typed
-MH-T-parbhani-sonpeth,513-04121,Sonpeth,सोनपेठ,typed
-MH-T-parbhani-gangakhed,513-04122,Gangakhed,गंगाखेड,typed
-MH-T-parbhani-palam,513-04123,Palam,पालम,typed
-MH-T-parbhani-purna,513-04124,Purna,पूर्णा,typed
-MH-T-jalna-bhokardan,514-04125,Bhokardan,भोकरदन,typed
-MH-T-jalna-jafferabad,514-04126,Jafferabad,जाफराबाद,typed
-MH-T-jalna-jalna,514-04127,Jalna,जालना,typed
-MH-T-jalna-badnapur,514-04128,Badnapur,बदनापूर,typed
-MH-T-jalna-ambad,514-04129,Ambad,अंबड,typed
-MH-T-jalna-ghansawangi,514-04130,Ghansawangi,घनसावंगी,typed
-MH-T-jalna-partur,514-04131,Partur,परतूर,typed
-MH-T-jalna-mantha,514-04132,Mantha,मंठा,typed
-MH-T-chhatrapati-sambhajinagar-kannad,515-04133,Kannad,कन्नड,typed
-MH-T-chhatrapati-sambhajinagar-soegaon,515-04134,Soegaon,सोयगाव,typed
-MH-T-chhatrapati-sambhajinagar-sillod,515-04135,Sillod,सिल्लोड,typed
-MH-T-chhatrapati-sambhajinagar-phulambri,515-04136,Phulambri,फुलंब्री,typed
-MH-T-chhatrapati-sambhajinagar-aurangabad,515-04137,Aurangabad,औरंगाबाद,typed
-MH-T-chhatrapati-sambhajinagar-khuldabad,515-04138,Khuldabad,खुलताबाद,typed
-MH-T-chhatrapati-sambhajinagar-vaijapur,515-04139,Vaijapur,वैजापूर,typed
-MH-T-chhatrapati-sambhajinagar-gangapur,515-04140,Gangapur,गंगापूर,typed
-MH-T-chhatrapati-sambhajinagar-paithan,515-04141,Paithan,पैठण,typed
-MH-T-nashik-surgana,516-04142,Surgana,सुरगाणा,typed
-MH-T-nashik-kalwan,516-04143,Kalwan,कळवण,typed
-MH-T-nashik-deola,516-04144,Deola,देवळा,typed
-MH-T-nashik-baglan,516-04145,Baglan,बागलाण,typed
-MH-T-nashik-malegaon,516-04146,Malegaon,मालेगाव,typed
-MH-T-nashik-nandgaon,516-04147,Nandgaon,नांदगाव,typed
-MH-T-nashik-chandvad,516-04148,Chandvad,चांदवड,typed
-MH-T-nashik-dindori,516-04149,Dindori,दिंडोरी,typed
-MH-T-nashik-peint,516-04150,Peint,पेठ,typed
-MH-T-nashik-trimbakeshwar,516-04151,Trimbakeshwar,त्र्यंबकेश्वर,typed
-MH-T-nashik-nashik,516-04152,Nashik,नाशिक,typed
-MH-T-nashik-igatpuri,516-04153,Igatpuri,इगतपुरी,typed
-MH-T-nashik-sinnar,516-04154,Sinnar,सिन्नर,typed
-MH-T-nashik-niphad,516-04155,Niphad,निफाड,typed
-MH-T-nashik-yevla,516-04156,Yevla,येवला,typed
-MH-T-palghar-talasari,517-04157,Talasari,तलासरी,typed
-MH-T-palghar-dahanu,517-04158,Dahanu,डहाणू,typed
-MH-T-palghar-vikramgad,517-04159,Vikramgad,विक्रमगड,typed
-MH-T-palghar-jawhar,517-04160,Jawhar,जव्हार,typed
-MH-T-palghar-mokhada,517-04161,Mokhada,मोखाडा,typed
-MH-T-palghar-vada,517-04162,Vada,वाडा,typed
-MH-T-palghar-palghar,517-04163,Palghar,पालघर,typed
-MH-T-palghar-vasai,517-04164,Vasai,वसई,typed
-MH-T-thane-thane,517-04165,Thane,ठाणे,typed
-MH-T-thane-bhiwandi,517-04166,Bhiwandi,भिवंडी,typed
-MH-T-thane-shahapur,517-04167,Shahapur,शहापूर,typed
-MH-T-thane-kalyan,517-04168,Kalyan,कल्याण,typed
-MH-T-thane-ulhasnagar,517-04169,Ulhasnagar,उल्हासनगर,typed
-MH-T-thane-ambarnath,517-04170,Ambarnath,अंबरनाथ,typed
-MH-T-thane-murbad,517-04171,Murbad,मुरबाड,typed
-MH-T-mumbai-suburban-mumbai-suburban,518-99999,Mumbai Suburban,मुंबई उपनगर,typed
-MH-T-mumbai-city-mumbai-city,519-99999,Mumbai City,मुंबई शहर,typed
-MH-T-raigad-uran,520-04172,Uran,उरण,typed
-MH-T-raigad-panvel,520-04173,Panvel,पनवेल,typed
-MH-T-raigad-karjat,520-04174,Karjat,कर्जत,typed
-MH-T-raigad-khalapur,520-04175,Khalapur,खालापूर,typed
-MH-T-raigad-pen,520-04176,Pen,पेण,typed
-MH-T-raigad-alibag,520-04177,Alibag,अलिबाग,typed
-MH-T-raigad-murud,520-04178,Murud,मुरुड,typed
-MH-T-raigad-roha,520-04179,Roha,रोहा,typed
-MH-T-raigad-sudhagad,520-04180,Sudhagad,सुधागड,typed
-MH-T-raigad-mangaon,520-04181,Mangaon,माणगाव,typed
-MH-T-raigad-tala,520-04182,Tala,तळा,typed
-MH-T-raigad-shrivardhan,520-04183,Shrivardhan,श्रीवर्धन,typed
-MH-T-raigad-mhasla,520-04184,Mhasla,म्हसळा,typed
-MH-T-raigad-mahad,520-04185,Mahad,महाड,typed
-MH-T-raigad-poladpur,520-04186,Poladpur,पोलादपूर,typed
-MH-T-pune-junnar,521-04187,Junnar,जुन्नर,typed
-MH-T-pune-ambegaon,521-04188,Ambegaon,आंबेगाव,typed
-MH-T-pune-shirur,521-04189,Shirur,शिरूर,typed
-MH-T-pune-khed,521-04190,Khed,खेड,typed
-MH-T-pune-mawal,521-04191,Mawal,मावळ,typed
-MH-T-pune-mulshi,521-04192,Mulshi,मुळशी,typed
-MH-T-pune-haveli,521-04193,Haveli,हवेली,typed
-MH-T-pune-pune-city,521-04194,Pune City,पुणे शहर,typed
-MH-T-pune-daund,521-04195,Daund,दौंड,typed
-MH-T-pune-purandhar,521-04196,Purandhar,पुरंदर,typed
-MH-T-pune-velhe,521-04197,Velhe,वेल्हे,typed
-MH-T-pune-bhor,521-04198,Bhor,भोर,typed
-MH-T-pune-baramati,521-04199,Baramati,बारामती,typed
-MH-T-pune-indapur,521-04200,Indapur,इंदापूर,typed
-MH-T-ahilyanagar-akola,522-04201,Akola,अकोले,typed
-MH-T-ahilyanagar-sangamner,522-04202,Sangamner,संगमनेर,typed
-MH-T-ahilyanagar-kopargaon,522-04203,Kopargaon,कोपरगाव,typed
-MH-T-ahilyanagar-rahta,522-04204,Rahta,राहाता,typed
-MH-T-ahilyanagar-shrirampur,522-04205,Shrirampur,श्रीरामपूर,typed
-MH-T-ahilyanagar-nevasa,522-04206,Nevasa,नेवासा,typed
-MH-T-ahilyanagar-shevgaon,522-04207,Shevgaon,शेवगाव,typed
-MH-T-ahilyanagar-pathardi,522-04208,Pathardi,पाथर्डी,typed
-MH-T-ahilyanagar-nagar,522-04209,Nagar,नगर,typed
-MH-T-ahilyanagar-rahuri,522-04210,Rahuri,राहुरी,typed
-MH-T-ahilyanagar-parner,522-04211,Parner,पारनेर,typed
-MH-T-ahilyanagar-shrigonda,522-04212,Shrigonda,श्रीगोंदा,typed
-MH-T-ahilyanagar-karjat,522-04213,Karjat,कर्जत,typed
-MH-T-ahilyanagar-jamkhed,522-04214,Jamkhed,जामखेड,typed
-MH-T-beed-ashti,523-04215,Ashti,आष्टी,typed
-MH-T-beed-patoda,523-04216,Patoda,पाटोदा,typed
-MH-T-beed-shirur-kasar,523-04217,Shirur (Kasar),शिरूर (कासार),typed
-MH-T-beed-georai,523-04218,Georai,गेवराई,typed
-MH-T-beed-manjlegaon,523-04219,Manjlegaon,माजलगाव,typed
-MH-T-beed-wadwani,523-04220,Wadwani,वडवणी,typed
-MH-T-beed-bid,523-04221,Bid,बीड,typed
-MH-T-beed-kaij,523-04222,Kaij,केज,typed
-MH-T-beed-dharur,523-04223,Dharur,धारूर,typed
-MH-T-beed-parli,523-04224,Parli,परळी,typed
-MH-T-beed-ambejogai,523-04225,Ambejogai,अंबाजोगाई,typed
-MH-T-latur-latur,524-04226,Latur,लातूर,typed
-MH-T-latur-renapur,524-04227,Renapur,रेणापूर,typed
-MH-T-latur-ahmadpur,524-04228,Ahmadpur,अहमदपूर,typed
-MH-T-latur-jalkot,524-04229,Jalkot,जळकोट,typed
-MH-T-latur-chakur,524-04230,Chakur,चाकूर,typed
-MH-T-latur-shirur-anantpal,524-04231,Shirur-Anantpal,शिरूर अनंतपाळ,typed
-MH-T-latur-ausa,524-04232,Ausa,औसा,typed
-MH-T-latur-nilanga,524-04233,Nilanga,निलंगा,typed
-MH-T-latur-deoni,524-04234,Deoni,देवणी,typed
-MH-T-latur-udgir,524-04235,Udgir,उदगीर,typed
-MH-T-dharashiv-paranda,525-04236,Paranda,परांडा,typed
-MH-T-dharashiv-bhum,525-04237,Bhum,भूम,typed
-MH-T-dharashiv-washi,525-04238,Washi,वाशी,typed
-MH-T-dharashiv-kalamb,525-04239,Kalamb,कळंब,typed
-MH-T-dharashiv-osmanabad,525-04240,Osmanabad,उस्मानाबाद,typed
-MH-T-dharashiv-tuljapur,525-04241,Tuljapur,तुळजापूर,typed
-MH-T-dharashiv-lohara,525-04242,Lohara,लोहारा,typed
-MH-T-dharashiv-umarga,525-04243,Umarga,उमरगा,typed
-MH-T-solapur-karmala,526-04244,Karmala,करमाळा,typed
-MH-T-solapur-madha,526-04245,Madha,माढा,typed
-MH-T-solapur-barshi,526-04246,Barshi,बार्शी,typed
-MH-T-solapur-solapur-north,526-04247,Solapur North,उत्तर सोलापूर,typed
-MH-T-solapur-mohol,526-04248,Mohol,मोहोळ,typed
-MH-T-solapur-pandharpur,526-04249,Pandharpur,पंढरपूर,typed
-MH-T-solapur-malshiras,526-04250,Malshiras,माळशिरस,typed
-MH-T-solapur-sangole,526-04251,Sangole,सांगोला,typed
-MH-T-solapur-mangalvedhe,526-04252,Mangalvedhe,मंगळवेढा,typed
-MH-T-solapur-solapur-south,526-04253,Solapur South,दक्षिण सोलापूर,typed
-MH-T-solapur-akkalkot,526-04254,Akkalkot,अक्कलकोट,typed
-MH-T-satara-mahabaleshwar,527-04255,Mahabaleshwar,महाबळेश्वर,typed
-MH-T-satara-wai,527-04256,Wai,वाई,typed
-MH-T-satara-khandala,527-04257,Khandala,खंडाळा,typed
-MH-T-satara-phaltan,527-04258,Phaltan,फलटण,typed
-MH-T-satara-man,527-04259,Man,माण,typed
-MH-T-satara-khatav,527-04260,Khatav,खटाव,typed
-MH-T-satara-koregaon,527-04261,Koregaon,कोरेगाव,typed
-MH-T-satara-satara,527-04262,Satara,सातारा,typed
-MH-T-satara-jaoli,527-04263,Jaoli,जावळी,typed
-MH-T-satara-patan,527-04264,Patan,पाटण,typed
-MH-T-satara-karad,527-04265,Karad,कराड,typed
-MH-T-ratnagiri-mandangad,528-04266,Mandangad,मंडणगड,typed
-MH-T-ratnagiri-dapoli,528-04267,Dapoli,दापोली,typed
-MH-T-ratnagiri-khed,528-04268,Khed,खेड,typed
-MH-T-ratnagiri-chiplun,528-04269,Chiplun,चिपळूण,typed
-MH-T-ratnagiri-guhagar,528-04270,Guhagar,गुहागर,typed
-MH-T-ratnagiri-ratnagiri,528-04271,Ratnagiri,रत्नागिरी,typed
-MH-T-ratnagiri-sangameshwar,528-04272,Sangameshwar,संगमेश्वर,typed
-MH-T-ratnagiri-lanja,528-04273,Lanja,लांजा,typed
-MH-T-ratnagiri-rajapur,528-04274,Rajapur,राजापूर,typed
-MH-T-sindhudurg-devgad,529-04275,Devgad,देवगड,typed
-MH-T-sindhudurg-vaibhavvadi,529-04276,Vaibhavvadi,वैभववाडी,typed
-MH-T-sindhudurg-kankavli,529-04277,Kankavli,कणकवली,typed
-MH-T-sindhudurg-malwan,529-04278,Malwan,मालवण,typed
-MH-T-sindhudurg-vengurla,529-04279,Vengurla,वेंगुर्ला,typed
-MH-T-sindhudurg-kudal,529-04280,Kudal,कुडाळ,typed
-MH-T-sindhudurg-sawantwadi,529-04281,Sawantwadi,सावंतवाडी,typed
-MH-T-sindhudurg-dodamarg,529-04282,Dodamarg,दोडामार्ग,typed
-MH-T-kolhapur-shahuwadi,530-04283,Shahuwadi,शाहूवाडी,typed
-MH-T-kolhapur-panhala,530-04284,Panhala,पन्हाळा,typed
-MH-T-kolhapur-hatkanangle,530-04285,Hatkanangle,हातकणंगले,typed
-MH-T-kolhapur-shirol,530-04286,Shirol,शिरोळ,typed
-MH-T-kolhapur-karvir,530-04287,Karvir,करवीर,typed
-MH-T-kolhapur-bavda,530-04288,Bavda,गगनबावडा,typed
-MH-T-kolhapur-radhanagari,530-04289,Radhanagari,राधानगरी,typed
-MH-T-kolhapur-kagal,530-04290,Kagal,कागल,typed
-MH-T-kolhapur-bhudargad,530-04291,Bhudargad,भुदरगड,typed
-MH-T-kolhapur-ajra,530-04292,Ajra,आजरा,typed
-MH-T-kolhapur-gadhinglaj,530-04293,Gadhinglaj,गडहिंग्लज,typed
-MH-T-kolhapur-chandgad,530-04294,Chandgad,चंदगड,typed
-MH-T-sangli-shirala,531-04295,Shirala,शिराळा,typed
-MH-T-sangli-walwa,531-04296,Walwa,वाळवा,typed
-MH-T-sangli-palus,531-04297,Palus,पलूस,typed
-MH-T-sangli-kadegaon,531-04298,Kadegaon,कडेगाव,typed
-MH-T-sangli-khanapur-vita,531-04299,Khanapur (Vita),खानापूर (विटा),typed
-MH-T-sangli-atpadi,531-04300,Atpadi,आटपाडी,typed
-MH-T-sangli-tasgaon,531-04301,Tasgaon,तासगाव,typed
-MH-T-sangli-miraj,531-04302,Miraj,मिरज,typed
-MH-T-sangli-kavathemahankal,531-04303,Kavathemahankal,कवठेमहांकाळ,typed
-MH-T-sangli-jat,531-04304,Jat,जत,typed
-MH-PC-1,,Nandurbar,नंदुरबार,typed
-MH-PC-2,,Dhule,धुळे,typed
-MH-PC-3,,Jalgaon,जळगाव,typed
-MH-PC-4,,Raver,रावेर,typed
-MH-PC-5,,Buldhana,बुलढाणा,typed
-MH-PC-6,,Akola,अकोला,typed
-MH-PC-7,,Amravati,अमरावती,typed
-MH-PC-8,,Wardha,वर्धा,typed
-MH-PC-9,,Ramtek,रामटेक,typed
-MH-PC-10,,Nagpur,नागपूर,typed
-MH-PC-11,,Bhandara-Gondiya,भंडारा-गोंदिया,typed
-MH-PC-12,,Gadchiroli-Chimur,गडचिरोली-चिमूर,typed
-MH-PC-13,,Chandrapur,चंद्रपूर,typed
-MH-PC-14,,Yavatmal-Washim,यवतमाळ-वाशिम,typed
-MH-PC-15,,Hingoli,हिंगोली,typed
-MH-PC-16,,Nanded,नांदेड,typed
-MH-PC-17,,Parbhani,परभणी,typed
-MH-PC-18,,Jalna,जालना,typed
-MH-PC-19,,Aurangabad,औरंगाबाद,typed
-MH-PC-20,,Dindori,दिंडोरी,typed
-MH-PC-21,,Nashik,नाशिक,typed
-MH-PC-22,,Palghar,पालघर,typed
-MH-PC-23,,Bhiwandi,भिवंडी,typed
-MH-PC-24,,Kalyan,कल्याण,typed
-MH-PC-25,,Thane,ठाणे,typed
-MH-PC-26,,Mumbai North,मुंबई उत्तर,typed
-MH-PC-27,,Mumbai North-West,मुंबई उत्तर पश्चिम,typed
-MH-PC-28,,Mumbai North-East,मुंबई उत्तर पूर्व,typed
-MH-PC-29,,Mumbai North-Central,मुंबई उत्तर मध्य,typed
-MH-PC-30,,Mumbai South-Central,मुंबई दक्षिण मध्य,typed
-MH-PC-31,,Mumbai South,मुंबई दक्षिण,typed
-MH-PC-32,,Raigad,रायगड,typed
-MH-PC-33,,Maval,मावळ,typed
-MH-PC-34,,Pune,पुणे,typed
-MH-PC-35,,Baramati,बारामती,typed
-MH-PC-36,,Shirur,शिरूर,typed
-MH-PC-37,,Ahmednagar,अहमदनगर,typed
-MH-PC-38,,Shirdi,शिर्डी,typed
-MH-PC-39,,Beed,बीड,typed
-MH-PC-40,,Osmanabad,उस्मानाबाद,typed
-MH-PC-41,,Latur,लातूर,typed
-MH-PC-42,,Solapur,सोलापूर,typed
-MH-PC-43,,Madha,माढा,typed
-MH-PC-44,,Sangli,सांगली,typed
-MH-PC-45,,Satara,सातारा,typed
-MH-PC-46,,Ratnagiri-Sindhudurg,रत्नागिरी-सिंधुदुर्ग,typed
-MH-PC-47,,Kolhapur,कोल्हापूर,typed
-MH-PC-48,,Hatkanangle,हातकणंगले,typed
-MH-AC-1,,Akkalkuwa,अक्कलकुवा,typed
-MH-AC-2,,Shahada,शहादा,typed
-MH-AC-3,,Nandurbar,नंदुरबार,typed
-MH-AC-4,,Nawapur,नवापूर,typed
-MH-AC-5,,Sakri,साक्री,typed
-MH-AC-6,,Dhule Rural,धुळे ग्रामीण,typed
-MH-AC-7,,Dhule City,धुळे शहर,typed
-MH-AC-8,,Sindkheda,शिंदखेडा,typed
-MH-AC-9,,Shirpur,शिरपूर,typed
-MH-AC-10,,Chopda,चोपडा,typed
-MH-AC-11,,Raver,रावेर,typed
-MH-AC-12,,Bhusawal,भुसावळ,typed
-MH-AC-13,,Jalgaon City,जळगाव शहर,typed
-MH-AC-14,,Jalgaon Rural,जळगाव ग्रामीण,typed
-MH-AC-15,,Amalner,अमळनेर,typed
-MH-AC-16,,Erandol,एरंडोल,typed
-MH-AC-17,,Chalisgaon,चाळीसगाव,typed
-MH-AC-18,,Pachora,पाचोरा,typed
-MH-AC-19,,Jamner,जामनेर,typed
-MH-AC-20,,Muktainagar,मुक्ताईनगर,typed
-MH-AC-21,,Malkapur,मलकापूर,typed
-MH-AC-22,,Buldhana,बुलढाणा,typed
-MH-AC-23,,Chikhli,चिखली,typed
-MH-AC-24,,Sindkhed Raja,सिंदखेड राजा,typed
-MH-AC-25,,Mehkar,मेहकर,typed
-MH-AC-26,,Khamgaon,खामगाव,typed
-MH-AC-27,,Jalgaon (Jamod),जळगाव (जामोद),typed
-MH-AC-28,,Akot,अकोट,typed
-MH-AC-29,,Balapur,बाळापूर,typed
-MH-AC-30,,Akola West,अकोला पश्चिम,typed
-MH-AC-31,,Akola East,अकोला पूर्व,typed
-MH-AC-32,,Murtizapur,मूर्तिजापूर,typed
-MH-AC-33,,Risod,रिसोड,typed
-MH-AC-34,,Washim,वाशिम,typed
-MH-AC-35,,Karanja,कारंजा,typed
-MH-AC-36,,Dhamangaon Railway,धामणगाव रेल्वे,typed
-MH-AC-37,,Badnera,बडनेरा,typed
-MH-AC-38,,Amravati,अमरावती,typed
-MH-AC-39,,Teosa,तिवसा,typed
-MH-AC-40,,Daryapur,दर्यापूर,typed
-MH-AC-41,,Melghat,मेळघाट,typed
-MH-AC-42,,Achalpur,अचलपूर,typed
-MH-AC-43,,Morshi,मोर्शी,typed
-MH-AC-44,,Arvi,आर्वी,typed
-MH-AC-45,,Deoli,देवळी,typed
-MH-AC-46,,Hinganghat,हिंगणघाट,typed
-MH-AC-47,,Wardha,वर्धा,typed
-MH-AC-48,,Katol,काटोल,typed
-MH-AC-49,,Savner,सावनेर,typed
-MH-AC-50,,Hingna,हिंगणा,typed
-MH-AC-51,,Umred,उमरेड,typed
-MH-AC-52,,Nagpur South West,नागपूर दक्षिण पश्चिम,typed
-MH-AC-53,,Nagpur South,नागपूर दक्षिण,typed
-MH-AC-54,,Nagpur East,नागपूर पूर्व,typed
-MH-AC-55,,Nagpur Central,नागपूर मध्य,typed
-MH-AC-56,,Nagpur West,नागपूर पश्चिम,typed
-MH-AC-57,,Nagpur North,नागपूर उत्तर,typed
-MH-AC-58,,Kamthi,कामठी,typed
-MH-AC-59,,Ramtek,रामटेक,typed
-MH-AC-60,,Tumsar,तुमसर,typed
-MH-AC-61,,Bhandara,भंडारा,typed
-MH-AC-62,,Sakoli,साकोली,typed
-MH-AC-63,,Arjuni Morgaon,अर्जुनी मोरगाव,typed
-MH-AC-64,,Tirora,तिरोडा,typed
-MH-AC-65,,Gondiya,गोंदिया,typed
-MH-AC-66,,Amgaon,आमगाव,typed
-MH-AC-67,,Armori,आरमोरी,typed
-MH-AC-68,,Gadchiroli,गडचिरोली,typed
-MH-AC-69,,Aheri,अहेरी,typed
-MH-AC-70,,Rajura,राजुरा,typed
-MH-AC-71,,Chandrapur,चंद्रपूर,typed
-MH-AC-72,,Ballarpur,बल्लारपूर,typed
-MH-AC-73,,Brahmapuri,ब्रह्मपुरी,typed
-MH-AC-74,,Chimur,चिमूर,typed
-MH-AC-75,,Warora,वरोरा,typed
-MH-AC-76,,Wani,वणी,typed
-MH-AC-77,,Ralegaon,राळेगाव,typed
-MH-AC-78,,Yavatmal,यवतमाळ,typed
-MH-AC-79,,Digras,दिग्रस,typed
-MH-AC-80,,Arni,आर्णी,typed
-MH-AC-81,,Pusad,पुसद,typed
-MH-AC-82,,Umarkhed,उमरखेड,typed
-MH-AC-83,,Kinwat,किनवट,typed
-MH-AC-84,,Hadgaon,हदगाव,typed
-MH-AC-85,,Bhokar,भोकर,typed
-MH-AC-86,,Nanded North,नांदेड उत्तर,typed
-MH-AC-87,,Nanded South,नांदेड दक्षिण,typed
-MH-AC-88,,Loha,लोहा,typed
-MH-AC-89,,Naigaon,नायगाव,typed
-MH-AC-90,,Deglur,देगलूर,typed
-MH-AC-91,,Mukhed,मुखेड,typed
-MH-AC-92,,Basmath,वसमत,typed
-MH-AC-93,,Kalamnuri,कळमनुरी,typed
-MH-AC-94,,Hingoli,हिंगोली,typed
-MH-AC-95,,Jintur,जिंतूर,typed
-MH-AC-96,,Parbhani,परभणी,typed
-MH-AC-97,,Gangakhed,गंगाखेड,typed
-MH-AC-98,,Pathri,पाथरी,typed
-MH-AC-99,,Partur,परतूर,typed
-MH-AC-100,,Ghansawangi,घनसावंगी,typed
-MH-AC-101,,Jalna,जालना,typed
-MH-AC-102,,Badnapur,बदनापूर,typed
-MH-AC-103,,Bhokardan,भोकरदन,typed
-MH-AC-104,,Sillod,सिल्लोड,typed
-MH-AC-105,,Kannad,कन्नड,typed
-MH-AC-106,,Phulambri,फुलंब्री,typed
-MH-AC-107,,Aurangabad Central,औरंगाबाद मध्य,typed
-MH-AC-108,,Aurangabad West,औरंगाबाद पश्चिम,typed
-MH-AC-109,,Aurangabad East,औरंगाबाद पूर्व,typed
-MH-AC-110,,Paithan,पैठण,typed
-MH-AC-111,,Gangapur,गंगापूर,typed
-MH-AC-112,,Vaijapur,वैजापूर,typed
-MH-AC-113,,Nandgaon,नांदगाव,typed
-MH-AC-114,,Malegaon Central,मालेगाव मध्य,typed
-MH-AC-115,,Malegaon Outer,मालेगाव बाह्य,typed
-MH-AC-116,,Baglan,बागलाण,typed
-MH-AC-117,,Kalwan,कळवण,typed
-MH-AC-118,,Chandvad,चांदवड,typed
-MH-AC-119,,Yevla,येवला,typed
-MH-AC-120,,Sinnar,सिन्नर,typed
-MH-AC-121,,Niphad,निफाड,typed
-MH-AC-122,,Dindori,दिंडोरी,typed
-MH-AC-123,,Nashik East,नाशिक पूर्व,typed
-MH-AC-124,,Nashik Central,नाशिक मध्य,typed
-MH-AC-125,,Nashik West,नाशिक पश्चिम,typed
-MH-AC-126,,Deolali,देवळाली,typed
-MH-AC-127,,Igatpuri,इगतपुरी,typed
-MH-AC-128,,Dahanu,डहाणू,typed
-MH-AC-129,,Vikramgad,विक्रमगड,typed
-MH-AC-130,,Palghar,पालघर,typed
-MH-AC-131,,Boisar,बोईसर,typed
-MH-AC-132,,Nalasopara,नालासोपारा,typed
-MH-AC-133,,Vasai,वसई,typed
-MH-AC-134,,Bhiwandi Rural,भिवंडी ग्रामीण,typed
-MH-AC-135,,Shahapur,शहापूर,typed
-MH-AC-136,,Bhiwandi West,भिवंडी पश्चिम,typed
-MH-AC-137,,Bhiwandi East,भिवंडी पूर्व,typed
-MH-AC-138,,Kalyan West,कल्याण पश्चिम,typed
-MH-AC-139,,Murbad,मुरबाड,typed
-MH-AC-140,,Ambernath,अंबरनाथ,typed
-MH-AC-141,,Ulhasnagar,उल्हासनगर,typed
-MH-AC-142,,Kalyan East,कल्याण पूर्व,typed
-MH-AC-143,,Dombivali,डोंबिवली,typed
-MH-AC-144,,Kalyan Rural,कल्याण ग्रामीण,typed
-MH-AC-145,,Mira Bhayandar,मीरा भाईंदर,typed
-MH-AC-146,,Ovala-Majiwada,ओवळा-माजिवडा,typed
-MH-AC-147,,Kopri-Pachpakhadi,कोपरी-पाचपाखाडी,typed
-MH-AC-148,,Thane,ठाणे,typed
-MH-AC-149,,Mumbra-Kalwa,मुंब्रा-कळवा,typed
-MH-AC-150,,Airoli,ऐरोली,typed
-MH-AC-151,,Belapur,बेलापूर,typed
-MH-AC-152,,Borivali,बोरिवली,typed
-MH-AC-153,,Dahisar,दहिसर,typed
-MH-AC-154,,Magathane,मागाठाणे,typed
-MH-AC-155,,Mulund,मुलुंड,typed
-MH-AC-156,,Vikhroli,विक्रोळी,typed
-MH-AC-157,,Bhandup West,भांडुप पश्चिम,typed
-MH-AC-158,,Jogeshwari East,जोगेश्वरी पूर्व,typed
-MH-AC-159,,Dindoshi,दिंडोशी,typed
-MH-AC-160,,Kandivali East,कांदिवली पूर्व,typed
-MH-AC-161,,Charkop,चारकोप,typed
-MH-AC-162,,Malad West,मालाड पश्चिम,typed
-MH-AC-163,,Goregaon,गोरेगाव,typed
-MH-AC-164,,Versova,वर्सोवा,typed
-MH-AC-165,,Andheri West,अंधेरी पश्चिम,typed
-MH-AC-166,,Andheri East,अंधेरी पूर्व,typed
-MH-AC-167,,Vile Parle,विलेपार्ले,typed
-MH-AC-168,,Chandivali,चांदिवली,typed
-MH-AC-169,,Ghatkopar West,घाटकोपर पश्चिम,typed
-MH-AC-170,,Ghatkopar East,घाटकोपर पूर्व,typed
-MH-AC-171,,Mankhurd Shivaji Nagar,मानखुर्द शिवाजीनगर,typed
-MH-AC-172,,Anushakti Nagar,अणुशक्ती नगर,typed
-MH-AC-173,,Chembur,चेंबूर,typed
-MH-AC-174,,Kurla,कुर्ला,typed
-MH-AC-175,,Kalina,कलिना,typed
-MH-AC-176,,Vandre East,वांद्रे पूर्व,typed
-MH-AC-177,,Vandre West,वांद्रे पश्चिम,typed
-MH-AC-178,,Dharavi,धारावी,typed
-MH-AC-179,,Sion Koliwada,सायन कोळीवाडा,typed
-MH-AC-180,,Wadala,वडाळा,typed
-MH-AC-181,,Mahim,माहीम,typed
-MH-AC-182,,Worli,वरळी,typed
-MH-AC-183,,Shivadi,शिवडी,typed
-MH-AC-184,,Byculla,भायखळा,typed
-MH-AC-185,,Malabar Hill,मलबार हिल,typed
-MH-AC-186,,Mumbadevi,मुंबादेवी,typed
-MH-AC-187,,Colaba,कुलाबा,typed
-MH-AC-188,,Panvel,पनवेल,typed
-MH-AC-189,,Karjat,कर्जत,typed
-MH-AC-190,,Uran,उरण,typed
-MH-AC-191,,Pen,पेण,typed
-MH-AC-192,,Alibag,अलिबाग,typed
-MH-AC-193,,Shrivardhan,श्रीवर्धन,typed
-MH-AC-194,,Mahad,महाड,typed
-MH-AC-195,,Junnar,जुन्नर,typed
-MH-AC-196,,Ambegaon,आंबेगाव,typed
-MH-AC-197,,Khed Alandi,खेड आळंदी,typed
-MH-AC-198,,Shirur,शिरूर,typed
-MH-AC-199,,Daund,दौंड,typed
-MH-AC-200,,Indapur,इंदापूर,typed
-MH-AC-201,,Baramati,बारामती,typed
-MH-AC-202,,Purandar,पुरंदर,typed
-MH-AC-203,,Bhor,भोर,typed
-MH-AC-204,,Maval,मावळ,typed
-MH-AC-205,,Chinchwad,चिंचवड,typed
-MH-AC-206,,Pimpri,पिंपरी,typed
-MH-AC-207,,Bhosari,भोसरी,typed
-MH-AC-208,,Vadgaon Sheri,वडगाव शेरी,typed
-MH-AC-209,,Shivajinagar,शिवाजीनगर,typed
-MH-AC-210,,Kothrud,कोथरूड,typed
-MH-AC-211,,Khadakwasala,खडकवासला,typed
-MH-AC-212,,Parvati,पर्वती,typed
-MH-AC-213,,Hadapsar,हडपसर,typed
-MH-AC-214,,Pune Cantonment,पुणे कॅन्टोन्मेंट,typed
-MH-AC-215,,Kasba Peth,कसबा पेठ,typed
-MH-AC-216,,Akole,अकोले,typed
-MH-AC-217,,Sangamner,संगमनेर,typed
-MH-AC-218,,Shirdi,शिर्डी,typed
-MH-AC-219,,Kopargaon,कोपरगाव,typed
-MH-AC-220,,Shrirampur,श्रीरामपूर,typed
-MH-AC-221,,Nevasa,नेवासा,typed
-MH-AC-222,,Shevgaon,शेवगाव,typed
-MH-AC-223,,Rahuri,राहुरी,typed
-MH-AC-224,,Parner,पारनेर,typed
-MH-AC-225,,Ahmednagar City,अहमदनगर शहर,typed
-MH-AC-226,,Shrigonda,श्रीगोंदा,typed
-MH-AC-227,,Karjat Jamkhed,कर्जत जामखेड,typed
-MH-AC-228,,Georai,गेवराई,typed
-MH-AC-229,,Majalgaon,माजलगाव,typed
-MH-AC-230,,Beed,बीड,typed
-MH-AC-231,,Ashti,आष्टी,typed
-MH-AC-232,,Kaij,केज,typed
-MH-AC-233,,Parli,परळी,typed
-MH-AC-234,,Latur Rural,लातूर ग्रामीण,typed
-MH-AC-235,,Latur City,लातूर शहर,typed
-MH-AC-236,,Ahmadpur,अहमदपूर,typed
-MH-AC-237,,Udgir,उदगीर,typed
-MH-AC-238,,Nilanga,निलंगा,typed
-MH-AC-239,,Ausa,औसा,typed
-MH-AC-240,,Umarga,उमरगा,typed
-MH-AC-241,,Tuljapur,तुळजापूर,typed
-MH-AC-242,,Osmanabad,उस्मानाबाद,typed
-MH-AC-243,,Paranda,परांडा,typed
-MH-AC-244,,Karmala,करमाळा,typed
-MH-AC-245,,Madha,माढा,typed
-MH-AC-246,,Barshi,बार्शी,typed
-MH-AC-247,,Mohol,मोहोळ,typed
-MH-AC-248,,Solapur City North,सोलापूर शहर उत्तर,typed
-MH-AC-249,,Solapur City Central,सोलापूर शहर मध्य,typed
-MH-AC-250,,Akkalkot,अक्कलकोट,typed
-MH-AC-251,,Solapur South,सोलापूर दक्षिण,typed
-MH-AC-252,,Pandharpur,पंढरपूर,typed
-MH-AC-253,,Sangole,सांगोला,typed
-MH-AC-254,,Malshiras,माळशिरस,typed
-MH-AC-255,,Phaltan,फलटण,typed
-MH-AC-256,,Wai,वाई,typed
-MH-AC-257,,Koregaon,कोरेगाव,typed
-MH-AC-258,,Man,माण,typed
-MH-AC-259,,Karad North,कराड उत्तर,typed
-MH-AC-260,,Karad South,कराड दक्षिण,typed
-MH-AC-261,,Patan,पाटण,typed
-MH-AC-262,,Satara,सातारा,typed
-MH-AC-263,,Dapoli,दापोली,typed
-MH-AC-264,,Guhagar,गुहागर,typed
-MH-AC-265,,Chiplun,चिपळूण,typed
-MH-AC-266,,Ratnagiri,रत्नागिरी,typed
-MH-AC-267,,Rajapur,राजापूर,typed
-MH-AC-268,,Kankavli,कणकवली,typed
-MH-AC-269,,Kudal,कुडाळ,typed
-MH-AC-270,,Sawantwadi,सावंतवाडी,typed
-MH-AC-271,,Chandgad,चंदगड,typed
-MH-AC-272,,Radhanagari,राधानगरी,typed
-MH-AC-273,,Kagal,कागल,typed
-MH-AC-274,,Kolhapur South,कोल्हापूर दक्षिण,typed
-MH-AC-275,,Karvir,करवीर,typed
-MH-AC-276,,Kolhapur North,कोल्हापूर उत्तर,typed
-MH-AC-277,,Shahuwadi,शाहूवाडी,typed
-MH-AC-278,,Hatkanangle,हातकणंगले,typed
-MH-AC-279,,Ichalkaranji,इचलकरंजी,typed
-MH-AC-280,,Shirol,शिरोळ,typed
-MH-AC-281,,Miraj,मिरज,typed
-MH-AC-282,,Sangli,सांगली,typed
-MH-AC-283,,Islampur,इस्लामपूर,typed
-MH-AC-284,,Shirala,शिराळा,typed
-MH-AC-285,,Palus-Kadegaon,पलूस-कडेगाव,typed
-MH-AC-286,,Khanapur,खानापूर,typed
-MH-AC-287,,Tasgaon-Kavathe Mahankal,तासगाव-कवठेमहांकाळ,typed
-MH-AC-288,,Jat,जत,typed
+id,c11,en,mr,src,alt
+MH-D-nandurbar,497,Nandurbar,नंदूरबार,lgd,नंदुरबार
+MH-D-dhule,498,Dhule,धुळे,lgd,
+MH-D-jalgaon,499,Jalgaon,जळगाव,lgd,
+MH-D-buldhana,500,Buldhana,बुलढाणा,lgd,
+MH-D-akola,501,Akola,अकोला,lgd,
+MH-D-washim,502,Washim,वाशिम,lgd,
+MH-D-amravati,503,Amravati,अमरावती,lgd,
+MH-D-wardha,504,Wardha,वर्धा,lgd,
+MH-D-nagpur,505,Nagpur,नागपूर,lgd,
+MH-D-bhandara,506,Bhandara,भंडारा,lgd,
+MH-D-gondiya,507,Gondia,गोंदीया,lgd,गोंदिया
+MH-D-gadchiroli,508,Gadchiroli,गडचिरोली,lgd,
+MH-D-chandrapur,509,Chandrapur,चंद्रपूर,lgd,
+MH-D-yavatmal,510,Yavatmal,यवतमाळ,lgd,
+MH-D-nanded,511,Nanded,नांदेड,lgd,
+MH-D-hingoli,512,Hingoli,हिंगोली,lgd,
+MH-D-parbhani,513,Parbhani,परभणी,lgd,
+MH-D-jalna,514,Jalna,जालना,lgd,
+MH-D-chhatrapati-sambhajinagar,515,Chhatrapati Sambhajinagar,छत्रपती संभाजीनगर,lgd,औरंगाबाद
+MH-D-nashik,516,Nashik,नाशिक,lgd,
+MH-D-thane,517,Thane,ठाणे,lgd,
+MH-D-palghar,517,Palghar,पालघर,lgd,
+MH-D-mumbai-suburban,518,Mumbai Suburban,मुंबई उपनगर,lgd,
+MH-D-mumbai-city,519,Mumbai,मुंबई,lgd,मुंबई शहर
+MH-D-raigad,520,Raigad,रायगड,lgd,
+MH-D-pune,521,Pune,पुणे,lgd,
+MH-D-ahilyanagar,522,Ahilyanagar,अहिल्यानगर,lgd,अहमदनगर
+MH-D-beed,523,Beed,बीड,lgd,
+MH-D-latur,524,Latur,लातूर,lgd,
+MH-D-dharashiv,525,Dharashiv,धाराशिव,lgd,उस्मानाबाद
+MH-D-solapur,526,Solapur,सोलापूर,lgd,
+MH-D-satara,527,Satara,सातारा,lgd,
+MH-D-ratnagiri,528,Ratnagiri,रत्नागिरी,lgd,
+MH-D-sindhudurg,529,Sindhudurg,सिंधुदुर्ग,lgd,
+MH-D-kolhapur,530,Kolhapur,कोल्हापूर,lgd,
+MH-D-sangli,531,Sangli,सांगली,lgd,
+MH-T-nandurbar-akkalkuwa,497-03950,Akkalkuwa,अक्कलकुवा,lgd,
+MH-T-nandurbar-akrani,497-03951,Akrani,अकर्नी,lgd,अक्राणी
+MH-T-nandurbar-talode,497-03952,Talode,तलोदा,lgd,तळोदा
+MH-T-nandurbar-shahade,497-03953,Shahade,शहादा,lgd,
+MH-T-nandurbar-nandurbar,497-03954,Nandurbar,नंदूरबार,lgd,नंदुरबार
+MH-T-nandurbar-nawapur,497-03955,Nawapur,नवापूर,lgd,
+MH-T-dhule-shirpur,498-03956,Shirpur,शिरपूर,lgd,
+MH-T-dhule-sindkhede,498-03957,Sindkhede,सिंदखेडे,lgd,शिंदखेडा
+MH-T-dhule-sakri,498-03958,Sakri,साक्री,lgd,
+MH-T-dhule-dhule,498-03959,Dhule,धुळे,lgd,
+MH-T-jalgaon-chopda,499-03960,Chopda,चोपडा,lgd,
+MH-T-jalgaon-yawal,499-03961,Yawal,यावल,lgd,
+MH-T-jalgaon-raver,499-03962,Raver,रावेर,lgd,
+MH-T-jalgaon-muktainagar,499-03963,Muktainagar (Edlabad),मुक्ताईनगर(एदलाबाद),lgd,मुक्ताईनगर
+MH-T-jalgaon-bodvad,499-03964,Bodvad,बोधवड,lgd,बोदवड
+MH-T-jalgaon-bhusawal,499-03965,Bhusawal,भुसावळ,lgd,
+MH-T-jalgaon-jalgaon,499-03966,Jalgaon,जळगाव,lgd,
+MH-T-jalgaon-erandol,499-03967,Erandol,एरंडोल,lgd,
+MH-T-jalgaon-dharangaon,499-03968,Dharangaon,धरणगाव,lgd,
+MH-T-jalgaon-amalner,499-03969,Amalner,अमळनेर,lgd,
+MH-T-jalgaon-parola,499-03970,Parola,पारोळा,lgd,
+MH-T-jalgaon-bhadgaon,499-03971,Bhadgaon,भडगाव,lgd,
+MH-T-jalgaon-chalisgaon,499-03972,Chalisgaon,चाळीसगाव,lgd,
+MH-T-jalgaon-pachora,499-03973,Pachora,पाचोरा,lgd,
+MH-T-jalgaon-jamner,499-03974,Jamner,जामनेर,lgd,
+MH-T-buldhana-jalgaon-jamod,500-03975,Jalgaon (Jamod),जळगाव (जामोद),lgd,
+MH-T-buldhana-sangrampur,500-03976,Sangrampur,संग्रामपूर,lgd,
+MH-T-buldhana-shegaon,500-03977,Shegaon,शेगाव,lgd,
+MH-T-buldhana-nandura,500-03978,Nandura,नांदुरा,lgd,
+MH-T-buldhana-malkapur,500-03979,Malkapur,मलकापूर,lgd,
+MH-T-buldhana-motala,500-03980,Motala,मोताळा,lgd,
+MH-T-buldhana-khamgaon,500-03981,Khamgaon,खामगाव,lgd,
+MH-T-buldhana-mehkar,500-03982,Mehkar,मेहकर,lgd,
+MH-T-buldhana-chikhli,500-03983,Chikhli,चिखली,lgd,
+MH-T-buldhana-buldana,500-03984,Buldana,बुलडाणा,lgd,बुलढाणा
+MH-T-buldhana-deolgaon-raja,500-03985,Deolgaon Raja,देउळगाव राजा,lgd,देऊळगाव राजा
+MH-T-buldhana-sindkhed-raja,500-03986,Sindkhed Raja,सिंदखेड राजा,lgd,
+MH-T-buldhana-lonar,500-03987,Lonar,लोणार,lgd,
+MH-T-akola-telhara,501-03988,Telhara,तेल्हारा,lgd,
+MH-T-akola-akot,501-03989,Akot,अकोट,lgd,
+MH-T-akola-balapur,501-03990,Balapur,बाळापूर,lgd,
+MH-T-akola-akola,501-03991,Akola,अकोला,lgd,
+MH-T-akola-murtijapur,501-03992,Murtijapur,मुर्तिजापूर,lgd,मूर्तिजापूर
+MH-T-akola-patur,501-03993,Patur,पातूर,lgd,
+MH-T-akola-barshitakli,501-03994,Barshitakli,बार्शीटाकळी,lgd,
+MH-T-washim-malegaon,502-03995,Malegaon,मालेगाव,lgd,
+MH-T-washim-mangrulpir,502-03996,Mangrulpir,मंगरूळपीर,lgd,
+MH-T-washim-karanja,502-03997,Karanja,कारंजा,lgd,
+MH-T-washim-manora,502-03998,Manora,मानोरा,lgd,
+MH-T-washim-washim,502-03999,Washim,वाशिम,lgd,
+MH-T-washim-risod,502-04000,Risod,रिसोड,lgd,
+MH-T-amravati-dharni,503-04001,Dharni,धारणी,lgd,
+MH-T-amravati-chikhaldara,503-04002,Chikhaldara,चिखलदरा,lgd,
+MH-T-amravati-anjangaon-surji,503-04003,Anjangaon Surji,अंजनगाव सुर्जी,lgd,
+MH-T-amravati-achalpur,503-04004,Achalpur,अचलपूर,lgd,
+MH-T-amravati-chandurbazar,503-04005,Chandurbazar,चांदूर बाजार,lgd,
+MH-T-amravati-morshi,503-04006,Morshi,मोर्शी,lgd,
+MH-T-amravati-warud,503-04007,Warud,वरूड,lgd,
+MH-T-amravati-teosa,503-04008,Tiosa,तिवसा,lgd,
+MH-T-amravati-amravati,503-04009,Amravati,अमरावती,lgd,
+MH-T-amravati-bhatkuli,503-04010,Bhatkuli,भातकुली,lgd,
+MH-T-amravati-daryapur,503-04011,Daryapur,दर्यापूर,lgd,
+MH-T-amravati-nandgaon-khandeshwar,503-04012,Nandgaon-Khandeshwar,नांदगाव खंडेश्वर,lgd,
+MH-T-amravati-chandur-railway,503-04013,Chandur Railway,चांदूर रेल्वे,lgd,
+MH-T-amravati-dhamangaon-railway,503-04014,Dhamangaon Railway,धामनगाव रेल्वे,lgd,धामणगाव रेल्वे
+MH-T-wardha-ashti,504-04015,Ashti,आष्टी,lgd,
+MH-T-wardha-karanja,504-04016,Karanja,कारंजा,lgd,
+MH-T-wardha-arvi,504-04017,Arvi,आर्वी,lgd,
+MH-T-wardha-seloo,504-04018,Seloo,सेलू,lgd,
+MH-T-wardha-wardha,504-04019,Wardha,वर्धा,lgd,
+MH-T-wardha-deoli,504-04020,Deoli,देवळी,lgd,
+MH-T-wardha-hinganghat,504-04021,Hinganghat,हिंगणघाट,lgd,
+MH-T-wardha-samudrapur,504-04022,Samudrapur,समुद्रपूर,lgd,
+MH-T-nagpur-narkhed,505-04023,Narkhed,नरखेड,lgd,
+MH-T-nagpur-katol,505-04024,Katol,काटोल,lgd,
+MH-T-nagpur-kalameshwar,505-04025,Kalameshwar,कळमेश्वर,lgd,
+MH-T-nagpur-savner,505-04026,Savner,सावनेर,lgd,
+MH-T-nagpur-parseoni,505-04027,Parseoni,पारशिवनी,lgd,
+MH-T-nagpur-ramtek,505-04028,Ramtek,रामटेक,lgd,
+MH-T-nagpur-mauda,505-04029,Mauda,मौदा,lgd,
+MH-T-nagpur-kamptee,505-04030,Kamptee,कामठी,lgd,
+MH-T-nagpur-nagpur-rural,505-04031,Nagpur (Rural),नागपूर (ग्रामीण),lgd,
+MH-T-nagpur-nagpur-urban,505-04032,Nagpur (Urban),नागपूर (शहर),lgd,
+MH-T-nagpur-hingna,505-04033,Hingna,हिंगणा,lgd,
+MH-T-nagpur-umred,505-04034,Umred,उमरेड,lgd,
+MH-T-nagpur-kuhi,505-04035,Kuhi,कुही,lgd,
+MH-T-nagpur-bhiwapur,505-04036,Bhiwapur,भिवापूर,lgd,
+MH-T-bhandara-tumsar,506-04037,Tumsar,तुमसर,lgd,
+MH-T-bhandara-mohadi,506-04038,Mohadi,मोहाडी,lgd,
+MH-T-bhandara-bhandara,506-04039,Bhandara,भंडारा,lgd,
+MH-T-bhandara-sakoli,506-04040,Sakoli,साकोली,lgd,
+MH-T-bhandara-lakhani,506-04041,Lakhani,लाखनी,lgd,
+MH-T-bhandara-pauni,506-04042,Pauni,पवनी,lgd,
+MH-T-bhandara-lakhandur,506-04043,Lakhandur,लाखंदूर,lgd,लाखांदूर
+MH-T-gondiya-tirora,507-04044,Tirora,तिरोडा,lgd,
+MH-T-gondiya-goregaon,507-04045,Goregaon,गोरेगाव,lgd,
+MH-T-gondiya-gondiya,507-04046,Gondiya,गोंदिया,lgd,
+MH-T-gondiya-amgaon,507-04047,Amgaon,आमगाव,lgd,
+MH-T-gondiya-salekasa,507-04048,Salekasa,सालेकसा,lgd,
+MH-T-gondiya-sadak-arjuni,507-04049,Sadak-Arjuni,सडक अर्जुनी,lgd,
+MH-T-gondiya-arjuni-morgaon,507-04050,Arjuni Morgaon,अर्जुनी मोरगाव,lgd,
+MH-T-gondiya-deori,507-04051,Deori,देवरी,lgd,
+MH-T-gadchiroli-desaiganj-vadasa,508-04052,Desaiganj (Vadasa),देसाईगंज (वडसा),lgd,
+MH-T-gadchiroli-armori,508-04053,Armori,आरमोरी,lgd,
+MH-T-gadchiroli-kurkheda,508-04054,Kurkheda,कुरखेडा,lgd,
+MH-T-gadchiroli-korchi,508-04055,Korchi,कोरची,lgd,
+MH-T-gadchiroli-dhanora,508-04056,Dhanora,धानोरा,lgd,
+MH-T-gadchiroli-gadchiroli,508-04057,Gadchiroli,गडचिरोली,lgd,
+MH-T-gadchiroli-chamorshi,508-04058,Chamorshi,चामोर्शी,lgd,
+MH-T-gadchiroli-mulchera,508-04059,Mulchera,मुलचेरा,lgd,
+MH-T-gadchiroli-etapalli,508-04060,Etapalli,एटापल्ली,lgd,
+MH-T-gadchiroli-bhamragad,508-04061,Bhamragad,भामरागड,lgd,
+MH-T-gadchiroli-aheri,508-04062,Aheri,अहेरी,lgd,
+MH-T-gadchiroli-sironcha,508-04063,Sironcha,सिरोंचा,lgd,
+MH-T-chandrapur-warora,509-04064,Warora,वरोरा,lgd,
+MH-T-chandrapur-chimur,509-04065,Chimur,चिमूर,lgd,
+MH-T-chandrapur-nagbhir,509-04066,Nagbhid,नागभिड,lgd,नागभीड
+MH-T-chandrapur-brahmapuri,509-04067,Brahmapuri,ब्रम्हपुरी,lgd,ब्रह्मपुरी
+MH-T-chandrapur-sawali,509-04068,Sawali,सावली,lgd,
+MH-T-chandrapur-sindewahi,509-04069,Sindewahi,सिंदेवाही,lgd,
+MH-T-chandrapur-bhadravati,509-04070,Bhadravati,भद्रावती,lgd,
+MH-T-chandrapur-chandrapur,509-04071,Chandrapur,चंद्रपूर,lgd,
+MH-T-chandrapur-mul,509-04072,Mul,मुल,lgd,मूल
+MH-T-chandrapur-pombhurna,509-04073,Pombhurna,पोम्भूर्णा,lgd,पोंभुर्णा
+MH-T-chandrapur-ballarpur,509-04074,Ballarpur,बल्लारपूर,lgd,
+MH-T-chandrapur-korpana,509-04075,Korpana,कोरपना,lgd,
+MH-T-chandrapur-jiwati,509-04076,Jiwati,जिवती,lgd,
+MH-T-chandrapur-rajura,509-04077,Rajura,राजुरा,lgd,
+MH-T-chandrapur-gondpipri,509-04078,Gondpipri,गोंडपिपरी,lgd,
+MH-T-yavatmal-ner,510-04079,Ner,नेर,lgd,
+MH-T-yavatmal-babulgaon,510-04080,Babulgaon,बाबूलगाव,lgd,बाभुळगाव
+MH-T-yavatmal-kalamb,510-04081,Kalamb,कळंब,lgd,
+MH-T-yavatmal-yavatmal,510-04082,Yavatmal,यवतमाळ,lgd,
+MH-T-yavatmal-darwha,510-04083,Darwha,धारवा,lgd,दारव्हा
+MH-T-yavatmal-digras,510-04084,Digras,दिग्रस,lgd,
+MH-T-yavatmal-pusad,510-04085,Pusad,पूसद,lgd,पुसद
+MH-T-yavatmal-umarkhed,510-04086,Umarkhed,उमरखेड,lgd,
+MH-T-yavatmal-mahagaon,510-04087,Mahagaon,महागाव,lgd,
+MH-T-yavatmal-arni,510-04088,Arni,अर्नी,lgd,आर्णी
+MH-T-yavatmal-ghatanji,510-04089,Ghatanji,घाटंजी,lgd,
+MH-T-yavatmal-kelapur,510-04090,Kelapur,केलापूर,lgd,केळापूर
+MH-T-yavatmal-ralegaon,510-04091,Ralegaon,राळेगाव,lgd,
+MH-T-yavatmal-maregaon,510-04092,Maregaon,मारेगाव,lgd,
+MH-T-yavatmal-zari-jamani,510-04093,Zari-Jamani,जरी जामनी,lgd,झरी जामणी
+MH-T-yavatmal-wani,510-04094,Wani,वनी,lgd,वणी
+MH-T-nanded-mahoor,511-04095,Mahur,माहूर,lgd,
+MH-T-nanded-kinwat,511-04096,Kinwat,किनवत,lgd,किनवट
+MH-T-nanded-himayatnagar,511-04097,Himayatnagar,हिमायतनगर,lgd,
+MH-T-nanded-hadgaon,511-04098,Hadgaon,हदगाव,lgd,
+MH-T-nanded-ardhapur,511-04099,Ardhapur,अर्धापूर,lgd,
+MH-T-nanded-nanded,511-04100,Nanded,नांदेड,lgd,
+MH-T-nanded-mudkhed,511-04101,Mudkhed,मुदखेड,lgd,
+MH-T-nanded-bhokar,511-04102,Bhokar,भोकर,lgd,
+MH-T-nanded-umri,511-04103,Umri,उमरी,lgd,
+MH-T-nanded-dharmabad,511-04104,Dharmabad,धर्माबाद,lgd,
+MH-T-nanded-biloli,511-04105,Biloli,बिलोली,lgd,
+MH-T-nanded-naigaon-khairgaon,511-04106,Naigaon (Khairgaon),नायगाव (खैरगाव),lgd,
+MH-T-nanded-loha,511-04107,Loha,लोहा,lgd,
+MH-T-nanded-kandhar,511-04108,Kandhar,कंधार,lgd,
+MH-T-nanded-mukhed,511-04109,Mukhed,मुखेड,lgd,
+MH-T-nanded-deglur,511-04110,Deglur,देगलुर,lgd,देगलूर
+MH-T-hingoli-sengaon,512-04111,Sengaon,सेनगाव,lgd,
+MH-T-hingoli-hingoli,512-04112,Hingoli,हिंगोली,lgd,
+MH-T-hingoli-aundha-nagnath,512-04113,Aundha (Nagnath),औंढा (नागनाथ),lgd,
+MH-T-hingoli-kalamnuri,512-04114,Kalamnuri,कळमनुरी,lgd,
+MH-T-hingoli-basmath,512-04115,Vasmath,वसमत,lgd,
+MH-T-parbhani-sailu,513-04116,Selu,सेलू,lgd,
+MH-T-parbhani-jintur,513-04117,Jintur,जिंतुर,lgd,जिंतूर
+MH-T-parbhani-parbhani,513-04118,Parbhani,परभणी,lgd,
+MH-T-parbhani-manwath,513-04119,Manwath,मानवत,lgd,
+MH-T-parbhani-pathri,513-04120,Pathri,पाथ्री,lgd,पाथरी
+MH-T-parbhani-sonpeth,513-04121,Sonpeth,सोनपेठ,lgd,
+MH-T-parbhani-gangakhed,513-04122,Gangakhed,गंगाखेड,lgd,
+MH-T-parbhani-palam,513-04123,Palam,पालम,lgd,
+MH-T-parbhani-purna,513-04124,Purna,पुर्णा,lgd,पूर्णा
+MH-T-jalna-bhokardan,514-04125,Bhokardan,भोकरदन,lgd,
+MH-T-jalna-jafferabad,514-04126,Jafrabad,जाफ्राबाद,lgd,जाफराबाद
+MH-T-jalna-jalna,514-04127,Jalna,जालना,lgd,
+MH-T-jalna-badnapur,514-04128,Badnapur,बदनापूर,lgd,
+MH-T-jalna-ambad,514-04129,Ambad,अंबड,lgd,
+MH-T-jalna-ghansawangi,514-04130,Ghansawangi,घनसावंगी,lgd,
+MH-T-jalna-partur,514-04131,Partur,परतूर,lgd,
+MH-T-jalna-mantha,514-04132,Mantha,मंठा,lgd,
+MH-T-chhatrapati-sambhajinagar-kannad,515-04133,Kannad,कन्नड,lgd,
+MH-T-chhatrapati-sambhajinagar-soegaon,515-04134,Soegaon,सोयगाव,lgd,
+MH-T-chhatrapati-sambhajinagar-sillod,515-04135,Sillod,सिल्लोड,lgd,
+MH-T-chhatrapati-sambhajinagar-phulambri,515-04136,Phulambri,फुलंब्री,lgd,
+MH-T-chhatrapati-sambhajinagar-aurangabad,515-04137,Chhatrapati Sambhajinagar,छत्रपती संभाजीनगर,lgd,औरंगाबाद
+MH-T-chhatrapati-sambhajinagar-khuldabad,515-04138,Khuldabad,खुलताबाद,lgd,
+MH-T-chhatrapati-sambhajinagar-vaijapur,515-04139,Vaijapur,वैजापूर,lgd,
+MH-T-chhatrapati-sambhajinagar-gangapur,515-04140,Gangapur,गंगापूर,lgd,
+MH-T-chhatrapati-sambhajinagar-paithan,515-04141,Paithan,पैठण,lgd,
+MH-T-nashik-surgana,516-04142,Surgana,सुरगना,lgd,सुरगाणा
+MH-T-nashik-kalwan,516-04143,Kalwan,कालवण,lgd,कळवण
+MH-T-nashik-deola,516-04144,Deola,देवळा,lgd,
+MH-T-nashik-baglan,516-04145,Baglan,बागलण,lgd,बागलाण
+MH-T-nashik-malegaon,516-04146,Malegaon,मालेगाव,lgd,
+MH-T-nashik-nandgaon,516-04147,Nandgaon,नांदगाव,lgd,
+MH-T-nashik-chandvad,516-04148,Chandvad,चांदवड,lgd,
+MH-T-nashik-dindori,516-04149,Dindori,दिंडोरी,lgd,
+MH-T-nashik-peint,516-04150,Peth,पेठ,lgd,
+MH-T-nashik-trimbakeshwar,516-04151,Trimbakeshwar,त्र्यंबक,lgd,त्र्यंबकेश्वर
+MH-T-nashik-nashik,516-04152,Nashik,नाशिक,lgd,
+MH-T-nashik-igatpuri,516-04153,Igatpuri,इगतपूरी,lgd,इगतपुरी
+MH-T-nashik-sinnar,516-04154,Sinnar,सिन्नर,lgd,
+MH-T-nashik-niphad,516-04155,Niphad,निफाड,lgd,
+MH-T-nashik-yevla,516-04156,Yevla,येवला,lgd,
+MH-T-palghar-talasari,517-04157,Talasari,तलासरी,lgd,
+MH-T-palghar-dahanu,517-04158,Dahanu,डहाणू,lgd,
+MH-T-palghar-vikramgad,517-04159,Vikramgad,विक्रमगड,lgd,
+MH-T-palghar-jawhar,517-04160,Jawhar,जव्हार,lgd,
+MH-T-palghar-mokhada,517-04161,Mokhada,मोखाडा,lgd,
+MH-T-palghar-vada,517-04162,Wada,वाडा,lgd,
+MH-T-palghar-palghar,517-04163,Palghar,पालघर,lgd,
+MH-T-palghar-vasai,517-04164,Vasai,वसई,lgd,
+MH-T-thane-thane,517-04165,Thane,ठाणे,lgd,
+MH-T-thane-bhiwandi,517-04166,Bhiwandi,भिवंडी,lgd,
+MH-T-thane-shahapur,517-04167,Shahapur,शहापूर,lgd,
+MH-T-thane-kalyan,517-04168,Kalyan,कल्याण,lgd,
+MH-T-thane-ulhasnagar,517-04169,Ulhasnagar,उल्हासनगर,lgd,
+MH-T-thane-ambarnath,517-04170,Ambarnath,अंबरनाथ,lgd,
+MH-T-thane-murbad,517-04171,Murbad,मुरबाड,lgd,
+MH-T-mumbai-suburban-mumbai-suburban,518-99999,Mumbai Suburban,मुंबई उपनगर,typed,
+MH-T-mumbai-city-mumbai-city,519-99999,Mumbai City,मुंबई शहर,typed,
+MH-T-raigad-uran,520-04172,Uran,उरण,lgd,
+MH-T-raigad-panvel,520-04173,Panvel,पनवेल,lgd,
+MH-T-raigad-karjat,520-04174,Karjat,कर्जत,lgd,
+MH-T-raigad-khalapur,520-04175,Khalapur,खालापूर,lgd,
+MH-T-raigad-pen,520-04176,Pen,पेण,lgd,
+MH-T-raigad-alibag,520-04177,Alibag,अलिबाग,lgd,
+MH-T-raigad-murud,520-04178,Murud,मुरूड,lgd,मुरुड
+MH-T-raigad-roha,520-04179,Roha,रोहा,lgd,
+MH-T-raigad-sudhagad,520-04180,Sudhagad,सुधागड,lgd,
+MH-T-raigad-mangaon,520-04181,Mangaon,मानगाव,lgd,माणगाव
+MH-T-raigad-tala,520-04182,Tala,तळा,lgd,
+MH-T-raigad-shrivardhan,520-04183,Shrivardhan,श्रीवर्धन,lgd,
+MH-T-raigad-mhasla,520-04184,Mhasla,म्हासळा,lgd,म्हसळा
+MH-T-raigad-mahad,520-04185,Mahad,महाड,lgd,
+MH-T-raigad-poladpur,520-04186,Poladpur,पोलादपूर,lgd,
+MH-T-pune-junnar,521-04187,Junnar,जुन्नर,lgd,
+MH-T-pune-ambegaon,521-04188,Ambegaon,आंबेगाव,lgd,
+MH-T-pune-shirur,521-04189,Shirur,शिरूर,lgd,
+MH-T-pune-khed,521-04190,Khed,खेड,lgd,
+MH-T-pune-mawal,521-04191,Mawal,मावळ,lgd,
+MH-T-pune-mulshi,521-04192,Mulshi,मुळशी,lgd,
+MH-T-pune-haveli,521-04193,Haveli,हवेली,lgd,
+MH-T-pune-pune-city,521-04194,Pune City,पुणे शहर,lgd,
+MH-T-pune-daund,521-04195,Daund,दौंड,lgd,
+MH-T-pune-purandhar,521-04196,Purandhar,पुरंदर,lgd,
+MH-T-pune-velhe,521-04197,Rajgad,राजगड,lgd,वेल्हे
+MH-T-pune-bhor,521-04198,Bhor,भोर,lgd,
+MH-T-pune-baramati,521-04199,Baramati,बारामती,lgd,
+MH-T-pune-indapur,521-04200,Indapur,इंदापूर,lgd,
+MH-T-ahilyanagar-akola,522-04201,Akole,अकोले,lgd,
+MH-T-ahilyanagar-sangamner,522-04202,Sangamner,संगमनेर,lgd,
+MH-T-ahilyanagar-kopargaon,522-04203,Kopargaon,कोपरगाव,lgd,
+MH-T-ahilyanagar-rahta,522-04204,Rahta,रहाता,lgd,राहाता
+MH-T-ahilyanagar-shrirampur,522-04205,Shrirampur,श्रीरामपूर,lgd,
+MH-T-ahilyanagar-nevasa,522-04206,Nevasa,नेवासा,lgd,
+MH-T-ahilyanagar-shevgaon,522-04207,Shevgaon,शेगाव,lgd,शेवगाव
+MH-T-ahilyanagar-pathardi,522-04208,Pathardi,पाथर्डी,lgd,
+MH-T-ahilyanagar-nagar,522-04209,Nagar,नगर,lgd,
+MH-T-ahilyanagar-rahuri,522-04210,Rahuri,राहुरी,lgd,
+MH-T-ahilyanagar-parner,522-04211,Parner,पारनेर,lgd,
+MH-T-ahilyanagar-shrigonda,522-04212,Shrigonda,श्रीगोंदा,lgd,
+MH-T-ahilyanagar-karjat,522-04213,Karjat,कर्जत,lgd,
+MH-T-ahilyanagar-jamkhed,522-04214,Jamkhed,जामखेड,lgd,
+MH-T-beed-ashti,523-04215,Ashti,आष्टी,lgd,
+MH-T-beed-patoda,523-04216,Patoda,पाटोदा,lgd,
+MH-T-beed-shirur-kasar,523-04217,Shirur (Kasar),शिरूर (कासार),lgd,
+MH-T-beed-georai,523-04218,Georai,गेवराई,lgd,
+MH-T-beed-manjlegaon,523-04219,Majalgaon,माजलगाव,lgd,
+MH-T-beed-wadwani,523-04220,Wadwani,वडवणी,lgd,
+MH-T-beed-bid,523-04221,Beed,बीड,lgd,
+MH-T-beed-kaij,523-04222,Kaij,केज,lgd,
+MH-T-beed-dharur,523-04223,Dharur,धारूर,lgd,
+MH-T-beed-parli,523-04224,Parli,परळी,lgd,
+MH-T-beed-ambejogai,523-04225,Ambejogai,आंबेजोगाई,lgd,अंबाजोगाई
+MH-T-latur-latur,524-04226,Latur,लातूर,lgd,
+MH-T-latur-renapur,524-04227,Renapur,रेनापूर,lgd,रेणापूर
+MH-T-latur-ahmadpur,524-04228,Ahmadpur,अहमदपूर,lgd,
+MH-T-latur-jalkot,524-04229,Jalkot,जलकोट,lgd,जळकोट
+MH-T-latur-chakur,524-04230,Chakur,चाकूर,lgd,
+MH-T-latur-shirur-anantpal,524-04231,Shirur Anantpal,शिरूर अनंतपाळ,lgd,
+MH-T-latur-ausa,524-04232,Ausa,औसा,lgd,
+MH-T-latur-nilanga,524-04233,Nilanga,निलंगा,lgd,
+MH-T-latur-deoni,524-04234,Deoni,देवनी,lgd,देवणी
+MH-T-latur-udgir,524-04235,Udgir,उदगीर,lgd,
+MH-T-dharashiv-paranda,525-04236,Paranda,परंडा,lgd,परांडा
+MH-T-dharashiv-bhum,525-04237,Bhum,भूम,lgd,
+MH-T-dharashiv-washi,525-04238,Washi,वाशी,lgd,
+MH-T-dharashiv-kalamb,525-04239,Kalamb,कळंब,lgd,
+MH-T-dharashiv-osmanabad,525-04240,Dharashiv,धाराशिव,lgd,उस्मानाबाद
+MH-T-dharashiv-tuljapur,525-04241,Tuljapur,तुळजापूर,lgd,
+MH-T-dharashiv-lohara,525-04242,Lohara,लोहारा,lgd,
+MH-T-dharashiv-umarga,525-04243,Omarga,उमरगा,lgd,
+MH-T-solapur-karmala,526-04244,Karmala,करमाळा,lgd,
+MH-T-solapur-madha,526-04245,Madha,माढा,lgd,
+MH-T-solapur-barshi,526-04246,Barshi,बार्शी,lgd,
+MH-T-solapur-solapur-north,526-04247,Solapur North,उत्तर सोलापूर,lgd,
+MH-T-solapur-mohol,526-04248,Mohol,मोहोळ,lgd,
+MH-T-solapur-pandharpur,526-04249,Pandharpur,पंढरपूर,lgd,
+MH-T-solapur-malshiras,526-04250,Malshiras,माळशिरस,lgd,
+MH-T-solapur-sangole,526-04251,Sangole,सांगोले,lgd,सांगोला
+MH-T-solapur-mangalvedhe,526-04252,Mangalvedhe,मंगळवेढे,lgd,मंगळवेढा
+MH-T-solapur-solapur-south,526-04253,Solapur South,दक्षिण सोलापूर,lgd,
+MH-T-solapur-akkalkot,526-04254,Akkalkot,अक्कलकोट,lgd,
+MH-T-satara-mahabaleshwar,527-04255,Mahabaleshwar,महाबळेश्वर,lgd,
+MH-T-satara-wai,527-04256,Wai,वाई,lgd,
+MH-T-satara-khandala,527-04257,Khandala,खंडाळा,lgd,
+MH-T-satara-phaltan,527-04258,Phaltan,फलटण,lgd,
+MH-T-satara-man,527-04259,Man,माण,lgd,
+MH-T-satara-khatav,527-04260,Khatav,खटाव,lgd,
+MH-T-satara-koregaon,527-04261,Koregaon,कोरेगाव,lgd,
+MH-T-satara-satara,527-04262,Satara,सातारा,lgd,
+MH-T-satara-jaoli,527-04263,Jaoli,जावळी,lgd,
+MH-T-satara-patan,527-04264,Patan,पाटण,lgd,
+MH-T-satara-karad,527-04265,Karad,कराड,lgd,
+MH-T-ratnagiri-mandangad,528-04266,Mandangad,मंडणगड,lgd,
+MH-T-ratnagiri-dapoli,528-04267,Dapoli,दापोली,lgd,
+MH-T-ratnagiri-khed,528-04268,Khed,खेड,lgd,
+MH-T-ratnagiri-chiplun,528-04269,Chiplun,चिपळूण,lgd,
+MH-T-ratnagiri-guhagar,528-04270,Guhagar,गुहाघर,lgd,गुहागर
+MH-T-ratnagiri-ratnagiri,528-04271,Ratnagiri,रत्नागिरी,lgd,
+MH-T-ratnagiri-sangameshwar,528-04272,Sangameshwar,संगमेश्वर,lgd,
+MH-T-ratnagiri-lanja,528-04273,Lanja,लांजा,lgd,
+MH-T-ratnagiri-rajapur,528-04274,Rajapur,राजापूर,lgd,
+MH-T-sindhudurg-devgad,529-04275,Devgad,देवगड,lgd,
+MH-T-sindhudurg-vaibhavvadi,529-04276,Vaibhavvadi,वैभववाडी,lgd,
+MH-T-sindhudurg-kankavli,529-04277,Kankavli,कणकवली,lgd,
+MH-T-sindhudurg-malwan,529-04278,Malwan,मालवण,lgd,
+MH-T-sindhudurg-vengurla,529-04279,Vengurla,वेंगुर्ला,lgd,
+MH-T-sindhudurg-kudal,529-04280,Kudal,कुडाळ,lgd,
+MH-T-sindhudurg-sawantwadi,529-04281,Sawantwadi,सावंतवाडी,lgd,
+MH-T-sindhudurg-dodamarg,529-04282,Dodamarg,दोडामार्ग,lgd,
+MH-T-kolhapur-shahuwadi,530-04283,Shahuwadi,शाहूवाडी,lgd,
+MH-T-kolhapur-panhala,530-04284,Panhala,पन्हाळा,lgd,
+MH-T-kolhapur-hatkanangle,530-04285,Hatkanangle,हातकणंगले,lgd,
+MH-T-kolhapur-shirol,530-04286,Shirol,शिरोळ,lgd,
+MH-T-kolhapur-karvir,530-04287,Karvir,करवीर,lgd,
+MH-T-kolhapur-bavda,530-04288,Gaganbawada,गगनबावडा,lgd,
+MH-T-kolhapur-radhanagari,530-04289,Radhanagari,राधानगरी,lgd,
+MH-T-kolhapur-kagal,530-04290,Kagal,कागल,lgd,
+MH-T-kolhapur-bhudargad,530-04291,Bhudargad,भूदरगड,lgd,भुदरगड
+MH-T-kolhapur-ajra,530-04292,Ajra,आजरा,lgd,
+MH-T-kolhapur-gadhinglaj,530-04293,Gadhinglaj,गडहिंग्लज,lgd,
+MH-T-kolhapur-chandgad,530-04294,Chandgad,चंदगड,lgd,
+MH-T-sangli-shirala,531-04295,Shirala,शिराळा,lgd,
+MH-T-sangli-walwa,531-04296,Walwa,वाळवा,lgd,
+MH-T-sangli-palus,531-04297,Palus,पलुस,lgd,पलूस
+MH-T-sangli-kadegaon,531-04298,Kadegaon,कडेगाव,lgd,
+MH-T-sangli-khanapur-vita,531-04299,Khanapur,खानापूर,lgd,खानापूर (विटा)
+MH-T-sangli-atpadi,531-04300,Atpadi,आटपाडी,lgd,
+MH-T-sangli-tasgaon,531-04301,Tasgaon,तासगाव,lgd,
+MH-T-sangli-miraj,531-04302,Miraj,मिरज,lgd,
+MH-T-sangli-kavathemahankal,531-04303,Kavathemahankal,कवठेमहांकाळ,lgd,
+MH-T-sangli-jat,531-04304,Jat,जत,lgd,
+MH-PC-1,,Nandurbar,नंदुरबार,typed,
+MH-PC-2,,Dhule,धुळे,typed,
+MH-PC-3,,Jalgaon,जळगाव,typed,
+MH-PC-4,,Raver,रावेर,typed,
+MH-PC-5,,Buldhana,बुलढाणा,typed,
+MH-PC-6,,Akola,अकोला,typed,
+MH-PC-7,,Amravati,अमरावती,typed,
+MH-PC-8,,Wardha,वर्धा,typed,
+MH-PC-9,,Ramtek,रामटेक,typed,
+MH-PC-10,,Nagpur,नागपूर,typed,
+MH-PC-11,,Bhandara-Gondiya,भंडारा-गोंदिया,typed,
+MH-PC-12,,Gadchiroli-Chimur,गडचिरोली-चिमूर,typed,
+MH-PC-13,,Chandrapur,चंद्रपूर,typed,
+MH-PC-14,,Yavatmal-Washim,यवतमाळ-वाशिम,typed,
+MH-PC-15,,Hingoli,हिंगोली,typed,
+MH-PC-16,,Nanded,नांदेड,typed,
+MH-PC-17,,Parbhani,परभणी,typed,
+MH-PC-18,,Jalna,जालना,typed,
+MH-PC-19,,Aurangabad,औरंगाबाद,typed,
+MH-PC-20,,Dindori,दिंडोरी,typed,
+MH-PC-21,,Nashik,नाशिक,typed,
+MH-PC-22,,Palghar,पालघर,typed,
+MH-PC-23,,Bhiwandi,भिवंडी,typed,
+MH-PC-24,,Kalyan,कल्याण,typed,
+MH-PC-25,,Thane,ठाणे,typed,
+MH-PC-26,,Mumbai North,मुंबई उत्तर,typed,
+MH-PC-27,,Mumbai North-West,मुंबई उत्तर पश्चिम,typed,
+MH-PC-28,,Mumbai North-East,मुंबई उत्तर पूर्व,typed,
+MH-PC-29,,Mumbai North-Central,मुंबई उत्तर मध्य,typed,
+MH-PC-30,,Mumbai South-Central,मुंबई दक्षिण मध्य,typed,
+MH-PC-31,,Mumbai South,मुंबई दक्षिण,typed,
+MH-PC-32,,Raigad,रायगड,typed,
+MH-PC-33,,Maval,मावळ,typed,
+MH-PC-34,,Pune,पुणे,typed,
+MH-PC-35,,Baramati,बारामती,typed,
+MH-PC-36,,Shirur,शिरूर,typed,
+MH-PC-37,,Ahmednagar,अहमदनगर,typed,
+MH-PC-38,,Shirdi,शिर्डी,typed,
+MH-PC-39,,Beed,बीड,typed,
+MH-PC-40,,Osmanabad,उस्मानाबाद,typed,
+MH-PC-41,,Latur,लातूर,typed,
+MH-PC-42,,Solapur,सोलापूर,typed,
+MH-PC-43,,Madha,माढा,typed,
+MH-PC-44,,Sangli,सांगली,typed,
+MH-PC-45,,Satara,सातारा,typed,
+MH-PC-46,,Ratnagiri-Sindhudurg,रत्नागिरी-सिंधुदुर्ग,typed,
+MH-PC-47,,Kolhapur,कोल्हापूर,typed,
+MH-PC-48,,Hatkanangle,हातकणंगले,typed,
+MH-AC-1,,Akkalkuwa,अक्कलकुवा,typed,
+MH-AC-2,,Shahada,शहादा,typed,
+MH-AC-3,,Nandurbar,नंदुरबार,typed,
+MH-AC-4,,Nawapur,नवापूर,typed,
+MH-AC-5,,Sakri,साक्री,typed,
+MH-AC-6,,Dhule Rural,धुळे ग्रामीण,typed,
+MH-AC-7,,Dhule City,धुळे शहर,typed,
+MH-AC-8,,Sindkheda,शिंदखेडा,typed,
+MH-AC-9,,Shirpur,शिरपूर,typed,
+MH-AC-10,,Chopda,चोपडा,typed,
+MH-AC-11,,Raver,रावेर,typed,
+MH-AC-12,,Bhusawal,भुसावळ,typed,
+MH-AC-13,,Jalgaon City,जळगाव शहर,typed,
+MH-AC-14,,Jalgaon Rural,जळगाव ग्रामीण,typed,
+MH-AC-15,,Amalner,अमळनेर,typed,
+MH-AC-16,,Erandol,एरंडोल,typed,
+MH-AC-17,,Chalisgaon,चाळीसगाव,typed,
+MH-AC-18,,Pachora,पाचोरा,typed,
+MH-AC-19,,Jamner,जामनेर,typed,
+MH-AC-20,,Muktainagar,मुक्ताईनगर,typed,
+MH-AC-21,,Malkapur,मलकापूर,typed,
+MH-AC-22,,Buldhana,बुलढाणा,typed,
+MH-AC-23,,Chikhli,चिखली,typed,
+MH-AC-24,,Sindkhed Raja,सिंदखेड राजा,typed,
+MH-AC-25,,Mehkar,मेहकर,typed,
+MH-AC-26,,Khamgaon,खामगाव,typed,
+MH-AC-27,,Jalgaon (Jamod),जळगाव (जामोद),typed,
+MH-AC-28,,Akot,अकोट,typed,
+MH-AC-29,,Balapur,बाळापूर,typed,
+MH-AC-30,,Akola West,अकोला पश्चिम,typed,
+MH-AC-31,,Akola East,अकोला पूर्व,typed,
+MH-AC-32,,Murtizapur,मूर्तिजापूर,typed,
+MH-AC-33,,Risod,रिसोड,typed,
+MH-AC-34,,Washim,वाशिम,typed,
+MH-AC-35,,Karanja,कारंजा,typed,
+MH-AC-36,,Dhamangaon Railway,धामणगाव रेल्वे,typed,
+MH-AC-37,,Badnera,बडनेरा,typed,
+MH-AC-38,,Amravati,अमरावती,typed,
+MH-AC-39,,Teosa,तिवसा,typed,
+MH-AC-40,,Daryapur,दर्यापूर,typed,
+MH-AC-41,,Melghat,मेळघाट,typed,
+MH-AC-42,,Achalpur,अचलपूर,typed,
+MH-AC-43,,Morshi,मोर्शी,typed,
+MH-AC-44,,Arvi,आर्वी,typed,
+MH-AC-45,,Deoli,देवळी,typed,
+MH-AC-46,,Hinganghat,हिंगणघाट,typed,
+MH-AC-47,,Wardha,वर्धा,typed,
+MH-AC-48,,Katol,काटोल,typed,
+MH-AC-49,,Savner,सावनेर,typed,
+MH-AC-50,,Hingna,हिंगणा,typed,
+MH-AC-51,,Umred,उमरेड,typed,
+MH-AC-52,,Nagpur South West,नागपूर दक्षिण पश्चिम,typed,
+MH-AC-53,,Nagpur South,नागपूर दक्षिण,typed,
+MH-AC-54,,Nagpur East,नागपूर पूर्व,typed,
+MH-AC-55,,Nagpur Central,नागपूर मध्य,typed,
+MH-AC-56,,Nagpur West,नागपूर पश्चिम,typed,
+MH-AC-57,,Nagpur North,नागपूर उत्तर,typed,
+MH-AC-58,,Kamthi,कामठी,typed,
+MH-AC-59,,Ramtek,रामटेक,typed,
+MH-AC-60,,Tumsar,तुमसर,typed,
+MH-AC-61,,Bhandara,भंडारा,typed,
+MH-AC-62,,Sakoli,साकोली,typed,
+MH-AC-63,,Arjuni Morgaon,अर्जुनी मोरगाव,typed,
+MH-AC-64,,Tirora,तिरोडा,typed,
+MH-AC-65,,Gondiya,गोंदिया,typed,
+MH-AC-66,,Amgaon,आमगाव,typed,
+MH-AC-67,,Armori,आरमोरी,typed,
+MH-AC-68,,Gadchiroli,गडचिरोली,typed,
+MH-AC-69,,Aheri,अहेरी,typed,
+MH-AC-70,,Rajura,राजुरा,typed,
+MH-AC-71,,Chandrapur,चंद्रपूर,typed,
+MH-AC-72,,Ballarpur,बल्लारपूर,typed,
+MH-AC-73,,Brahmapuri,ब्रह्मपुरी,typed,
+MH-AC-74,,Chimur,चिमूर,typed,
+MH-AC-75,,Warora,वरोरा,typed,
+MH-AC-76,,Wani,वणी,typed,
+MH-AC-77,,Ralegaon,राळेगाव,typed,
+MH-AC-78,,Yavatmal,यवतमाळ,typed,
+MH-AC-79,,Digras,दिग्रस,typed,
+MH-AC-80,,Arni,आर्णी,typed,
+MH-AC-81,,Pusad,पुसद,typed,
+MH-AC-82,,Umarkhed,उमरखेड,typed,
+MH-AC-83,,Kinwat,किनवट,typed,
+MH-AC-84,,Hadgaon,हदगाव,typed,
+MH-AC-85,,Bhokar,भोकर,typed,
+MH-AC-86,,Nanded North,नांदेड उत्तर,typed,
+MH-AC-87,,Nanded South,नांदेड दक्षिण,typed,
+MH-AC-88,,Loha,लोहा,typed,
+MH-AC-89,,Naigaon,नायगाव,typed,
+MH-AC-90,,Deglur,देगलूर,typed,
+MH-AC-91,,Mukhed,मुखेड,typed,
+MH-AC-92,,Basmath,वसमत,typed,
+MH-AC-93,,Kalamnuri,कळमनुरी,typed,
+MH-AC-94,,Hingoli,हिंगोली,typed,
+MH-AC-95,,Jintur,जिंतूर,typed,
+MH-AC-96,,Parbhani,परभणी,typed,
+MH-AC-97,,Gangakhed,गंगाखेड,typed,
+MH-AC-98,,Pathri,पाथरी,typed,
+MH-AC-99,,Partur,परतूर,typed,
+MH-AC-100,,Ghansawangi,घनसावंगी,typed,
+MH-AC-101,,Jalna,जालना,typed,
+MH-AC-102,,Badnapur,बदनापूर,typed,
+MH-AC-103,,Bhokardan,भोकरदन,typed,
+MH-AC-104,,Sillod,सिल्लोड,typed,
+MH-AC-105,,Kannad,कन्नड,typed,
+MH-AC-106,,Phulambri,फुलंब्री,typed,
+MH-AC-107,,Aurangabad Central,औरंगाबाद मध्य,typed,
+MH-AC-108,,Aurangabad West,औरंगाबाद पश्चिम,typed,
+MH-AC-109,,Aurangabad East,औरंगाबाद पूर्व,typed,
+MH-AC-110,,Paithan,पैठण,typed,
+MH-AC-111,,Gangapur,गंगापूर,typed,
+MH-AC-112,,Vaijapur,वैजापूर,typed,
+MH-AC-113,,Nandgaon,नांदगाव,typed,
+MH-AC-114,,Malegaon Central,मालेगाव मध्य,typed,
+MH-AC-115,,Malegaon Outer,मालेगाव बाह्य,typed,
+MH-AC-116,,Baglan,बागलाण,typed,
+MH-AC-117,,Kalwan,कळवण,typed,
+MH-AC-118,,Chandvad,चांदवड,typed,
+MH-AC-119,,Yevla,येवला,typed,
+MH-AC-120,,Sinnar,सिन्नर,typed,
+MH-AC-121,,Niphad,निफाड,typed,
+MH-AC-122,,Dindori,दिंडोरी,typed,
+MH-AC-123,,Nashik East,नाशिक पूर्व,typed,
+MH-AC-124,,Nashik Central,नाशिक मध्य,typed,
+MH-AC-125,,Nashik West,नाशिक पश्चिम,typed,
+MH-AC-126,,Deolali,देवळाली,typed,
+MH-AC-127,,Igatpuri,इगतपुरी,typed,
+MH-AC-128,,Dahanu,डहाणू,typed,
+MH-AC-129,,Vikramgad,विक्रमगड,typed,
+MH-AC-130,,Palghar,पालघर,typed,
+MH-AC-131,,Boisar,बोईसर,typed,
+MH-AC-132,,Nalasopara,नालासोपारा,typed,
+MH-AC-133,,Vasai,वसई,typed,
+MH-AC-134,,Bhiwandi Rural,भिवंडी ग्रामीण,typed,
+MH-AC-135,,Shahapur,शहापूर,typed,
+MH-AC-136,,Bhiwandi West,भिवंडी पश्चिम,typed,
+MH-AC-137,,Bhiwandi East,भिवंडी पूर्व,typed,
+MH-AC-138,,Kalyan West,कल्याण पश्चिम,typed,
+MH-AC-139,,Murbad,मुरबाड,typed,
+MH-AC-140,,Ambernath,अंबरनाथ,typed,
+MH-AC-141,,Ulhasnagar,उल्हासनगर,typed,
+MH-AC-142,,Kalyan East,कल्याण पूर्व,typed,
+MH-AC-143,,Dombivali,डोंबिवली,typed,
+MH-AC-144,,Kalyan Rural,कल्याण ग्रामीण,typed,
+MH-AC-145,,Mira Bhayandar,मीरा भाईंदर,typed,
+MH-AC-146,,Ovala-Majiwada,ओवळा-माजिवडा,typed,
+MH-AC-147,,Kopri-Pachpakhadi,कोपरी-पाचपाखाडी,typed,
+MH-AC-148,,Thane,ठाणे,typed,
+MH-AC-149,,Mumbra-Kalwa,मुंब्रा-कळवा,typed,
+MH-AC-150,,Airoli,ऐरोली,typed,
+MH-AC-151,,Belapur,बेलापूर,typed,
+MH-AC-152,,Borivali,बोरिवली,typed,
+MH-AC-153,,Dahisar,दहिसर,typed,
+MH-AC-154,,Magathane,मागाठाणे,typed,
+MH-AC-155,,Mulund,मुलुंड,typed,
+MH-AC-156,,Vikhroli,विक्रोळी,typed,
+MH-AC-157,,Bhandup West,भांडुप पश्चिम,typed,
+MH-AC-158,,Jogeshwari East,जोगेश्वरी पूर्व,typed,
+MH-AC-159,,Dindoshi,दिंडोशी,typed,
+MH-AC-160,,Kandivali East,कांदिवली पूर्व,typed,
+MH-AC-161,,Charkop,चारकोप,typed,
+MH-AC-162,,Malad West,मालाड पश्चिम,typed,
+MH-AC-163,,Goregaon,गोरेगाव,typed,
+MH-AC-164,,Versova,वर्सोवा,typed,
+MH-AC-165,,Andheri West,अंधेरी पश्चिम,typed,
+MH-AC-166,,Andheri East,अंधेरी पूर्व,typed,
+MH-AC-167,,Vile Parle,विलेपार्ले,typed,
+MH-AC-168,,Chandivali,चांदिवली,typed,
+MH-AC-169,,Ghatkopar West,घाटकोपर पश्चिम,typed,
+MH-AC-170,,Ghatkopar East,घाटकोपर पूर्व,typed,
+MH-AC-171,,Mankhurd Shivaji Nagar,मानखुर्द शिवाजीनगर,typed,
+MH-AC-172,,Anushakti Nagar,अणुशक्ती नगर,typed,
+MH-AC-173,,Chembur,चेंबूर,typed,
+MH-AC-174,,Kurla,कुर्ला,typed,
+MH-AC-175,,Kalina,कलिना,typed,
+MH-AC-176,,Vandre East,वांद्रे पूर्व,typed,
+MH-AC-177,,Vandre West,वांद्रे पश्चिम,typed,
+MH-AC-178,,Dharavi,धारावी,typed,
+MH-AC-179,,Sion Koliwada,सायन कोळीवाडा,typed,
+MH-AC-180,,Wadala,वडाळा,typed,
+MH-AC-181,,Mahim,माहीम,typed,
+MH-AC-182,,Worli,वरळी,typed,
+MH-AC-183,,Shivadi,शिवडी,typed,
+MH-AC-184,,Byculla,भायखळा,typed,
+MH-AC-185,,Malabar Hill,मलबार हिल,typed,
+MH-AC-186,,Mumbadevi,मुंबादेवी,typed,
+MH-AC-187,,Colaba,कुलाबा,typed,
+MH-AC-188,,Panvel,पनवेल,typed,
+MH-AC-189,,Karjat,कर्जत,typed,
+MH-AC-190,,Uran,उरण,typed,
+MH-AC-191,,Pen,पेण,typed,
+MH-AC-192,,Alibag,अलिबाग,typed,
+MH-AC-193,,Shrivardhan,श्रीवर्धन,typed,
+MH-AC-194,,Mahad,महाड,typed,
+MH-AC-195,,Junnar,जुन्नर,typed,
+MH-AC-196,,Ambegaon,आंबेगाव,typed,
+MH-AC-197,,Khed Alandi,खेड आळंदी,typed,
+MH-AC-198,,Shirur,शिरूर,typed,
+MH-AC-199,,Daund,दौंड,typed,
+MH-AC-200,,Indapur,इंदापूर,typed,
+MH-AC-201,,Baramati,बारामती,typed,
+MH-AC-202,,Purandar,पुरंदर,typed,
+MH-AC-203,,Bhor,भोर,typed,
+MH-AC-204,,Maval,मावळ,typed,
+MH-AC-205,,Chinchwad,चिंचवड,typed,
+MH-AC-206,,Pimpri,पिंपरी,typed,
+MH-AC-207,,Bhosari,भोसरी,typed,
+MH-AC-208,,Vadgaon Sheri,वडगाव शेरी,typed,
+MH-AC-209,,Shivajinagar,शिवाजीनगर,typed,
+MH-AC-210,,Kothrud,कोथरूड,typed,
+MH-AC-211,,Khadakwasala,खडकवासला,typed,
+MH-AC-212,,Parvati,पर्वती,typed,
+MH-AC-213,,Hadapsar,हडपसर,typed,
+MH-AC-214,,Pune Cantonment,पुणे कॅन्टोन्मेंट,typed,
+MH-AC-215,,Kasba Peth,कसबा पेठ,typed,
+MH-AC-216,,Akole,अकोले,typed,
+MH-AC-217,,Sangamner,संगमनेर,typed,
+MH-AC-218,,Shirdi,शिर्डी,typed,
+MH-AC-219,,Kopargaon,कोपरगाव,typed,
+MH-AC-220,,Shrirampur,श्रीरामपूर,typed,
+MH-AC-221,,Nevasa,नेवासा,typed,
+MH-AC-222,,Shevgaon,शेवगाव,typed,
+MH-AC-223,,Rahuri,राहुरी,typed,
+MH-AC-224,,Parner,पारनेर,typed,
+MH-AC-225,,Ahmednagar City,अहमदनगर शहर,typed,
+MH-AC-226,,Shrigonda,श्रीगोंदा,typed,
+MH-AC-227,,Karjat Jamkhed,कर्जत जामखेड,typed,
+MH-AC-228,,Georai,गेवराई,typed,
+MH-AC-229,,Majalgaon,माजलगाव,typed,
+MH-AC-230,,Beed,बीड,typed,
+MH-AC-231,,Ashti,आष्टी,typed,
+MH-AC-232,,Kaij,केज,typed,
+MH-AC-233,,Parli,परळी,typed,
+MH-AC-234,,Latur Rural,लातूर ग्रामीण,typed,
+MH-AC-235,,Latur City,लातूर शहर,typed,
+MH-AC-236,,Ahmadpur,अहमदपूर,typed,
+MH-AC-237,,Udgir,उदगीर,typed,
+MH-AC-238,,Nilanga,निलंगा,typed,
+MH-AC-239,,Ausa,औसा,typed,
+MH-AC-240,,Umarga,उमरगा,typed,
+MH-AC-241,,Tuljapur,तुळजापूर,typed,
+MH-AC-242,,Osmanabad,उस्मानाबाद,typed,
+MH-AC-243,,Paranda,परांडा,typed,
+MH-AC-244,,Karmala,करमाळा,typed,
+MH-AC-245,,Madha,माढा,typed,
+MH-AC-246,,Barshi,बार्शी,typed,
+MH-AC-247,,Mohol,मोहोळ,typed,
+MH-AC-248,,Solapur City North,सोलापूर शहर उत्तर,typed,
+MH-AC-249,,Solapur City Central,सोलापूर शहर मध्य,typed,
+MH-AC-250,,Akkalkot,अक्कलकोट,typed,
+MH-AC-251,,Solapur South,सोलापूर दक्षिण,typed,
+MH-AC-252,,Pandharpur,पंढरपूर,typed,
+MH-AC-253,,Sangole,सांगोला,typed,
+MH-AC-254,,Malshiras,माळशिरस,typed,
+MH-AC-255,,Phaltan,फलटण,typed,
+MH-AC-256,,Wai,वाई,typed,
+MH-AC-257,,Koregaon,कोरेगाव,typed,
+MH-AC-258,,Man,माण,typed,
+MH-AC-259,,Karad North,कराड उत्तर,typed,
+MH-AC-260,,Karad South,कराड दक्षिण,typed,
+MH-AC-261,,Patan,पाटण,typed,
+MH-AC-262,,Satara,सातारा,typed,
+MH-AC-263,,Dapoli,दापोली,typed,
+MH-AC-264,,Guhagar,गुहागर,typed,
+MH-AC-265,,Chiplun,चिपळूण,typed,
+MH-AC-266,,Ratnagiri,रत्नागिरी,typed,
+MH-AC-267,,Rajapur,राजापूर,typed,
+MH-AC-268,,Kankavli,कणकवली,typed,
+MH-AC-269,,Kudal,कुडाळ,typed,
+MH-AC-270,,Sawantwadi,सावंतवाडी,typed,
+MH-AC-271,,Chandgad,चंदगड,typed,
+MH-AC-272,,Radhanagari,राधानगरी,typed,
+MH-AC-273,,Kagal,कागल,typed,
+MH-AC-274,,Kolhapur South,कोल्हापूर दक्षिण,typed,
+MH-AC-275,,Karvir,करवीर,typed,
+MH-AC-276,,Kolhapur North,कोल्हापूर उत्तर,typed,
+MH-AC-277,,Shahuwadi,शाहूवाडी,typed,
+MH-AC-278,,Hatkanangle,हातकणंगले,typed,
+MH-AC-279,,Ichalkaranji,इचलकरंजी,typed,
+MH-AC-280,,Shirol,शिरोळ,typed,
+MH-AC-281,,Miraj,मिरज,typed,
+MH-AC-282,,Sangli,सांगली,typed,
+MH-AC-283,,Islampur,इस्लामपूर,typed,
+MH-AC-284,,Shirala,शिराळा,typed,
+MH-AC-285,,Palus-Kadegaon,पलूस-कडेगाव,typed,
+MH-AC-286,,Khanapur,खानापूर,typed,
+MH-AC-287,,Tasgaon-Kavathe Mahankal,तासगाव-कवठेमहांकाळ,typed,
+MH-AC-288,,Jat,जत,typed,

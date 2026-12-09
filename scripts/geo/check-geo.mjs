@@ -13,10 +13,10 @@ const COUNT = ['population', 'households', 'male', 'female', 'age_0_6', 'sc', 's
 const FIG = [...COUNT, 'literacy_rate', 'sex_ratio']
 const KEYS = {
   index: ['v', 'state', 'updated', 'level', 'sources', 'defaults', 'areas'],
-  source: ['en', 'mr', 'url', 'urls', 'read_on'],
+  source: ['en', 'mr', 'hi', 'url', 'urls', 'read_on'],
   defaults: ['mr_src', 'fy', 'fs', 'src'], // a row without one of these keys takes the value of its kind here
   district: ['id', 'k', 'n', 'alt', 'mr_src', 'f', 'fy', 'fs', 'src'],
-  taluka: ['id', 'k', 'd', 'n', 'mr_src', 'f', 'fy', 'fs', 'src', 'file'],
+  taluka: ['id', 'k', 'd', 'n', 'alt', 'mr_src', 'f', 'fy', 'fs', 'src', 'file'],
   pc: ['id', 'k', 'no', 'n', 'mr_src', 'res', 'd', 'src'],
   ac: ['id', 'k', 'no', 'n', 'mr_src', 'res', 'd', 'pc', 't', 'src'],
   tfile: ['v', 'state', 'id', 'fy', 'fs', 'src', 'places'],
@@ -26,6 +26,10 @@ const KEYS = {
 const PERSON_KEY = /^(name|person|phone|mobile|email|epic|voter|voters|father|husband|mother|booth|part_no|aadhaar|dob|age|gender|address|house)$/i
 const PHONE_LIKE = /(^|\D)[6-9]\d{9}(\D|$)/
 const SLUG = '[a-z0-9]+(?:-[a-z0-9]+)*'
+// A Marathi name: Devanagari letters, no Latin letters, no space at either end or twice (digits and . , ( ) - / may appear).
+const marathi = (s) => typeof s === 'string' && /[ऀ-ॿ]/.test(s) && !/[A-Za-z]/.test(s) && s === s.trim() && !/\s{2}/.test(s)
+// Ids of the files as first shipped: none may go, a taluka stays in its district, a village or town in its taluka.
+const IDS_FILE = join(ROOT, 'scripts', 'geo', 'ids_v1.json')
 
 let failures = 0
 const lines = []
@@ -71,7 +75,7 @@ b = failures
 checkKeys(idx, KEYS.index, 'index')
 ok(idx.v === 1 && idx.state === 'MH' && /^\d{4}-\d{2}-\d{2}$/.test(idx.updated) && idx.level === 'talukas', 'index: v, state, updated or level wrong')
 const SRC = idx.sources || {}
-for (const id of ['census2011', 'delim2008', 'ceo_mh']) ok(SRC[id], `sources: ${id} missing`)
+for (const id of ['census2011', 'delim2008', 'ceo_mh', 'lgd']) ok(SRC[id], `sources: ${id} missing`)
 for (const [id, s] of Object.entries(SRC)) {
   checkKeys(s, KEYS.source, `sources.${id}`)
   ok(s.en && /[ऀ-ॿ]/.test(s.mr || '') && /^\d{4}-\d{2}-\d{2}$/.test(s.read_on || ''), `sources.${id}: en, mr or read_on missing`)
@@ -101,6 +105,7 @@ for (const r of areas) {
   checkKeys(r, KEYS[r.k] || [], where)
   ok(r.n && typeof r.n.en === 'string' && r.n.en.trim() && typeof r.n.mr === 'string' && /[ऀ-ॿ]/.test(r.n.mr), `${where}: n.en and n.mr (Devanagari) required`)
   ok(r.mr_src === undefined || r.mr_src === 'typed' || r.mr_src === 'lgd', `${where}: mr_src must be typed or lgd`)
+  if (r.mr_src === 'lgd') ok(marathi(r.n?.mr) && (r.src || []).includes('lgd'), `${where}: a name from LGD must be Devanagari only ("${r.n?.mr}") and lgd one of its sources`)
   ok(Array.isArray(r.src) && r.src.length > 0 && r.src.every((s) => SRC[s]), `${where}: src must name sources of the index`)
   if (r.k === 'district' || r.k === 'taluka') {
     checkFigures(r.f, where)
@@ -108,7 +113,7 @@ for (const r of areas) {
   } else ok(r.f === undefined && r.fy === undefined && r.fs === undefined, `${where}: AC and PC rows carry no figures`)
   if (r.alt !== undefined) ok(Array.isArray(r.alt) && r.alt.every((x) => typeof x === 'string' && x), `${where}: alt must be a list of names`)
 }
-count(b) && pass('every row: contract keys, n.en + n.mr, mr_src, a source; figures whole, male + female = population, rates derived right; no figures on ACs and PCs')
+count(b) && pass(`every row: contract keys, n.en + n.mr, mr_src, a source; ${areas.filter((r) => r.mr_src === 'lgd').length} Marathi names from LGD all Devanagari; figures whole, male + female = population, rates derived right; no figures on ACs and PCs`)
 
 // districts
 b = failures
@@ -181,7 +186,8 @@ const files = existsSync(tdir) ? readdirSync(tdir).filter((f) => f.endsWith('.js
 ok(files.length === T.length, `${files.length} taluka files, ${T.length} expected`)
 for (const f of files) ok(byId.get(f.replace(/\.json$/, ''))?.k === 'taluka', `t/${f}: no taluka row for it`)
 const codes = new Set()
-let villages = 0, towns = 0, largest = 0, all = 0
+const placeOf = new Map() // code -> taluka id, for the id check below
+let villages = 0, towns = 0, largest = 0, all = 0, withMr = 0
 for (const t of T) {
   const p = join(DIR, t.file)
   if (!ok(existsSync(p), `${t.file} missing`)) continue
@@ -201,6 +207,9 @@ for (const t of T) {
     ok(r.k === 'village' || r.k === 'town', `${where}: k must be village or town`)
     ok(r.p === t.id, `${where}: p must be ${t.id}`)
     ok(r.n && typeof r.n.en === 'string' && r.n.en.trim() !== '', `${where}: n.en required`)
+    if (r.n) checkKeys(r.n, ['en', 'mr'], `${where}.n`)
+    if (r.n && r.n.mr !== undefined) { withMr++; ok(marathi(r.n.mr) && o.src.includes('lgd'), `${where}: n.mr "${r.n.mr}" must be a Devanagari name (not empty, not Latin) and lgd a source of the file`) }
+    placeOf.set(r.c, r.p)
     checkFigures(r.f, where)
     r.k === 'village' ? villages++ : towns++
   }
@@ -208,7 +217,30 @@ for (const t of T) {
   walk(o, t.file)
 }
 for (const c of codes) { const m = c.match(/^(C11-\d{6})@(\d+)$/); if (m) ok(codes.has(m[1]) && (m[2] === '2' || codes.has(`${m[1]}@${m[2] - 1}`)), `${c}: part without the earlier part`) }
-count(b) && pass(`${files.length} taluka files (largest ${largest} bytes, limit ${TALUKA_MAX}; all ${all} bytes): ${villages} villages + ${towns} towns, codes unique, villages + towns add up to their taluka (population, households, sc, st)`)
+count(b) && pass(`${files.length} taluka files (largest ${largest} bytes, limit ${TALUKA_MAX}; all ${all} bytes): ${villages} villages + ${towns} towns, codes unique, villages + towns add up to their taluka (population, households, sc, st); ${withMr} Marathi names, all Devanagari`)
+
+// ---------------------------------------------------------------- ids of the first shipped files
+b = failures
+const IDS = JSON.parse(readFileSync(IDS_FILE, 'utf8'))
+const moved = IDS.moved || {}
+let listed = 0
+for (const id of IDS.districts) ok(byId.get(id)?.k === 'district', `${id}: a district of the first files is missing`)
+ok(P.length >= IDS.pc && A.length >= IDS.ac, `fewer PCs or ACs than the first files (${IDS.pc}, ${IDS.ac})`)
+for (const [tid, [d, list]] of Object.entries(IDS.talukas)) {
+  const t = byId.get(tid)
+  if (!ok(t?.k === 'taluka', `${tid}: a taluka of the first files is missing`)) continue
+  ok(t.d === d, `${tid}: was in ${d}, now in ${t.d}`)
+  for (const tok of list.split(' ')) {
+    const [from, to] = tok.includes('@') ? [tok, tok] : tok.split('-')
+    const all = tok.includes('@') ? [tok] : Array.from({ length: Number(to ?? from) - Number(from) + 1 }, (_, i) => String(Number(from) + i).padStart(6, '0'))
+    for (const code of all) {
+      listed++
+      const c = `C11-${code}`, want = moved[c] ?? tid
+      ok(placeOf.get(c) === want, `${c}: was in ${tid}${moved[c] ? `, moved to ${moved[c]}` : ''}, now ${placeOf.get(c) ?? 'missing'}`)
+    }
+  }
+}
+if (count(b)) pass(`ids of the first files (scripts/geo/ids_v1.json): ${IDS.districts.length} districts, ${Object.keys(IDS.talukas).length} talukas (each in its district), ${IDS.pc} PCs, ${IDS.ac} ACs and ${listed} villages and towns all still there, each in its taluka (${Object.keys(moved).length} moved on purpose)`)
 
 b = failures
 walk(idx, 'index')

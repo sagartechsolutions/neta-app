@@ -234,7 +234,7 @@ export async function planFromGeo(index: GeoIndex, areaId: string, L: Lang): Pro
   const files = await Promise.all(whole.map((t) => (t.file ? loadGeoFile(t.file) : Promise.resolve(null))));
   files.forEach((f, i) => {
     if (!f) return;
-    for (const v of f.places) rows.push({ code: v.c, parent: whole[i].id, kind: v.k, name: v.n.mr || v.n.en, name_en: v.n.en, figures: v.f ?? null, fig_year: f.fy, fig_source: f.fs });
+    for (const v of f.places) rows.push({ code: v.c, parent: whole[i].id, kind: v.k, name: L === 'mr' ? v.n.mr || v.n.en : v.n.en, name_en: v.n.en, figures: v.f ?? null, fig_year: f.fy, fig_source: f.fs });
   });
   return { rows, partTalukas: part, wholeTalukas: whole };
 }

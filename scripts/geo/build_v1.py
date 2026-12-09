@@ -7,16 +7,21 @@ Usage:  python3 -I scripts/geo/build_v1.py <raw dir> public/geo/mh
   PCA_TV_2701.xlsx ... PCA_TV_2735.xlsx  Census of India 2011, Primary Census Abstract, town and village level, one per district
   Delimitation_Order_2008.pdf             Delimitation of Parliamentary and Assembly Constituencies Order, 2008 (India Code)
   CEO_MH_ACs.pdf, CEO_MH_PCs.pdf          Chief Electoral Officer, Maharashtra: district-wise lists of ACs and PCs
+  LGD_districts_MH.xls, LGD_subdistricts_MH.xls, LGD_villages_MH.xls
+                                          Local Government Directory: districts, sub-districts (talukas) and villages of
+                                          Maharashtra with their Marathi names and Census 2011 codes (Excel 2003 XML)
   SOURCES.txt                             url, download time, size and sha256 of each file (checked before use)
 The small tables a person read from the PDFs are in scripts/geo/hand/ (each row names its source).
 
 Writes <out>/index.json (districts, talukas, PCs, ACs, figures) and <out>/t/<taluka id>.json (every village and town of the
 taluka), then prints a report. Exit code 1 if any check fails (the size limits included); nothing is written in that case.
 
-The input files are untrusted data: the xlsx files are only read as tables (openpyxl, values only) and the PDFs only as text
-(`pdftotext -layout`, called without a shell). Run Python with -I and keep this script outside the data folder.
+The input files are untrusted data: the xlsx files are only read as tables (openpyxl, values only), the PDFs only as text
+(`pdftotext -layout`, called without a shell) and the LGD lists only as plain XML cells (streaming, a file that declares a
+DOCTYPE or entities is refused). Run Python with -I and keep this script outside the data folder.
 """
-import csv, hashlib, json, os, re, shutil, subprocess, sys, unicodedata
+import csv, hashlib, json, os, random, re, shutil, subprocess, sys, unicodedata
+import xml.etree.ElementTree as ET
 from collections import Counter, defaultdict, OrderedDict
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -91,6 +96,19 @@ def sha256(path):
 def pdf_text(path):
     out = subprocess.run(['pdftotext', '-layout', path, '-'], capture_output=True, text=True, check=True).stdout
     return out.replace('\f', '\n')
+
+
+def search_key(s):
+    """How the app compares names when searching (src/lib/area.ts normGeo): lower case, NFC, no spaces, dots, brackets, dashes."""
+    return re.sub(r'[\s.()\-]+', '', unicodedata.normalize('NFC', s).lower())
+
+
+DEVANAGARI = re.compile(r'[ऀ-ॿ]')
+
+
+def marathi_ok(s):
+    """A Marathi name as the app needs it: some Devanagari letters and no Latin letters."""
+    return bool(s and DEVANAGARI.search(s) and not re.search(r'[A-Za-z]', s))
 
 
 # ----------------------------------------------------------------------------------------------------------- sources
@@ -400,6 +418,222 @@ def order_talukas(ac_no, extent, subs, alias, towns):
     return list(out.items())
 
 
+# ----------------------------------------------------------------------------------------------------------- LGD lists
+SS = '{urn:schemas-microsoft-com:office:spreadsheet}'
+LGD_FILES = {'districts': 'LGD_districts_MH.xls', 'subdistricts': 'LGD_subdistricts_MH.xls', 'villages': 'LGD_villages_MH.xls'}
+LGD_COLS = {  # column (header and the "(In English)" / "(In Local)" line under it) -> key
+    'districts': {'district code': 'code', 'district name (in english)': 'en', 'district name (in local)': 'mr', 'census 2011 code': 'c11'},
+    'subdistricts': {'district code': 'd', 'subdistrict code': 'code', 'subdistrict name (in english)': 'en',
+                     'subdistrict name (in local)': 'mr', 'census 2011 code': 'c11'},
+    'villages': {'district code': 'd', 'sub-district code': 'sd', 'village code': 'code', 'village name (in english)': 'en',
+                 'village name (in local)': 'mr', 'village status': 'status', 'census 2011 code': 'c11'},
+}
+LGD_C11 = {'districts': r'\d{3}', 'subdistricts': r'\d{5}', 'villages': r'\d{6}'}  # all zeros: no Census 2011 code
+
+
+def lgd_text(s):
+    """A name as LGD prints it, with spaces tidied and the invisible joiner of typed Devanagari dropped (it only forces a half
+    letter, and a name with it is not found by what people type); the eyelash ra (र् + joiner) is written as ऱ्, its own letter."""
+    return clean_name(str(s or '').replace('र्‍', 'ऱ्').replace('‍', '').replace('‌', ''))
+
+
+def read_sheet(path):
+    """Rows of cell texts of an Excel 2003 XML (SpreadsheetML) file, read as plain XML in streaming mode. Refused when the
+    file declares anything before its first element (a DOCTYPE can define entities)."""
+    with open(path, 'rb') as f:
+        head = f.read(1 << 16)
+    first = re.search(rb'<(?![?!])', head)
+    if not first or re.search(rb'<!(?!--)', head[:first.start()]):
+        fail(f'{os.path.basename(path)}: not a plain SpreadsheetML file (DOCTYPE or no element)')
+        return []
+    rows = []
+    for _, el in ET.iterparse(path):
+        if el.tag != SS + 'Row':
+            continue
+        r = []
+        for c in el.findall(SS + 'Cell'):
+            at = c.get(SS + 'Index')
+            if at and at.isdigit():
+                r += [''] * (int(at) - 1 - len(r))
+            d = c.find(SS + 'Data')
+            r.append(lgd_text(''.join(d.itertext())) if d is not None else '')
+        rows.append(r)
+        el.clear()
+    return rows
+
+
+def read_lgd(raw):
+    """The three LGD lists -> {'districts': [...], 'subdistricts': [...], 'villages': [...]}, each row a dict of LGD_COLS keys.
+    The Census 2011 code is '' when LGD gives none (it prints zeros)."""
+    out = {}
+    for kind, fn in LGD_FILES.items():
+        rows = read_sheet(os.path.join(raw, fn))
+        title = ' '.join(' '.join(r) for r in rows[:3])
+        if not re.search(r'Maharashtra\s*\(\s*State\s+code\s*:\s*27\s*\)', title, re.I):
+            fail(f'{fn}: not the Maharashtra list ("{title[:80]}")')
+        h = next((i for i, r in enumerate(rows) if any(x.lower() == 'census 2011 code' for x in r)), None)
+        if h is None or h + 1 >= len(rows):
+            fail(f'{fn}: no header row with "Census 2011 Code"')
+            out[kind] = []
+            continue
+        sub = rows[h + 1] + [''] * len(rows[h])
+        head = [re.sub(r'\s+', ' ', f'{x} {sub[j]}').strip().lower() for j, x in enumerate(rows[h])]
+        ix = {}
+        for col, k in LGD_COLS[kind].items():
+            if head.count(col) != 1:
+                fail(f'{fn}: column "{col}" found {head.count(col)} times')
+            else:
+                ix[k] = head.index(col)
+        if len(ix) != len(LGD_COLS[kind]):
+            out[kind] = []
+            continue
+        got = []
+        for r in rows[h + 2:]:
+            if not r or not re.fullmatch(r'\d+(\.0)?', r[0]):
+                continue
+            row = {k: (r[j] if j < len(r) else '') for k, j in ix.items()}
+            if not re.fullmatch(LGD_C11[kind], row['c11']) or not row['code'].isdigit():
+                fail(f'{fn}: row {r[0]}: code "{row["code"]}" or Census 2011 code "{row["c11"]}" not understood')
+            row['c11'] = '' if set(row['c11']) <= {'0'} else row['c11']
+            got.append(row)
+        if len({r['code'] for r in got}) != len(got):
+            fail(f'{fn}: an LGD code printed twice')
+        out[kind] = got
+    return out
+
+
+def lgd_join(lgd, hand_d, talukas):
+    """Our districts and talukas -> their LGD rows. A district joins on its Census 2011 code and must hold exactly the same
+    talukas in LGD (that is how Palghar, made in 2014 and without a Census code in LGD, is found: by its eight talukas).
+    A taluka joins on its Census 2011 sub-district code and must be in the same district in LGD.
+    Returns ({district id: row}, {taluka id: row}, [LGD sub-districts without a Census 2011 code])."""
+    ours = defaultdict(set)
+    for t in talukas.values():
+        if t['c11'][1] != '99999':
+            ours[t['d']].add(t['c11'][1])
+    theirs = defaultdict(set)
+    for s in lgd['subdistricts']:
+        if s['c11']:
+            theirs[s['d']].add(s['c11'])
+    dmap = {}
+    for r in hand_d:
+        cand = [x for x in lgd['districts'] if x['c11'] in (r['c11'], '') and theirs[x['code']] == ours[r['id']]]
+        if len(cand) != 1:
+            fail(f'LGD: district {r["id"]} matches {len(cand)} LGD districts ({[x["en"] for x in cand]})')
+            continue
+        dmap[r['id']] = cand[0]
+    if len({x['code'] for x in dmap.values()}) != len(dmap) or len(lgd['districts']) != len(hand_d):
+        fail(f'LGD: {len(lgd["districts"])} LGD districts, {len(dmap)} joined, not one to one')
+    lgd_d = {x['code']: did for did, x in dmap.items()}
+    by_sd = {}
+    for s in lgd['subdistricts']:
+        if s['c11'] in by_sd:
+            fail(f'LGD: Census sub-district {s["c11"]} given to two LGD sub-districts')
+        if s['c11']:
+            by_sd[s['c11']] = s
+    tmap = {}
+    for tid, t in talukas.items():
+        s = by_sd.pop(t['c11'][1], None)
+        if s is None:
+            continue
+        if lgd_d.get(s['d']) != t['d']:
+            fail(f'LGD: taluka {tid} is in LGD district {s["d"]}, not in {t["d"]}')
+        tmap[tid] = s
+    for s in by_sd.values():
+        fail(f'LGD: sub-district {s["en"]} ({s["code"]}) has Census code {s["c11"]}, which is no Census 2011 sub-district')
+    return dmap, tmap, [s for s in lgd['subdistricts'] if not s['c11']]
+
+
+def lgd_village_of(rows, code):
+    """The LGD village row of a Census 2011 code. When LGD gives the code to two villages (a village split after 2011), the
+    one that kept the Census code as its own LGD code is the Census village; with no such row there is no join."""
+    if len(rows) == 1:
+        return rows[0]
+    same = [r for r in rows if r['code'] == code]
+    return same[0] if len(same) == 1 else None
+
+
+def lgd_report(lgd, lgd_d, lgd_t, no_c11, talukas, tfiles, joined, rep, areas, hand_d):
+    """What the LGD join found, both ways, printed with the build's report (examples drawn with a fixed seed, so a rebuild
+    prints the same lines)."""
+    A = {r['id']: r for r in areas}
+    sd_taluka = {s['code']: tid for tid, s in lgd_t.items()}
+    lgd_dist = {x['code']: x['en'] for x in lgd['districts']}
+    lgd_sub = {x['code']: x['en'] for x in lgd['subdistricts']}
+    tname = lambda tid: f'{A[tid]["n"]["en"]} / {A[tid]["n"]["mr"]}' if tid in A else str(tid)
+    bare = lambda s: key(re.sub(r'\(.*?\)', '', s))
+    print('LGD join:')
+    print(f'  districts: {len(lgd_d)} of {len(hand_d)} joined on the Census 2011 code and the same talukas '
+          f'({", ".join(x["en"] for x in lgd_d.values() if not x["c11"])}: no Census code in LGD, found by its talukas)')
+    print(f'  talukas: {len(lgd_t)} of {len(talukas)} joined on the Census 2011 sub-district code; no LGD row, typed names kept: '
+          + ', '.join(tid for tid in talukas if tid not in lgd_t))
+    print('  LGD sub-districts without a Census 2011 code (not added, README "Talukas made after 2011"): '
+          + ', '.join(f'{s["en"]} (LGD {s["code"]}, {lgd_dist.get(s["d"])})' for s in no_c11))
+    old_en = {r['id']: r['en'] for r in hand_d} | {tid: t['en'] for tid, t in talukas.items()}
+    changed = [f'{old_en[i]} > {A[i]["n"]["en"]}' for i in old_en if A[i].get('mr_src') == 'lgd' and old_en[i] != A[i]['n']['en']]
+    print(f'  English names now as LGD prints them ({len(changed)}; the old spelling stays in alt): ' + '; '.join(changed))
+    places = [p for o in tfiles.values() for p in o['places']]
+    census = {p['c'].split('@')[0][4:] for p in places}
+    vil = [p for p in places if p['k'] == 'village']
+    twn = [p for p in places if p['k'] == 'town']
+    ct = [p for p in twn if '(CT)' in p['n']['en']]
+    print(f'  villages: {len(vil)} in Census 2011; with an LGD row {sum(p["c"][4:] in joined for p in vil)} '
+          f'(Marathi name on {sum("mr" in p["n"] for p in vil)}, LGD gives no Marathi name for {sum(1 for x in rep["no_mr"] if x[0] in {p["c"] for p in vil})}); '
+          f'without an LGD row {sum(p["c"][4:] not in joined for p in vil)}')
+    print(f'  towns: {len(twn)} rows; Marathi name on {sum("mr" in p["n"] for p in twn)} census towns that LGD lists as villages under the '
+          f'town\'s Census code; English only: {len(twn) - len(ct)} rows of statutory towns (M Corp., M Cl, NP, CB) and '
+          f'{sum("mr" not in p["n"] for p in ct)} census towns without an LGD village row')
+    used = {id(v) for v in joined.values()}
+    lv = lgd['villages']
+    town_codes = {p['c'][4:] for p in twn}
+    print(f'  LGD villages: {len(lv)} rows; the Census village of its code {sum(1 for v in lv if id(v) in used and v["c11"] not in town_codes)}, '
+          f'the census town of its code {sum(1 for v in lv if id(v) in used and v["c11"] in town_codes)}, '
+          f'a second village with an already used code {sum(1 for v in lv if v["c11"] in census and id(v) not in used)}, '
+          f'a code that is in no Census list {sum(1 for v in lv if v["c11"] and v["c11"] not in census)}, '
+          f'no Census 2011 code {sum(1 for v in lv if not v["c11"])} '
+          f'(LGD code from 900000, a village made after 2011: {sum(1 for v in lv if not v["c11"] and int(v["code"]) >= 900000)}; '
+          f'in Mumbai Suburban: {sum(1 for v in lv if not v["c11"] and lgd_dist.get(v["d"]) == "Mumbai Suburban")})')
+    by_c11 = defaultdict(list)
+    for v in lv:
+        if v['c11']:
+            by_c11[v['c11']].append(v)
+    for c, vs in sorted(by_c11.items()):
+        if len(vs) > 1:
+            pick = joined.get(c)
+            print(f'  LGD gives Census code {c} to {len(vs)} villages: ' + '; '.join(f'{v["en"]} {v["mr"] or "(no Marathi name)"} (LGD {v["code"]})' for v in vs)
+                  + (f'; used: {pick["en"]} (it kept the code as its LGD code)' if pick else '; none used'))
+    print(f'  villages that LGD puts in another taluka than Census 2011 ({len(rep["moved"])}; not moved, README "Talukas made after 2011"):')
+    for c, name, tid, now in rep['moved']:
+        print(f'    {c} {name}: Census {A[tid]["n"]["en"]}, LGD {A[now]["n"]["en"] if now in A else now}')
+    # Examples, both ways, with the reason where the lists tell it.
+    near = defaultdict(list)
+    for v in lv:
+        near[(sd_taluka.get(v['sd']), bare(v['en']))].append(v)
+    rnd = random.Random(2011)
+    miss = [x for x in rep['no_row'] if x[1]['k'] == 'village']
+    print(f'  Census villages without an LGD row: {len(miss)}; 20 of them:')
+    for c, p, tid in sorted(rnd.sample(miss, min(20, len(miss)))):
+        same = near.get((tid, bare(p['name'])), [])
+        why = (f'LGD lists {same[0]["en"]} here without a Census code (LGD {same[0]["code"]})' if same and not same[0]['c11']
+               else f'LGD lists {same[0]["en"]} here under Census code {same[0]["c11"]}' if same
+               else 'no LGD village of this name in this taluka (now part of a town, merged or renamed; the lists do not say)')
+        print(f'    {c} {p["name"]} ({A[tid]["n"]["en"]}): {why}')
+    odd = [v for v in lv if v['c11'] and v['c11'] not in census]
+    none = [v for v in lv if not v['c11']]
+    pick = odd + sorted(rnd.sample(none, min(20 - len(odd), len(none))), key=lambda v: int(v['code']))
+    print(f'  LGD villages without a Census 2011 code or with a code not in the Census lists: {len(none) + len(odd)}; 20 of them:')
+    for v in pick:
+        where = f'{lgd_dist.get(v["d"])}, ' + (A[sd_taluka[v['sd']]]['n']['en'] if v['sd'] in sd_taluka else lgd_sub.get(v['sd'], v['sd']))
+        why = ('Census code given, but no Census 2011 village or town has it' + (' (it is in LGD\'s own range, from 900000)' if v['c11'] >= '900000'
+               else ' (perhaps counted inside a town\'s "+ OG" row)') if v['c11']
+               else 'Census 2011 has no villages in Mumbai Suburban (one town)' if lgd_dist.get(v['d']) == 'Mumbai Suburban'
+               else 'LGD code from 900000: a village made after 2011' if int(v['code']) >= 900000 else 'no Census code in LGD')
+        print(f'    LGD {v["code"]} {v["en"]} {v["mr"] or "(no Marathi name)"} ({where}): {why}')
+    print('  30 villages drawn at random, for a person to read (code, English, Marathi, taluka):')
+    for p in sorted(rnd.sample([p for p in vil if 'mr' in p['n']], 30), key=lambda p: (p['p'], p['c'])):
+        print(f'    {p["c"]} {p["n"]["en"]} | {p["n"]["mr"]} | {tname(p["p"])}')
+
+
 # ----------------------------------------------------------------------------------------------------------- build
 def main(raw, out):
     srcs = read_sources(raw)
@@ -420,6 +654,7 @@ def main(raw, out):
     for r in read_csv('tehsil_alias.csv'):
         alias[r['c11_district']][r['order_name']] = r['c11_subdistrict']
     names_mr = {r['id']: r for r in read_csv('names_mr.csv')}
+    lgd = read_lgd(raw)
 
     # Districts of today: CEO name -> hand row; Census code -> rows (517 is Thane and Palghar).
     by_ceo = {r['ceo']: r for r in hand_d}
@@ -557,16 +792,37 @@ def main(raw, out):
         elif all(p == 1 for _, p in u) and len(u) < 2:
             fail(f'{tid}: part in AC {u[0][0]} but in no other AC')
 
-    def names(rid, en, c11=''):
+    # LGD: today's districts and talukas (and their names), joined on the Census 2011 codes.
+    lgd_d, lgd_t, lgd_no_c11 = lgd_join(lgd, hand_d, talukas)
+
+    def names(rid, en, c11='', row=None, other=()):
+        """n, mr_src and alt of a row. With an LGD row (`row`) n is LGD's English and Marathi name and names_mr.csv must say
+        the same with src lgd (so a change in LGD shows in that file); without one the typed name of names_mr.csv is used.
+        alt: the other names to find the row by (`other`: Census and CEO spellings; names_mr.csv alt: the Marathi typed before
+        LGD), each once and none equal to n in the app's search."""
         m = names_mr.get(rid)
         if not m or not m['mr']:
             fail(f'{rid}: no Marathi name in names_mr.csv')
-            return {'en': en, 'mr': en}, 'typed'
-        if key(m['en']) != key(en) or m['c11'] != c11:
-            fail(f'{rid}: names_mr.csv says "{m["en"]}" ({m["c11"]}), the build says "{en}" ({c11})')
-        if m['src'] not in ('typed', 'lgd') or not re.search(r'[\u0900-\u097F]', m['mr']):
-            fail(f'{rid}: names_mr.csv src must be typed or lgd and mr in Devanagari')
-        return {'en': en, 'mr': m['mr']}, m['src']
+            return {'en': en, 'mr': en}, 'typed', []
+        if m['c11'] != c11:
+            fail(f'{rid}: names_mr.csv has Census code "{m["c11"]}", the build "{c11}"')
+        if row:
+            n, src = {'en': row['en'], 'mr': row['mr']}, 'lgd'
+            if (m['en'], m['mr'], m['src']) != (row['en'], row['mr'], 'lgd'):
+                fail(f'{rid}: LGD names it "{row["en"]}" / "{row["mr"]}"; names_mr.csv must say {row["en"]},{row["mr"]},lgd '
+                     f'(it says {m["en"]},{m["mr"]},{m["src"]}; keep a typed name that differs in its alt column)')
+        else:
+            n, src = {'en': en, 'mr': m['mr']}, 'typed'
+            if key(m['en']) != key(en) or m['src'] != 'typed':
+                fail(f'{rid}: no LGD row, so names_mr.csv must say {en} with src typed (it says {m["en"]}, {m["src"]})')
+        if not marathi_ok(n['mr']):
+            fail(f'{rid}: Marathi name "{n["mr"]}" is not in Devanagari')
+        alt = []
+        for a in [*other, *(m.get('alt') or '').split('|')]:
+            a = clean_name(a)
+            if a and all(search_key(a) != search_key(x) for x in [n['en'], n['mr'], *alt]):
+                alt.append(a)
+        return n, src, alt
 
     # ---------------------------------------------------------------- rows of index.json
     areas, tfiles = [], {}
@@ -579,17 +835,21 @@ def main(raw, out):
         census_total = dists[r['c11']]['rows']['Total']
         if r['c11'] != '517' and any(c.get(k) != census_total[k] for k in COUNT_KEYS):
             fail(f'{r["id"]}: talukas do not add up to the Census district row')
-        n, mr_src = names(r['id'], r['en'], r['c11'])
+        # Other names: the CEO list's (old) name, the Census 2011 spelling (not for Palghar, whose Census area is Thane), the
+        # names districts.csv lists; names() adds the Marathi typed before LGD.
+        other = [r['en'], *([dists[r['c11']]['name']] if len(by_c11[r['c11']]) == 1 else []), *r['alt'].split('|')]
+        n, mr_src, alt = names(r['id'], r['en'], r['c11'], lgd_d.get(r['id']), other)
         row = {'id': r['id'], 'k': 'district', 'n': n}
-        if r['alt']:
-            row['alt'] = r['alt'].split('|')
+        if alt:
+            row['alt'] = alt
         row.update({'mr_src': mr_src, 'f': figures(c), 'fy': '2011', 'fs': 'census2011',
-                    'src': ['census2011', 'ceo_mh'] + (['delim2008'] if r['c11'] == '517' else [])})
+                    'src': ['census2011', 'ceo_mh'] + (['delim2008'] if r['c11'] == '517' else []) + (['lgd'] if mr_src == 'lgd' else [])})
         areas.append(row)
     for tid, t in talukas.items():
-        n, mr_src = names(tid, t['en'], '-'.join(t['c11']))
-        row = {'id': tid, 'k': 'taluka', 'd': t['d'], 'n': n, 'mr_src': mr_src, 'f': figures(t['census']['rows']['Total']),
-               'fy': '2011', 'fs': 'census2011', 'src': ['census2011'] + (['delim2008', 'ceo_mh'] if t['c11'][0] == '517' else []),
+        n, mr_src, alt = names(tid, t['en'], '-'.join(t['c11']), lgd_t.get(tid), [t['en']])
+        row = {'id': tid, 'k': 'taluka', 'd': t['d'], 'n': n, **({'alt': alt} if alt else {}), 'mr_src': mr_src,
+               'f': figures(t['census']['rows']['Total']), 'fy': '2011', 'fs': 'census2011',
+               'src': ['census2011'] + (['delim2008', 'ceo_mh'] if t['c11'][0] == '517' else []) + (['lgd'] if mr_src == 'lgd' else []),
                'file': f't/{tid}.json'}
         areas.append(row)
     pc_d = defaultdict(list)
@@ -599,17 +859,28 @@ def main(raw, out):
             pc_d[a['pc']].append(a['d'])
     for no in sorted(hand_pc):
         h = hand_pc[no]
-        n, mr_src = names(f'MH-PC-{no}', h['en'])
+        n, mr_src, _ = names(f'MH-PC-{no}', h['en'])
         areas.append({'id': f'MH-PC-{no}', 'k': 'pc', 'no': no, 'n': n, 'mr_src': mr_src, 'res': h['res'], 'd': pc_d[no],
                       'src': ['delim2008', 'ceo_mh']})
     for no in sorted(hand_ac):
         h, a, o = hand_ac[no], ac_rows.get(no, {}), order_acs.get(no, {})
-        n, mr_src = names(f'MH-AC-{no}', h['en'])
+        n, mr_src, _ = names(f'MH-AC-{no}', h['en'])
         t = [{'id': taluka_id[(o['c11'], sd)], **({'part': 1} if part else {})} for sd, part in o.get('subs', [])]  # part?: 1 (geoTypes)
         areas.append({'id': f'MH-AC-{no}', 'k': 'ac', 'no': no, 'n': n, 'mr_src': mr_src, 'res': h['res'], 'd': a.get('d'),
                       'pc': f'MH-PC-{a.get("pc")}', 't': t, 'src': ['delim2008', 'ceo_mh']})
 
     # ---------------------------------------------------------------- village and town files (one per taluka)
+    # n.mr of a village from LGD's village list, joined on the Census 2011 code. A census town (CT) that is still a revenue
+    # village is in that list under its town code and gets its Marathi name the same way. Statutory towns (M Corp., M Cl,
+    # NP, CB) stay English: LGD's list of urban local bodies does not join cleanly (README, "Towns"). Nothing moves: `p` is
+    # the Census 2011 taluka even where LGD puts a village in another taluka today (listed in the report).
+    lgd_v = defaultdict(list)
+    for v in lgd['villages']:
+        if v['c11']:
+            lgd_v[v['c11']].append(v)
+    sd_taluka = {s['code']: tid for tid, s in lgd_t.items()}
+    joined = {}  # Census code -> LGD row used
+    lgd_rep = {'no_row': [], 'no_mr': [], 'moved': []}
     seen_codes = defaultdict(int)
     for tid, t in talukas.items():
         places = []
@@ -618,8 +889,21 @@ def main(raw, out):
             c = f'C11-{p["code"]}' + (f'@{seen_codes[p["code"]]}' if seen_codes[p['code']] > 1 else '')
             if seen_codes[p['code']] > 1:
                 note(f'town {p["code"]} {p["name"]} is split: part {seen_codes[p["code"]]} under {tid} as {c}')
-            places.append({'c': c, 'k': p['k'], 'p': tid, 'n': {'en': p['name']}, 'f': figures(p['c'])})
-        tfiles[tid] = {'v': 1, 'state': 'MH', 'id': tid, 'fy': '2011', 'fs': 'census2011', 'src': ['census2011'], 'places': places}
+            n = {'en': p['name']}
+            v = lgd_village_of(lgd_v[p['code']], p['code']) if p['code'] in lgd_v else None
+            if v:
+                joined[p['code']] = v
+                if marathi_ok(v['mr']):
+                    n['mr'] = v['mr']
+                else:
+                    lgd_rep['no_mr'].append((c, p['name'], tid, v))
+                if sd_taluka.get(v['sd']) != tid:
+                    lgd_rep['moved'].append((c, p['name'], tid, sd_taluka.get(v['sd'], v['sd'])))
+            else:
+                lgd_rep['no_row'].append((c, p, tid))
+            places.append({'c': c, 'k': p['k'], 'p': tid, 'n': n, 'f': figures(p['c'])})
+        tfiles[tid] = {'v': 1, 'state': 'MH', 'id': tid, 'fy': '2011', 'fs': 'census2011',
+                       'src': ['census2011'] + (['lgd'] if any('mr' in x['n'] for x in places) else []), 'places': places}
 
     # ---------------------------------------------------------------- row defaults
     # mr_src, fy, fs and src repeat on almost every row. Each kind's most common value goes once into `defaults`; a row keeps
@@ -658,7 +942,14 @@ def main(raw, out):
                     'url': srcs.get('CEO_MH_ACs.pdf', {}).get('url', ''),
                     'urls': [srcs[f]['url'] for f in ('CEO_MH_PCs.pdf',) if f in srcs],
                     'read_on': read_on(['CEO_MH_ACs.pdf', 'CEO_MH_PCs.pdf'])}),
+        ('lgd', {'en': 'Local Government Directory (LGD), Government of India: districts, talukas and villages of Maharashtra with '
+                       'their Marathi names and Census 2011 codes',
+                 'mr': 'स्थानिक शासन निर्देशिका (LGD), भारत सरकार: महाराष्ट्रातील जिल्हे, तालुके व गावे, त्यांची मराठी नावे व जनगणना 2011 चे कोड',
+                 'hi': 'स्थानीय शासन निर्देशिका (LGD), भारत सरकार: महाराष्ट्र के ज़िले, तहसीलें और गाँव, उनके मराठी नाम और जनगणना 2011 के कोड',
+                 'url': srcs.get(LGD_FILES['villages'], {}).get('url', ''), 'read_on': read_on(list(LGD_FILES.values()))}),
     ])
+    if len({srcs.get(f, {}).get('url') for f in LGD_FILES.values()}) != 1:
+        fail('SOURCES.txt: the three LGD lists must come from one address (one download)')
     index = OrderedDict([('v', 1), ('state', 'MH'), ('updated', max(s['read_on'] for s in sources.values())), ('level', 'talukas'),
                          ('sources', sources)] + ([('defaults', defaults)] if any(defaults.values()) else []) + [('areas', areas)])
 
@@ -688,6 +979,7 @@ def main(raw, out):
     print(f'ACs SC {sum(r.get("res") == "SC" for r in areas if r["k"] == "ac")}, ST {sum(r.get("res") == "ST" for r in areas if r["k"] == "ac")}; '
           f'PCs SC {sum(r.get("res") == "SC" for r in areas if r["k"] == "pc")}, ST {sum(r.get("res") == "ST" for r in areas if r["k"] == "pc")}; '
           f'AC taluka links {sum(len(r["t"]) for r in areas if r["k"] == "ac")} ({sum(t.get("part", 0) for r in areas if r["k"] == "ac" for t in r["t"])} part)')
+    lgd_report(lgd, lgd_d, lgd_t, lgd_no_c11, talukas, tfiles, joined, lgd_rep, areas, hand_d)
     for n in notes:
         print('note:', n)
     for p in problems:
