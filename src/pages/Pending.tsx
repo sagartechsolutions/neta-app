@@ -11,7 +11,7 @@ import { ReportHeader } from '../letters/Sheet';
 import { addDays } from '../../shared/rti';
 import { NoReplyChip, prefillLetter, uiLang } from '../projects/common';
 import { moveStage, stageError } from '../projects/stageApi';
-import { MARK_NO_REPLY, NO_REPLY_AFTER, stageAs, stageLabel } from '../projects/stages';
+import { MARK_NO_REPLY, NO_REPLY_AFTER, noReplyText, stageAs, stageLabel } from '../projects/stages';
 import { T, type L3 } from '../../shared/library/types';
 import { dateL, daysL, rtiNoteL, stageL } from './screenWords';
 import { STEP_W, nextAfter } from '../letters/followUp';
@@ -116,6 +116,8 @@ export function usePending(department?: string) {
 }
 
 const subOf = (i: PendingItem, L: Lang) => (i.kind === 'project' ? stageL(i.extra?.stage, L) : i.kind === 'rti' ? rtiNoteL(i.sub, L) : i.sub);
+/** Round 5: one of our letters sent and past its reply-by date ("No reply"): days since its date; null otherwise. */
+const letterNoReply = (i: PendingItem, today = todayIso()) => (i.kind === 'letter' && i.extra?.status === 'sent' && !!i.due && i.due < today ? i.age : null);
 
 /** A plain text list of pending subjects, for WhatsApp or email to an officer. */
 export function pendingText(items: PendingItem[], dept: string, L: Lang) {
@@ -139,7 +141,7 @@ export function printAgenda(items: PendingItem[], dept: string, brand: ReturnTyp
         <tbody>{list.map((i, n) => (
           <tr key={i.kind + i.id}>
             <td style={cell}>{n + 1}</td>
-            <td style={cell}><b>{i.title}</b>{i.ref ? ` (${i.ref})` : ''}<div style={{ fontSize: '9pt', color: '#555' }}>{subOf(i, L)}</div></td>
+            <td style={cell}><b>{i.title}</b>{i.ref ? ` (${i.ref})` : ''}<div style={{ fontSize: '9pt', color: '#555' }}>{[subOf(i, L), letterNoReply(i) !== null ? noReplyText(letterNoReply(i)!, L) : ''].filter(Boolean).join(' · ')}</div></td>
             <td style={cell}>{KIND[i.kind].t[L]}</td>
             <td style={{ ...cell, whiteSpace: 'nowrap' }}>{dateL(i.since, L)}</td>
             <td style={cell}>{i.age}</td>
@@ -225,7 +227,7 @@ export function PendingList({ items, onChange, showDept = true }: { items: Pendi
                 {i.ref ? <span className="font-mono">{i.ref}</span> : null}
                 {subOf(i, L) ? <span>{subOf(i, L)}</span> : null}
                 {i.kind === 'letter' && stepOf(String(i.extra?.template_id ?? '')) > 0 ? <span className="chip bg-amber-100 text-amber-800">{STEP_W[stepOf(String(i.extra?.template_id))][L]}</span> : null}
-                <NoReplyChip days={noReplyOf(i)} lang={L} />
+                <NoReplyChip days={noReplyOf(i) ?? letterNoReply(i, today)} lang={L} />
                 {showDept && i.department ? <span className="inline-flex items-center gap-1"><Building2 size={11} />{i.department}</span> : null}
               </div>
             </div>
@@ -269,7 +271,7 @@ export function PendingPage() {
   const today = todayIso();
   const dueOk = (i: PendingItem) => {
     if (!due) return true;
-    if (due === 'noreply') return (i.kind === 'letter' && !!i.due && i.due < today) || (i.kind === 'project' && (stageAs(i.extra?.stage) === 'no_reply' || (i.extra?.kind === 'subject' && stageAs(i.extra?.stage) === 'raised' && i.age >= NO_REPLY_AFTER)));
+    if (due === 'noreply') return letterNoReply(i, today) !== null || (i.kind === 'project' && (stageAs(i.extra?.stage) === 'no_reply' || (i.extra?.kind === 'subject' && stageAs(i.extra?.stage) === 'raised' && i.age >= NO_REPLY_AFTER)));
     if (!['letter', 'project', 'rti', 'reminder'].includes(i.kind) || !i.due) return false;
     return due === 'today' ? i.due === today : i.due < today;
   };
