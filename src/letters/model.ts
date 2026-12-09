@@ -1,7 +1,7 @@
 import { formatDate, todayIso, type DateStyle, type Lang } from '../lib/format';
 import { toDevanagariDigits } from '../lib/format'; // Round 5, work part
 import type { OfficeRef } from '../lib/api';
-import { lhFor, type OfficeProfile } from '../lib/profile';
+import { letterPostIds, lhFor, paperOf, postById, signLines, type OfficeProfile } from '../lib/profile';
 import { PARTS, fill, tplById, type Template, type TplKind } from './templates';
 import { FOLLOW_STEPS } from './templates'; // Round 5, work part
 
@@ -55,16 +55,17 @@ export type LetterDoc = {
 export type CustomTpl = { id: string; name: string; category?: string | null; lang?: string | null; subject?: string | null; body: string };
 
 /** Template values that are dates are shown in the letter's date style. */
-export function displayValues(t: Template | undefined, d: Pick<LetterDoc, 'values' | 'lang' | 'date_style' | 'dev_digits'>, office: OfficeRef, profile: OfficeProfile, dateText: string) {
+export function displayValues(t: Template | undefined, d: Pick<LetterDoc, 'values' | 'lang' | 'date_style' | 'dev_digits' | 'post_ids'>, office: OfficeRef, profile: OfficeProfile, dateText: string) {
   const v: Record<string, string> = { ...d.values };
   for (const f of t?.fields ?? []) {
     if (f.type === 'date' && v[f.key]) v[f.key] = formatDate(v[f.key], d.lang, d.date_style === 'long_day' ? 'long' : d.date_style, d.dev_digits);
     if (f.type === 'number' && v[f.key] && /cost|amount/.test(f.key) && !isNaN(Number(v[f.key]))) v[f.key] = Number(v[f.key]).toLocaleString('en-IN');
   }
-  const lh = lhFor(profile, office, d.lang);
+  // The first post the letter is written as (old letters: as before).
+  const lh = lhFor(profile, office, d.lang, d.post_ids);
   v.leader_name = lh.name;
   v.designation = lh.designation;
-  v.constituency = office.constituency ?? '';
+  v.constituency = (d.post_ids?.length ? postById(office, profile, d.post_ids[0]).area : office.constituency) ?? '';
   v.office_name = office.name;
   v.phone = profile.phone || office.phone || '';
   v.date = dateText;
@@ -91,10 +92,15 @@ export function applyTemplate(d: LetterDoc, office: OfficeRef, profile: OfficePr
   return out;
 }
 
-export function newDoc(office: OfficeRef, profile: OfficeProfile, opts: { template_id?: string | null; lang?: Lang; values?: Record<string, string>; issue_id?: string | null } = {}): LetterDoc {
+/**
+ * A new letter, written as the posts last chosen on this phone (else the main post), on that post's paper. `post_ids: null`
+ * (parseDoc, for a letter saved before posts existed): the office's first post and the old "print the letterhead" setting.
+ */
+export function newDoc(office: OfficeRef, profile: OfficeProfile, opts: { template_id?: string | null; lang?: Lang; values?: Record<string, string>; issue_id?: string | null; post_ids?: string[] | null } = {}): LetterDoc {
   const lang = opts.lang ?? profile.default_lang ?? 'mr';
   const t = tplById(opts.template_id ?? 'general');
-  const lh = lhFor(profile, office, lang);
+  const post_ids = opts.post_ids === null ? undefined : opts.post_ids?.length ? opts.post_ids : letterPostIds(office, profile);
+  const lh = lhFor(profile, office, lang, post_ids);
   const d: LetterDoc = {
     template_id: t?.id ?? 'general',
     kind: t?.kind ?? 'letter',
@@ -113,34 +119,49 @@ export function newDoc(office: OfficeRef, profile: OfficeProfile, opts: { templa
     body: '', body_auto: true,
     closing: '', closing_auto: true,
     sign_name: lh.name,
-    sign_designation: [lh.designation, lh.line2].filter(Boolean).join(', '),
+    sign_designation: signLines(office, profile, lang, post_ids),
     cc: '',
     enclosures: '',
-    show_letterhead: profile.print_letterhead !== false,
+    show_letterhead: post_ids ? !paperOf(profile, post_ids[0]).printed : profile.print_letterhead !== false,
     show_signature: false,
     show_stamp: false,
     font_size: 12.5,
     issue_id: opts.issue_id ?? null,
+    ...(post_ids ? { post_ids } : {}),
   };
   return applyTemplate(d, office, profile);
 }
 
 /** When the language changes, follow-the-template parts are rewritten and the signature lines switch language. */
 export function switchLang(d: LetterDoc, lang: Lang, office: OfficeRef, profile: OfficeProfile): LetterDoc {
-  const oldLh = lhFor(profile, office, d.lang);
-  const lh = lhFor(profile, office, lang);
-  const oldSign = [oldLh.designation, oldLh.line2].filter(Boolean).join(', ');
+  const oldLh = lhFor(profile, office, d.lang, d.post_ids);
+  const lh = lhFor(profile, office, lang, d.post_ids);
+  const oldSign = signLines(office, profile, d.lang, d.post_ids);
   return applyTemplate({
     ...d, lang,
     sign_name: d.sign_name === oldLh.name ? lh.name : d.sign_name,
-    sign_designation: d.sign_designation === oldSign ? [lh.designation, lh.line2].filter(Boolean).join(', ') : d.sign_designation,
+    sign_designation: d.sign_designation === oldSign ? signLines(office, profile, lang, d.post_ids) : d.sign_designation,
+  }, office, profile);
+}
+
+/**
+ * When the posts a letter is written as change (1 to 3), the signature lines follow (unless typed by hand), and "print the
+ * letterhead" follows the first post's paper (unless flipped by hand).
+ */
+export function switchPosts(d: LetterDoc, ids: string[], office: OfficeRef, profile: OfficeProfile): LetterDoc {
+  const oldSign = signLines(office, profile, d.lang, d.post_ids);
+  const oldShow = d.post_ids?.length ? !paperOf(profile, d.post_ids[0]).printed : profile.print_letterhead !== false;
+  return applyTemplate({
+    ...d, post_ids: ids,
+    sign_designation: d.sign_designation === oldSign ? signLines(office, profile, d.lang, ids) : d.sign_designation,
+    show_letterhead: d.show_letterhead === oldShow ? !paperOf(profile, ids[0]).printed : d.show_letterhead,
   }, office, profile);
 }
 
 export function parseDoc(row: Record<string, unknown>, office: OfficeRef, profile: OfficeProfile): LetterDoc {
   let saved: Partial<LetterDoc> = {};
   try { saved = row.data ? JSON.parse(String(row.data)) : {}; } catch { /* old letter */ }
-  const base = newDoc(office, profile, { template_id: (row.template_id as string) ?? saved.template_id ?? 'general', lang: ((row.lang as Lang) ?? saved.lang ?? 'mr') });
+  const base = newDoc(office, profile, { template_id: (row.template_id as string) ?? saved.template_id ?? 'general', lang: ((row.lang as Lang) ?? saved.lang ?? 'mr'), post_ids: saved.post_ids ?? null });
   const d: LetterDoc = {
     ...base,
     ...saved,

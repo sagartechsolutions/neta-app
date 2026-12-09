@@ -346,7 +346,10 @@ for (const role of ROLES) {
   for (const level of [...LEVELS, '']) {
     // Layout.tsx:164 visible(), :211 menu, :375 search; shortcuts.ts:119 visibleNav (shortcut editor, Dashboard tiles).
     const before = OLD_NAV.map((g) => `${g.group}: ${g.items.filter((i) => oldVisible(i, role, level)).map((i) => i.to).join(',')}`).join(' | ');
-    const after = NAV.map((g) => `${g.group}: ${(visibleNav(who, level).find((x) => x.group === g.group)?.items ?? []).map((i) => i.to).join(',')}`).join(' | ');
+    // Round 5 positions part: the "Constituency & area" item is new on purpose; it is left out here and checked on its own:
+    // shown exactly to the people who read the works part.
+    const after = NAV.map((g) => `${g.group}: ${(visibleNav(who, level).find((x) => x.group === g.group)?.items ?? []).filter((i) => i.to !== 'area').map((i) => i.to).join(',')}`).join(' | ');
+    same(`src/lib/shortcuts.ts menu item area at ${level || '(no level)'} (reads works)`, role, mayRes(who, 'works', 'read'), visibleNav(who, level).some((g) => g.items.some((i) => i.to === 'area')));
     count++;
     if (before !== after) diffs.push(`src/lib/shortcuts.ts:31-81 menu for ${role} at ${level || '(no level)'}:\n    round4 ${before}\n    now    ${after}`);
   }
@@ -369,7 +372,7 @@ for (const name of [...Object.keys(RESOURCES), ...MODULES.map((m) => m.id), 'inq
 expect('inquiries is in the works part', RESOURCE_PART.inquiries === 'works');
 expect('area.edit: part works, leader and pa', ACTIONS['area.edit']?.part === 'works' && JSON.stringify(ACTIONS['area.edit'].roles) === JSON.stringify(SENIOR));
 const areaItem = NAV.flatMap((g) => g.items.map((i) => ({ ...i, group: g.group }))).find((i) => i.to === 'area');
-expect('NAV area: hidden, Projects & departments, read part works', !!areaItem && areaItem.hidden === true && areaItem.group === 'Projects & departments' && RESOURCE_PART[areaItem.res] === 'works');
+expect('NAV area: shown (positions part), Projects & departments, read part works', !!areaItem && !areaItem.hidden && areaItem.group === 'Projects & departments' && RESOURCE_PART[areaItem.res] === 'works');
 
 if (diffs.length) {
   console.error(`access-equal: ${diffs.length} difference(s) in ${count} comparisons:`);

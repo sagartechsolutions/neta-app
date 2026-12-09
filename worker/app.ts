@@ -14,8 +14,13 @@ import { registerExtra, issueNumber, letterFollowHook, letterChainAfterStatus, l
 import { registerFinder } from './finder';
 import { registerLibrary } from './library';
 import { registerVoice } from './voice';
+import { registerAreas } from './areas';
 import { idempotency } from './offline';
 import { INDEPENDENT, PARTY } from '../shared/library/parties';
+import {
+  MAX_POSTS_KEPT, NEEDS_WORDS, POST_LIMITS, PostError, cleanPaper, cleanPositions, cleanWords, linesFromOldApp, mainOf, mergePaper, mergePosts, newPaper,
+  oldLines, oldViewOf, pageLines, positionsOf, printShown, type OldView, type PaperByPost, type PostKind, type Position,
+} from '../shared/positions';
 
 const SESSION_DAYS = 30;
 const COOKIE = 'neta_sid';
@@ -132,10 +137,13 @@ app.get('/auth/me', async (c) => {
 
 // ---------- Public citizen portal (no login) ----------
 app.get('/public/:code', async (c) => {
-  const o = await c.env.DB.prepare('SELECT name, leader_name, level, constituency, district, state FROM offices WHERE public_code = ? AND public_enabled = 1')
-    .bind(c.req.param('code')).first();
+  const o = await c.env.DB.prepare('SELECT name, leader_name, level, constituency, district, state, profile FROM offices WHERE public_code = ? AND public_enabled = 1')
+    .bind(c.req.param('code')).first<{ level: string; constituency: string | null; district: string | null; profile: string | null }>();
   if (!o) throw new HttpError(404, 'This link is not active');
-  return c.json({ office: o });
+  // Only the main post's words go out (so "Other" and party posts show their words); never the profile, other posts or places.
+  const { profile, ...office } = o;
+  const main = mainOf(positionsOf(o, readProfile(profile)));
+  return c.json({ office: { ...office, post_title: main.title ?? null } });
 });
 
 app.post('/public/:code/issue', async (c) => {
@@ -304,11 +312,26 @@ app.post('/offices', async (c) => {
   // A party picked from the ready list keeps its id in the office profile; its name goes in `party` as before.
   const partyId = cleanPartyId(b.party_id);
   const party = partyId && PARTY[partyId] ? PARTY[partyId].name.en : str(b.party, 120);
+  // The first post (Round 5): the post in words (needed for Other and Party leader), the area as picked from the ready list,
+  // and the paper letters are printed on. An older app sends none of these and gets the office as before.
+  const title = cleanWords(b.title, POST_LIMITS.title);
+  if (NEEDS_WORDS.includes(level as PostKind) && !title) throw bad('Please write your post in words');
+  const district = str(b.district, 80), constituency = str(b.constituency, 120);
+  const profile: Record<string, unknown> = partyId ? { party_id: partyId } : {};
+  if (title || b.area_code || b.paper !== undefined) {
+    try {
+      profile.positions = cleanPositions([{ id: 'p0', kind: level, main: true, title, area: constituency, area_names: b.area_names, area_code: b.area_code, district }], id);
+    } catch (e) { throw e instanceof PostError ? bad(e.message) : e; }
+  }
+  if (b.paper === 'printed' || b.paper === 'plain') {
+    profile.paper = { p0: newPaper(b.paper === 'printed') };
+    profile.print_letterhead = b.paper !== 'printed';
+  }
   await c.env.DB.batch([
     c.env.DB.prepare(`INSERT INTO offices (id, name, leader_name, level, state, district, constituency, party, phone, join_code, created_by, profile)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
-      .bind(id, name, leader, level, str(b.state, 60) ?? 'Maharashtra', str(b.district, 80), str(b.constituency, 120), party, str(b.phone, 20), joinCode(), u.id,
-        partyId ? JSON.stringify({ party_id: partyId }) : null),
+      .bind(id, name, leader, level, str(b.state, 60) ?? 'Maharashtra', district, constituency, party, str(b.phone, 20), joinCode(), u.id,
+        Object.keys(profile).length ? JSON.stringify(profile) : null),
     c.env.DB.prepare("INSERT INTO office_members (office_id, user_id, role, active) VALUES (?, ?, 'leader', 1)").bind(id, u.id),
   ]);
   return c.json({ id });
@@ -352,50 +375,192 @@ app.get('/o/:officeId/info', async (c) => {
 });
 
 // Look-and-feel settings anyone can change freely. Everything else on the letterhead and office profile
-// (names, address, logo, signature, stamp, numbering) needs a fresh confirmation, so it cannot be changed quietly.
-const FREE_PROFILE_KEYS = new Set(['theme', 'sidebar', 'default_lang', 'date_style', 'dev_digits', 'print_letterhead']);
+// (names, address, logo, signature, stamp, numbering, posts) needs a fresh confirmation, so it cannot be changed quietly.
+// `paper` (printed letterhead paper per post) is free like `print_letterhead`: it only moves where the text prints.
+const FREE_PROFILE_KEYS = new Set(['theme', 'sidebar', 'default_lang', 'date_style', 'dev_digits', 'print_letterhead', 'paper']);
+const MAX_PROFILE = 60000;
+const readProfile = (s: string | null | undefined): Record<string, unknown> => {
+  try { const v: unknown = JSON.parse(s || '{}'); return v && typeof v === 'object' && !Array.isArray(v) ? v as Record<string, unknown> : {}; } catch { return {}; }
+};
+/** A post as a PA may not change it: everything but its letterhead lines and logo. */
+const postShape = (p: Position) => JSON.stringify({ ...p, lh: undefined, logo_key: undefined });
+/**
+ * Removed posts to let go of when a save would keep more than MAX_POSTS_KEPT: those no letter of the office was written
+ * as (letters.data names its post ids), first removed first. Posts in use and posts a letter names are always kept, and
+ * so is the first post 'p0': letters written before posts existed name no post and print with it.
+ */
+async function removedToDrop(db: D1Database, officeId: string, posts: Position[]): Promise<Set<string>> {
+  const out = new Set<string>();
+  const removed = posts.filter((p) => p.archived === true && typeof p.id === 'string' && p.id !== 'p0').map((p) => p.id);
+  let total = posts.length;
+  if (total <= MAX_POSTS_KEPT || !removed.length) return out;
+  const used = await db.batch(removed.map((id) => db.prepare('SELECT 1 AS n FROM letters WHERE office_id = ? AND instr(data, ?) > 0 LIMIT 1').bind(officeId, `"${id}"`)));
+  removed.forEach((id, i) => { if (total > MAX_POSTS_KEPT && !used[i].results.length) { out.add(id); total--; } });
+  return out;
+}
 app.patch('/o/:officeId/info', async (c) => {
   needDo(c, 'office.settings');
   const b = await body(c);
+  const officeId = c.get('office').id;
+  const lead = mayDoC(c, 'office.details');
+  // Only keys that are present change (an app that leaves a key out keeps what is stored).
+  const has = (k: string) => Object.hasOwn(b, k) && b[k] !== undefined;
   if (typeof b.profile === 'string') { try { b.profile = JSON.parse(b.profile); } catch { delete b.profile; } }
   let partySet = false;
-  if (b.name !== undefined && mayDoC(c, 'office.details')) {
+  if (b.name !== undefined && lead) {
     // Picking the party from the list is the same change as typing the party name: both need a fresh confirmation.
     if (b.party_id !== undefined) {
       partySet = true;
       const pid = cleanPartyId(b.party_id);
       if (pid && PARTY[pid]) b.party = PARTY[pid].name.en;
-      const curProf = await c.env.DB.prepare('SELECT profile FROM offices WHERE id = ?').bind(c.get('office').id).first<{ profile: string | null }>();
-      let prof: Record<string, unknown> = {};
-      try { prof = JSON.parse(curProf?.profile || '{}'); } catch { /* empty */ }
+      const curProf = await c.env.DB.prepare('SELECT profile FROM offices WHERE id = ?').bind(officeId).first<{ profile: string | null }>();
+      const prof = readProfile(curProf?.profile);
       if ((prof.party_id ?? null) !== pid) {
         needStepup(c);
         if (b.profile === undefined) b.profile = prof;
       }
       if (b.profile && typeof b.profile === 'object') { if (pid) (b.profile as Record<string, unknown>).party_id = pid; else delete (b.profile as Record<string, unknown>).party_id; }
     }
-    const cur = await c.env.DB.prepare('SELECT name, leader_name, level, state, district, constituency, party, phone FROM offices WHERE id = ?').bind(c.get('office').id).first<Record<string, string | null>>();
-    if (cur && Object.keys(cur).some((k) => (str(b[k], 200) ?? null) !== (cur[k] ?? null))) needStepup(c);
+    const cur = await c.env.DB.prepare('SELECT name, leader_name, level, state, district, constituency, party, phone FROM offices WHERE id = ?').bind(officeId).first<Record<string, string | null>>();
+    if (cur && Object.keys(cur).some((k) => has(k) && (str(b[k], 200) ?? null) !== (cur[k] ?? null))) needStepup(c);
   }
+  // Posts saved by this request: their main post is written into the office columns after the save (leader only).
+  let mirror: Position | null = null;
   if (b.profile !== undefined) {
     if (!b.profile || typeof b.profile !== 'object' || Array.isArray(b.profile)) b.profile = {};
-    if (JSON.stringify(b.profile).length > 20000) throw bad('Profile is too large');
-    const cur = await c.env.DB.prepare('SELECT profile FROM offices WHERE id = ?').bind(c.get('office').id).first<{ profile: string | null }>();
-    let old: Record<string, unknown> = {};
-    try { old = JSON.parse(cur?.profile || '{}'); } catch { /* empty */ }
+    if (JSON.stringify(b.profile).length > MAX_PROFILE) throw bad('Profile is too large');
+    // What the saving page read (`base`: its posts as positionsOf read them, and its paper). This version of the app sends it
+    // with every profile save; older versions do not.
+    const base = b.base && typeof b.base === 'object' && !Array.isArray(b.base) ? b.base as Record<string, unknown> : null;
+    if (base && JSON.stringify(base).length > MAX_PROFILE) throw bad('Profile is too large');
+    const row = await c.env.DB.prepare('SELECT profile, level, constituency, district FROM offices WHERE id = ?').bind(officeId)
+      .first<{ profile: string | null; level: string; constituency: string | null; district: string | null }>();
+    const old = readProfile(row?.profile);
     const next = (b.profile ?? {}) as Record<string, unknown>;
     // The party id changes only with the office details (leader, above); other saves keep what is stored.
     if (!partySet) { if (old.party_id !== undefined) next.party_id = old.party_id; else delete next.party_id; }
+    const raw = Array.isArray(old.positions) && old.positions.length ? old.positions as Position[] : null;
+    const oldPosts = positionsOf(row ?? {}, old as { positions?: Position[] });
+    const obj = (v: unknown) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {}) as Record<string, unknown>;
+    const sentPosts = next.positions, sentPaper = next.paper, sentPrint = next.print_letterhead, sentLines = oldLines(next.lh);
+    // What older app versions' pages showed (shared/positions.ts OldView); only this route writes it.
+    const view = oldViewOf(old.old_view);
+    // An older app's page: this login and the posts and paper it read (its screen is not read again after its own save).
+    // When this same page is the one OldView `by` remembers, it holds what it sent then.
+    let page = '', held: OldView['by'];
+    if (!base) {
+      page = (await sha256(`${c.get('user').sid ?? ''}:${officeId}:${JSON.stringify([sentPosts ?? null, sentPaper ?? null])}`)).slice(0, 16);
+      if (view.by?.s === page) held = view.by;
+    }
+    // A post (its words, lines, logo, paper, main mark, removed mark) changes only when this save means to change it.
+    let list: Position[] | null = null;
+    let mainChanged = false, fromLh = false;
+    try {
+      if (base) {
+        const m = mergePosts(oldPosts, raw, base.positions, sentPosts);
+        if (m) {
+          list = m.posts;
+          mainChanged = m.mainChanged;
+          if (list.length > MAX_POSTS_KEPT) { const dropped = await removedToDrop(c.env.DB, officeId, list); list = list.filter((p) => !dropped.has(p.id)); }
+          // A post stored without words (an Other office made before posts had words) keeps saving as it is.
+          list = cleanPositions(list, officeId, [...oldPosts, ...(raw ?? [])]);
+          // The office's first saved posts: older apps' pages that read none show the lines from before.
+          if (!raw) view.lh = oldLines(old.lh);
+        }
+        next.paper = mergePaper(old.paper, base.paper, sentPaper);
+      } else {
+        // Older app versions know neither posts nor paper and send them back as they read them: both stay as stored. Their
+        // letterhead screen changes the designation and second line in `lh`, which is a change of the main post's own lines.
+        if (raw) { list = linesFromOldApp(oldPosts, raw, sentPosts, next.lh, old.lh, view.lh, held?.lh); fromLh = !!list; }
+        next.paper = old.paper;
+      }
+    } catch (e) { throw e instanceof PostError ? bad(e.message) : e; }
+    if (list) next.positions = list; else if (raw) next.positions = old.positions; else delete next.positions;
+    if (next.paper === undefined) delete next.paper;
+    const posts = list ?? oldPosts;
+    if (list && !lead) {
+      // A PA changes only letterhead lines and logos. The main post follows the office columns on every read (older apps
+      // change them), so it is compared as read.
+      const before = new Map(oldPosts.map((p) => [p.id, postShape(p)]));
+      const now = positionsOf(row ?? {}, { positions: list });
+      if (now.length !== oldPosts.length || now.some((p) => before.get(p.id) !== postShape(p))) throw new HttpError(403, 'Only the leader can add or change posts.');
+    }
+    if (lead && mainChanged) mirror = mainOf(posts);
+    // The designation and second line in `lh` are the main post's (older app versions print them): a save changes them only
+    // through the posts. Older versions on offices without saved posts still keep their lines there.
+    if (base || raw) {
+      const lh = obj(next.lh) as Record<string, unknown>, kept = obj(old.lh);
+      for (const l of ['en', 'mr', 'hi'] as const) {
+        const from = obj(lh[l]), was = obj(kept[l]), w: Record<string, unknown> = {};
+        for (const k of new Set([...Object.keys(was), ...Object.keys(from)])) {
+          const v = k === 'designation' || k === 'line2' ? was[k] : from[k];
+          if (v !== undefined) w[k] = v;
+        }
+        if (Object.keys(w).length || (lh[l] !== undefined && kept[l] !== undefined)) lh[l] = w; else delete lh[l];
+      }
+      if (Object.keys(lh).length || old.lh !== undefined) next.lh = lh; else delete next.lh;
+    }
+    if (list) {
+      // Older app versions read the letterhead designation from `lh`: give them the main post's words.
+      const m = mainOf(posts);
+      const lh = { ...(obj(next.lh) as Record<string, Record<string, unknown>>) };
+      for (const l of ['en', 'mr', 'hi'] as const) {
+        const w = { ...(lh[l] ?? {}) };
+        const d = m.lh?.[l]?.designation || m.title?.[l];
+        if (d) w.designation = d; else delete w.designation;
+        if (m.lh?.[l]?.line2) w.line2 = m.lh[l]!.line2; else delete w.line2;
+        if (Object.keys(w).length) lh[l] = w; else delete lh[l];
+      }
+      next.lh = lh;
+    }
+    const ids = posts.map((p) => p.id);
+    if (next.paper !== undefined) { const pp = cleanPaper(next.paper, ids); if (pp) next.paper = pp; else delete next.paper; }
+    // print_letterhead stays equal to the main post's paper, for older app versions. This version has no such switch, so its
+    // saves keep what is stored. An older version flipping it moves the main post's paper too, when it means to: the value
+    // differs from the stored one and from the one its page holds (what it sent last when OldView `by` remembers it; else what
+    // it showed: its posts' main paper, or the setting from before the main post had paper).
+    const on = (v: unknown) => v !== false;
+    const printed = printShown(sentPosts, sentPaper, view.print), shown = held ? held.print : printed;
+    if (base || sentPrint === old.print_letterhead || on(sentPrint) === shown) {
+      if (old.print_letterhead !== undefined) next.print_letterhead = old.print_letterhead; else delete next.print_letterhead;
+    }
+    const main = mainOf(posts);
+    const paper = next.paper as PaperByPost | undefined;
+    if (paper?.[main.id]) {
+      // The main post's first own paper: older apps' pages that read none show the setting from before.
+      if (!(old.paper as PaperByPost | undefined)?.[mainOf(oldPosts).id]) view.print = on(old.print_letterhead);
+      const oldMainPaper = JSON.stringify((old.paper as PaperByPost | undefined)?.[main.id] ?? null);
+      if (next.print_letterhead !== old.print_letterhead && JSON.stringify(paper[main.id]) === oldMainPaper) paper[main.id].printed = next.print_letterhead === false;
+      next.print_letterhead = !paper[main.id].printed;
+    }
+    if (!base) {
+      // Remember an older app's page that now holds lines (of saved posts) or a setting (of a main post with paper) other than
+      // what it showed: a later save from it is told apart from a page that is only old. Other saves leave old_view as it is.
+      const by = { s: page, lh: sentLines, print: on(sentPrint) };
+      const lines = pageLines(sentPosts, view.lh);
+      const differs = (!!raw && !!lines && JSON.stringify(sentLines) !== JSON.stringify(lines)) || (!!paper?.[main.id] && printed !== undefined && by.print !== printed);
+      if (held ? JSON.stringify(held) !== JSON.stringify(by) : differs) view.by = by;
+    }
+    if (Object.keys(view).length) next.old_view = view; else delete next.old_view;
+    if (JSON.stringify(next).length > MAX_PROFILE) throw bad('Profile is too large');
     const changed = [...new Set([...Object.keys(old), ...Object.keys(next)])].filter((k) => JSON.stringify(old[k] ?? null) !== JSON.stringify(next[k] ?? null));
-    if (changed.some((k) => !FREE_PROFILE_KEYS.has(k))) needStepup(c);
-    await c.env.DB.prepare('UPDATE offices SET profile = ? WHERE id = ?').bind(JSON.stringify(next), c.get('office').id).run();
-    await logActivity(c, 'update', 'office_profile', c.get('office').id, 'Letterhead / branding');
+    // old_view is the server's own note (see above), never a change a person makes.
+    if (changed.some((k) => !FREE_PROFILE_KEYS.has(k) && k !== 'old_view')) needStepup(c);
+    await c.env.DB.prepare('UPDATE offices SET profile = ? WHERE id = ?').bind(JSON.stringify(next), officeId).run();
+    await logActivity(c, 'update', 'office_profile', officeId, changed.includes('positions') && !fromLh ? 'Posts' : 'Letterhead / branding');
   }
-  if (!mayDoC(c, 'office.details') || b.name === undefined) return c.json({ ok: true });
-  const level = LEVELS.includes(String(b.level)) ? String(b.level) : null;
-  await c.env.DB.prepare(`UPDATE offices SET name = COALESCE(?, name), leader_name = COALESCE(?, leader_name), level = COALESCE(?, level),
-    state = COALESCE(?, state), district = ?, constituency = ?, party = ?, phone = ? WHERE id = ?`)
-    .bind(str(b.name, 160), str(b.leader_name, 120), level, str(b.state, 60), str(b.district, 80), str(b.constituency, 120), str(b.party, 120), str(b.phone, 20), c.get('office').id).run();
+  if (lead && b.name !== undefined) {
+    const level = LEVELS.includes(String(b.level)) ? String(b.level) : null;
+    const opt = (k: string, max: number) => (has(k) ? [`${k} = ?`, str(b[k], max)] as const : null);
+    const sets = [opt('district', 80), opt('constituency', 120), opt('party', 120), opt('phone', 20)].filter((x) => x !== null);
+    await c.env.DB.prepare(`UPDATE offices SET name = COALESCE(?, name), leader_name = COALESCE(?, leader_name), level = COALESCE(?, level),
+      state = COALESCE(?, state)${sets.map((x) => ', ' + x[0]).join('')} WHERE id = ?`)
+      .bind(str(b.name, 160), str(b.leader_name, 120), level, str(b.state, 60), ...sets.map((x) => x[1]), officeId).run();
+  }
+  // The main post is the office's position everywhere else (menu, dashboard, rights, finder, public page, admin).
+  if (mirror && LEVELS.includes(mirror.kind)) {
+    await c.env.DB.prepare('UPDATE offices SET level = ?, constituency = ?, district = ? WHERE id = ?').bind(mirror.kind, mirror.area ?? null, mirror.district ?? null, officeId).run();
+  }
   return c.json({ ok: true });
 });
 
@@ -926,6 +1091,7 @@ registerProjects(app);
 registerFinder(app);
 registerLibrary(app);
 registerVoice(app);
+registerAreas(app);
 
 app.notFound((c) => c.json({ error: 'Not found' }, 404));
 

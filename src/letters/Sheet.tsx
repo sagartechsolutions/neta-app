@@ -1,7 +1,7 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 import { formatDate, type Lang } from '../lib/format';
 import type { OfficeRef } from '../lib/api';
-import { lhFor, type OfficeProfile } from '../lib/profile';
+import { lhFor, paperOf, type OfficeProfile } from '../lib/profile';
 import { brandHex } from '../lib/theme';
 import { PARTS } from './templates';
 import type { LetterDoc } from './model';
@@ -27,12 +27,16 @@ export function ReportHeader({ office, title, sub, center }: { office: OfficeRef
   );
 }
 
-/** Office letterhead in one of four styles. Used on letters, receipts, slips and reports. */
-export function Letterhead({ profile, office, lang, img, compact }: { profile: OfficeProfile; office: OfficeRef; lang: Lang; img: ImgSrc; compact?: boolean }) {
-  const lh = lhFor(profile, office, lang);
+/**
+ * Office letterhead in one of four styles. Used on letters, receipts, slips and reports. `postIds`: the posts a letter is
+ * written as (none: the office's first post, exactly as before); with two or three, the name once and one line per post.
+ */
+export function Letterhead({ profile, office, lang, img, compact, postIds }: { profile: OfficeProfile; office: OfficeRef; lang: Lang; img: ImgSrc; compact?: boolean; postIds?: string[] | null }) {
+  const lh = lhFor(profile, office, lang, postIds);
+  const many = lh.posts.length > 1;
   const c = brandHex(profile.theme, '700');
   const c50 = brandHex(profile.theme, '50');
-  const logo = img(profile.logo_key);
+  const logo = img(lh.logo_key || profile.logo_key);
   const photo = img(profile.photo_key);
   const contact = [lh.address, profile.phone || office.phone ? `☎ ${profile.phone || office.phone}` : '', profile.email ? `✉ ${profile.email}` : '', profile.website || '']
     .filter(Boolean);
@@ -49,7 +53,8 @@ export function Letterhead({ profile, office, lang, img, compact }: { profile: O
           {logo && <div style={{ background: '#fff', borderRadius: 6, padding: 4, display: 'flex' }}>{logoBox(logo)}</div>}
           <div style={{ flex: 1, minWidth: 0 }}>
             <div style={{ fontSize: nameSize, fontWeight: 700, letterSpacing: 0.2, lineHeight: 1.25 }}>{lh.name}</div>
-            <div style={{ fontSize: compact ? 12 : 14, opacity: 0.95, marginTop: 2 }}>{[lh.designation, lh.line2].filter(Boolean).join(' · ')}</div>
+            {many ? lh.posts.map((x, i) => <div key={i} style={{ fontSize: compact ? 11.5 : 13, opacity: 0.95, marginTop: i ? 0 : 2 }}>{[x.designation, x.line2].filter(Boolean).join(' · ')}</div>)
+              : <div style={{ fontSize: compact ? 12 : 14, opacity: 0.95, marginTop: 2 }}>{[lh.designation, lh.line2].filter(Boolean).join(' · ')}</div>}
           </div>
           {photo && logoBox(photo, true)}
         </div>
@@ -65,8 +70,10 @@ export function Letterhead({ profile, office, lang, img, compact }: { profile: O
           {logoBox(logo)}
           <div style={{ flex: 1, minWidth: 0 }}>
             <div style={{ fontSize: nameSize, fontWeight: 700, color: c, lineHeight: 1.2 }}>{lh.name}</div>
-            <div style={{ fontSize: compact ? 12 : 13.5, color: '#333', marginTop: 3, fontWeight: 600 }}>{lh.designation}</div>
-            {lh.line2 && <div style={{ fontSize: 12, color: '#555' }}>{lh.line2}</div>}
+            {many ? lh.posts.map((x, i) => <div key={i} style={{ fontSize: compact ? 11.5 : 12.5, color: '#333', marginTop: i ? 0 : 3 }}><b>{x.designation}</b>{x.line2 ? <span style={{ color: '#555' }}>, {x.line2}</span> : null}</div>) : <>
+              <div style={{ fontSize: compact ? 12 : 13.5, color: '#333', marginTop: 3, fontWeight: 600 }}>{lh.designation}</div>
+              {lh.line2 && <div style={{ fontSize: 12, color: '#555' }}>{lh.line2}</div>}
+            </>}
           </div>
           <div style={{ textAlign: 'right', fontSize: 10.5, color: '#444', lineHeight: 1.55, maxWidth: '42%' }}>
             {contact.map((x, i) => <div key={i}>{x}</div>)}
@@ -85,7 +92,7 @@ export function Letterhead({ profile, office, lang, img, compact }: { profile: O
       <div style={{ marginBottom: compact ? 10 : 16, fontFamily: SANS, borderBottom: `1px solid ${c}`, paddingBottom: 8, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 12 }}>
         <div>
           <div style={{ fontSize: compact ? 16 : 19, fontWeight: 700, color: '#111' }}>{lh.name}</div>
-          <div style={{ fontSize: 12, color: '#444' }}>{[lh.designation, lh.line2].filter(Boolean).join(', ')}</div>
+          {(many ? lh.posts : [lh]).map((x, i) => <div key={i} style={{ fontSize: 12, color: '#444' }}>{[x.designation, x.line2].filter(Boolean).join(', ')}</div>)}
         </div>
         <div style={{ fontSize: 10.5, color: '#555', textAlign: 'right' }}>{contact.map((x, i) => <div key={i}>{x}</div>)}</div>
       </div>
@@ -99,8 +106,10 @@ export function Letterhead({ profile, office, lang, img, compact }: { profile: O
         <div style={{ width: compact ? 48 : 74, display: 'flex', justifyContent: 'flex-start' }}>{logoBox(logo)}</div>
         <div style={{ flex: 1, textAlign: 'center', minWidth: 0 }}>
           <div style={{ fontSize: nameSize + 2, fontWeight: 700, color: c, lineHeight: 1.25 }}>{lh.name}</div>
-          <div style={{ fontSize: compact ? 13 : 15, fontWeight: 600, color: '#222', marginTop: 2 }}>{lh.designation}</div>
-          {lh.line2 && <div style={{ fontSize: compact ? 12 : 13, color: '#333' }}>{lh.line2}</div>}
+          {many ? lh.posts.map((x, i) => <div key={i} style={{ fontSize: compact ? 12 : 13.5, color: '#222', marginTop: i ? 0 : 2 }}><span style={{ fontWeight: 600 }}>{x.designation}</span>{x.line2 ? `, ${x.line2}` : ''}</div>) : <>
+            <div style={{ fontSize: compact ? 13 : 15, fontWeight: 600, color: '#222', marginTop: 2 }}>{lh.designation}</div>
+            {lh.line2 && <div style={{ fontSize: compact ? 12 : 13, color: '#333' }}>{lh.line2}</div>}
+          </>}
         </div>
         <div style={{ width: compact ? 48 : 74, display: 'flex', justifyContent: 'flex-end' }}>{logoBox(photo, true)}</div>
       </div>
@@ -171,10 +180,15 @@ export function LetterSheet({ d, profile, office, img, mode, set, onDateClick, u
   const isLetter = d.kind === 'letter';
   const fs = d.font_size || 12.5;
   const brand = brandHex(profile.theme, '700');
+  // Printed letterhead paper: the space its printed part takes (old letters: the first post's paper, 42 mm as before).
+  const paper = paperOf(profile, d.post_ids?.[0] ?? 'p0');
+  // Letters made before posts existed keep today's footer; new ones print it only with the letterhead (printed paper has its own).
+  const isNew = !!d.post_ids?.length;
 
   return (
     <div className="sheet" style={{ fontFamily: SERIF, fontSize: `${fs}pt`, lineHeight: 1.62, color: '#111', display: 'flex', flexDirection: 'column', boxSizing: 'border-box' }}>
-      {d.show_letterhead ? <Letterhead profile={profile} office={office} lang={d.lang} img={img} /> : <div style={{ height: '42mm' }} />}
+      {d.show_letterhead ? <Letterhead profile={profile} office={office} lang={d.lang} img={img} postIds={d.post_ids} /> : <div style={{ height: `${Math.max(0, paper.top_mm - 14)}mm` }} />}
+      {mode === 'print' && !d.show_letterhead && paper.bottom_mm !== 14 && <style>{`@media print { @page { margin-bottom: ${paper.bottom_mm}mm } }`}</style>}
 
       {(isLetter || d.ref_no) && (
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 16, fontSize: `${fs - 0.5}pt`, marginBottom: 14 }}>
@@ -250,7 +264,7 @@ export function LetterSheet({ d, profile, office, img, mode, set, onDateClick, u
         </div>
       )}
 
-      {profile.footer && (
+      {profile.footer && (!isNew || d.show_letterhead) && (
         <div style={{ marginTop: 'auto', paddingTop: 18 }}>
           <div style={{ borderTop: `1px solid ${brand}`, paddingTop: 4, textAlign: 'center', fontSize: 9.5, color: '#444', fontFamily: SANS }}>{profile.footer}</div>
         </div>

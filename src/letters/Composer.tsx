@@ -12,7 +12,9 @@ import { DATE_STYLES, formatDate, todayIso, type Lang, type DateStyle } from '..
 import { Chip, Drawer, ErrorNote, Menu, MenuItem, Modal, Segmented, Spinner, printContent, toast } from '../components/ui';
 import { PickModal } from '../components/Pickers';
 import { CATEGORIES, TEMPLATES, fieldLabel, tplById, type Template } from './templates';
-import { applyTemplate, blanksIn, docToRow, newDoc, parseDoc, plainText, switchLang, type CustomTpl, type LetterDoc } from './model';
+import { applyTemplate, blanksIn, docToRow, newDoc, parseDoc, plainText, switchLang, switchPosts, type CustomTpl, type LetterDoc } from './model';
+import { LetterFrom, PaperHint } from './LetterFrom';
+import { copyDoc, postLogoKeys } from '../lib/profile';
 import { LetterSheet } from './Sheet';
 // ---- Round 5, work part: follow-up letters, references and the letter chain ----
 import { FollowMenu, LetterChain } from './Chain';
@@ -383,8 +385,8 @@ export function LetterComposer() {
   const status = String(row?.status ?? 'draft');
   locked.current = status === 'cancelled';
   const blanks = blanksIn(doc);
-  const sheet = (mode: 'edit' | 'print', imgFn = img) => (
-    <LetterSheet d={doc} profile={profile} office={office} img={imgFn} mode={mode} set={mode === 'edit' ? set : undefined} ui={L}
+  const sheet = (mode: 'edit' | 'print', imgFn = img, d = doc) => (
+    <LetterSheet d={d} profile={profile} office={office} img={imgFn} mode={mode} set={mode === 'edit' ? set : undefined} ui={L}
       onDateClick={mode === 'edit' ? () => { try { dateRef.current?.showPicker(); } catch { dateRef.current?.focus(); } } : undefined} />
   );
 
@@ -426,8 +428,8 @@ export function LetterComposer() {
     toast(CX.markedReplied[L]);
   }
   async function wordFile() {
-    const fn = await inlineImages([profile.logo_key, profile.photo_key, doc!.show_signature ? profile.signature_key : undefined, doc!.show_stamp ? profile.stamp_key : undefined], (k) => img(k)!);
-    await downloadWord(doc!.subject || CX.letter[L], sheet('print', fn));
+    const fn = await inlineImages([profile.logo_key, profile.photo_key, doc!.show_signature ? profile.signature_key : undefined, doc!.show_stamp ? profile.stamp_key : undefined, ...postLogoKeys(doc!, office, profile)], (k) => img(k)!);
+    await downloadWord(doc!.subject || CX.letter[L], sheet('print', fn), { bottomMm: copyDoc(doc!, profile, false).bottomMm });
   }
   async function duplicate() {
     const lid = id ?? (await save(true));
@@ -437,8 +439,9 @@ export function LetterComposer() {
     nav(`${base}/letters/${r.id}`);
   }
   async function pdfFile() {
-    const fn = await inlineImages([profile.logo_key, profile.photo_key, doc!.show_signature ? profile.signature_key : undefined, doc!.show_stamp ? profile.stamp_key : undefined], (k) => img(k)!);
-    return sheetToPdf(sheet('print', fn), safeFileName(`${doc!.ref_no ? doc!.ref_no.replace(/\//g, '-') + ' ' : ''}${doc!.subject || CX.letter[L]}`) + '.pdf');
+    const fn = await inlineImages([profile.logo_key, profile.photo_key, doc!.show_signature ? profile.signature_key : undefined, doc!.show_stamp ? profile.stamp_key : undefined, ...postLogoKeys(doc!, office, profile)], (k) => img(k)!);
+    const copy = copyDoc(doc!, profile);
+    return sheetToPdf(sheet('print', fn, copy.d), safeFileName(`${doc!.ref_no ? doc!.ref_no.replace(/\//g, '-') + ' ' : ''}${doc!.subject || CX.letter[L]}`) + '.pdf', { bottomMm: copy.bottomMm });
   }
   async function downloadPdf() {
     try {
@@ -618,6 +621,7 @@ export function LetterComposer() {
               </div>
             </Section>
 
+            <LetterFrom doc={doc} office={office} profile={profile} L={L} locked={status !== 'draft'} onChange={(ids) => { if (!locked.current) { setDoc(switchPosts(doc, ids, office, profile)); setDirty(true); } }} />
             <Section title={CX.to[L]} right={
               <div className="flex gap-1">
                 <button className="btn-ghost btn-sm" onClick={() => setPick('officer')}><Users size={14} /> {CX.officers[L]}</button>
@@ -647,7 +651,7 @@ export function LetterComposer() {
                 </Labeled>
                 <div className={PAIR}>
                   <Labeled L={L} l={CX.signedBy[L]}><input className="input" value={doc.sign_name} onChange={(e) => set({ sign_name: e.target.value })} /></Labeled>
-                  <Labeled L={L} l={CX.designation[L]}><input className="input" value={doc.sign_designation} onChange={(e) => set({ sign_designation: e.target.value })} /></Labeled>
+                  <Labeled L={L} l={CX.designation[L]}><textarea className="input min-h-11 resize-y" rows={Math.max(1, doc.sign_designation.split('\n').length)} value={doc.sign_designation} onChange={(e) => set({ sign_designation: e.target.value })} /></Labeled>
                 </div>
                 <Labeled L={L} l={CX.enclosures[L]}><input className="input" value={doc.enclosures} onChange={(e) => set({ enclosures: e.target.value })} placeholder={CX.enclosuresEg[L]} /></Labeled>
                 <Labeled L={L} l={CX.cc[L]}><textarea className="input min-h-16" value={doc.cc} onChange={(e) => set({ cc: e.target.value })} /></Labeled>
@@ -657,6 +661,7 @@ export function LetterComposer() {
             <Section title={CX.printing[L]}>
               <div className="space-y-2 text-sm">
                 <Toggle checked={doc.show_letterhead} onChange={(v) => set({ show_letterhead: v })} label={CX.letterhead[L]} hint={CX.letterheadHint[L]} />
+                <PaperHint doc={doc} profile={profile} office={office} L={L} />
                 <Toggle checked={doc.show_signature} disabled={!profile.signature_key} onChange={(v) => set({ show_signature: v })} label={CX.sign[L]} hint={profile.signature_key ? CX.signHint[L] : CX.signNone[L]} />
                 <Toggle checked={doc.show_stamp} disabled={!profile.stamp_key} onChange={(v) => set({ show_stamp: v })} label={CX.stamp[L]} hint={profile.stamp_key ? undefined : CX.stampNone[L]} />
                 <div className="flex items-center gap-3 pt-1">
