@@ -15,7 +15,8 @@ import { CATEGORIES, TEMPLATES, fieldLabel, tplById, type Template } from './tem
 import { applyTemplate, blanksIn, docToRow, newDoc, parseDoc, plainText, switchLang, type CustomTpl, type LetterDoc } from './model';
 import { LetterSheet } from './Sheet';
 // ---- Round 5, work part: follow-up letters, references and the letter chain ----
-import { FollowMenu, LetterChain, linkInquiry, loadFollow, nextAfter } from './Chain';
+import { FollowMenu, LetterChain } from './Chain';
+import { linkInquiry, loadFollow, nextAfter, replyStageLink } from './followUp';
 import { RefBlock } from './Refs';
 // ---- end work part ----
 import { downloadWord, inlineImages } from './word';
@@ -200,6 +201,7 @@ export function LetterComposer() {
   const [history, setHistory] = useState(false);
   const dateRef = useRef<HTMLInputElement>(null);
   const inquiryFor = useRef<string | null>(null); // Round 5, work part: the inquiry a new letter is written for (?inq=)
+  const worksW = useOffice().mayRes('works', 'write'); // Round 5, work part: a reply on a subject's letter moves its stage
 
   // Load an existing letter, or start a new one (optionally from an issue, an OCR text, or a template).
   useEffect(() => {
@@ -416,6 +418,10 @@ export function LetterComposer() {
     if (!id) return;
     await api.patch(`${base}/r/letters/${id}`, { status: 'replied', followup_date: null });
     setRow((x) => ({ ...(x ?? { id }), status: 'replied', followup_date: null }));
+    // ---- Round 5, work part: a follow-up subject opens its stage dialog at Reply received (Cancel keeps the stage; the reply stays in its history) ----
+    const toStage = await replyStageLink(base, doc!.project_id, replyNote(doc!.ref_no, doc!.subject, L), worksW);
+    if (toStage) { toast(CX.markedReplied[L]); nav(toStage); return; }
+    // ---- end work part ----
     if (doc!.project_id) await api.post(`${base}/r/project_updates`, { project_id: doc!.project_id, kind: 'reply_received', note: replyNote(doc!.ref_no, doc!.subject, L), update_date: todayIso() }).catch(() => {});
     toast(CX.markedReplied[L]);
   }

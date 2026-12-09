@@ -30,7 +30,8 @@ import { dateIn } from './dates';
 import { ProjectForm } from './ProjectForm';
 import { InquiriesTab, inquiryRows, INQUIRY_W } from './Inquiries';
 import { ESCALATE_TO, ESC_W, INQUIRY_MODE_W, OTHERS_LETTERS, WHOSE_Q, WHOSE_W, escalationText, whoseOf, whoseText } from './stages';
-import { ChainLine, FollowMenu, STEP_W, groupChains, latestOf, nextStep, waitingDays, type ChainLetter } from '../letters/Chain';
+import { ChainLine, FollowMenu } from '../letters/Chain';
+import { STEP_W, groupChains, latestOf, nextStep, waitingDays, type ChainLetter } from '../letters/followUp';
 import { stepOf } from '../letters/model';
 
 type Full = { project: Row; updates: Row[]; documents: Row[]; letters: Row[]; tasks: Row[]; rti: Row[]; grs: Row[]; fund: Row | null; inquiries?: Row[] | null };

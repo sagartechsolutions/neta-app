@@ -14,7 +14,7 @@ import { moveStage, stageError } from '../projects/stageApi';
 import { MARK_NO_REPLY, NO_REPLY_AFTER, stageAs, stageLabel } from '../projects/stages';
 import { T, type L3 } from '../../shared/library/types';
 import { dateL, daysL, rtiNoteL, stageL } from './screenWords';
-import { STEP_W, nextAfter } from '../letters/Chain';
+import { STEP_W, nextAfter } from '../letters/followUp';
 import { stepOf } from '../letters/model';
 import { ESC_W } from '../projects/stages';
 

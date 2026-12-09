@@ -11,7 +11,7 @@ import { T } from '../../shared/library/types';
 import { dateIn } from '../projects/dates';
 import { isFollowStep } from './templates';
 import type { LetterDoc, LetterRef } from './model';
-import { chainRefs, noReplyFor, waitingDays, type ChainLetter } from './Chain';
+import { CHAIN_W, chainRefs, noReplyFor, waitingDays, type ChainLetter } from './followUp';
 
 const RW = {
   title: T('Earlier letter (reference)', 'पूर्वीचे पत्र (संदर्भ)', 'पिछला पत्र (संदर्भ)'),
@@ -60,11 +60,14 @@ export function RefBlock({ doc, set, L, letterId }: { doc: LetterDoc; set: (p: P
     );
   }
 
-  const add = (more: LetterRef[]) => {
+  const add = (more: LetterRef[], letter?: string) => {
     const seen = new Set(refs.map((r) => r.id ?? `${r.no}|${r.date}`));
     const next = sortRefs([...refs, ...more.filter((r) => !seen.has(r.id ?? `${r.no}|${r.date}`))]);
     const typedByHand = !doc.reference_auto && doc.reference.trim() !== '';
-    set({ refs: next, reference_auto: typedByHand ? false : true });
+    // A follow-up format that is still a draft (no number yet) and follows no letter: it now follows the picked letter of
+    // ours, so the chain is kept and that letter stops waiting once this one is sent (the server checks the rules).
+    const follows = letter && isFollowStep(doc.template_id) && !doc.follow_of && !doc.ref_no ? { follow_of: letter } : {};
+    set({ refs: next, reference_auto: typedByHand ? false : true, ...follows });
   };
   const remove = (i: number) => set({ refs: refs.filter((_, j) => j !== i) });
 
@@ -80,7 +83,7 @@ export function RefBlock({ doc, set, L, letterId }: { doc: LetterDoc; set: (p: P
             <li key={`${r.id ?? ''}${i}`} className="flex items-start gap-2 rounded-md bg-slate-50 px-2 py-1.5 text-sm">
               <span className={`chip shrink-0 ${r.ours ? 'bg-brand-100 text-brand-800' : 'bg-violet-100 text-violet-800'}`}>{r.ours ? RW.ours[L] : RW.theirs[L]}</span>
               <span className="min-w-0 flex-1">
-                <span className="font-medium">{r.no || '—'}</span>{r.date ? <span className="text-slate-500"> · {dateIn(r.date, L)}</span> : null}
+                <span className="font-medium">{r.no || CHAIN_W.noNo[L]}</span>{r.date ? <span className="text-slate-500"> · {dateIn(r.date, L)}</span> : null}
                 {r.subject && <span className="block truncate text-xs text-slate-500">{r.subject}</span>}
               </span>
               <button type="button" className="btn-ghost -my-1 px-1.5" onClick={() => remove(i)} aria-label={RW.remove[L]} title={RW.remove[L]}><X size={15} /></button>
@@ -104,7 +107,7 @@ export function RefBlock({ doc, set, L, letterId }: { doc: LetterDoc; set: (p: P
 type Paper = { id: string; ref_no?: string | null; doc_date?: string | null; subject?: string | null; from_to?: string | null; direction?: string | null; status?: string | null; created_at?: string | null };
 
 /** Pick earlier letters: this project's letters and papers, a search over all of them, or a letter typed by hand. */
-function EarlierLetterPicker({ L, projectId, letterId, onPick, onClose }: { L: Lang; projectId: string | null; letterId: string | null; onPick: (r: LetterRef[]) => void; onClose: () => void }) {
+function EarlierLetterPicker({ L, projectId, letterId, onPick, onClose }: { L: Lang; projectId: string | null; letterId: string | null; onPick: (r: LetterRef[], letter?: string) => void; onClose: () => void }) {
   const { base, mayRes } = useOffice();
   const papersOk = mayRes('documents', 'read');
   const [q, setQ] = useState('');
@@ -116,7 +119,7 @@ function EarlierLetterPicker({ L, projectId, letterId, onPick, onClose }: { L: L
   useEffect(() => {
     let live = true;
     const term = q.trim();
-    if (!projectId && term.length < 2) { setLetters([]); setPapers([]); return; }
+    if (!projectId && term.length < 2) return;
     const filter = term.length >= 2 ? `q=${encodeURIComponent(term)}` : `project_id=${encodeURIComponent(projectId ?? '')}`;
     const h = setTimeout(() => {
       setLetters(null);
@@ -130,7 +133,7 @@ function EarlierLetterPicker({ L, projectId, letterId, onPick, onClose }: { L: L
     setBusy(true);
     try {
       const r = await api.get<{ items: ChainLetter[] }>(`${base}/letters/${l.id}/chain`).catch(() => ({ items: [l] }));
-      onPick(chainRefs(r.items.length ? r.items : [l], l.id));
+      onPick(chainRefs(r.items.length ? r.items : [l], l.id), l.id);
       onClose();
     } finally { setBusy(false); }
   }
@@ -139,8 +142,9 @@ function EarlierLetterPicker({ L, projectId, letterId, onPick, onClose }: { L: L
     onClose();
   };
   const today = todayIso();
-  const shownLetters = (letters ?? []).filter((l) => l.id !== letterId && l.status !== 'cancelled' && l.status !== 'draft');
-  const shownPapers = papers.filter((p) => p.status !== 'cancelled');
+  const idle = !projectId && q.trim().length < 2; // nothing to look up yet
+  const shownLetters = (idle ? [] : letters ?? []).filter((l) => l.id !== letterId && l.status !== 'cancelled' && l.status !== 'draft');
+  const shownPapers = (idle ? [] : papers).filter((p) => p.status !== 'cancelled');
 
   return (
     <Modal title={RW.pick[L]} onClose={onClose} footer={<button className="btn-outline" onClick={onClose}>{RW.close[L]}</button>}>
@@ -150,7 +154,7 @@ function EarlierLetterPicker({ L, projectId, letterId, onPick, onClose }: { L: L
           <input className="input pl-9" value={q} onChange={(e) => setQ(e.target.value)} placeholder={RW.search[L]} autoFocus />
         </div>
         {!q.trim() && projectId && <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">{RW.project[L]}</div>}
-        {letters === null || busy ? <Spinner /> : (shownLetters.length + shownPapers.length === 0 ? (
+        {(letters === null && !idle) || busy ? <Spinner /> : (shownLetters.length + shownPapers.length === 0 ? (
           (q.trim() || projectId) ? <p className="text-sm text-slate-500">{RW.nothing[L]}</p> : null
         ) : (
           <ul className="divide-y divide-slate-100 rounded-lg border border-slate-200">
@@ -161,7 +165,7 @@ function EarlierLetterPicker({ L, projectId, letterId, onPick, onClose }: { L: L
                   <button type="button" className="flex w-full items-start gap-2 px-3 py-2 text-left hover:bg-slate-50" onClick={() => pickLetter(l)}>
                     <FileText size={16} className="mt-0.5 shrink-0 text-brand-600" />
                     <span className="min-w-0 flex-1 text-sm">
-                      <span className="font-medium">{l.ref_no || '—'}</span>{l.letter_date ? <span className="text-slate-500"> · {dateIn(l.letter_date, L)}</span> : null}
+                      <span className="font-medium">{l.ref_no || CHAIN_W.noNo[L]}</span>{l.letter_date ? <span className="text-slate-500"> · {dateIn(l.letter_date, L)}</span> : null}
                       {w !== null && <span className="ml-1 chip bg-amber-100 text-amber-800">{noReplyFor(w, L)}</span>}
                       <span className="block truncate text-xs text-slate-500">{l.subject}</span>
                     </span>
@@ -175,7 +179,7 @@ function EarlierLetterPicker({ L, projectId, letterId, onPick, onClose }: { L: L
                   <Inbox size={16} className="mt-0.5 shrink-0 text-violet-600" />
                   <span className="min-w-0 flex-1 text-sm">
                     <span className="chip mr-1 bg-violet-100 text-violet-800">{RW.paper[L]}</span>
-                    <span className="font-medium">{p.ref_no || '—'}</span>{p.doc_date ? <span className="text-slate-500"> · {dateIn(p.doc_date, L)}</span> : null}
+                    <span className="font-medium">{p.ref_no || CHAIN_W.noNo[L]}</span>{p.doc_date ? <span className="text-slate-500"> · {dateIn(p.doc_date, L)}</span> : null}
                     <span className="block truncate text-xs text-slate-500">{[p.from_to, p.subject].filter(Boolean).join(' · ')}</span>
                   </span>
                 </button>

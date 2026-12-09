@@ -11,7 +11,8 @@ import type { CustomTpl } from './model';
 import { T } from '../../shared/library/types';
 import { LETTER_W, word } from '../lib/words';
 import { dateIn } from '../projects/dates';
-import { StepChip, noReplyFor, waitingDays, type ChainLetter } from './Chain';
+import { StepChip } from './Chain';
+import { noReplyFor, waitingDays, type ChainLetter } from './followUp';
 
 const QUICK = ['recommend_work', 'forward_complaint', 'fund_demand', 'reminder', 'medical_help', 'residence_cert', 'invitation', 'press_note'];
 const LANG_L: Record<string, string> = { mr: 'मराठी', hi: 'हिंदी', en: 'English' };
