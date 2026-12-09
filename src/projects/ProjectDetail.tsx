@@ -13,7 +13,7 @@ import { Chip, ErrorNote, KV, Menu, MenuItem, Modal, Segmented, Spinner, Tabs, p
 import { api, fileUrl, inr, label, type Row } from '../lib/api';
 import { useOffice, useSession } from '../lib/session';
 import { useBrand } from '../lib/brand';
-import { useMembers } from '../lib/members';
+import { canTake, useMembers } from '../lib/members';
 import { useDepartments } from '../lib/departments';
 import { daysBetween, todayIso, waLink, type Lang } from '../lib/format';
 import { lhFor } from '../lib/profile';
@@ -384,7 +384,7 @@ export function ProjectDetail() {
                 <div className="text-slate-500">{tr('Handled by', 'जबाबदारी', 'ज़िम्मेदार')}</div>
                 <select className="input py-1" disabled={!writable} value={String(p.assigned_to ?? '')} onChange={(e) => assign(e.target.value)}>
                   <option value="">{tr('Nobody', 'कोणी नाही', 'कोई नहीं')}</option>
-                  {members.map((m) => <option key={String(m.user_id)} value={String(m.user_id)}>{String(m.full_name)}</option>)}
+                  {members.filter(canTake('works', p.assigned_to)).map((m) => <option key={String(m.user_id)} value={String(m.user_id)}>{String(m.full_name)}</option>)}
                 </select>
               </div>
             </div>

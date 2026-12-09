@@ -9,7 +9,7 @@ import type { Lang } from '../lib/format';
 import { formatDate } from '../lib/format';
 import { api, ApiError, notifyChanged, type Row } from '../lib/api';
 import { OfficeContext, useSession } from '../lib/session';
-import { useMembers } from '../lib/members';
+import { canTake, useMembers } from '../lib/members';
 import { setPref } from '../lib/prefs';
 import { EVENT_W, PRIORITY_W, word } from '../lib/words';
 import {
@@ -526,7 +526,7 @@ function VoiceAddSheet({ kind, onClose }: { kind: VoiceKind; onClose: () => void
             <Field label={V.assign[L]} L={L} id="voice-assign">
               <select id="voice-assign" className="input" value={assignee} onChange={(e) => set('assignee', e.target.value)}>
                 <option value="">{V.nobody[L]}</option>
-                {members.map((m) => <option key={String(m.user_id)} value={String(m.user_id)}>{String(m.full_name ?? '')}</option>)}
+                {members.filter(canTake('tasks', assignee)).map((m) => <option key={String(m.user_id)} value={String(m.user_id)}>{String(m.full_name ?? '')}</option>)}
               </select>
               {assignee && d.person && d.assignee === null && <p className="mt-1 text-xs text-emerald-700">{V.teamMatch[L]}: "{d.person}"</p>}
             </Field>

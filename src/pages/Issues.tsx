@@ -8,7 +8,7 @@ import { WaIcon, WhatsAppShare } from '../components/WhatsApp';
 import { api, type Row } from '../lib/api';
 import { useOffice, useSession } from '../lib/session';
 import { useBrand } from '../lib/brand';
-import { useMembers, usePublicLink } from '../lib/members';
+import { canTake, useMembers, usePublicLink } from '../lib/members';
 import { daysBetween, formatDate, todayIso, type Lang } from '../lib/format';
 import { issueUpdateText } from '../lib/greetings';
 import { lhFor } from '../lib/profile';
@@ -239,7 +239,7 @@ export function IssueDetail() {
                 <div className="text-slate-500">{tr('Assigned to', 'कोणाकडे', 'किसे सौंपी')}</div>
                 <select className="input py-1" value={String(issue.assigned_to ?? '')} onChange={(e) => assign(e.target.value)} aria-label={tr('Assigned to', 'कोणाकडे', 'किसे सौंपी')}>
                   <option value="">{tr('Nobody', 'कोणीही नाही', 'कोई नहीं')}</option>
-                  {members.map((m) => <option key={String(m.user_id)} value={String(m.user_id)}>{String(m.full_name)} ({ROLE_W[String(m.role)]?.[UL === 'mr' ? 1 : UL === 'hi' ? 2 : 0] ?? String(m.role)})</option>)}
+                  {members.filter(canTake('issues', issue.assigned_to)).map((m) => <option key={String(m.user_id)} value={String(m.user_id)}>{String(m.full_name)} ({ROLE_W[String(m.role)]?.[UL === 'mr' ? 1 : UL === 'hi' ? 2 : 0] ?? String(m.role)})</option>)}
                 </select>
               </div>
             </div>
