@@ -6,6 +6,7 @@ import type { Env } from './lib';
 import { newId } from './lib';
 import { type C, type Vars, HttpError, bad, body, str } from './http';
 import { checkAiQuota, complete, logAiUse, officeLine } from './ai';
+import { newMeter } from './aiConfig';
 import { FUND_SCHEMES } from '../shared/library/fundSchemes';
 import type { FundScheme, Lang, Level } from '../shared/library/types';
 
@@ -99,14 +100,15 @@ export function registerFinder(app: Hono<{ Bindings: Env; Variables: Vars }>) {
       community && community !== 'general' ? `Locality: ${community}` : '',
     ].filter(Boolean).join('\n');
     let raw: string;
+    const meter = newMeter();
     try {
-      raw = await complete(c.env, system, [{ role: 'user', content: ask }], { maxTokens: 1500 });
+      raw = await complete(c.env, system, [{ role: 'user', content: ask }], { maxTokens: 1500, meter });
     } catch (e) {
       console.error('scheme finder AI failed', (e as Error).message);
       throw new HttpError(503, 'AI is not available right now. Please try again later.', 'ai_unavailable');
     }
     const answer = parseAnswer(raw, ids);
-    const left = await logAiUse(c, 'scheme_finder', used);
+    const left = await logAiUse(c, 'scheme_finder', used, meter);
     return c.json({ ...answer, left });
   });
 

@@ -6,6 +6,7 @@ import {
 } from './lib';
 import { RESOURCES, checkMobile, checkOptions } from './resources';
 import { runAi, runVisionOcr, checkAiQuota, logAiUse, AI_TASKS, type AiTask, type Turn } from './ai';
+import { newMeter } from './aiConfig';
 import { type C, type Vars, HttpError, bad, body, str, needRes, needDo, mayResC, mayDoC, needStepup, istToday, logActivity, nextNumber, sqlNow, failRows } from './http';
 import { smsMode, otpChannels, sendOtp, checkOtp, phone10, validMobile } from './otp';
 import { registerAdmin, isAdminEmail } from './admin';
@@ -865,8 +866,9 @@ app.post('/o/:officeId/ai', async (c) => {
     .map((h: { role?: unknown; content?: unknown }) => ({ role: h?.role === 'assistant' ? 'assistant' as const : 'user' as const, content: String(h?.content ?? '').slice(0, 6000) }))
     .filter((h: Turn) => h.content);
   while (history.length && history[0].role !== 'user') history.shift();
-  const text = await runAi(c.env, task, input, lang, office ?? {}, history);
-  return c.json({ text, left: await logAiUse(c, task, used) });
+  const meter = newMeter();
+  const text = await runAi(c.env, task, input, lang, office ?? {}, history, meter);
+  return c.json({ text, left: await logAiUse(c, task, used, meter) });
 });
 
 // AI reading of a photo, only when the free on-device reading was not good enough. Counts against the daily limit.
@@ -876,8 +878,9 @@ app.post('/o/:officeId/ai/ocr', async (c) => {
   const file = form.get('image');
   if (!(file instanceof File)) throw bad('No image');
   if (file.size > 4 * 1024 * 1024) throw bad('Image is too large for AI reading (max 4 MB). Crop it first.');
-  const text = await runVisionOcr(c.env, new Uint8Array(await file.arrayBuffer()), file.type || 'image/jpeg', String(form.get('lang') || 'mr'));
-  return c.json({ text, left: await logAiUse(c, 'ocr', used) });
+  const meter = newMeter();
+  const text = await runVisionOcr(c.env, new Uint8Array(await file.arrayBuffer()), file.type || 'image/jpeg', String(form.get('lang') || 'mr'), meter);
+  return c.json({ text, left: await logAiUse(c, 'ocr', used, meter) });
 });
 
 // ---------- Tijori (private, encrypted in the browser) ----------

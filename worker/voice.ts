@@ -7,6 +7,7 @@ import type { Env } from './lib';
 import { b64 } from './lib';
 import { type Vars, HttpError, bad, body, istToday, str } from './http';
 import { checkAiQuota, complete, logAiUse, officeLine } from './ai';
+import { newMeter } from './aiConfig';
 import { normalizeParse, type VoiceItemKind } from '../shared/voiceParse';
 
 type L = 'mr' | 'hi' | 'en';
@@ -96,13 +97,14 @@ export function registerVoice(app: Hono<{ Bindings: Env; Variables: Vars }>) {
       kind !== 'any' ? `If the kind is not clear, use "${fallback}".` : '',
     ].filter(Boolean).join('\n');
     let raw: string;
+    const meter = newMeter();
     try {
-      raw = await complete(c.env, system, [{ role: 'user', content: `Language chosen: ${LANG_NAME[lang]}\nSentence: ${text}` }], { maxTokens: 600 });
+      raw = await complete(c.env, system, [{ role: 'user', content: `Language chosen: ${LANG_NAME[lang]}\nSentence: ${text}` }], { maxTokens: 600, meter });
     } catch (e) {
       console.error('voice parse AI failed', (e as Error).message);
       throw new HttpError(503, 'AI is not available right now. Please check the details yourself.', 'ai_unavailable');
     }
-    const left = await logAiUse(c, 'voice_parse', used);
+    const left = await logAiUse(c, 'voice_parse', used, meter);
     const data = jsonIn(raw);
     if (!data) throw new HttpError(502, 'AI did not give a clear answer. Please check the details yourself.', 'ai_unclear');
     return c.json({ parse: normalizeParse(data, text, fallback), left });

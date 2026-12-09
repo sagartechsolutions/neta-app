@@ -6,6 +6,8 @@ export type Env = {
   DOCS?: R2Bucket;
   AI?: Ai;
   ANTHROPIC_API_KEY?: string;
+  /** Optional secret that protects the AI key the admin saves (falls back to ADMIN_SETUP_KEY). */
+  AI_KEY_SECRET?: string;
   APP_NAME?: string;
   // Comma-separated emails allowed to claim platform admin, plus the secret one-time setup key.
   ADMIN_EMAILS?: string;

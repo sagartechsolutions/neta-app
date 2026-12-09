@@ -1,7 +1,7 @@
 // Small personal settings that follow the person: pinned shortcuts, voice choices and the like.
 // (Owned by the profiles feature.) They are kept on this phone for instant use and saved with the account shortly after,
 // so they follow the person to another phone. Keys in use: 'shortcuts' (phone layout), 'voice' (voice), 'text' (text size,
-// lib/textSize.ts); only keys listed in
+// lib/textSize.ts), 'ai_lang' (last language used with AI and voice, lib/aiLang.ts); only keys listed in
 // ACCOUNT_KEYS go to the account, any other stays on this phone. Keep values small: the account keeps at most 8 KB in all,
 // and keys are lower-case letters and "_" only.
 import { api, ApiError } from './api';
@@ -19,7 +19,7 @@ const KEY_OK = /^[a-z_]{1,24}$/;
  * The settings that follow the person to their account. Any other key stays on this phone only. Add a key here only for a
  * plain choice (a list of shortcuts, a speaking speed): never anything secret, never Tijori, never a code or a password.
  */
-const ACCOUNT_KEYS = new Set(['shortcuts', 'voice', 'text']);
+const ACCOUNT_KEYS = new Set(['shortcuts', 'voice', 'text', 'ai_lang']);
 const follows = (k: string) => KEY_OK.test(k) && ACCOUNT_KEYS.has(k);
 /** Only the settings that may follow the account, from any object. */
 const accountPart = (o: Record<string, unknown>) => Object.fromEntries(Object.entries(o).filter(([k]) => follows(k)));

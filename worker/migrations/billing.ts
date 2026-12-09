@@ -1,4 +1,4 @@
-// Database changes for: plans and billing (subscriptions paid through Razorpay). Reserved migration id: 20.
+// Database changes for: plans and billing (subscriptions paid through Razorpay). Reserved migration id: 21.
 // Never change an entry after it has gone live.
 //   billing_plans     the plans offices buy; prices in whole rupees; seats = logins included (the leader counts); ai_daily = AI uses a day
 //   billing_coupons   codes made in admin: percent or flat rupees off, optional plans, uses and last date
@@ -9,7 +9,7 @@
 // locked out without notice. The demo office is always free (worker/billing.ts).
 export const MIGRATIONS_BILLING: { id: number; sql: string }[] = [
   {
-    id: 20,
+    id: 21,
     sql: `
 CREATE TABLE billing_plans (
   id TEXT PRIMARY KEY, name TEXT NOT NULL, who TEXT, price_month INTEGER NOT NULL, price_year INTEGER NOT NULL,
