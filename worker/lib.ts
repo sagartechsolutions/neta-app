@@ -66,6 +66,11 @@ export async function hashPassword(password: string, saltB64?: string) {
   const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: 100000 }, key, 256);
   return { hash: b64(bits), salt: b64(salt) };
 }
+/** The salt of every account made from an office link to this mobile number: one hash then finds, among any number of
+ *  accounts on the number, the one whose password was typed (worker/team.ts phoneAccounts). */
+export async function mobileSalt(phone: string) {
+  return b64(new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode('mobile-login:' + phone))).slice(0, 16));
+}
 
 export function timingSafeEqual(a: string, b: string): boolean {
   if (a.length !== b.length) return false;

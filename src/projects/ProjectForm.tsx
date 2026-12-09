@@ -4,7 +4,7 @@ import { ErrorNote, Modal, Segmented } from '../components/ui';
 import { PickModal } from '../components/Pickers';
 import { api, type Row } from '../lib/api';
 import { useOffice, useSession } from '../lib/session';
-import { useMembers } from '../lib/members';
+import { canTake, useMembers } from '../lib/members';
 import { useDepartments } from '../lib/departments';
 import { todayIso } from '../lib/format';
 import { addDays } from '../../shared/rti';
@@ -204,7 +204,7 @@ export function ProjectForm({ row, onClose, onSaved, initial }: { row: Row | nul
               <label className="label">{tr('Handled by', 'जबाबदारी', 'ज़िम्मेदार')}</label>
               <select className="input" value={v('assigned_to')} onChange={(e) => set('assigned_to', e.target.value)}>
                 <option value="">{tr('Nobody', 'कोणी नाही', 'कोई नहीं')}</option>
-                {members.map((m) => <option key={String(m.user_id)} value={String(m.user_id)}>{String(m.full_name)}</option>)}
+                {members.filter(canTake('works', v('assigned_to'))).map((m) => <option key={String(m.user_id)} value={String(m.user_id)}>{String(m.full_name)}</option>)}
               </select>
             </div>
             {!work && (

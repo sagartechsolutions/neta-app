@@ -11,7 +11,7 @@ import { Chip, Segmented, Spinner, Stat, Tabs, printContent, toast } from '../co
 import { CHANGED_EVENT, api, fileUrl, fmtDate, inr, today, type Row } from '../lib/api';
 import { useOffice, useSession } from '../lib/session';
 import { useBrand } from '../lib/brand';
-import { useMembers } from '../lib/members';
+import { canTake, useMembers } from '../lib/members';
 import { useDepartments } from '../lib/departments';
 import { formatDate, phone10, rupeesInWords, waLink, type Lang } from '../lib/format';
 import { GREETINGS, fillGreeting } from '../lib/greetings';
@@ -397,7 +397,7 @@ export function TasksPage() {
       filters={[{ key: 'done', label: tr('Status', 'स्थिती', 'स्थिति'), options: ['0', '1'], labels: wordsOf(DONE_W, L) }, { key: 'priority', label: tr('Priority', 'प्राधान्य', 'प्राथमिकता'), options: ['low', 'normal', 'high', 'urgent'], labels: wordsOf(PRIORITY_W, L) }]}
       fields={[
         { key: 'title', label: tr('Task', 'काम', 'कार्य'), required: true, full: true },
-        { key: 'assigned_to', label: tr('Assign to', 'कोणाकडे सोपवायचे', 'किसे सौंपें'), type: 'select', options: members.map((m) => String(m.user_id)), optionLabels: names },
+        { key: 'assigned_to', label: tr('Assign to', 'कोणाकडे सोपवायचे', 'किसे सौंपें'), type: 'select', options: members.filter(canTake('tasks')).map((m) => String(m.user_id)), optionLabels: names },
         { key: 'priority', label: tr('Priority', 'प्राधान्य', 'प्राथमिकता'), type: 'select', options: ['low', 'normal', 'high', 'urgent'], optionLabels: wordsOf(PRIORITY_W, L), default: () => 'normal' },
         { key: 'due_date', label: tr('Due date', 'अंतिम तारीख', 'नियत तिथि'), type: 'date' },
         { key: 'done', label: tr('Done', 'झाले', 'पूरा'), type: 'checkbox' },

@@ -3,7 +3,7 @@ import type { Hono } from 'hono';
 import { type Env, newId } from './lib';
 import { RESOURCES } from './resources';
 import { type Vars, type C, HttpError, bad, body, str, needRes, needDo, mayResC, forbidden, whoOf, needStepup, istToday, logActivity, nextNumber } from './http';
-import { mayFile, type Op } from '../shared/access';
+import { mayFile, rolesOf, type Op } from '../shared/access';
 
 // Which record types can carry attachments (and the office's own files: logo, signature, stamp).
 function attachable(resource: string) {
@@ -436,8 +436,9 @@ export function registerExtra(app: Hono<{ Bindings: Env; Variables: Vars }>) {
     const r = await c.env.DB.prepare(
       `SELECT a.action, a.resource, a.record_id, a.summary, a.created_at, u.full_name FROM activity_log a LEFT JOIN users u ON u.id = a.user_id
        WHERE a.office_id = ? ORDER BY a.created_at DESC LIMIT ?`,
-    ).bind(c.get('office').id, Math.min(Number(c.req.query('limit') || 100), 500)).all();
-    return c.json({ items: r.results });
+    ).bind(c.get('office').id, Math.min(Number(c.req.query('limit') || 100), 500)).all<{ resource: string | null }>();
+    // Lines about record types the viewer may not read are left out (a PA no longer sees cash book lines).
+    return c.json({ items: r.results.filter((a) => !a.resource || !rolesOf(a.resource) || mayResC(c, a.resource, 'read')) });
   });
 
   // ---------- Public: a citizen checks the status of their complaint ----------

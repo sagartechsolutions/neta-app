@@ -15,7 +15,7 @@ import { Letterhead } from '../letters/Sheet';
 import { Scaled, LANGS } from '../letters/Composer';
 import { formatOutwardPreview } from './settingsUtil';
 import { MobileWithCode } from '../components/Security';
-import { said } from '../lib/codeWords';
+import { said, PHONE_LINK } from '../lib/codeWords';
 import { InstallCard } from '../components/Offline';
 import { UploadQualityCard } from '../components/UploadSettings';
 import { VoiceSettingsCard } from '../components/Voice';
@@ -40,6 +40,10 @@ const PALETTE_W: Record<string, [string, string, string, string, string, string]
 const ACTION_W: Record<string, [string, string, string]> = {
   create: ['added', 'जोडले', 'जोड़ा'], update: ['changed', 'बदलले', 'बदला'], delete: ['deleted', 'काढून टाकले', 'हटाया'], cancel: ['cancelled', 'रद्द केले', 'रद्द किया'],
   finalize: ['finalised', 'अंतिम केले', 'अंतिम किया'], stage: ['moved to a new stage', 'पुढच्या टप्प्यावर नेले', 'अगले चरण में ले गए'], attach: ['added a file to', 'फाईल जोडली', 'फ़ाइल जोड़ी'],
+  // Team (worker/team.ts)
+  member_invite: ['sent a link to join', 'सामील होण्याची लिंक पाठवली', 'जुड़ने का लिंक भेजा'], member_add: ['approved', 'मंजुरी दिली', 'मंज़ूरी दी'],
+  member_update: ['changed', 'बदलले', 'बदला'], member_remove: ['removed', 'काढले', 'हटाया'], member_join: ['joined', 'सामील झाले', 'जुड़े'],
+  member_request: ['asked to join', 'सामील होण्याची विनंती केली', 'जुड़ने का अनुरोध किया'], handover: ['handed over charge', 'पदभार सोपवला', 'पदभार सौंपा'],
 };
 const STATUS_W: Record<string, [string, string, string]> = {
   pending: ['Pending', 'प्रलंबित', 'लंबित'], verified: ['Verified', 'पडताळले', 'सत्यापित'], rejected: ['Not accepted', 'स्वीकारले नाही', 'स्वीकार नहीं'],
@@ -383,7 +387,7 @@ function MySettings() {
         <PhotoCard name={u?.full_name} photo={u?.avatar ?? null} partyId={parseProfile(office).party_id} onSaved={refresh} />
         <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); run('name', () => api.patch('/me', { full_name: name }), tr('Name saved', 'नाव जतन केले', 'नाम सहेजा गया')); }}>
           <div><label className="label">{tr('Full name', 'पूर्ण नाव', 'पूरा नाम')}</label><input className="input" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" /></div>
-          <div className="break-all text-xs text-slate-500">{tr('Email', 'ईमेल', 'ईमेल')}: <b className="text-slate-700">{u?.email}</b></div>
+          {u?.email && <div className="break-all text-xs text-slate-500">{tr('Email', 'ईमेल', 'ईमेल')}: <b className="text-slate-700">{u.email}</b></div>}
           <button className="btn-primary" disabled={busy === 'name' || !name.trim() || name === u?.full_name}>{tr('Save name', 'नाव जतन करा', 'नाम सहेजें')}</button>
         </form>
       </div>
@@ -393,7 +397,8 @@ function MySettings() {
           <span className="font-mono text-base text-slate-900">+91 {u?.phone}</span>
           {u?.phone_verified ? <span className="chip bg-emerald-100 text-emerald-800">{tr('Verified', 'पडताळला', 'सत्यापित')}</span> : <span className="chip bg-amber-100 text-amber-800">{sms ? tr('Not verified', 'पडताळला नाही', 'सत्यापित नहीं') : tr('Saved', 'जतन केला', 'सहेजा गया')}</span>}
         </div>
-        {!changing ? (
+        {/* An account made from an office link (no email) logs in by this number: without codes it cannot be changed. */}
+        {!sms && u && !u.email ? <p className="text-xs text-slate-600">{tr(...PHONE_LINK)}</p> : !changing ? (
           <button className="btn-outline btn-sm" onClick={() => setChanging(true)}>{u?.phone_verified || !sms ? tr('Change number', 'नंबर बदला', 'नंबर बदलें') : tr('Verify or change number', 'नंबर पडताळा किंवा बदला', 'नंबर सत्यापित करें या बदलें')}</button>
         ) : (
           <form className="space-y-2" onSubmit={async (e) => { e.preventDefault(); if (await run('phone', () => api.post('/me/phone', { phone, otp_id: sent?.otp_id, code }), tr('Mobile number saved', 'मोबाईल नंबर जतन केला', 'मोबाइल नंबर सहेजा गया'))) { setChanging(false); setSent(null); setCode(''); setPhone(''); } }}>

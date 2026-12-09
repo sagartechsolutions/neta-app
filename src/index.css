@@ -54,6 +54,10 @@ html[data-text] .break-words { overflow-wrap: anywhere; }
 /* Names on the narrow shortcut tiles (CreateSheet ShortcutTile) grow a little less, so a whole word fits on its line. */
 .text-\[11\.5px\].line-clamp-2 { font-size: calc(11.5px * var(--ts-w)); }
 html[data-text] .text-\[11\.5px\].line-clamp-2 { margin-inline: -0.25rem; width: calc(100% + 0.5rem); }
+/* ...and never more than the tile's width allows for "WhatsApp" (the longest word on a tile, about 5 times as wide as the
+   text is tall), so no word breaks in the middle. The name is as wide as the tile (100cqi + its 0.5rem of padding). */
+button:has(> .text-\[11\.5px\].line-clamp-2) { container-type: inline-size; }
+html[data-text] .text-\[11\.5px\].line-clamp-2 { font-size: min(calc(11.5px * var(--ts-w)), calc((100cqi + 0.5rem) * 0.19)); }
 @media (min-width: 40rem) { .sm\:text-\[1\.75rem\] { font-size: calc(1.75rem * (1 + (var(--ts) - 1) * 0.6)); } }
 .sheet {
   --ts: 1; --text-xs: 0.75rem; --text-sm: 0.875rem; --text-base: 1rem; --text-lg: 1.125rem; --text-xl: 1.25rem;
