@@ -9,8 +9,8 @@ import { useOffice, useSession } from '../lib/session';
 import { useBrand } from '../lib/brand';
 import { areaLine, livePosts, mainPosition, postTitle } from '../lib/profile';
 import {
-  FIG_W, KIND_W, SOURCE_W, figureNum, geoLabel, geoName, loadGeoFile, searchGeo, loadGeoIndex, num, parsePasted, placeError, placeName, planFromGeo, rates, sendPlaces,
-  useAreaPlaces, type Place, type PlaceGroup,
+  FIG_W, KIND_W, SOURCE_W, figureNum, geoLabel, geoName, loadGeoFile, searchGeo, loadGeoIndex, num, parsePasted, placeError, planFromGeo, rates, sendPlaces,
+  useAreaPlaces, useShownNames, type Place, type PlaceGroup,
 } from '../lib/area';
 import { ErrorNote, Menu, MenuItem, Modal, PageHeader, Spinner, toast } from '../components/ui';
 import { T, type L3, type Lang } from '../../shared/library/types';
@@ -107,6 +107,8 @@ export function AreaPage() {
   const canEdit = mayDo('area.edit');
   const [index, setIndex] = useState<GeoIndex | null | undefined>(undefined);
   useEffect(() => { loadGeoIndex().then(setIndex); }, []);
+  // Saved places read in the screen's language: a ready-list place the office did not rename shows the ready list's name.
+  const nameOf = useShownNames(area.places, index ?? null, post.area_code, L);
   const [modal, setModal] = useState<null | { k: 'paste' | 'one' | 'ready' | 'figures' } | { k: 'tick'; taluka: Place | GeoArea } | { k: 'edit'; place: Place }>(null);
   const [busy, setBusy] = useState(false);
 
@@ -151,7 +153,7 @@ export function AreaPage() {
       )}
       {area.loading ? <Spinner /> : (
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
-          <FiguresCard post={post} area={area} index={index ?? null} L={L} canEdit={canEdit} onChange={() => setModal({ k: 'figures' })} />
+          <FiguresCard post={post} area={area} index={index ?? null} L={L} nameOf={nameOf} canEdit={canEdit} onChange={() => setModal({ k: 'figures' })} />
           <div className="card min-w-0 p-4 sm:p-5">
             {!!area.error && <ErrorNote error={W.loadFail[L]} />}
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
@@ -178,7 +180,7 @@ export function AreaPage() {
                 {canEdit && addMenu(true)}
               </div>
             ) : (
-              <PlaceList groups={area.groups} L={L} canEdit={canEdit} index={index ?? null}
+              <PlaceList groups={area.groups} L={L} nameOf={nameOf} canEdit={canEdit} index={index ?? null}
                 onEdit={(p) => setModal({ k: 'edit', place: p })} onTick={(t) => setModal({ k: 'tick', taluka: t })}
                 onRemoveTaluka={async (t) => {
                   if (!confirm(W.removeTalukaAsk[L])) return;
@@ -196,12 +198,12 @@ export function AreaPage() {
       )}
       <p className="mt-5 flex items-start gap-2 text-xs text-slate-500"><ShieldCheck size={14} className="mt-px shrink-0" /> {W.privacy[L]}</p>
 
-      {modal?.k === 'paste' && <PasteModal base={base} post={post} groups={area.groups} root={area.root} L={L} onClose={() => setModal(null)} onDone={done} />}
-      {modal?.k === 'one' && <PlaceModal base={base} post={post} groups={area.groups} root={area.root} L={L} onClose={() => setModal(null)} onDone={done} />}
-      {modal?.k === 'edit' && <PlaceModal base={base} post={post} groups={area.groups} root={area.root} L={L} place={modal.place} onClose={() => setModal(null)} onDone={done} />}
+      {modal?.k === 'paste' && <PasteModal base={base} post={post} groups={area.groups} root={area.root} L={L} nameOf={nameOf} onClose={() => setModal(null)} onDone={done} />}
+      {modal?.k === 'one' && <PlaceModal base={base} post={post} groups={area.groups} root={area.root} L={L} nameOf={nameOf} onClose={() => setModal(null)} onDone={done} />}
+      {modal?.k === 'edit' && <PlaceModal base={base} post={post} groups={area.groups} root={area.root} L={L} nameOf={nameOf} place={modal.place} onClose={() => setModal(null)} onDone={done} />}
       {modal?.k === 'figures' && <FiguresModal base={base} post={post} root={area.root} L={L} onClose={() => setModal(null)} onDone={done} />}
       {modal?.k === 'ready' && index && <ReadyModal index={index} L={L} onClose={() => setModal(null)} onPick={(t) => setModal({ k: 'tick', taluka: t })} />}
-      {modal?.k === 'tick' && <TickModal base={base} post={post} root={area.root} places={area.places ?? []} taluka={modal.taluka} index={index ?? null} L={L} onClose={() => setModal(null)} onDone={done} />}
+      {modal?.k === 'tick' && <TickModal base={base} post={post} root={area.root} places={area.places ?? []} taluka={modal.taluka} index={index ?? null} L={L} nameOf={nameOf} onClose={() => setModal(null)} onDone={done} />}
     </div>
   );
 }
@@ -217,9 +219,10 @@ function CountsLine({ counts, L }: { counts: { talukas: number; villages: number
 }
 
 type Area = ReturnType<typeof useAreaPlaces>;
+type NameOf = (p: Place) => string;
 
 /** The area's figures: the office's own (root row), else added up from the places, else the district's. */
-function FiguresCard({ post, area, index, L, canEdit, onChange }: { post: Position; area: Area; index: GeoIndex | null; L: Lang; canEdit: boolean; onChange: () => void }) {
+function FiguresCard({ post, area, index, L, nameOf, canEdit, onChange }: { post: Position; area: Area; index: GeoIndex | null; L: Lang; nameOf: NameOf; canEdit: boolean; onChange: () => void }) {
   const own = (Array.isArray(area.root?.figures) ? area.root!.figures : []) as RootFigure[];
   const t = area.totals;
   const summed = t.fromTalukas + t.fromPlaces > 0 && !!t.figures.population;
@@ -258,7 +261,7 @@ function FiguresCard({ post, area, index, L, canEdit, onChange }: { post: Positi
     tiles.push({ k: `o${i}`, label: f.k === 'custom' ? f.label ?? '' : FIG_W.electors[L], value: num(f.v), hint: hintOf(f) });
   }
   const distNote = !summed && !!dist && !!baseNote && tiles.some((x) => !x.hint);
-  const title = area.root ? placeName(area.root, L) : post.area || postTitle(post, L);
+  const title = area.root ? nameOf(area.root) : post.area || postTitle(post, L);
   const sub = [post.area_code ? areaLine(post, L) : '', post.district ? `${distRow ? geoName(distRow.n, L) : post.district} ${W.districtFig[L]}` : ''].filter((x) => x && x !== title).join(' · ');
   return (
     <div className="card min-w-0 self-start p-4 sm:p-5">
@@ -288,8 +291,8 @@ function FiguresCard({ post, area, index, L, canEdit, onChange }: { post: Positi
   );
 }
 
-function PlaceList({ groups, L, canEdit, index, onEdit, onTick, onRemoveTaluka }: {
-  groups: PlaceGroup[]; L: Lang; canEdit: boolean; index: GeoIndex | null;
+function PlaceList({ groups, L, nameOf, canEdit, index, onEdit, onTick, onRemoveTaluka }: {
+  groups: PlaceGroup[]; L: Lang; nameOf: NameOf; canEdit: boolean; index: GeoIndex | null;
   onEdit: (p: Place) => void; onTick: (t: Place) => void; onRemoveTaluka: (t: Place) => void;
 }) {
   const [q, setQ] = useState('');
@@ -306,7 +309,7 @@ function PlaceList({ groups, L, canEdit, index, onEdit, onTick, onRemoveTaluka }
       <div className="divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200">
         {groups.map((g) => {
           const key = g.head?.code ?? '_';
-          const items = s ? g.items.filter((p) => norm(p.name).includes(s) || norm(p.name_en ?? '').includes(s)) : g.items;
+          const items = s ? g.items.filter((p) => norm(nameOf(p)).includes(s) || norm(p.name).includes(s) || norm(p.name_en ?? '').includes(s)) : g.items;
           if (s && !items.length) return null;
           const isOpen = !!s || !!open[key];
           const max = limit[key] ?? SHOW;
@@ -315,8 +318,8 @@ function PlaceList({ groups, L, canEdit, index, onEdit, onTick, onRemoveTaluka }
               <button className="flex min-h-12 w-full items-center gap-2 bg-white px-3 py-2 text-left hover:bg-slate-50" aria-expanded={isOpen} onClick={() => setOpen({ ...open, [key]: !open[key] })}>
                 <ChevronDown size={16} className={`shrink-0 text-slate-400 transition ${isOpen ? '' : '-rotate-90'}`} />
                 <span className="min-w-0 flex-1">
-                  {g.segment && <span className="block truncate text-[11px] text-slate-500">{placeName(g.segment, L)}</span>}
-                  <span className="font-medium text-slate-900">{g.head ? placeName(g.head, L) : W.others[L]}</span>
+                  {g.segment && <span className="block truncate text-[11px] text-slate-500">{nameOf(g.segment)}</span>}
+                  <span className="font-medium text-slate-900">{g.head ? nameOf(g.head) : W.others[L]}</span>
                   {g.head && <span className="text-slate-500"> {KIND_W.taluka[L]}</span>}
                   {g.head?.part ? <span className="chip ml-1.5 bg-amber-100 text-amber-800">{W.part[L]}</span> : null}
                 </span>
@@ -334,7 +337,7 @@ function PlaceList({ groups, L, canEdit, index, onEdit, onTick, onRemoveTaluka }
                   <ul>
                     {items.slice(0, max).map((p) => {
                       const pop = p.figures && !Array.isArray(p.figures) ? p.figures.population : undefined;
-                      const row = <><span className="min-w-0 flex-1 break-words">{placeName(p, L)}{p.kind !== 'village' && <span className="text-xs text-slate-500"> · {KIND_W[p.kind][L]}</span>}</span><span className="shrink-0 text-xs tabular-nums text-slate-500">{num(pop)}</span></>;
+                      const row = <><span className="min-w-0 flex-1 break-words">{nameOf(p)}{p.kind !== 'village' && <span className="text-xs text-slate-500"> · {KIND_W[p.kind][L]}</span>}</span><span className="shrink-0 text-xs tabular-nums text-slate-500">{num(pop)}</span></>;
                       return (
                         <li key={p.id} className="border-b border-slate-100 last:border-0">
                           {canEdit ? <button className="flex min-h-11 w-full items-center gap-2 py-1.5 text-left text-sm hover:text-brand-700" onClick={() => onEdit(p)}>{row}</button>
@@ -357,7 +360,7 @@ function PlaceList({ groups, L, canEdit, index, onEdit, onTick, onRemoveTaluka }
 /** The area's own row: made when the first place needs a parent and the post has none yet. */
 const rootRow = (post: Position, L: Lang): PlaceRow => ({ code: ROOT_CODE, kind: 'area', name: post.area_names?.[L] || post.area || postTitle(post, L) || W.title[L], name_en: post.area_names?.en ?? null });
 
-function TalukaSelect({ groups, value, onChange, L }: { groups: PlaceGroup[]; value: string; onChange: (v: string) => void; L: Lang }) {
+function TalukaSelect({ groups, value, onChange, L, nameOf }: { groups: PlaceGroup[]; value: string; onChange: (v: string) => void; L: Lang; nameOf: NameOf }) {
   const heads = groups.filter((g) => g.head).map((g) => g.head!);
   if (!heads.length) return null;
   return (
@@ -365,13 +368,13 @@ function TalukaSelect({ groups, value, onChange, L }: { groups: PlaceGroup[]; va
       <label className="label" htmlFor="pl-taluka">{W.taluka[L]}</label>
       <select id="pl-taluka" className="input" value={value} onChange={(e) => onChange(e.target.value)}>
         <option value="">{W.noTaluka[L]}</option>
-        {heads.map((h) => <option key={h.code} value={h.code}>{placeName(h, L)}</option>)}
+        {heads.map((h) => <option key={h.code} value={h.code}>{nameOf(h)}</option>)}
       </select>
     </div>
   );
 }
 
-function PasteModal({ base, post, groups, root, L, onClose, onDone }: { base: string; post: Position; groups: PlaceGroup[]; root: Place | null; L: Lang; onClose: () => void; onDone: () => void }) {
+function PasteModal({ base, post, groups, root, L, nameOf, onClose, onDone }: { base: string; post: Position; groups: PlaceGroup[]; root: Place | null; L: Lang; nameOf: NameOf; onClose: () => void; onDone: () => void }) {
   const [text, setText] = useState('');
   const [parent, setParent] = useState('');
   const [kind, setKind] = useState<PlaceKind>('village');
@@ -394,7 +397,7 @@ function PasteModal({ base, post, groups, root, L, onClose, onDone }: { base: st
       footer={<div className="flex items-center justify-between gap-2"><span className="text-sm text-slate-600">{W.found(found.length)[L]}</span><button className="btn-primary min-h-11" disabled={busy || !found.length} onClick={save}>{busy ? <Loader2 size={16} className="animate-spin" /> : <Check size={16} />} {W.addN(found.length)[L]}</button></div>}>
       <div className="space-y-3">
         <div className="grid gap-3 sm:grid-cols-2">
-          <TalukaSelect groups={groups} value={parent} onChange={setParent} L={L} />
+          <TalukaSelect groups={groups} value={parent} onChange={setParent} L={L} nameOf={nameOf} />
           <KindSelect value={kind} onChange={setKind} L={L} />
         </div>
         <div>
@@ -418,9 +421,12 @@ function KindSelect({ value, onChange, L }: { value: PlaceKind; onChange: (v: Pl
 }
 
 /** Add one place, or change or remove one. */
-function PlaceModal({ base, post, groups, root, L, place, onClose, onDone }: { base: string; post: Position; groups: PlaceGroup[]; root: Place | null; L: Lang; place?: Place; onClose: () => void; onDone: () => void }) {
+function PlaceModal({ base, post, groups, root, L, nameOf, place, onClose, onDone }: { base: string; post: Position; groups: PlaceGroup[]; root: Place | null; L: Lang; nameOf: NameOf; place?: Place; onClose: () => void; onDone: () => void }) {
   const f0 = place?.figures && !Array.isArray(place.figures) ? place.figures : {};
-  const [name, setName] = useState(place?.name ?? '');
+  // The name as the list shows it (English screens: as saved). It is sent only when changed, so a ready-list place that
+  // is not renamed keeps following the ready list.
+  const name0 = place ? (L === 'en' ? place.name : nameOf(place)) : '';
+  const [name, setName] = useState(name0);
   const [kind, setKind] = useState<PlaceKind>(place && (LEAF_KINDS as string[]).includes(place.kind) ? place.kind : 'village');
   const [parent, setParent] = useState(place ? (place.parent && place.parent !== ROOT_CODE ? place.parent : '') : '');
   const [pop, setPop] = useState(f0.population !== undefined ? String(f0.population) : '');
@@ -436,7 +442,7 @@ function PlaceModal({ base, post, groups, root, L, place, onClose, onDone }: { b
       const figures = { ...f0, ...(n !== undefined ? { population: n } : {}) };
       if (n === undefined) delete figures.population;
       if (place) {
-        await api.patch(`${base}/areas/${place.id}`, { name, ...(leaf ? { kind, parent: parent || ROOT_CODE } : {}), figures, ...(n !== f0.population ? { fig_source: 'office', fig_year: String(new Date().getFullYear()) } : {}) });
+        await api.patch(`${base}/areas/${place.id}`, { ...(name !== name0 ? { name } : {}), ...(leaf ? { kind, parent: parent || ROOT_CODE } : {}), figures, ...(n !== f0.population ? { fig_source: 'office', fig_year: String(new Date().getFullYear()) } : {}) });
         toast(W.saved[L]);
       } else {
         await sendPlaces(base, post.id, [...(root ? [] : [rootRow(post, L)]), { kind, name, parent: parent || ROOT_CODE, ...(n !== undefined ? { figures, fig_source: 'office', fig_year: String(new Date().getFullYear()) } : {}) }]);
@@ -451,7 +457,7 @@ function PlaceModal({ base, post, groups, root, L, place, onClose, onDone }: { b
     try { await api.del(`${base}/areas/${place.id}`); toast(W.removed[L]); onDone(); } catch (e) { toast(placeError(e, L), 'error'); } finally { setBusy(false); }
   }
   return (
-    <Modal title={place ? placeName(place, L) : W.addOne[L]} onClose={onClose}
+    <Modal title={place ? nameOf(place) : W.addOne[L]} onClose={onClose}
       footer={<div className="flex flex-wrap items-center justify-between gap-2">
         {place ? <button className="btn-danger min-h-11" disabled={busy} onClick={remove}><Trash2 size={16} /> {W.remove[L]}</button> : <span />}
         <div className="flex gap-2"><button className="btn-ghost min-h-11" onClick={onClose}>{W.cancel[L]}</button><button className="btn-primary min-h-11" disabled={busy} onClick={save}>{busy ? <Loader2 size={16} className="animate-spin" /> : <Check size={16} />} {W.save[L]}</button></div>
@@ -459,7 +465,7 @@ function PlaceModal({ base, post, groups, root, L, place, onClose, onDone }: { b
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="sm:col-span-2"><label className="label" htmlFor="pl-name">{W.name[L]}</label><input id="pl-name" className="input" maxLength={120} value={name} onChange={(e) => setName(e.target.value)} /></div>
         {leaf && <KindSelect value={kind} onChange={setKind} L={L} />}
-        {leaf && <TalukaSelect groups={groups} value={parent} onChange={setParent} L={L} />}
+        {leaf && <TalukaSelect groups={groups} value={parent} onChange={setParent} L={L} nameOf={nameOf} />}
         <div><label className="label" htmlFor="pl-pop">{W.population[L]}</label><input id="pl-pop" className="input" inputMode="numeric" aria-invalid={popBad || undefined} aria-describedby={popBad ? 'pl-pop-bad' : undefined} value={pop} onChange={(e) => setPop(e.target.value)} />
           {popBad && <p id="pl-pop-bad" className="mt-1 text-sm text-red-700">{W.badNumber[L]}</p>}</div>
         {place?.fig_source && <p className="self-end pb-2 text-xs text-slate-500">{sourceText(place.fig_source, L)}{place.fig_year ? `, ${place.fig_year}` : ''}</p>}
@@ -496,8 +502,8 @@ function ReadyModal({ index, L, onClose, onPick }: { index: GeoIndex; L: Lang; o
  * Tick villages and towns of one taluka from its ready file. Nothing is ticked to start; places already in the list show
  * as ticked. The taluka itself is added (as "part") when it is not in the list yet; all of it ticked makes it whole.
  */
-function TickModal({ base, post, root, places, taluka, index, L, onClose, onDone }: {
-  base: string; post: Position; root: Place | null; places: Place[]; taluka: Place | GeoArea; index: GeoIndex | null; L: Lang; onClose: () => void; onDone: () => void;
+function TickModal({ base, post, root, places, taluka, index, L, nameOf, onClose, onDone }: {
+  base: string; post: Position; root: Place | null; places: Place[]; taluka: Place | GeoArea; index: GeoIndex | null; L: Lang; nameOf: NameOf; onClose: () => void; onDone: () => void;
 }) {
   const isPlace = 'code' in taluka;
   const geoId = isPlace ? taluka.code.split('@')[0] : taluka.id;
@@ -519,7 +525,7 @@ function TickModal({ base, post, root, places, taluka, index, L, onClose, onDone
   const have = useMemo(() => new Set(places.filter((p) => p.parent === code).map((p) => p.code)), [places, code]);
   const s = norm(q);
   const list = (file?.places ?? []).filter((v) => !s || norm(v.n.en).includes(s) || norm(v.n.mr ?? '').includes(s));
-  const title = isPlace ? placeName(taluka, L) : geoName(taluka.n, L);
+  const title = isPlace ? nameOf(taluka) : geoName(taluka.n, L);
   async function save() {
     if (!file || !geo) return;
     setBusy(true);

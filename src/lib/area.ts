@@ -297,6 +297,52 @@ export const num = (n: number | null | undefined) => (typeof n === 'number' && N
 /** A place's name in the screen's language (English screens use the English name when there is one). */
 export const placeName = (p: Pick<Place, 'name' | 'name_en'>, L: Lang) => (L === 'en' && p.name_en ? p.name_en : p.name);
 
+/** A ready-list row a saved place comes from, and what stands before its name ("76 " on an assembly segment). */
+type ReadyRow = { n: { en: string; mr?: string; hi?: string }; alt?: string[]; pre: string };
+
+/**
+ * The name to show for each saved place. A place keeps the name it was saved with (the language of whoever added it,
+ * from the ready list of that day), so places saved before the Marathi names, or by someone working in English, would
+ * read in English among Marathi ones. On Marathi and Hindi screens a ready-list place that the office did not rename (its
+ * name is its English name or one of the ready list's names) shows the ready list's name, looked up by its code: the
+ * area, talukas and segments in the index, villages and towns in their taluka's file. English screens show the English
+ * name as before; a renamed or typed place, or one whose file cannot be read (no network), shows the name it was saved with.
+ */
+export function useShownNames(places: Place[] | null, index: GeoIndex | null, areaCode: string | null | undefined, L: Lang): (p: Place) => string {
+  const byId = useMemo(() => new Map((index?.areas ?? []).map((a) => [a.id, a])), [index]);
+  // The taluka files of the saved villages and towns (read only for Marathi and Hindi screens).
+  const paths = useMemo(() => {
+    if (L === 'en' || !places) return '';
+    const s = new Set<string>();
+    for (const p of places) if (p.code.startsWith('C11-') && p.parent) { const f = byId.get(p.parent.split('@')[0])?.file; if (f) s.add(f); }
+    return [...s].sort().join('|');
+  }, [places, byId, L]);
+  const [files, setFiles] = useState<{ paths: string; list: (GeoPlacesFile | null)[] }>({ paths: '', list: [] });
+  useEffect(() => {
+    if (!paths) return;
+    let live = true;
+    Promise.all(paths.split('|').map((x) => loadGeoFile(x))).then((list) => { if (live) setFiles({ paths, list }); });
+    return () => { live = false; };
+  }, [paths]);
+  return useMemo(() => {
+    if (L === 'en') return (p: Place) => placeName(p, L);
+    const villages = new Map<string, ReadyRow>();
+    if (files.paths === paths) for (const f of files.list) for (const v of f?.places ?? []) villages.set(v.c, { n: v.n, pre: '' });
+    const readyOf = (p: Place): ReadyRow | undefined => {
+      if (p.code === ROOT_CODE) { const a = areaCode ? byId.get(areaCode) : undefined; return a && { n: a.n, alt: a.alt, pre: '' }; }
+      if (p.kind === 'taluka') { const a = byId.get(p.code.split('@')[0]); return a?.k === 'taluka' ? { n: a.n, alt: a.alt, pre: '' } : undefined; }
+      if (p.kind === 'segment') { const a = byId.get(p.code); return a?.k === 'ac' ? { n: a.n, alt: a.alt, pre: `${a.no} ` } : undefined; }
+      return LEAF.has(p.kind) ? villages.get(p.code) : undefined;
+    };
+    return (p: Place) => {
+      const r = readyOf(p);
+      if (!r) return p.name;
+      const known = [r.n.en, r.n.mr, r.n.hi, ...(r.alt ?? [])].filter(Boolean).map((x) => r.pre + x);
+      return p.name === p.name_en || known.includes(p.name) ? r.pre + geoName(r.n, L) : p.name;
+    };
+  }, [L, files, paths, byId, areaCode]);
+}
+
 /** Server refusals of the area and post routes, in the person's language (others as they came). */
 const SERVER: [RegExp, L3][] = [
   [/^Choose a post of this office/, T('Choose one of the office\'s posts.', 'कार्यालयाचे एक पद निवडा.', 'कार्यालय का एक पद चुनें.')],
