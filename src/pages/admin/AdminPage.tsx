@@ -134,6 +134,7 @@ function Overview({ go }: { go: (t: Tab) => void }) {
           {o.byPlan.map((l) => <Bar key={l.k} l={label(l.k)} n={l.n} max={o.offices} />)}
         </div>
       </div>
+      <DemoCard />
       <div className="card p-4">
         <h3 className="mb-2 font-semibold">Newest offices</h3>
         <div className="divide-y divide-slate-100">
@@ -144,6 +145,35 @@ function Overview({ go }: { go: (t: Tab) => void }) {
             </div>
           ))}
         </div>
+      </div>
+    </div>
+  );
+}
+
+// The demo office (worker/demo/seed.ts): its logins, and a reset that puts it back as shipped with today's dates.
+const DEMO_LOGINS: [string, string][] = [
+  ['mla@demo.neta', 'MLA (leader), everything'], ['pa@demo.neta', 'Private PA, full office access'],
+  ['govpa@demo.neta', 'Government PA (took charge by handover), no party or money'], ['office@demo.neta', 'Office staff, letters and papers'],
+  ['works@demo.neta', 'Works coordinator, projects'], ['reception@demo.neta', 'Reception, public and darbar only'],
+  ['accounts@demo.neta', 'Accountant, finance'], ['field@demo.neta', 'Field associate, karyakartas'],
+];
+function DemoCard() {
+  const [sure, setSure] = useState(false);
+  const [busy, setBusy] = useState(false);
+  async function reset() {
+    if (!sure) { setSure(true); return; }
+    setBusy(true);
+    try { const r = await api.post<{ rows: number }>('/admin/demo/reset'); toast(`Demo office reset (${r.rows} records)`); } catch (e) { toast((e as Error).message, 'error'); } finally { setBusy(false); setSure(false); }
+  }
+  return (
+    <div className="card p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className="font-semibold">Demo office</h3>
+        <button type="button" className={sure ? 'btn-danger' : 'btn-outline'} disabled={busy} onClick={reset}>{busy ? 'Resetting…' : sure ? 'Tap again: wipe demo changes and reset' : 'Reset demo office'}</button>
+      </div>
+      <p className="mt-1 text-sm text-slate-500">MLA Junnar sample office with a team of 8. Password for every login: <b>Demo@1234</b>. Reset puts all sample data back with today's dates.</p>
+      <div className="mt-2 grid gap-1 text-sm sm:grid-cols-2">
+        {DEMO_LOGINS.map(([e, w]) => <div key={e}><b className="font-mono">{e}</b> <span className="text-slate-500">{w}</span></div>)}
       </div>
     </div>
   );
