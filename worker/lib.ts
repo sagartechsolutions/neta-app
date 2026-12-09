@@ -16,6 +16,8 @@ export type Env = {
   WA_TOKEN?: string; WA_PHONE_ID?: string; WA_TEMPLATE?: string; WA_TEMPLATE_LANG?: string; WA_TEMPLATE_LANGS?: string; WA_API_VERSION?: string;
   // Only for a local dev server: '1' shows the code on screen instead of sending an SMS.
   OTP_TEST_MODE?: string;
+  /** '1' turns off loading the demo office (the local demo builder, scripts/demo). */
+  DEMO_OFF?: string;
 };
 
 export type User = { id: string; email: string; full_name: string; phone: string | null; lang: string; is_admin?: number; phone_verified?: number; stepup_until?: string | null; sid?: string };

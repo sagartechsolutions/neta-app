@@ -6,6 +6,7 @@ import { type Vars, HttpError, bad, body, str } from './http';
 import { handOver, isPlaceholder, makeInvite, memberRow, removeMember } from './team';
 import { STAFF_TYPES, startAccess, type StaffType } from '../shared/access';
 import { phone10, validMobile } from './otp';
+import { seedDemo, DEMO_OFFICE_ID } from './demo/seed';
 
 export function isAdminEmail(env: Env, email: string | null | undefined) {
   if (!email || isPlaceholder(email)) return false;
@@ -48,6 +49,13 @@ export function registerAdmin(app: Hono<{ Bindings: Env; Variables: Vars }>) {
   const log = (c: { env: Env; get: (k: 'user') => { id: string } }, action: string, recordId: string, summary: string) =>
     c.env.DB.prepare('INSERT INTO activity_log (id, office_id, user_id, action, resource, record_id, summary) VALUES (?, NULL, ?, ?, ?, ?, ?)')
       .bind(newId(), c.get('user').id, 'admin:' + action, 'admin', recordId, summary.slice(0, 200)).run();
+
+  // The demo office (worker/demo/seed.ts): put it back as shipped, with dates moved to today. Wipes visitors' changes.
+  app.post('/admin/demo/reset', async (c) => {
+    const r = await seedDemo(c.env.DB);
+    await log(c, 'demo_reset', DEMO_OFFICE_ID, `Demo office reset (${r.rows} rows)`);
+    return c.json({ ok: true, ...r });
+  });
 
   app.get('/admin/overview', async (c) => {
     const d7 = new Date(Date.now() - 7 * 864e5).toISOString().replace('T', ' ').slice(0, 19);

@@ -9,6 +9,7 @@ import { runAi, runVisionOcr, checkAiQuota, logAiUse, AI_TASKS, type AiTask, typ
 import { type C, type Vars, HttpError, bad, body, str, needRes, needDo, mayResC, mayDoC, needStepup, istToday, logActivity, nextNumber, sqlNow, failRows } from './http';
 import { smsMode, otpChannels, sendOtp, checkOtp, phone10, validMobile } from './otp';
 import { registerAdmin, isAdminEmail } from './admin';
+import { ensureDemo } from './demo/seed';
 import { registerProjects, worksAddHook, worksEditHook, worksListFilter, worksListRows, inquiryAddHook, inquiryEditHook, workSummary } from './projects';
 import { registerExtra, issueNumber, letterFollowHook, letterChainAfterStatus, lettersListFilter } from './extra';
 import { registerFinder } from './finder';
@@ -40,6 +41,9 @@ app.onError((err, c) => {
 // Schema, security headers and a simple CSRF guard (JSON or multipart only, same-site cookie).
 app.use('*', async (c, next) => {
   await ensureSchema(c.env.DB);
+  // The demo office loads in the background the first time a new demo snapshot ships (worker/demo/seed.ts).
+  const demo = c.env.DEMO_OFF === '1' ? Promise.resolve() : ensureDemo(c.env.DB).catch((e) => console.error('demo office', e));
+  try { c.executionCtx.waitUntil(demo); } catch { await demo; }
   const m = c.req.method;
   if (m !== 'GET' && m !== 'HEAD') {
     const ct = c.req.header('content-type') || '';
