@@ -11,7 +11,7 @@ import { T } from '../../shared/library/types';
 import { dateIn } from '../projects/dates';
 import { isFollowStep, tplById } from './templates';
 import type { LetterDoc, LetterRef } from './model';
-import { CHAIN_W, chainRefs, noReplyFor, waitingDays, type ChainLetter } from './followUp';
+import { CHAIN_W, chainRefs, latestOf, noReplyFor, waitingDays, type ChainLetter } from './followUp';
 
 const RW = {
   title: T('Earlier letter (reference)', 'पूर्वीचे पत्र (संदर्भ)', 'पिछला पत्र (संदर्भ)'),
@@ -46,6 +46,7 @@ export function RefBlock({ doc, set, L, letterId }: { doc: LetterDoc; set: (p: P
   const [opened, setOpened] = useState(false);
   const [picking, setPicking] = useState(false);
   const open = opened || refs.length > 0 || isFollowStep(doc.template_id) || !!doc.follow_of;
+  const canFollow = isFollowStep(doc.template_id) && !doc.follow_of && !doc.ref_no;
   const label = <label className="label">{RW.reference[L]}</label>;
 
   if (!open) {
@@ -66,7 +67,7 @@ export function RefBlock({ doc, set, L, letterId }: { doc: LetterDoc; set: (p: P
     const typedByHand = !doc.reference_auto && doc.reference.trim() !== '';
     // A follow-up format that is still a draft (no number yet) and follows no letter: it now follows the picked letter of
     // ours, so the chain is kept and that letter stops waiting once this one is sent (the server checks the rules).
-    const follows = letter && isFollowStep(doc.template_id) && !doc.follow_of && !doc.ref_no ? { follow_of: letter } : {};
+    const follows = letter && canFollow ? { follow_of: letter } : {};
     // A format that names the earlier letter in its text (First reminder): its empty fields come from our oldest letter picked.
     const keys = (tplById(doc.template_id)?.fields ?? []).map((f) => f.key);
     const oldest = next.find((r) => r.ours);
@@ -104,15 +105,18 @@ export function RefBlock({ doc, set, L, letterId }: { doc: LetterDoc; set: (p: P
       </div>
       <textarea className="input min-h-16" value={doc.reference} onChange={(e) => set({ reference: e.target.value })} placeholder={RW.referenceEg[L]} />
       {!doc.reference_auto && refs.length > 0 && doc.reference.trim() !== '' && <p className="mt-1 text-[11px] text-slate-500">{RW.typedNote[L]}</p>}
-      {picking && <EarlierLetterPicker L={L} projectId={doc.project_id ?? null} letterId={letterId} onPick={add} onClose={() => setPicking(false)} />}
+      {picking && <EarlierLetterPicker L={L} projectId={doc.project_id ?? null} letterId={letterId} follow={canFollow} onPick={add} onClose={() => setPicking(false)} />}
     </div>
   );
 }
 
 type Paper = { id: string; ref_no?: string | null; doc_date?: string | null; subject?: string | null; from_to?: string | null; direction?: string | null; status?: string | null; created_at?: string | null };
 
-/** Pick earlier letters: this project's letters and papers, a search over all of them, or a letter typed by hand. */
-function EarlierLetterPicker({ L, projectId, letterId, onPick, onClose }: { L: Lang; projectId: string | null; letterId: string | null; onPick: (r: LetterRef[], letter?: string) => void; onClose: () => void }) {
+/**
+ * Pick earlier letters: this project's letters and papers, a search over all of them, or a letter typed by hand. `follow`:
+ * the new letter is a follow-up that will join the picked letter's chain, so it continues from that chain's newest letter.
+ */
+function EarlierLetterPicker({ L, projectId, letterId, follow, onPick, onClose }: { L: Lang; projectId: string | null; letterId: string | null; follow: boolean; onPick: (r: LetterRef[], letter?: string) => void; onClose: () => void }) {
   const { base, mayRes } = useOffice();
   const papersOk = mayRes('documents', 'read');
   const [q, setQ] = useState('');
@@ -138,7 +142,10 @@ function EarlierLetterPicker({ L, projectId, letterId, onPick, onClose }: { L: L
     setBusy(true);
     try {
       const r = await api.get<{ items: ChainLetter[] }>(`${base}/letters/${l.id}/chain`).catch(() => ({ items: [l] }));
-      onPick(chainRefs(r.items.length ? r.items : [l], l.id), l.id);
+      const chain = r.items.length ? r.items : [l];
+      // A second reminder picked from the first letter also refers to the reminder already sent, and follows it.
+      const tip = follow ? latestOf(chain.filter((x) => x.id !== letterId && x.status !== 'draft' && x.status !== 'cancelled')) ?? l : l;
+      onPick(chainRefs(chain, tip.id), tip.id);
       onClose();
     } finally { setBusy(false); }
   }

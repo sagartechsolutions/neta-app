@@ -100,7 +100,8 @@ export async function loadFollow(base: string, followId: string, tpl: string, of
       values: {
         ...d.values,
         earlier_ref: String(first.ref_no ?? ''), earlier_date: String(first.letter_date ?? '').slice(0, 10), earlier_subject: String(first.subject ?? earlier.subject ?? ''),
-        earlier_to: earlierTo.split('\n').map((s) => s.trim()).filter(Boolean).join(', '),
+        // To lines end with a comma ("मा. तहसीलदार,\nतहसील कार्यालय,"): one line of text without doubled or trailing commas.
+        earlier_to: earlierTo.split('\n').map((s) => s.trim().replace(/[\s,]+$/, '')).filter(Boolean).join(', '),
         reply_days: d.values.reply_days || '15',
       },
       refs, reference_auto: true, follow_of: followId,
