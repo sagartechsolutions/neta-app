@@ -9,7 +9,7 @@ import { useOffice } from '../lib/session';
 import { Modal, Segmented, Spinner } from '../components/ui';
 import { T } from '../../shared/library/types';
 import { dateIn } from '../projects/dates';
-import { isFollowStep } from './templates';
+import { isFollowStep, tplById } from './templates';
 import type { LetterDoc, LetterRef } from './model';
 import { CHAIN_W, chainRefs, noReplyFor, waitingDays, type ChainLetter } from './followUp';
 
@@ -53,7 +53,7 @@ export function RefBlock({ doc, set, L, letterId }: { doc: LetterDoc; set: (p: P
       <div>
         <div className="flex items-center justify-between gap-2">
           {label}
-          <button type="button" className="mb-1 flex items-center gap-1 text-[11px] font-medium text-brand-700 hover:underline" onClick={() => setOpened(true)}><Plus size={11} /> {RW.add[L]}</button>
+          <button type="button" className="mb-1 flex items-center gap-1 text-[11px] font-medium text-brand-700 hover:underline pointer-coarse:min-h-10" onClick={() => setOpened(true)}><Plus size={11} /> {RW.add[L]}</button>
         </div>
         <input className="input" value={doc.reference} onChange={(e) => set({ reference: e.target.value })} placeholder={RW.referenceEg[L]} />
       </div>
@@ -67,7 +67,12 @@ export function RefBlock({ doc, set, L, letterId }: { doc: LetterDoc; set: (p: P
     // A follow-up format that is still a draft (no number yet) and follows no letter: it now follows the picked letter of
     // ours, so the chain is kept and that letter stops waiting once this one is sent (the server checks the rules).
     const follows = letter && isFollowStep(doc.template_id) && !doc.follow_of && !doc.ref_no ? { follow_of: letter } : {};
-    set({ refs: next, reference_auto: typedByHand ? false : true, ...follows });
+    // A format that names the earlier letter in its text (First reminder): its empty fields come from our oldest letter picked.
+    const keys = (tplById(doc.template_id)?.fields ?? []).map((f) => f.key);
+    const oldest = next.find((r) => r.ours);
+    const values = { ...doc.values };
+    if (oldest) for (const [k, v] of [['earlier_ref', oldest.no], ['earlier_date', oldest.date], ['earlier_subject', oldest.subject]] as const) if (keys.includes(k) && !values[k]?.trim() && v) values[k] = v;
+    set({ refs: next, reference_auto: typedByHand ? false : true, ...follows, values });
   };
   const remove = (i: number) => set({ refs: refs.filter((_, j) => j !== i) });
 
@@ -94,7 +99,7 @@ export function RefBlock({ doc, set, L, letterId }: { doc: LetterDoc; set: (p: P
       <div className="flex items-center justify-between">
         {label}
         {!doc.reference_auto && refs.length > 0 && (
-          <button type="button" className="mb-1 flex items-center gap-1 text-[11px] font-medium text-brand-700 hover:underline" onClick={() => set({ reference_auto: true })}><RotateCcw size={11} /> {RW.auto[L]}</button>
+          <button type="button" className="mb-1 flex items-center gap-1 text-[11px] font-medium text-brand-700 hover:underline pointer-coarse:min-h-10" onClick={() => set({ reference_auto: true })}><RotateCcw size={11} /> {RW.auto[L]}</button>
         )}
       </div>
       <textarea className="input min-h-16" value={doc.reference} onChange={(e) => set({ reference: e.target.value })} placeholder={RW.referenceEg[L]} />
@@ -188,7 +193,7 @@ function EarlierLetterPicker({ L, projectId, letterId, onPick, onClose }: { L: L
           </ul>
         ))}
         <details className="rounded-lg border border-slate-200 p-3">
-          <summary className="cursor-pointer text-sm font-medium text-slate-700">{RW.typed[L]}</summary>
+          <summary className="cursor-pointer text-sm font-medium text-slate-700 pointer-coarse:-my-2.5 pointer-coarse:py-2.5">{RW.typed[L]}</summary>
           <div className="mt-3 space-y-2">
             <Segmented value={typed.ours} onChange={(v) => setTyped({ ...typed, ours: v })} items={[{ k: 'theirs', l: RW.theirs[L] }, { k: 'ours', l: RW.ours[L] }]} />
             <div className="grid grid-cols-2 gap-2">

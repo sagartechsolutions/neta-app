@@ -75,7 +75,7 @@ export function LetterChain({ base, id, followOf, L }: { base: string; id: strin
   if (!of || n < 2) return null;
   return (
     <div className="no-print border-b border-slate-200 bg-slate-50 px-3 py-2 sm:px-5">
-      <button type="button" className="flex w-full items-center gap-1.5 text-left text-sm font-semibold text-slate-700" onClick={() => setOpen(!open)} aria-expanded={open}>
+      <button type="button" className="flex w-full items-center gap-1.5 text-left text-sm font-semibold text-slate-700 pointer-coarse:min-h-10" onClick={() => setOpen(!open)} aria-expanded={open}>
         {open ? <ChevronDown size={16} /> : <ChevronRight size={16} />} {CHAIN_W.onMatter(n)[L]}
       </button>
       {open && (
