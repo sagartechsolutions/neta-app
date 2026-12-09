@@ -37,6 +37,9 @@ export async function sheetToPdf(node: ReactNode, fileName: string, opts: { bott
       ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, part.width, part.height);
       ctx.drawImage(canvas, 0, y, canvas.width, h, 0, top, canvas.width, h);
       y += sliceH;
+      // Printed letterhead paper: page 1 stops above the paper's bottom space, so on a one-page letter what is left is only the
+      // sheet's blank bottom margin. No blank last page for it.
+      if (bottom !== undefined && page > 0 && y >= canvas.height && blankRows(ctx, top, h, canvas.width)) break;
       const jpg = await new Promise<Blob>((res, rej) => part.toBlob((b) => (b ? res(b) : rej(new Error('Could not make the PDF'))), 'image/jpeg', 0.9));
       const image = await pdf.embedJpg(new Uint8Array(await jpg.arrayBuffer()));
       pdf.addPage([pageW, pageH]).drawImage(image, { x: 0, y: 0, width: pageW, height: pageH });
@@ -47,6 +50,17 @@ export async function sheetToPdf(node: ReactNode, fileName: string, opts: { bott
   } finally {
     root.unmount();
     host.remove();
+  }
+}
+
+/** True when these rows of a page hold nothing but white. When the canvas cannot be read, false (the page is kept). */
+function blankRows(ctx: CanvasRenderingContext2D, top: number, h: number, w: number): boolean {
+  try {
+    const px = ctx.getImageData(0, top, w, h).data;
+    for (let i = 0; i < px.length; i += 4) if (px[i] < 245 || px[i + 1] < 245 || px[i + 2] < 245) return false;
+    return true;
+  } catch {
+    return false;
   }
 }
 
