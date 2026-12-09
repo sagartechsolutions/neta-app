@@ -21,7 +21,7 @@ type EventRow = { id: string; title: string; kind: string; starts_at: string; pl
 /** The three home-screen cards (worker/projects.ts WorkSummary); a part is null when the person may not read its records. */
 type Work = {
   follow: { dueToday: number; overdue: number; noReply: Num; toEscalate: Num; escalated: Num } | null;
-  works: { completed: number; completedThisYear: number; going: number; subjectsOpen: number; others: number; othersInquiries: Num } | null;
+  works: { completed: number; completedThisYear: number; going: number; active?: number; subjectsOpen: number; others: number; othersInquiries: Num } | null;
   today: { events: EventRow[] | null; visitors: Num; waiting: Num; openTasks: Num; papersToReply: Num };
 };
 type Summary = {
@@ -168,7 +168,7 @@ const dateTime = (s: unknown, L: Lang) => {
 
 const worksIn = (area: string, L: Lang) => (area ? T(`Works in ${area}`, `${area} येथील विकासकामे`, `${area} के विकास कार्य`)[L] : TX.works[L]);
 const thisYear = (n: number, L: Lang) => T(`${n} this year`, `या वर्षी ${n}`, `इस वर्ष ${n}`)[L];
-const escalatedN = (n: number, L: Lang) => T(`${n} escalated`, `${n} वरिष्ठांकडे`, `${n} वरिष्ठ के पास`)[L];
+const escalatedN = (n: number, L: Lang) => `${stageLabel('escalated', L)}: ${n}`;
 const othersLine = (n: number, L: Lang) => T(`Opponent's or others' works: ${n}`, `विरोधकांची किंवा इतरांची कामे: ${n}`, `विपक्ष या अन्य के कार्य: ${n}`)[L];
 const othersInq = (n: number, L: Lang) => (n === 1 ? T('1 inquiry awaiting answer', '1 चौकशीचे उत्तर बाकी', '1 पूछताछ का जवाब बाकी') : T(`${n} inquiries awaiting answer`, `${n} चौकशींचे उत्तर बाकी`, `${n} पूछताछ का जवाब बाकी`))[L];
 const darbarLine = (n: number, w: number, L: Lang) => T(`${n} came · ${w} waiting`, `${n} आले · ${w} प्रतीक्षेत`, `${n} आए · ${w} प्रतीक्षा में`)[L];
@@ -490,7 +490,7 @@ function WorkCards({ w, area }: { w: Work; area: string }) {
   const may = (to: string) => canOpen(to, who, office.level);
   const go = (to: string) => (may(to.split('?')[0]) ? () => nav(`${base}/${to}`) : undefined);
   const f = w.follow, k = w.works, t = w.today;
-  const noWorks = k && k.completed + k.going + k.subjectsOpen + k.others === 0;
+  const noWorks = k && k.completed + (k.active ?? k.going) + k.subjectsOpen + k.others === 0;
   const todayParts = [t.events, t.visitors, t.openTasks, t.papersToReply].some((x) => x !== null);
   return (
     <div className="grid gap-4 lg:grid-cols-3">
@@ -519,10 +519,11 @@ function WorkCards({ w, area }: { w: Work; area: string }) {
               {mayRes('works', 'write') && <button className="btn-primary btn-sm mt-3" onClick={() => nav(`${base}/projects?new=1`)}><Plus size={14} /> {TX.addWork[L]}</button>}
             </div>
           ) : (<>
-            <div className="grid grid-cols-3 gap-2">
+            {/* Three tiles in a row; with big text on a narrow phone two, so a long word ("पाठपुराव्याचे") never breaks. */}
+            <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,calc(2.25rem_+_3.25rem_*_var(--ts))),1fr))] gap-2">
               {[
                 { l: TX.completed[L], v: k.completed, h: thisYear(k.completedThisYear, L), to: 'projects?tab=completed&kind=work', icon: <CheckCircle2 size={15} className="text-emerald-600" /> },
-                { l: TX.going[L], v: k.going, to: 'projects?tab=works', icon: <Construction size={15} className="text-amber-600" /> },
+                { l: TX.going[L], v: k.going, to: 'projects?stage=in_progress&kind=work', icon: <Construction size={15} className="text-amber-600" /> },
                 { l: TX.subjects[L], v: k.subjectsOpen, to: 'projects?tab=subjects', icon: <ClipboardList size={15} className="text-sky-600" /> },
               ].map((x) => (
                 <button key={x.to} type="button" onClick={() => nav(`${base}/${x.to}`)} className="min-w-0 rounded-xl bg-slate-50 px-2.5 py-2 text-left transition hover:bg-slate-100">

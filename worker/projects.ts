@@ -243,7 +243,8 @@ export function registerProjects(app: Hono<{ Bindings: Env; Variables: Vars }>) 
   });
 
   // Counts for the projects screen: by stage, kind and money. `side=ours|others` counts one side only (absent: all works,
-  // as older app versions expect). `sides` has both sides' totals (for the switch), `noReply` and `openInquiries` the chips.
+  // as older app versions expect, but money of our works only: an opponent's amount is never added to ours).
+  // `sides` has both sides' totals (for the switch), `noReply` and `openInquiries` the chips.
   app.get('/o/:officeId/projects/stats', async (c) => {
     needRes(c, 'works', 'read');
     const o = c.get('office').id;
@@ -251,9 +252,10 @@ export function registerProjects(app: Hono<{ Bindings: Env; Variables: Vars }>) 
     const fy = c.req.query('fy')?.trim();
     const side = sideOf(c);
     const sw = side ? ` AND ${sideSql(side)}` : '';
+    const money = (col: string) => (side ? `SUM(COALESCE(${col},0))` : `SUM(CASE WHEN ${sideSql('ours')} THEN COALESCE(${col},0) ELSE 0 END)`);
     const letters = mayResC(c, 'letters', 'read'), inq = mayResC(c, 'inquiries', 'read');
     const r = await c.env.DB.batch([
-      c.env.DB.prepare('SELECT status k, kind, COUNT(*) n, SUM(COALESCE(estimated_cost,0)) est, SUM(COALESCE(sanctioned_amount,0)) sanc, SUM(COALESCE(released_amount,0)) rel, SUM(COALESCE(spent_amount,0)) spent FROM works WHERE office_id = ?' + (fy ? ' AND financial_year = ?' : '') + sw + ' GROUP BY status, kind').bind(...(fy ? [o, fy] : [o])),
+      c.env.DB.prepare(`SELECT status k, kind, COUNT(*) n, ${money('estimated_cost')} est, ${money('sanctioned_amount')} sanc, ${money('released_amount')} rel, ${money('spent_amount')} spent FROM works WHERE office_id = ?` + (fy ? ' AND financial_year = ?' : '') + sw + ' GROUP BY status, kind').bind(...(fy ? [o, fy] : [o])),
       c.env.DB.prepare(`SELECT COUNT(*) n FROM works WHERE office_id = ? AND ${ACTIVE} AND next_followup IS NOT NULL AND next_followup <= ?${sw}`).bind(o, today),
       c.env.DB.prepare(`SELECT COUNT(*) n FROM works WHERE office_id = ? AND ${ACTIVE} AND stage_changed_at IS NOT NULL AND stage_changed_at < datetime('now', '-60 days')${sw}`).bind(o),
       c.env.DB.prepare("SELECT CASE WHEN whose = 'others' THEN 'others' ELSE 'ours' END k, COUNT(*) n FROM works WHERE office_id = ? GROUP BY k").bind(o),
@@ -542,7 +544,8 @@ export type WorkSummary = {
    * lists them with due=noreply (sent letters past their reply-by date, projects waiting for a reply); our stuck projects. */
   follow: { dueToday: number; overdue: number; noReply: Num; toEscalate: Num; escalated: Num } | null;
   /** Our development works and follow-up subjects (counts only, never money); others' works being watched. */
-  works: { completed: number; completedThisYear: number; going: number; subjectsOpen: number; others: number; othersInquiries: Num } | null;
+  /** going: our works in progress (stage in_progress); active: our works not finished (any stage), for the empty card. */
+  works: { completed: number; completedThisYear: number; going: number; active: number; subjectsOpen: number; others: number; othersInquiries: Num } | null;
   /** Today: events (at most 4), Janata Darbar, open tasks, papers to reply. */
   today: { events: Record<string, unknown>[] | null; visitors: Num; waiting: Num; openTasks: Num; papersToReply: Num };
 };
@@ -569,7 +572,8 @@ export async function workSummary(c: C): Promise<WorkSummary> {
       FROM works WHERE office_id = ? AND ${ours} AND status IN ('to_escalate','stalled','escalated')`, o);
     add('works', `SELECT COALESCE(SUM(CASE WHEN kind = 'work' AND ${ours} AND status IN ('completed','handed_over') THEN 1 ELSE 0 END), 0) completed,
       COALESCE(SUM(CASE WHEN kind = 'work' AND ${ours} AND status IN ('completed','handed_over') AND completed_date >= ? THEN 1 ELSE 0 END), 0) completedThisYear,
-      COALESCE(SUM(CASE WHEN kind = 'work' AND ${ours} AND ${ACTIVE} THEN 1 ELSE 0 END), 0) going,
+      COALESCE(SUM(CASE WHEN kind = 'work' AND ${ours} AND status = 'in_progress' THEN 1 ELSE 0 END), 0) going,
+      COALESCE(SUM(CASE WHEN kind = 'work' AND ${ours} AND ${ACTIVE} THEN 1 ELSE 0 END), 0) active,
       COALESCE(SUM(CASE WHEN kind = 'subject' AND ${ACTIVE} THEN 1 ELSE 0 END), 0) subjectsOpen,
       COALESCE(SUM(CASE WHEN whose = 'others' AND ${ACTIVE} THEN 1 ELSE 0 END), 0) others
       FROM works WHERE office_id = ?`, fyStart, o);
@@ -600,7 +604,7 @@ export async function workSummary(c: C): Promise<WorkSummary> {
       escalated: W ? one('stuck', 'escalated') : null,
     } : null,
     works: W ? {
-      completed: one('works', 'completed'), completedThisYear: one('works', 'completedThisYear'), going: one('works', 'going'),
+      completed: one('works', 'completed'), completedThisYear: one('works', 'completedThisYear'), going: one('works', 'going'), active: one('works', 'active'),
       subjectsOpen: one('works', 'subjectsOpen'), others: one('works', 'others'), othersInquiries: IQ ? one('othersInq', 'n') : null,
     } : null,
     today: {
