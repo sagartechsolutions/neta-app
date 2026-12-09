@@ -309,9 +309,14 @@ app.post('/me/phone', async (c) => {
   const u = c.get('user');
   const phone = phone10(b.phone);
   if (!validMobile(phone)) throw bad('Enter a valid 10-digit mobile number');
+  const sms = smsMode(c.env, c.req.url);
+  // An account made from an office link logs in by the number the link went to (users.added_by, see /auth/login). Without a
+  // code that number stays: a number saved without proof would count for mobile log-in and lock its real owner out.
+  if (!sms && u.phone !== phone && (await c.env.DB.prepare('SELECT added_by FROM users WHERE id = ?').bind(u.id).first<{ added_by: string | null }>())?.added_by)
+    throw new HttpError(400, "You log in with this number from your office's link, so it cannot be changed here for now. For a new number, please ask your office.", 'phone_link');
   if (u.phone && u.phone !== phone) needStepup(c);
   let verified = 0;
-  if (smsMode(c.env, c.req.url)) { await checkOtp(c.env, { otpId: b.otp_id, code: b.code, phone, purpose: 'phone', userId: u.id }); verified = 1; }
+  if (sms) { await checkOtp(c.env, { otpId: b.otp_id, code: b.code, phone, purpose: 'phone', userId: u.id }); verified = 1; }
   await c.env.DB.prepare('UPDATE users SET phone = ?, phone_verified = ? WHERE id = ?').bind(phone, verified, u.id).run();
   return c.json({ ok: true, verified });
 });

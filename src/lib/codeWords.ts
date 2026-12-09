@@ -2,6 +2,13 @@
 // person's language. Used by the code boxes (components/Security.tsx), My profile, the log-in page and the team screens.
 import { T, type Lang } from '../../shared/library/types';
 
+/** An account made from an office link, while codes cannot be sent: its number stays (worker /me/phone, My profile). */
+export const PHONE_LINK: [string, string, string] = [
+  "You log in with this number from your office's link, so it cannot be changed here for now. For a new number, please ask your office.",
+  'कार्यालयाच्या लिंकमधील याच नंबरने तुम्ही लॉग इन करता, म्हणून तो सध्या इथे बदलता येत नाही. नवीन नंबरसाठी कृपया तुमच्या कार्यालयाला सांगा.',
+  'आप कार्यालय की लिंक वाले इसी नंबर से लॉग इन करते हैं, इसलिए इसे अभी यहाँ नहीं बदला जा सकता. नए नंबर के लिए कृपया अपने कार्यालय से कहें.',
+];
+
 // Messages the server sends about codes and passwords, said in the person's language. Anything else is shown as it came.
 const SERVER: [RegExp, (m: RegExpMatchArray) => [string, string, string]][] = [
   [/^Wrong password/, () => ['Wrong password. Please try again.', 'पासवर्ड चुकीचा आहे. पुन्हा प्रयत्न करा.', 'पासवर्ड ग़लत है. फिर से कोशिश करें.']],
@@ -16,6 +23,7 @@ const SERVER: [RegExp, (m: RegExpMatchArray) => [string, string, string]][] = [
   [/^Could not send/, () => ['The code could not be sent right now. Please try again in a minute.', 'आत्ता कोड पाठवता आला नाही. एका मिनिटाने पुन्हा प्रयत्न करा.', 'अभी कोड नहीं भेजा जा सका. एक मिनट बाद फिर कोशिश करें.']],
   [/^Enter a valid 10-digit mobile/, () => ['Enter a valid 10-digit mobile number.', 'योग्य 10 अंकी मोबाईल नंबर लिहा.', 'सही 10 अंकों का मोबाइल नंबर लिखें.']],
   [/^Please use the SMS code/, () => ['Please use the code sent to your mobile.', 'कृपया तुमच्या मोबाईलवर आलेला कोड वापरा.', 'कृपया अपने मोबाइल पर आया कोड इस्तेमाल करें.']],
+  [/^You log in with this number from your office's link/, () => PHONE_LINK],
   [/^Your mobile number is not verified/, () => ['Your mobile number is not verified yet. Confirm with your password instead.', 'तुमचा मोबाईल नंबर अजून पडताळलेला नाही. त्याऐवजी पासवर्डने खात्री करा.', 'आपका मोबाइल नंबर अभी सत्यापित नहीं है. इसकी जगह पासवर्ड से पुष्टि करें.']],
   // Log in and sign up (worker/app.ts)
   [/^Wrong mobile number or password/, () => ['Wrong mobile number or password.', 'मोबाईल नंबर किंवा पासवर्ड चुकीचा आहे.', 'मोबाइल नंबर या पासवर्ड ग़लत है.']],

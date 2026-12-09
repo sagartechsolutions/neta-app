@@ -15,7 +15,7 @@ import { Letterhead } from '../letters/Sheet';
 import { Scaled, LANGS } from '../letters/Composer';
 import { formatOutwardPreview } from './settingsUtil';
 import { MobileWithCode } from '../components/Security';
-import { said } from '../lib/codeWords';
+import { said, PHONE_LINK } from '../lib/codeWords';
 import { InstallCard } from '../components/Offline';
 import { UploadQualityCard } from '../components/UploadSettings';
 import { VoiceSettingsCard } from '../components/Voice';
@@ -397,7 +397,8 @@ function MySettings() {
           <span className="font-mono text-base text-slate-900">+91 {u?.phone}</span>
           {u?.phone_verified ? <span className="chip bg-emerald-100 text-emerald-800">{tr('Verified', 'पडताळला', 'सत्यापित')}</span> : <span className="chip bg-amber-100 text-amber-800">{sms ? tr('Not verified', 'पडताळला नाही', 'सत्यापित नहीं') : tr('Saved', 'जतन केला', 'सहेजा गया')}</span>}
         </div>
-        {!changing ? (
+        {/* An account made from an office link (no email) logs in by this number: without codes it cannot be changed. */}
+        {!sms && u && !u.email ? <p className="text-xs text-slate-600">{tr(...PHONE_LINK)}</p> : !changing ? (
           <button className="btn-outline btn-sm" onClick={() => setChanging(true)}>{u?.phone_verified || !sms ? tr('Change number', 'नंबर बदला', 'नंबर बदलें') : tr('Verify or change number', 'नंबर पडताळा किंवा बदला', 'नंबर सत्यापित करें या बदलें')}</button>
         ) : (
           <form className="space-y-2" onSubmit={async (e) => { e.preventDefault(); if (await run('phone', () => api.post('/me/phone', { phone, otp_id: sent?.otp_id, code }), tr('Mobile number saved', 'मोबाईल नंबर जतन केला', 'मोबाइल नंबर सहेजा गया'))) { setChanging(false); setSent(null); setCode(''); setPhone(''); } }}>
