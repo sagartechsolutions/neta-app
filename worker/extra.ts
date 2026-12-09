@@ -80,6 +80,7 @@ export async function letterFollowHook(c: C, data: Record<string, unknown>, id: 
   if (id && !cur) return; // the update answers 404
   const parentId = data.follow_of ? String(data.follow_of) : null;
   if (cur && (cur.follow_of ?? null) === parentId) { delete data.follow_of; return; }
+  if (!cur && !parentId) { data.chain_id = null; return; } // a new letter that follows no letter: nothing to check
   const status = String((cur ? cur.status : data.status) ?? 'draft');
   if (status !== 'draft' || (data.status !== undefined && data.status !== null && data.status !== 'draft')) throw chainBad('Only a draft letter can be made a follow-up of an earlier letter.');
   if (id && await DB.prepare('SELECT 1 FROM letters WHERE office_id = ? AND follow_of = ? LIMIT 1').bind(o, id).first()) {
@@ -330,7 +331,7 @@ export function registerExtra(app: Hono<{ Bindings: Env; Variables: Vars }>) {
     const b = await body(c);
     const reason = str(b.reason, 500);
     if (!reason) throw bad('Please write why the letter is being cancelled');
-    const l = await c.env.DB.prepare('SELECT id, subject, ref_no, document_id, status, chain_id FROM letters WHERE id = ? AND office_id = ?').bind(c.req.param('id'), officeId).first<Record<string, string | null>>();
+    const l = await c.env.DB.prepare('SELECT id, subject, ref_no, document_id, status, chain_id, follow_of FROM letters WHERE id = ? AND office_id = ?').bind(c.req.param('id'), officeId).first<Record<string, string | null>>();
     if (!l) throw new HttpError(404, 'Letter not found');
     if (l.status === 'cancelled') return c.json({ ok: true });
     const stmts = [
@@ -339,12 +340,13 @@ export function registerExtra(app: Hono<{ Bindings: Env; Variables: Vars }>) {
     ];
     if (l.document_id) stmts.push(c.env.DB.prepare("UPDATE documents SET status = 'cancelled', cancel_reason = ?, updated_at = datetime('now') WHERE id = ? AND office_id = ?").bind(reason, l.document_id, officeId));
     // Round 5: cancelling the sent letter that was waiting for a reply in a chain gives that wait back to the newest sent
-    // letter left in the chain (reply-by today), unless one of them still waits.
+    // letter left in the chain (reply-by today), unless one of them still waits. Letters of the same date and second: the
+    // letter it followed first, then the one saved last.
     const root = l.chain_id || l.id;
     if (l.status === 'sent') {
       stmts.push(c.env.DB.prepare(`UPDATE letters SET followup_date = ?, updated_at = datetime('now') WHERE id = (SELECT id FROM letters WHERE office_id = ? AND (id = ? OR chain_id = ?) AND id <> ? AND status = 'sent'
-        ORDER BY COALESCE(letter_date, created_at) DESC, created_at DESC LIMIT 1) AND office_id = ? AND NOT EXISTS (SELECT 1 FROM letters WHERE office_id = ? AND (id = ? OR chain_id = ?) AND id <> ? AND status = 'sent' AND followup_date IS NOT NULL)`)
-        .bind(istToday(), officeId, root, root, l.id, officeId, officeId, root, root, l.id));
+        ORDER BY COALESCE(letter_date, created_at) DESC, created_at DESC, id = ? DESC, rowid DESC LIMIT 1) AND office_id = ? AND NOT EXISTS (SELECT 1 FROM letters WHERE office_id = ? AND (id = ? OR chain_id = ?) AND id <> ? AND status = 'sent' AND followup_date IS NOT NULL)`)
+        .bind(istToday(), officeId, root, root, l.id, l.follow_of ?? '', officeId, officeId, root, root, l.id));
     }
     await c.env.DB.batch(stmts);
     await logActivity(c, 'cancel', 'letters', l.id, `${l.ref_no ?? 'Draft'} ${l.subject} — ${reason}`);

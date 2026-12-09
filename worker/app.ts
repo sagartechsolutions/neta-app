@@ -711,7 +711,7 @@ function def(c: C) {
   return d;
 }
 
-const LONG_FIELDS = new Set(['body', 'description', 'notes', 'ocr_text', 'data', 'outcome', 'purpose', 'information_sought', 'reply_summary', 'summary', 'key_points', 'first_appeal_result', 'note']);
+const LONG_FIELDS = new Set(['body', 'description', 'notes', 'ocr_text', 'data', 'outcome', 'purpose', 'information_sought', 'reply_summary', 'summary', 'key_points', 'first_appeal_result', 'note', 'question', 'answer']);
 
 function clean(d: (typeof RESOURCES)[string], b: Record<string, unknown>) {
   const out: Record<string, unknown> = {};
@@ -799,10 +799,10 @@ app.post('/o/:officeId/r/:resource', async (c) => {
     data.visit_status = data.visit_status || 'waiting';
   }
   if (d.table === 'works') {
-    data.ref_no = 'PRJ-' + String(await nextNumber(c.env.DB, officeId, 'project', 'all')).padStart(4, '0');
     data.kind = data.kind || 'work';
     data.status = data.status || (data.kind === 'work' ? 'proposal' : 'raised');
-    worksAddHook(data); // work feature: the stage must fit the kind
+    worksAddHook(data); // work feature: the stage must fit the kind (checked before a project number is taken)
+    data.ref_no = 'PRJ-' + String(await nextNumber(c.env.DB, officeId, 'project', 'all')).padStart(4, '0');
     data.stage_changed_at = new Date().toISOString().replace('T', ' ').slice(0, 19);
   }
   if (d.table === 'rti_applications') {
@@ -845,6 +845,7 @@ app.patch('/o/:officeId/r/:resource/:id', async (c) => {
     if (!cur) throw new HttpError(404, 'Not found');
     if (cur.status === 'cancelled') throw bad('This letter is cancelled and cannot be changed. Make a copy instead.');
     if (data.status === 'cancelled') throw bad('Use Cancel letter to cancel it with a reason.');
+    await letterFollowHook(c, data, cur.id); // work feature: follow-up letter rules, checked before anything is written
     const textChanged = ['subject', 'body', 'addressed_to', 'data', 'letter_date'].some((k) => data[k] !== undefined && String(data[k] ?? '') !== String(cur[k] ?? ''));
     // One saved version per editing session (autosave sends many small changes).
     const recent = cur.ref_no && textChanged ? await c.env.DB.prepare('SELECT 1 FROM letter_revisions WHERE office_id = ? AND letter_id = ? AND edited_by = ? AND created_at > ?')
@@ -866,7 +867,6 @@ app.patch('/o/:officeId/r/:resource/:id', async (c) => {
   if (d.table === 'works') await worksEditHook(c, data); // work feature: stage checked against the kind; a new stage restarts its day count
   if (d.table === 'project_updates' && data.project_id) delete data.project_id;
   if (d.table === 'project_inquiries') await inquiryEditHook(c, data); // work feature: project fixed, links and dates of this office
-  if (d.table === 'letters') await letterFollowHook(c, data, c.req.param('id') ?? null); // work feature: follow-up letter rules
   const keys = Object.keys(data);
   if (!keys.length) return c.json({ ok: true });
   const r = await c.env.DB.prepare(`UPDATE ${d.table} SET ${keys.map((k) => `${k} = ?`).join(', ')}, updated_at = datetime('now') WHERE id = ? AND office_id = ?`)
