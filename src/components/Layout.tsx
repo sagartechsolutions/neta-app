@@ -2,7 +2,7 @@ import { startTransition, useEffect, useMemo, useRef, useState, type ReactNode }
 import { NavLink, Outlet, useLocation, useNavigate, useParams, Navigate, Link } from 'react-router-dom';
 import {
   BadgeCheck, Ban, Building2, Check, ChevronDown, CornerDownLeft, House, Landmark, Languages, Lock, LogOut, Menu as MenuIcon, Plus, ScanLine, Search, Settings,
-  ShieldCheck, Sparkles, UserRound, X,
+  ShieldCheck, Sparkles, UserRound, X, CreditCard,
 } from 'lucide-react';
 import { api, fileUrl, type Role } from '../lib/api';
 import { OfficeContext, useSession } from '../lib/session';
@@ -82,6 +82,12 @@ const TX = {
   more: T('More', 'आणखी', 'और'),
   menu: T('All screens', 'सर्व विभाग', 'सभी विभाग'),
   paused: T('This office is paused by the platform. Please contact support.', 'हे कार्यालय सध्या थांबवले आहे. कृपया मदत केंद्राशी संपर्क साधा.', 'यह कार्यालय अभी रोका गया है. कृपया सहायता केंद्र से संपर्क करें.'),
+  billing: T('Plan and billing', 'प्लॅन आणि बिल', 'प्लान और बिल'),
+  trialLeft: T('Free trial: {n} days left.', 'मोफत ट्रायल: {n} दिवस बाकी.', 'मुफ़्त ट्रायल: {n} दिन बाकी.'),
+  planLeft: T('Your plan ends in {n} days.', 'तुमचा प्लॅन {n} दिवसांत संपेल.', 'आपका प्लान {n} दिन में खत्म होगा.'),
+  graceLeft: T('Your plan has ended. Renew within {n} days to keep adding work.', 'तुमचा प्लॅन संपला आहे. काम जोडत राहण्यासाठी {n} दिवसांत नूतनीकरण करा.', 'आपका प्लान खत्म हो गया है. काम जोड़ते रहने के लिए {n} दिन में नवीनीकरण करें.'),
+  expiredBar: T('Your plan has ended. You can read everything, but cannot add or change anything until it is renewed.', 'तुमचा प्लॅन संपला आहे. सर्व पाहता येईल, पण नूतनीकरणापर्यंत काही जोडता किंवा बदलता येणार नाही.', 'आपका प्लान खत्म हो गया है. सब देख सकते हैं, पर नवीनीकरण तक कुछ जोड़ या बदल नहीं सकते.'),
+  renew: T('Choose plan', 'प्लॅन निवडा', 'प्लान चुनें'),
   switchOffice: T('Change office', 'कार्यालय बदला', 'कार्यालय बदलें'),
   searchHint: T('Name, mobile number, issue no., letter subject…', 'नाव, मोबाईल नंबर, तक्रार क्र., पत्राचा विषय…', 'नाम, मोबाइल नंबर, शिकायत क्र., पत्र का विषय…'),
   searching: T('Searching…', 'शोधत आहे…', 'खोज रहे हैं…'),
@@ -343,6 +349,7 @@ export function Layout() {
                       </div>
                       <MenuItem icon={<UserRound size={16} />} onClick={() => { close(); go(`${base}/settings?tab=me`); }}>{TX.profile[L]}</MenuItem>
                       <MenuItem icon={<Settings size={16} />} onClick={() => { close(); go(`${base}/settings`); }}>{t('Settings')}</MenuItem>
+                      {office.role === 'leader' || office.role === 'pa' ? <MenuItem icon={<CreditCard size={16} />} onClick={() => { close(); go(`${base}/billing`); }}>{TX.billing[L]}</MenuItem> : null}
                       <InstallButton variant="menu" onDone={close} />
                       <div className="border-y border-slate-100 px-3.5 py-2.5">
                         <div className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-slate-500"><Languages size={14} /> {TX.language[L]}</div>
@@ -365,6 +372,7 @@ export function Layout() {
           {!!office.suspended && (
             <div className="no-print flex items-start gap-2 bg-red-600 px-4 py-2 text-sm text-white"><Ban size={16} className="mt-0.5 shrink-0" /> {TX.paused[L]}</div>
           )}
+          <PlanBar office={office} base={base} L={L} here={loc.pathname.endsWith('/billing')} />
           <main className="pb-bar flex-1 overflow-y-auto lg:pb-0">
             <div className={wide ? 'p-4 sm:p-6' : 'mx-auto max-w-7xl p-4 sm:p-6'}>
               {/* A screen hidden from this role in the menu shows a kind note when its address is typed (the server refuses it anyway). */}
@@ -485,6 +493,23 @@ function SearchPalette({ base, lang: L, onClose, nav: items, quick, t }: {
           )}
         </div>
       </div>
+    </div>
+  );
+}
+
+/** A line under the header when the trial or plan is ending (7 days or less), in the grace days, or ended. */
+function PlanBar({ office, base, L, here }: { office: { role: Role; plan_state?: string; plan_days_left?: number | null }; base: string; L: Lang; here: boolean }) {
+  const st = office.plan_state, n = office.plan_days_left ?? 0;
+  let text: string | null = null, red = false;
+  if (st === 'expired') { text = TX.expiredBar[L]; red = true; }
+  else if (st === 'grace') { text = TX.graceLeft[L].replace('{n}', String(n)); red = true; }
+  else if ((st === 'trial' || st === 'active') && n <= 7) text = (st === 'trial' ? TX.trialLeft[L] : TX.planLeft[L]).replace('{n}', String(n));
+  if (!text) return null;
+  const payer = office.role === 'leader' || office.role === 'pa';
+  return (
+    <div className={`no-print flex flex-wrap items-center gap-2 px-4 py-2 text-sm ${red ? 'bg-red-600 text-white' : 'bg-amber-100 text-amber-900'}`}>
+      <CreditCard size={16} className="shrink-0" /> <span className="flex-1">{text}</span>
+      {payer && !here && <Link to={`${base}/billing`} className={`rounded-lg px-3 py-1 font-semibold ${red ? 'bg-white text-red-700' : 'bg-amber-600 text-white'}`}>{TX.renew[L]}</Link>}
     </div>
   );
 }

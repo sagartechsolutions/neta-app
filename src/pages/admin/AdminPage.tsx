@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
-  ArrowLeft, BadgeCheck, Ban, Building2, KeyRound, Loader2, Megaphone, Search, ShieldCheck, Sparkles, Trash2, Users, LayoutDashboard, HardDrive, Library,
+  ArrowLeft, BadgeCheck, CreditCard, Ban, Building2, KeyRound, Loader2, Megaphone, Search, ShieldCheck, Sparkles, Trash2, Users, LayoutDashboard, HardDrive, Library,
 } from 'lucide-react';
 import { api, fmtDate, fmtDateTime, label, type Row } from '../../lib/api';
 import { useSession } from '../../lib/session';
@@ -9,9 +9,10 @@ import { applyTheme } from '../../lib/theme';
 import { APP_NAME, LEVELS } from '../../config';
 import { Chip, Drawer, Empty, ErrorNote, KV, Modal, PageHeader, Spinner, Stat, Tabs, toast } from '../../components/ui';
 import { AdminLibrary } from './AdminLibrary';
+import { AdminBilling, OfficePlanBox } from './AdminBilling';
 
-const PLANS = ['pilot', 'trial', 'basic', 'standard', 'premium', 'custom'];
-type Tab = 'overview' | 'offices' | 'users' | 'announcements' | 'ai' | 'library';
+const PLANS = ['trial', 'free', 'gram', 'taluka', 'city', 'mla', 'mp'];
+type Tab = 'overview' | 'offices' | 'billing' | 'users' | 'announcements' | 'ai' | 'library';
 
 /** Platform admin for the team that runs the app. Sees accounts and usage, never the contents of an office's records. */
 export function AdminPage() {
@@ -35,6 +36,7 @@ export function AdminPage() {
         <Tabs value={tab} onChange={setTab} items={[
           { k: 'overview', l: <><LayoutDashboard size={15} /> Overview</> },
           { k: 'offices', l: <><Building2 size={15} /> Offices</> },
+          { k: 'billing', l: <><CreditCard size={15} /> Billing</> },
           { k: 'users', l: <><Users size={15} /> Users</> },
           { k: 'announcements', l: <><Megaphone size={15} /> Announcements</> },
           { k: 'ai', l: <><Sparkles size={15} /> AI key and limits</> },
@@ -42,6 +44,7 @@ export function AdminPage() {
         ]} />
         {tab === 'overview' && <Overview go={setTab} />}
         {tab === 'offices' && <Offices />}
+        {tab === 'billing' && <AdminBilling />}
         {tab === 'users' && <UsersTab />}
         {tab === 'announcements' && <Announcements />}
         {tab === 'ai' && <AiUsage />}
@@ -219,7 +222,7 @@ function Offices() {
                 <tr key={r.id} className="cursor-pointer hover:bg-brand-50/40" onClick={() => setOpen(r.id)}>
                   <td className="px-3 py-2.5"><div className="font-medium">{String(r.name)}</div><div className="text-xs text-slate-500">{[r.leader_name, label(r.level), r.district, r.state].filter(Boolean).join(' · ')}</div></td>
                   <td className="px-3 py-2.5 text-xs"><div>{String(r.owner_name ?? '')}</div><div className="text-slate-500">{String(r.owner_email ?? '')}</div></td>
-                  <td className="px-3 py-2.5"><span className="capitalize">{String(r.plan ?? 'pilot')}</span>{r.plan_until ? <div className="text-xs text-slate-500">till {fmtDate(r.plan_until)}</div> : null}</td>
+                  <td className="px-3 py-2.5"><span className="capitalize">{String(r.plan ?? '')}</span>{r.plan_until ? <div className="text-xs text-slate-500">till {fmtDate(r.plan_until)}</div> : null}</td>
                   <td className="px-3 py-2.5"><div className="flex flex-wrap gap-1"><Chip value={r.verification_status} />{Number(r.suspended) ? <Chip value="suspended" text="paused" /> : null}</div></td>
                   <td className="px-3 py-2.5 text-right">{String(r.members)}</td>
                   <td className="px-3 py-2.5 text-right">{String(r.issues)}</td>
@@ -237,10 +240,10 @@ function Offices() {
 
 function OfficeDrawer({ id, onClose, onChanged }: { id: string; onClose: () => void; onChanged: () => void }) {
   const [d, setD] = useState<{ office: Row; members: Row[]; invites?: Row[]; counts: Record<string, number>; activity: Row[]; ai: Row[] } | null>(null);
-  const [form, setForm] = useState({ verification_status: '', plan: '', plan_until: '', admin_notes: '' });
+  const [form, setForm] = useState({ verification_status: '', admin_notes: '' });
   const load = useCallback(() => api.get<typeof d & object>(`/admin/offices/${id}`).then((r) => {
     setD(r);
-    setForm({ verification_status: String(r.office.verification_status ?? 'pending'), plan: String(r.office.plan ?? 'pilot'), plan_until: String(r.office.plan_until ?? ''), admin_notes: String(r.office.admin_notes ?? '') });
+    setForm({ verification_status: String(r.office.verification_status ?? 'pending'), admin_notes: String(r.office.admin_notes ?? '') });
   }), [id]);
   useEffect(() => { load(); }, [load]);
   async function patch(b: Record<string, unknown>, msg = 'Saved') {
@@ -261,10 +264,8 @@ function OfficeDrawer({ id, onClose, onChanged }: { id: string; onClose: () => v
           <div key={k} className="rounded-lg bg-slate-50 p-2"><div className="text-lg font-semibold">{v}</div><div className="text-[11px] capitalize text-slate-500">{k}</div></div>
         ))}
       </div>
-      <form className="mt-5 grid grid-cols-2 gap-3" onSubmit={(e) => { e.preventDefault(); patch({ ...form, plan_until: form.plan_until || null }); }}>
+      <form className="mt-5 grid grid-cols-2 gap-3" onSubmit={(e) => { e.preventDefault(); patch(form); }}>
         <div><label className="label">Verification</label><select className="input" value={form.verification_status} onChange={(e) => setForm({ ...form, verification_status: e.target.value })}>{['pending', 'verified', 'rejected'].map((x) => <option key={x}>{x}</option>)}</select></div>
-        <div><label className="label">Plan</label><select className="input" value={form.plan} onChange={(e) => setForm({ ...form, plan: e.target.value })}>{PLANS.map((x) => <option key={x}>{x}</option>)}</select></div>
-        <div><label className="label">Plan valid till</label><input type="date" className="input" value={form.plan_until} onChange={(e) => setForm({ ...form, plan_until: e.target.value })} /></div>
         <div className="col-span-2"><label className="label">Internal notes (only admins see these)</label><textarea className="input min-h-20" value={form.admin_notes} onChange={(e) => setForm({ ...form, admin_notes: e.target.value })} /></div>
         <div className="col-span-2"><button className="btn-primary">Save</button></div>
       </form>
@@ -275,6 +276,7 @@ function OfficeDrawer({ id, onClose, onChanged }: { id: string; onClose: () => v
         <KV k="Storage used" v={`${((Number(d.counts.bytes) || 0) / 1048576).toFixed(1)} MB`} />
         <KV k="AI requests (recent days)" v={d.ai.map((a) => `${String(a.d).slice(5)}: ${a.n}`).join(', ') || 'None'} />
       </div>
+      <OfficePlanBox officeId={id} onChanged={onChanged} />
       <AdminTeam officeId={id} members={d.members} invites={d.invites ?? []} onChanged={load} />
       <DeleteLetter officeId={id} />
       <h4 className="mb-2 mt-5 text-sm font-semibold">Recent activity <span className="font-normal text-slate-400">(types only, no record contents)</span></h4>
@@ -566,7 +568,7 @@ function AiSettingsCard({ s, onChanged }: { s: AiSettingsData; onChanged: () => 
         <div><label className="label" htmlFor="ai-office">Each office per month (₹)</label>
           <input id="ai-office" className="input" type="number" min={0} value={f.officeMonthlyInr} onChange={(e) => set('officeMonthlyInr', Number(e.target.value))} />
           <p className="mt-1 text-xs text-slate-500">Default for offices without their own limit below.</p></div>
-        <div><label className="label" htmlFor="ai-daily">Requests per office per day</label>
+        <div><label className="label" htmlFor="ai-daily">Requests per office per day (plans in Billing now set this; used only as a fallback)</label>
           <input id="ai-daily" className="input" type="number" min={0} value={f.dailyRequests} onChange={(e) => set('dailyRequests', Number(e.target.value))} /></div>
         <div><label className="label" htmlFor="ai-rate">Rupees per US dollar</label>
           <input id="ai-rate" className="input" type="number" min={1} step="0.01" value={f.usdInr} onChange={(e) => set('usdInr', Number(e.target.value))} />

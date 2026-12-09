@@ -10,7 +10,7 @@ import { newMeter } from './aiConfig';
 import { type C, type Vars, HttpError, bad, body, str, needRes, needDo, mayResC, mayDoC, needStepup, istToday, logActivity, nextNumber, sqlNow, failRows } from './http';
 import { smsMode, otpChannels, sendOtp, checkOtp, phone10, validMobile } from './otp';
 import { registerAdmin, isAdminEmail } from './admin';
-import { ensureDemo } from './demo/seed';
+import { ensureDemo, DEMO_OFFICE_ID } from './demo/seed';
 import { registerProjects, worksAddHook, worksEditHook, worksListFilter, worksListRows, inquiryAddHook, inquiryEditHook, workSummary } from './projects';
 import { registerExtra, issueNumber, letterFollowHook, letterChainAfterStatus, lettersListFilter } from './extra';
 import { registerFinder } from './finder';
@@ -19,6 +19,8 @@ import { registerVoice } from './voice';
 import { registerTeam, isPlaceholder, phoneAccounts, PHONE_TRIES, type PhoneAccount } from './team';
 import { accessStamp, storedAccess } from '../shared/access';
 import { registerAreas } from './areas';
+import { registerBilling, isExpired, settings as billingSettings } from './billing';
+import { planState } from '../shared/billing';
 import { idempotency } from './offline';
 import { INDEPENDENT, PARTY } from '../shared/library/parties';
 import {
@@ -204,7 +206,8 @@ app.get('/auth/me', async (c) => {
   ).bind(user.id).all<Record<string, unknown> & { role: Role; access: string | null; staff_type: string | null }>();
   // The person's own access in each office (null: the role's rules) and a stamp that changes with role or access, so the
   // phone wipes that office's saved screens when what the person may see changed.
-  const list = offices.results.map((o) => { const a = storedAccess(o.access); return { ...o, access: a.access, ...(a.readOnly ? { access_bad: 1 } : {}), access_stamp: accessStamp(o.role, o.access, o.staff_type) }; });
+  const today = istToday(), grace = (await billingSettings(c.env.DB)).grace_days;
+  const list = offices.results.map((o) => { const a = storedAccess(o.access); const ps = planState(o.plan as string, o.plan_until as string, today, grace); return { ...o, plan_state: o.id === DEMO_OFFICE_ID ? 'free' : ps.state, plan_days_left: o.id === DEMO_OFFICE_ID ? null : ps.daysLeft, access: a.access, ...(a.readOnly ? { access_bad: 1 } : {}), access_stamp: accessStamp(o.role, o.access, o.staff_type) }; });
   const canClaimAdmin = !user.is_admin && isAdminEmail(c.env, user.email);
   // Profile photo and personal settings are read here only (not on every request): they are bigger than the rest of the user row.
   const extra = await c.env.DB.prepare('SELECT avatar, prefs FROM users WHERE id = ?').bind(user.id).first<{ avatar: string | null; prefs: string | null }>();
@@ -410,11 +413,13 @@ app.post('/offices', async (c) => {
     profile.paper = { p0: newPaper(b.paper === 'printed') };
     profile.print_letterhead = b.paper !== 'printed';
   }
+  // Every new office starts with the free trial (days set in admin > Billing).
+  const trialEnd = new Date(Date.parse(istToday() + 'T00:00:00Z') + ((await billingSettings(c.env.DB)).trial_days - 1) * 864e5).toISOString().slice(0, 10);
   await c.env.DB.batch([
-    c.env.DB.prepare(`INSERT INTO offices (id, name, leader_name, level, state, district, constituency, party, phone, join_code, created_by, profile)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+    c.env.DB.prepare(`INSERT INTO offices (id, name, leader_name, level, state, district, constituency, party, phone, join_code, created_by, profile, plan, plan_until)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'trial', ?)`)
       .bind(id, name, leader, level, str(b.state, 60) ?? 'Maharashtra', district, constituency, party, str(b.phone, 20), joinCode(), u.id,
-        Object.keys(profile).length ? JSON.stringify(profile) : null),
+        Object.keys(profile).length ? JSON.stringify(profile) : null, trialEnd),
     c.env.DB.prepare("INSERT INTO office_members (office_id, user_id, role, active) VALUES (?, ?, 'leader', 1)").bind(id, u.id),
   ]);
   return c.json({ id });
@@ -440,11 +445,15 @@ app.post('/offices/join', async (c) => {
 app.use('/o/:officeId/*', async (c, next) => {
   const officeId = c.req.param('officeId');
   const m = await c.env.DB.prepare(
-    'SELECT m.role, m.access, m.staff_type, m.designation, o.suspended FROM office_members m JOIN offices o ON o.id = m.office_id WHERE m.office_id = ? AND m.user_id = ? AND m.active = 1',
-  ).bind(officeId, c.get('user').id).first<{ role: Role; access: string | null; staff_type: 'govt' | 'private' | null; designation: string | null; suspended: number }>();
+    'SELECT m.role, m.access, m.staff_type, m.designation, o.suspended, o.plan, o.plan_until FROM office_members m JOIN offices o ON o.id = m.office_id WHERE m.office_id = ? AND m.user_id = ? AND m.active = 1',
+  ).bind(officeId, c.get('user').id).first<{ role: Role; access: string | null; staff_type: 'govt' | 'private' | null; designation: string | null; suspended: number; plan: string | null; plan_until: string | null }>();
   // code not_member: the app forgets this office's saved screens (removed, handed over, or still waiting for approval).
   if (!m) throw new HttpError(403, 'You are not an active member of this office', 'not_member');
   if (m.suspended) throw new HttpError(423, 'This office account is paused. Please contact support.');
+  // Plan ended more than the grace days ago: everything can be opened and read, and the plan renewed, but nothing added or changed.
+  if (c.req.method !== 'GET' && !c.req.path.includes('/billing') && await isExpired(c.env.DB, officeId!, m.plan, m.plan_until)) {
+    throw new HttpError(402, 'Your plan has ended. Renew it on the Plan and billing page to add or change anything. Everything you saved is safe.', 'plan_expired');
+  }
   // Access that cannot be read fails closed: reading only, by role (never back to the role's full rules).
   const a = storedAccess(m.access);
   if (a.readOnly) console.error('member access could not be read; read only', officeId);
@@ -1144,6 +1153,8 @@ function financialYear(date: string) {
 }
 
 registerAdmin(app);
+// After registerAdmin: its admin-only check must come before the billing admin routes.
+registerBilling(app);
 registerExtra(app);
 registerProjects(app);
 registerFinder(app);

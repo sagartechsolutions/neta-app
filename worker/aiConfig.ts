@@ -3,6 +3,7 @@
 // and the spending limits: a monthly budget for the whole platform, a default monthly budget and
 // daily request count per office, and per-office overrides (table ai_office_limits).
 // The billing work can later fill ai_office_limits from an office's plan; everything reads limits through officeLimits().
+import { aiDailyLimit } from './billing';
 import { type Env, b64, unb64 } from './lib';
 
 export const AI_MODELS = {
@@ -144,7 +145,8 @@ export async function officeLimits(db: D1Database, officeId: string, s: AiSettin
     .first<{ monthly_budget_inr: number | null; daily_requests: number | null }>();
   return {
     monthlyInr: r?.monthly_budget_inr ?? s.officeMonthlyInr,
-    dailyRequests: r?.daily_requests ?? s.dailyRequests,
+    // An office's own limit set in admin wins; otherwise its plan's AI uses a day (worker/billing.ts).
+    dailyRequests: r?.daily_requests ?? await aiDailyLimit(db, officeId).catch(() => s.dailyRequests),
     custom: !!r && (r.monthly_budget_inr !== null || r.daily_requests !== null),
   };
 }

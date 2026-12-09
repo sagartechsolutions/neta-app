@@ -8,6 +8,7 @@ import { MIGRATIONS_POSITIONS } from './migrations/positions';
 import { MIGRATIONS_TEAM } from './migrations/team';
 import { MIGRATIONS_WORK } from './migrations/work';
 import { MIGRATIONS_AI } from './migrations/ai';
+import { MIGRATIONS_BILLING } from './migrations/billing';
 // Database migrations, applied automatically by the Worker on first request.
 // Append new entries; never edit an entry that has shipped.
 export const MIGRATIONS: { id: number; sql: string }[] = [
@@ -370,7 +371,7 @@ CREATE INDEX idempotency_created ON idempotency(created_at)
   },
   // Later migrations live in ./migrations/<feature>.ts, one reserved id per feature, so two features never clash:
   // 7 files and photos, 8 offline and install, 9 voice, 10 parties and profiles, 11 scheme finder, 12 library,
-  // 13 positions and area places, 15 team and access, 16 work and letters (14 is not used; the runner applies ids by set, so gaps are safe).
+  // 13 positions and area places, 15 team and access, 16 work and letters, 21 plans and billing (14 is not used; the runner applies ids by set, so gaps are safe).
   ...MIGRATIONS_FILES, ...MIGRATIONS_OFFLINE, ...MIGRATIONS_VOICE, ...MIGRATIONS_PROFILES, ...MIGRATIONS_FINDER, ...MIGRATIONS_LIBRARY,
-  ...MIGRATIONS_POSITIONS, ...MIGRATIONS_TEAM, ...MIGRATIONS_WORK, ...MIGRATIONS_AI,
+  ...MIGRATIONS_POSITIONS, ...MIGRATIONS_TEAM, ...MIGRATIONS_WORK, ...MIGRATIONS_AI, ...MIGRATIONS_BILLING,
 ];
