@@ -221,16 +221,28 @@ export function storedAccess(raw: unknown): { access: Access | null; readOnly?: 
 export const ROLES_BY_LEADER: Role[] = ['pa', 'staff', 'associate', 'accountant'];
 export const ROLES_BY_OTHERS: Role[] = ['staff', 'associate'];
 /**
- * May `editor` change `target` (checked on the member before and after the change)? Never the leader; the leader may
- * change anyone else; others only staff and field associates, and only when the target has in no part more than the
- * editor has on everything of that part (so nobody hands on more than they have).
+ * May `editor` give `target` everything it has (a new invitation, a new link for one)? Never the leader; the leader may
+ * give anything else; others only staff and field associates, and only when the target has in no part more than the
+ * editor has on everything of that part (so nobody hands on more than they have). Changes to a member: mayChange.
  */
 export function canManage(editor: Who, target: Who): boolean {
-  if (target.role === 'leader') return false;
+  return mayChange(editor, null, target);
+}
+/**
+ * May `editor` change a member from `from` to `to`? `from` null: someone new, or a waiting request being approved (the
+ * editor then gives everything `to` has). Never the leader; the leader may change anyone else; others only staff and field
+ * associates (before and after). Nobody hands on more than they have: in each part the level after is at most the editor's
+ * own, unless that part stays exactly as it was (same role, same own level). So a Government PA without party work may
+ * still set the area of ordinary staff, lower a part, decline a request or approve one with party work off, but never
+ * give party work. `mayChange(editor, m, m)` (nothing changes) says whether the editor may act on member m at all.
+ */
+export function mayChange(editor: Who, from: Who | null, to: Who): boolean {
+  if (to.role === 'leader' || from?.role === 'leader') return false;
   if (editor.role === 'leader') return true;
-  if (editor.readOnly || !mayDo(editor, 'team.manage') || !ROLES_BY_OTHERS.includes(target.role)) return false;
+  if (editor.readOnly || !mayDo(editor, 'team.manage') || !ROLES_BY_OTHERS.includes(to.role) || (from && !ROLES_BY_OTHERS.includes(from.role))) return false;
   return ACCESS_PARTS.every((p) => {
-    const most = ownLevel(target, p) ?? roleLevel(target.role, p);
+    if (from && !from.readOnly && !to.readOnly && from.role === to.role && ownLevel(from, p) === ownLevel(to, p)) return true;
+    const most = ownLevel(to, p) ?? roleLevel(to.role, p);
     const can = ownLevel(editor, p) ?? roleLevel(editor.role, p, 'all');
     return most <= can;
   });

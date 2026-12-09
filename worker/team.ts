@@ -8,15 +8,15 @@
 //   or logs in and joins. An existing account joins at once only when its verified mobile is the invited one; otherwise
 //   the office approves it first. At most 30 invitations per office per day.
 // - Nobody changes themselves; the leader is never changed here; others may change only staff and field associates and
-//   never give more than they have (canManage in shared/access.ts, checked on the member before and after).
+//   never give more than they have (mayChange in shared/access.ts: the member before and after the change).
 // - Removing or handing over deletes the membership row (as before) and writes a line in member_history; the person's
 //   sessions end when they belong to no other office; their open work moves to whoever is chosen (or to the new person
 //   when they join, for a handover).
 // - Phone numbers and emails of members go only to people who may manage the team. Activity lines name people, never numbers.
 import type { Hono } from 'hono';
 import { type Env, type Role, type User, ROLES, hashPassword, newId, randomToken, sha256 } from './lib';
-import { type C, type Vars, HttpError, bad, body, str, needDo, mayDoC, whoOf, logActivity, istToday, sqlNow } from './http';
-import { ACCESS_PARTS, STAFF_TYPES, canManage, levelOf, readAccess, startAccess, storedAccess, type Access, type StaffType, type Who } from '../shared/access';
+import { type C, type Vars, HttpError, bad, body, str, needDo, mayDoC, whoOf, logActivity, istToday, sqlNow, failRows } from './http';
+import { ACCESS_PARTS, STAFF_TYPES, canManage, mayChange, levelOf, readAccess, startAccess, storedAccess, type Access, type StaffType, type Who } from '../shared/access';
 import { checkOtp, phone10, sendOtp, smsMode, validMobile } from './otp';
 
 type App = Hono<{ Bindings: Env; Variables: Vars }>;
@@ -206,7 +206,7 @@ export function registerTeam(app: App, auth: { currentUser: (c: C) => Promise<Us
       // Contact details, the person's own access and whether this editor may change them: only for people who manage the team.
       if (manage) Object.assign(out, {
         email: isPlaceholder(m.email) ? null : m.email, phone: m.phone, access: who.access, access_bad: who.readOnly ? 1 : 0, since: m.created_at,
-        invite_name: m.active ? null : m.invite_name, can_edit: m.user_id !== me && canManage(editor, who) ? 1 : 0,
+        invite_name: m.active ? null : m.invite_name, can_edit: m.user_id !== me && mayChange(editor, who, who) ? 1 : 0,
       });
       return out;
     });
@@ -231,12 +231,14 @@ export function registerTeam(app: App, auth: { currentUser: (c: C) => Promise<Us
     if (cur.role === 'leader') throw bad('The leader cannot be changed here');
     if (target === c.get('user').id) throw bad('You cannot change your own role or access');
     const editor = whoOf(c);
-    if (!canManage(editor, whoOfRow(cur))) throw new HttpError(403, 'Your role cannot do this', 'no_access');
+    const before = whoOfRow(cur);
+    if (!mayChange(editor, before, before)) throw new HttpError(403, 'Your role cannot do this', 'no_access');
     const x = readMemberInput(b, cur);
-    if (!x.keepRaw && !canManage(editor, { role: x.role, access: x.access })) throw new HttpError(403, 'Your role cannot do this', 'no_access');
-    if (x.keepRaw && !canManage(editor, { role: x.role, access: null, readOnly: true })) throw new HttpError(403, 'Your role cannot do this', 'no_access');
     if (b.active !== undefined && b.active !== true && b.active !== 1) throw bad('To take someone out of the office, use Remove');
     const approving = !cur.active && (b.active === true || b.active === 1);
+    // Approving gives the person everything they will have (checked as someone new); a change only what changes.
+    const after: Who = x.keepRaw ? { role: x.role, access: null, readOnly: true } : { role: x.role, access: x.access };
+    if (!mayChange(editor, approving ? null : before, after)) throw new HttpError(403, 'Your role cannot do this', 'no_access');
     const designation = b.designation === undefined ? cur.designation : designationOf(b.designation);
     const area = b.area === undefined ? cur.area : str(b.area, 120);
     const stmts = [c.env.DB.prepare('UPDATE office_members SET role = ?, staff_type = ?, designation = ?, area = ?, access = ?, active = ? WHERE office_id = ? AND user_id = ?')
@@ -260,7 +262,7 @@ export function registerTeam(app: App, auth: { currentUser: (c: C) => Promise<Us
     const cur = await memberRow(c.env.DB, officeId, target);
     if (!cur) throw new HttpError(404, 'Member not found');
     if (cur.role === 'leader') throw bad('The leader cannot be changed here');
-    if (!canManage(whoOf(c), whoOfRow(cur))) throw new HttpError(403, 'Your role cannot do this', 'no_access');
+    if (!mayChange(whoOf(c), whoOfRow(cur), whoOfRow(cur))) throw new HttpError(403, 'Your role cannot do this', 'no_access');
     if (!cur.active) {
       await c.env.DB.prepare('DELETE FROM office_members WHERE office_id = ? AND user_id = ? AND active = 0').bind(officeId, target).run();
       return c.json({ ok: true });
@@ -301,9 +303,8 @@ export function registerTeam(app: App, auth: { currentUser: (c: C) => Promise<Us
     const p = readPerson(b);
     const x = readMemberInput(b);
     if (!canManage(whoOf(c), { role: x.role, access: x.access })) throw new HttpError(403, 'Your role cannot do this', 'no_access');
-    // Only this office's own members are compared (their numbers are on this screen already): nothing about other accounts.
-    const already = await c.env.DB.prepare('SELECT 1 FROM office_members m JOIN users u ON u.id = m.user_id WHERE m.office_id = ? AND m.active = 1 AND u.phone = ?').bind(officeId, p.phone).first();
-    if (already) throw bad('Already in the team');
+    // The same answer for every number, members of this office included: the Team screen warns about a number already in
+    // the team from the list it already has. A link sent to a member anyway only says "already in the team" when opened.
     const inv = await makeInvite(c.env.DB, officeId, { userId: c.get('user').id, admin: false }, { ...p, staff_type: x.staffType, role: x.role, access: x.access });
     await logActivity(c, 'member_invite', 'team', inv.id, `${p.full_name}${p.designation ? ` (${p.designation})` : ''}`);
     return c.json({ id: inv.id, token: inv.token });
@@ -331,7 +332,8 @@ export function registerTeam(app: App, auth: { currentUser: (c: C) => Promise<Us
     const inv = await c.env.DB.prepare('SELECT id, role, access, from_user FROM member_invites WHERE id = ? AND office_id = ? AND used_at IS NULL AND cancelled_at IS NULL')
       .bind(c.req.param('inviteId'), officeId).first<{ id: string; role: Role; access: string | null; from_user: string | null }>();
     if (!inv) throw new HttpError(404, 'This invitation is no longer open');
-    if (!canManage(whoOf(c), whoOfRow(inv))) throw new HttpError(403, 'Your role cannot do this', 'no_access');
+    // Cancelling gives nothing: any staff or field associate invitation (a new link for one still gives it: canManage above).
+    if (!mayChange(whoOf(c), whoOfRow(inv), whoOfRow(inv))) throw new HttpError(403, 'Your role cannot do this', 'no_access');
     const stmts = [c.env.DB.prepare("UPDATE member_invites SET cancelled_at = datetime('now') WHERE id = ?").bind(inv.id)];
     // A hand over that will not happen: the former holder's open work is no longer kept for the new person.
     if (inv.from_user) {
@@ -353,7 +355,7 @@ export function registerTeam(app: App, auth: { currentUser: (c: C) => Promise<Us
   /** Wrong links count like wrong passwords (per device), so links cannot be guessed. */
   async function linkTries(c: C, failed: boolean) {
     const key = 'l:' + (await sha256('ip:' + auth.clientIp(c)));
-    if (failed) { await c.env.DB.prepare('INSERT INTO auth_fails (key) VALUES (?)').bind(key).run(); return; }
+    if (failed) { await c.env.DB.batch(failRows(c.env.DB, [key])); return; }
     const n = await c.env.DB.prepare('SELECT COUNT(*) n FROM auth_fails WHERE key = ? AND created_at > ?').bind(key, ago(3600e3)).first<{ n: number }>();
     if ((n?.n ?? 0) >= 30) throw new HttpError(429, 'Too many tries. Please try again after an hour.', 'too_many');
   }
@@ -397,6 +399,7 @@ export function registerTeam(app: App, auth: { currentUser: (c: C) => Promise<Us
     const db = c.env.DB;
     let user = await auth.currentUser(c);
     let active = 0;
+    let newAccount: D1PreparedStatement | null = null;
     if (user) {
       const member = await db.prepare('SELECT active FROM office_members WHERE office_id = ? AND user_id = ?').bind(i.office_id, user.id).first<{ active: number }>();
       if (member?.active) throw bad('Already in the team');
@@ -408,26 +411,37 @@ export function registerTeam(app: App, auth: { currentUser: (c: C) => Promise<Us
       const full_name = str(b.full_name, 120) ?? i.full_name;
       let verified = 0;
       if (smsMode(c.env, c.req.url)) { await checkOtp(c.env, { otpId: b.otp_id, code: b.code, phone: i.phone, purpose: 'invite', userId: null }); verified = 1; }
+      // One account per mobile number for mobile log-in: when the number already has an account that logs in by mobile,
+      // the person logs in to it first and joins with it (a second account would stop mobile log-in for both). Only someone
+      // with the link learns this, and with codes on only after the code sent to that mobile.
+      const has = await db.prepare('SELECT 1 FROM users WHERE phone = ? AND disabled = 0 AND (phone_verified = 1 OR added_by IS NOT NULL) LIMIT 1').bind(i.phone).first();
+      if (has) throw new HttpError(409, 'This mobile number already has an account. Please log in to it first, then open this link again.', 'login_first');
       const { hash, salt } = await hashPassword(password);
       const id = newId();
-      await db.prepare("INSERT INTO users (id, email, full_name, phone, phone_verified, pw_hash, pw_salt, last_login_at, added_by) VALUES (?, ?, ?, ?, ?, ?, ?, datetime('now'), ?)")
-        .bind(id, placeholderEmail(), full_name, i.phone, verified, hash, salt, i.created_by).run();
-      await auth.startSession(c, id);
+      newAccount = db.prepare("INSERT INTO users (id, email, full_name, phone, phone_verified, pw_hash, pw_salt, last_login_at, added_by) VALUES (?, ?, ?, ?, ?, ?, ?, datetime('now'), ?)")
+        .bind(id, placeholderEmail(), full_name, i.phone, verified, hash, salt, i.created_by);
       user = { id, email: '', full_name, phone: i.phone, lang: 'en', phone_verified: verified };
       // The link went from the office to this number and opens one account only: the new account joins at once.
       active = 1;
     }
-    // Single use: only the request that marks it used goes on.
-    const used = await db.prepare("UPDATE member_invites SET used_at = datetime('now'), user_id = ? WHERE id = ? AND used_at IS NULL").bind(user.id, i.id).run();
+    // Single use: the link is claimed before anything is made, so only one request goes on; a second tap or a retry makes
+    // no account, no session and no membership.
+    const used = await db.prepare("UPDATE member_invites SET used_at = datetime('now'), user_id = ? WHERE id = ? AND used_at IS NULL AND cancelled_at IS NULL").bind(user.id, i.id).run();
     if (!used.meta.changes) throw new HttpError(410, 'This link is not valid any more. Ask your office for a new link.', 'invite_closed');
     const stmts = [
+      ...(newAccount ? [newAccount] : []),
       db.prepare('DELETE FROM office_members WHERE office_id = ? AND user_id = ? AND active = 0').bind(i.office_id, user.id),
       db.prepare('INSERT INTO office_members (office_id, user_id, role, area, active, designation, staff_type, access, added_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
         .bind(i.office_id, user.id, i.role, i.area, active, i.designation, i.staff_type, i.access, i.created_by),
       officeLog(db, i.office_id, user.id, active ? 'member_join' : 'member_request', i.id, `${user.full_name}${i.designation ? ` (${i.designation})` : ''}`),
     ];
     if (active && i.from_user) stmts.push(...moveWork(db, i.office_id, i.from_user, user.id));
-    await db.batch(stmts);
+    // The account, the membership and the activity line are made together (one batch); if that fails, the link opens again.
+    try { await db.batch(stmts); } catch (e) {
+      await db.prepare('UPDATE member_invites SET used_at = NULL, user_id = NULL WHERE id = ? AND user_id = ?').bind(i.id, user.id).run();
+      throw e;
+    }
+    if (newAccount) await auth.startSession(c, user.id);
     return c.json({ office_id: i.office_id, office_name: i.office_name, active });
   });
 }

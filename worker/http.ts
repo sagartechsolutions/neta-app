@@ -65,6 +65,18 @@ export function needDo(c: C, action: ActionId) {
 export const istToday = () => new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
 export const sqlNow = () => new Date().toISOString().replace('T', ' ').slice(0, 19);
 
+/**
+ * Statements that record failed tries (log-in, invitation links: table auth_fails, counted for an hour) and clear rows
+ * older than that hour, oldest first and a few at a time, so the table never grows.
+ */
+export function failRows(db: D1Database, keys: string[]) {
+  const hourAgo = new Date(Date.now() - 3600e3).toISOString().replace('T', ' ').slice(0, 19);
+  return [
+    ...keys.map((k) => db.prepare('INSERT INTO auth_fails (key) VALUES (?)').bind(k)),
+    db.prepare('DELETE FROM auth_fails WHERE rowid IN (SELECT rowid FROM auth_fails ORDER BY rowid LIMIT 50) AND created_at < ?').bind(hourAgo),
+  ];
+}
+
 export async function logActivity(c: C, action: string, resource: string | null, recordId: string | null, summary: string | null) {
   try {
     await c.env.DB.prepare('INSERT INTO activity_log (id, office_id, user_id, action, resource, record_id, summary) VALUES (?, ?, ?, ?, ?, ?, ?)')

@@ -6,7 +6,7 @@ import {
 } from './lib';
 import { RESOURCES, checkMobile, checkOptions } from './resources';
 import { runAi, runVisionOcr, checkAiQuota, logAiUse, AI_TASKS, type AiTask, type Turn } from './ai';
-import { type C, type Vars, HttpError, bad, body, str, needRes, needDo, mayResC, mayDoC, needStepup, istToday, logActivity, nextNumber, sqlNow } from './http';
+import { type C, type Vars, HttpError, bad, body, str, needRes, needDo, mayResC, mayDoC, needStepup, istToday, logActivity, nextNumber, sqlNow, failRows } from './http';
 import { smsMode, otpChannels, sendOtp, checkOtp, phone10, validMobile } from './otp';
 import { registerAdmin, isAdminEmail } from './admin';
 import { registerProjects, worksAddHook, worksEditHook, worksListFilter } from './projects';
@@ -54,6 +54,21 @@ async function startSession(c: C, userId: string) {
   const exp = new Date(Date.now() + SESSION_DAYS * 864e5).toISOString();
   await c.env.DB.prepare('INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (?, ?, ?)').bind(await sha256(token), userId, exp).run();
   setCookie(c, COOKIE, token, { httpOnly: true, secure: new URL(c.req.url).protocol === 'https:', sameSite: 'Lax', path: '/', maxAge: SESSION_DAYS * 86400 });
+  await rememberDevice(c, userId);
+}
+
+// A phone where the person logged in before keeps a mark for that account: a hash of the account and its password hash,
+// which nobody else can make. Wrong tries by others on the account then do not lock that phone out (the per-device limit
+// still applies). Up to 5 accounts per phone; a new password makes the old mark useless.
+const KNOWN = 'neta_known';
+const knownMark = async (a: { id: string; pw_hash: string }) => (await sha256(`known:${a.id}:${a.pw_hash}`)).replace(/[^A-Za-z0-9]/g, '').slice(0, 24);
+const knownMarks = (c: C) => (getCookie(c, KNOWN) ?? '').split('.').filter((m) => /^[A-Za-z0-9]{24}$/.test(m)).slice(0, 5);
+async function rememberDevice(c: C, userId: string) {
+  const u = await c.env.DB.prepare('SELECT id, pw_hash FROM users WHERE id = ?').bind(userId).first<{ id: string; pw_hash: string }>();
+  if (!u?.pw_hash) return;
+  const mark = await knownMark(u);
+  setCookie(c, KNOWN, [mark, ...knownMarks(c).filter((m) => m !== mark)].slice(0, 5).join('.'),
+    { httpOnly: true, secure: new URL(c.req.url).protocol === 'https:', sameSite: 'Lax', path: '/api/auth', maxAge: 400 * 86400 });
 }
 
 async function currentUser(c: C): Promise<User | null> {
@@ -103,7 +118,8 @@ app.post('/auth/signup', async (c) => {
 
 // Log in with an email, or a 10-digit mobile number, and the password. A mobile number works only for accounts whose number
 // is verified or that were made from an office invitation; when more than one such account has the number, the person is
-// asked for the email. Wrong tries are limited per account (10 an hour) and per device (30 an hour).
+// asked for the email. Wrong tries are limited per account (10 an hour, not on a phone that logged in to it before) and per
+// device (30 an hour).
 const LOGIN_FAILS = { account: 10, device: 30 };
 app.post('/auth/login', async (c) => {
   const b = await body(c);
@@ -125,14 +141,17 @@ app.post('/auth/login', async (c) => {
     if (r) rows = [r];
   }
   const acctKey = 'a:' + (rows.length === 1 ? rows[0].id : await sha256('id:' + typed));
-  if (await fails(acctKey) >= LOGIN_FAILS.account) throw new HttpError(429, 'Too many wrong tries for this account. Please try again after an hour.', 'too_many');
+  const marks = knownMarks(c);
+  let known = false;
+  for (const r of rows) if (marks.includes(await knownMark(r))) known = true;
+  if (!known && await fails(acctKey) >= LOGIN_FAILS.account) throw new HttpError(429, 'Too many wrong tries for this account. Please try again after an hour, or log in on a phone you used before.', 'too_many');
   let match: Acc | null = null;
   for (const r of rows.length ? rows : [null]) {
     const { hash } = await hashPassword(password, r?.pw_salt ?? 'AAAAAAAAAAAAAAAAAAAAAA==');
     if (r && timingSafeEqual(hash, r.pw_hash)) { match = r; break; }
   }
   if (!match) {
-    await db.batch([db.prepare('INSERT INTO auth_fails (key) VALUES (?)').bind(acctKey), db.prepare('INSERT INTO auth_fails (key) VALUES (?)').bind(ipKey)]);
+    await db.batch(failRows(db, [acctKey, ipKey]));
     throw new HttpError(401, mobile ? 'Wrong mobile number or password' : 'Wrong email or password');
   }
   // Only someone who knows the password learns that the number is shared by several accounts.
