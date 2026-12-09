@@ -282,8 +282,4 @@ export function AnswerForm({ row, onClose, onSaved }: { row: Row; onClose: () =>
   );
 }
 
-/** Inquiries for the printed project summary: date, to, how, question, answer. */
-export function inquiryRows(inquiries: Row[], L: Lang) {
-  return inquiries.map((i) => [dateIn(i.inquiry_date || i.created_at, L), String(i.asked_to ?? ''), INQUIRY_MODE_W[String(i.mode)]?.[L] ?? String(i.mode ?? ''), String(i.question), String(i.answer ?? '')]);
-}
 export const INQUIRY_W = W;

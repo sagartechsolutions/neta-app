@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
 import {
   AlertTriangle, ArrowLeft, ArrowRight, Check, CheckCircle2, ExternalLink, FileText, Images, IndianRupee, Landmark, Link2, Mail, MailCheck, MessageCircle, Pencil,
   Phone, Plus, Printer, ScanLine, ScrollText, Send, Unlink, UserSearch,
@@ -28,7 +28,7 @@ import { NoReplyChip, StageChip, fundName, mailto, prefillLetter, uiLang, useFun
 import { moveStage, stageError } from './stageApi';
 import { dateIn } from './dates';
 import { ProjectForm } from './ProjectForm';
-import { InquiriesTab, inquiryRows, INQUIRY_W } from './Inquiries';
+import { InquiriesTab, INQUIRY_W } from './Inquiries';
 import { ESCALATE_TO, ESC_W, INQUIRY_MODE_W, OTHERS_LETTERS, WHOSE_Q, WHOSE_W, escalationText, whoseOf, whoseText } from './stages';
 import { ChainLine, FollowMenu } from '../letters/Chain';
 import { STEP_W, groupChains, latestOf, nextStep, waitingDays, type ChainLetter } from '../letters/followUp';
@@ -97,24 +97,25 @@ export function ProjectDetail() {
   const [linking, setLinking] = useState<null | 'documents' | 'letters' | 'rti' | 'grs'>(null);
   const writable = mayRes('works', 'write');
   const lettersW = mayRes('letters', 'write');
-  const [sp, setSp] = useSearchParams();
   const [stageNote, setStageNote] = useState('');
   const [cancelNote, setCancelNote] = useState<string | null>(null); // a reply note kept in the history if the stage is not changed
-  const firstTab = useRef(false);
+  const opened = useRef<string | null>(null);
 
   const load = useCallback(async () => {
-    try { setData(await api.get<Full>(`${base}/projects/${projectId}/full`)); } catch (e) { setError((e as Error).message); }
+    try { const d = await api.get<Full>(`${base}/projects/${projectId}/full`); setData(d); return d; } catch (e) { setError((e as Error).message); return null; }
   }, [base, projectId]);
-  useEffect(() => { load(); }, [load]);
-  // Others' works open on their inquiries (once); `?stage=&note=` (from Pending) opens the stage dialog.
-  useEffect(() => {
-    if (!data || firstTab.current) return;
-    firstTab.current = true;
-    if (whoseOf(data.project) === 'others' && data.inquiries) setTab('inquiries');
-    const st = sp.get('stage');
-    if (st && /^[a-z_]+$/.test(st) && writable) { setStageNote(sp.get('note') ?? ''); setStageTo(st); if (sp.get('reply') === '1' && sp.get('note')) setCancelNote(sp.get('note')); }
-    if (st) setSp({}, { replace: true });
-  }, [data, sp, setSp, writable]);
+  // Round 5, first load of a project only: others' works open on their inquiries; `?stage=&note=` (from Pending or a reply
+  // marked on a letter) opens the stage dialog, and `reply=1` keeps the reply in the history if the dialog is cancelled.
+  function firstLoad(d: Full) {
+    if (opened.current === projectId) return;
+    opened.current = projectId ?? null;
+    if (whoseOf(d.project) === 'others' && d.inquiries) setTab('inquiries');
+    const q = new URLSearchParams(window.location.search), st = q.get('stage');
+    if (!st) return;
+    if (/^[a-z_]+$/.test(st) && writable) { setStageNote(q.get('note') ?? ''); setStageTo(st); if (q.get('reply') === '1' && q.get('note')) setCancelNote(q.get('note')); }
+    nav(window.location.pathname, { replace: true });
+  }
+  useEffect(() => { load().then((d) => { if (d) firstLoad(d); }); }, [load]); // eslint-disable-line react-hooks/exhaustive-deps
   const stepRef = useRef<HTMLOListElement>(null);
   const curStage = data ? String(data.project.status) : '';
   useEffect(() => {
@@ -123,20 +124,9 @@ export function ProjectDetail() {
     if (ol && li) ol.scrollLeft += li.getBoundingClientRect().left - ol.getBoundingClientRect().left - ol.clientWidth / 2 + li.clientWidth / 2;
   }, [curStage]);
 
-  const timeline = useMemo(() => {
-    if (!data) return [];
-    const t: { date: string; kind: string; title: string; sub?: string; tone: string; to?: string; stage?: string }[] = [];
-    for (const u of data.updates) t.push({ date: String(u.update_date || u.created_at).slice(0, 10), kind: String(u.kind || 'update'), title: String(u.note), tone: u.kind === 'stage' ? 'bg-brand-600' : u.kind === 'reply_received' ? 'bg-emerald-500' : 'bg-slate-300', stage: u.stage as string });
-    const no = T('No.', 'क्र.', 'क्र.')[L];
-    for (const d of data.documents) t.push({ date: String(d.doc_date || d.created_at).slice(0, 10), kind: d.direction === 'inward' ? 'paper_in' : 'paper_out', title: String(d.subject), sub: [d.from_to, d.ref_no ? `${no} ${d.ref_no}` : null].filter(Boolean).join(' · '), tone: d.direction === 'inward' ? 'bg-sky-500' : 'bg-violet-500', to: `documents?open=${d.id}` });
-    for (const l of data.letters) t.push({ date: String(l.letter_date || l.created_at).slice(0, 10), kind: 'letter', title: String(l.subject), sub: [stepOf(l.template_id as string) ? STEP_W[stepOf(l.template_id as string)][L] : null, l.addressed_to, l.ref_no ? `${no} ${l.ref_no}` : null, word(LETTER_W, l.status, L)].filter(Boolean).join(' · '), tone: 'bg-violet-500', to: `letters/${l.id}` });
-    for (const q of data.inquiries ?? []) t.push({ date: String(q.inquiry_date || q.created_at).slice(0, 10), kind: 'inquiry', title: String(q.question), sub: [INQUIRY_MODE_W[String(q.mode)]?.[L], q.asked_to, q.answer ? `${T('Answer', 'उत्तर', 'जवाब')[L]}: ${String(q.answer)}` : null].filter(Boolean).join(' · '), tone: 'bg-teal-500' });
-    for (const r of data.rti) t.push({ date: String(r.application_date || '').slice(0, 10), kind: 'rti', title: String(r.subject), sub: `${r.ref_no} · ${word(RTI_W, r.status, L)}`, tone: 'bg-amber-500', to: `rti?open=${r.id}` });
-    t.push({ date: String(data.project.created_at).slice(0, 10), kind: 'created', title: T('Project added', 'प्रकल्प जोडला', 'परियोजना जोड़ी')[L], tone: 'bg-slate-400' });
-    return t.filter((x) => x.date).sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
-  }, [data, L]);
 
   if (!data) return error ? <ErrorNote error={error} /> : <Spinner />;
+  const timeline = timelineOf(data, L);
   const p = data.project;
   const kind = p.kind === 'subject' ? 'subject' : 'work';
   const work = kind === 'work';
@@ -670,6 +660,22 @@ export function ProjectDetail() {
   );
 }
 
+/** Inquiries for the printed project summary: date, to, how, question, answer. */
+const inquiryRows = (inquiries: Row[], L: Lang) => inquiries.map((i) => [dateIn(i.inquiry_date || i.created_at, L), String(i.asked_to ?? ''), INQUIRY_MODE_W[String(i.mode)]?.[L] ?? String(i.mode ?? ''), String(i.question), String(i.answer ?? '')]);
+
+/** The project's history, newest first: updates, papers, letters (with their follow-up step), inquiries, RTI. */
+function timelineOf(data: Full, L: Lang) {
+  const t: { date: string; kind: string; title: string; sub?: string; tone: string; to?: string; stage?: string }[] = [];
+  for (const u of data.updates) t.push({ date: String(u.update_date || u.created_at).slice(0, 10), kind: String(u.kind || 'update'), title: String(u.note), tone: u.kind === 'stage' ? 'bg-brand-600' : u.kind === 'reply_received' ? 'bg-emerald-500' : 'bg-slate-300', stage: u.stage as string });
+  const no = T('No.', 'क्र.', 'क्र.')[L];
+  for (const d of data.documents) t.push({ date: String(d.doc_date || d.created_at).slice(0, 10), kind: d.direction === 'inward' ? 'paper_in' : 'paper_out', title: String(d.subject), sub: [d.from_to, d.ref_no ? `${no} ${d.ref_no}` : null].filter(Boolean).join(' · '), tone: d.direction === 'inward' ? 'bg-sky-500' : 'bg-violet-500', to: `documents?open=${d.id}` });
+  for (const l of data.letters) t.push({ date: String(l.letter_date || l.created_at).slice(0, 10), kind: 'letter', title: String(l.subject), sub: [stepOf(l.template_id as string) ? STEP_W[stepOf(l.template_id as string)][L] : null, l.addressed_to, l.ref_no ? `${no} ${l.ref_no}` : null, word(LETTER_W, l.status, L)].filter(Boolean).join(' · '), tone: 'bg-violet-500', to: `letters/${l.id}` });
+  for (const q of data.inquiries ?? []) t.push({ date: String(q.inquiry_date || q.created_at).slice(0, 10), kind: 'inquiry', title: String(q.question), sub: [INQUIRY_MODE_W[String(q.mode)]?.[L], q.asked_to, q.answer ? `${T('Answer', 'उत्तर', 'जवाब')[L]}: ${String(q.answer)}` : null].filter(Boolean).join(' · '), tone: 'bg-teal-500' });
+  for (const r of data.rti) t.push({ date: String(r.application_date || '').slice(0, 10), kind: 'rti', title: String(r.subject), sub: `${r.ref_no} · ${word(RTI_W, r.status, L)}`, tone: 'bg-amber-500', to: `rti?open=${r.id}` });
+  t.push({ date: String(data.project.created_at).slice(0, 10), kind: 'created', title: T('Project added', 'प्रकल्प जोडला', 'परियोजना जोड़ी')[L], tone: 'bg-slate-400' });
+  return t.filter((x) => x.date).sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+}
+
 function kindName(k: string, L: Lang) {
   const extra: Record<string, [string, string, string]> = {
     paper_in: ['Paper received', 'आवक पत्र', 'आवक पत्र'], paper_out: ['Paper sent', 'जावक पत्र', 'जावक पत्र'], letter: ['Letter', 'पत्र', 'पत्र'],
@@ -838,7 +844,7 @@ function StageModal({ project, initial, note: note0, canWrite, onClose, onDone }
             <input className="input" value={escTo} onChange={(e) => setEscTo(e.target.value)} maxLength={300} />
             <div className="mt-1.5 flex flex-wrap gap-1.5">
               {ESCALATE_TO.map((t) => (
-                <button type="button" key={t.en} onClick={() => setEscTo(t[L])} className={`rounded-full border px-2.5 py-1 text-xs pointer-coarse:min-h-9 ${escTo === t[L] ? 'border-brand-500 bg-brand-50 text-brand-800' : 'border-slate-200 text-slate-600 hover:border-slate-300'}`}>{t[L]}</button>
+                <button type="button" key={t.en} onClick={() => setEscTo(t[L])} className={`min-h-9 rounded-full border px-2.5 py-1 text-xs pointer-coarse:min-h-10 ${escTo === t[L] ? 'border-brand-500 bg-brand-50 text-brand-800' : 'border-slate-200 text-slate-600 hover:border-slate-300'}`}>{t[L]}</button>
               ))}
             </div>
           </div>
