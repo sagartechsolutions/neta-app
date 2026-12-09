@@ -340,12 +340,12 @@ export function registerExtra(app: Hono<{ Bindings: Env; Variables: Vars }>) {
     ];
     if (l.document_id) stmts.push(c.env.DB.prepare("UPDATE documents SET status = 'cancelled', cancel_reason = ?, updated_at = datetime('now') WHERE id = ? AND office_id = ?").bind(reason, l.document_id, officeId));
     // Round 5: cancelling the sent letter that was waiting for a reply in a chain gives that wait back to the newest sent
-    // letter left in the chain (reply-by today), unless one of them still waits. Letters of the same date and second: the
-    // letter it followed first, then the one saved last.
+    // letter left in the chain (reply-by today), unless one of them still waits. The letter it followed comes first while
+    // it is still sent; otherwise the newest by date, then the one saved last.
     const root = l.chain_id || l.id;
     if (l.status === 'sent') {
       stmts.push(c.env.DB.prepare(`UPDATE letters SET followup_date = ?, updated_at = datetime('now') WHERE id = (SELECT id FROM letters WHERE office_id = ? AND (id = ? OR chain_id = ?) AND id <> ? AND status = 'sent'
-        ORDER BY COALESCE(letter_date, created_at) DESC, created_at DESC, id = ? DESC, rowid DESC LIMIT 1) AND office_id = ? AND NOT EXISTS (SELECT 1 FROM letters WHERE office_id = ? AND (id = ? OR chain_id = ?) AND id <> ? AND status = 'sent' AND followup_date IS NOT NULL)`)
+        ORDER BY id = ? DESC, COALESCE(letter_date, created_at) DESC, created_at DESC, rowid DESC LIMIT 1) AND office_id = ? AND NOT EXISTS (SELECT 1 FROM letters WHERE office_id = ? AND (id = ? OR chain_id = ?) AND id <> ? AND status = 'sent' AND followup_date IS NOT NULL)`)
         .bind(istToday(), officeId, root, root, l.id, l.follow_of ?? '', officeId, officeId, root, root, l.id));
     }
     await c.env.DB.batch(stmts);
