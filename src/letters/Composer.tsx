@@ -672,7 +672,7 @@ export function LetterComposer() {
             <Section title={CX.printing[L]}>
               <div className="space-y-2 text-sm">
                 <Toggle checked={doc.show_letterhead} onChange={(v) => set({ show_letterhead: v })} label={CX.letterhead[L]} hint={CX.letterheadHint[L]} />
-                <PaperHint doc={doc} profile={profile} office={office} L={L} />
+                <PaperHint doc={doc} profile={profile} office={office} L={L} canChange={mayDo('office.settings')} />
                 <Toggle checked={doc.show_signature} disabled={!profile.signature_key} onChange={(v) => set({ show_signature: v })} label={CX.sign[L]} hint={profile.signature_key ? CX.signHint[L] : CX.signNone[L]} />
                 <Toggle checked={doc.show_stamp} disabled={!profile.stamp_key} onChange={(v) => set({ show_stamp: v })} label={CX.stamp[L]} hint={profile.stamp_key ? undefined : CX.stampNone[L]} />
                 <div className="flex items-center gap-3 pt-1">
@@ -680,7 +680,7 @@ export function LetterComposer() {
                   <input type="range" min={10.5} max={14.5} step={0.5} value={doc.font_size} onChange={(e) => set({ font_size: Number(e.target.value) })} className="flex-1 accent-[var(--color-brand-600)]" />
                   <span className="w-10 text-right text-xs text-slate-500">{doc.font_size}pt</span>
                 </div>
-                <button className="text-xs font-medium text-brand-700 hover:underline" onClick={() => nav(`${base}/settings?tab=letterhead`)}>{CX.editLh[L]}</button>
+                {mayDo('office.settings') && <button className="text-xs font-medium text-brand-700 hover:underline" onClick={() => nav(`${base}/settings?tab=letterhead`)}>{CX.editLh[L]}</button>}
               </div>
             </Section>
           </div>

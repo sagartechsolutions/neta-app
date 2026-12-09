@@ -474,7 +474,7 @@ export function ProjectDetail() {
             ...(others && data.inquiries ? [{ k: 'inquiries' as DTab, l: INQUIRY_W.title[L], n: data.inquiries.length }] : []),
             { k: 'timeline', l: tr('History', 'इतिहास', 'इतिहास'), n: timeline.length },
             ...(!others && data.inquiries ? [{ k: 'inquiries' as DTab, l: INQUIRY_W.title[L], n: data.inquiries.length }] : []),
-            { k: 'papers', l: tr('Papers', 'कागदपत्रे', 'कागज़ात'), n: data.documents.length },
+            ...(mayRes('documents', 'read') ? [{ k: 'papers' as DTab, l: tr('Papers', 'कागदपत्रे', 'कागज़ात'), n: data.documents.length }] : []),
             ...(mayRes('letters', 'read') ? [{ k: 'letters' as DTab, l: tr('Letters', 'पत्रे', 'पत्र'), n: data.letters.length }] : []),
             ...(mayRes('rti', 'read') ? [{ k: 'rti' as DTab, l: tr('RTI', 'माहिती अधिकार', 'RTI'), n: data.rti.length }] : []),
             { k: 'grs', l: tr('GR / orders', 'शासन निर्णय / आदेश', 'शासनादेश / आदेश'), n: data.grs.length },
@@ -510,7 +510,7 @@ export function ProjectDetail() {
                 {docsW && <button className="btn-outline btn-sm" onClick={() => nav(`${base}/scan?project=${p.id}`)}><ScanLine size={14} /> {tr('Scan a paper', 'कागद स्कॅन करा', 'कागज़ स्कैन करें')}</button>}
                 {docsW && <button className="btn-ghost btn-sm" onClick={() => setLinking('documents')}><Link2 size={14} /> {tr('Link from register', 'नोंदवहीतून जोडा', 'रजिस्टर से जोड़ें')}</button>}
               </div>
-              {data.documents.length === 0 ? <p className="py-6 text-center text-sm text-slate-500">{work ? tr('No papers yet. Add estimates, sanction orders, replies and letters received for this work.', 'अजून कागदपत्रे नाहीत. या कामाची अंदाजपत्रके, मंजुरी आदेश, उत्तरे व आलेली पत्रे जोडा.', 'अभी कोई कागज़ात नहीं. इस कार्य के प्राक्कलन, स्वीकृति आदेश, जवाब और आए पत्र जोड़ें.') : tr('No papers yet. Add replies and letters received for this subject.', 'अजून कागदपत्रे नाहीत. या विषयाची उत्तरे व आलेली पत्रे जोडा.', 'अभी कोई कागज़ात नहीं. इस विषय के जवाब और आए पत्र जोड़ें.')}</p> : (
+              {data.documents.length === 0 ? <p className="py-6 text-center text-sm text-slate-500">{!docsW ? tr('No papers yet.', 'अजून कागदपत्रे नाहीत.', 'अभी कोई कागज़ात नहीं.') : work ? tr('No papers yet. Add estimates, sanction orders, replies and letters received for this work.', 'अजून कागदपत्रे नाहीत. या कामाची अंदाजपत्रके, मंजुरी आदेश, उत्तरे व आलेली पत्रे जोडा.', 'अभी कोई कागज़ात नहीं. इस कार्य के प्राक्कलन, स्वीकृति आदेश, जवाब और आए पत्र जोड़ें.') : tr('No papers yet. Add replies and letters received for this subject.', 'अजून कागदपत्रे नाहीत. या विषयाची उत्तरे व आलेली पत्रे जोडा.', 'अभी कोई कागज़ात नहीं. इस विषय के जवाब और आए पत्र जोड़ें.')}</p> : (
                 <ul className="divide-y divide-slate-100">
                   {data.documents.map((d) => (
                     <li key={d.id} className="flex items-start gap-3 py-2.5 text-sm">
@@ -539,10 +539,10 @@ export function ProjectDetail() {
             {tab === 'letters' && (<>
               {lettersW && <div className="mb-3 flex flex-wrap gap-2">
                 {suggested.slice(0, 2).map((id) => <button key={id} className="btn-primary btn-sm" onClick={() => writeLetter(id)}><Plus size={14} /> {tplTitle(id, L)}</button>)}
-                <button className="btn-outline btn-sm" onClick={() => writeLetter('reminder')}><Plus size={14} /> {tplTitle('reminder', L)}</button>
+                {!suggested.slice(0, 2).includes('reminder') && <button className="btn-outline btn-sm" onClick={() => writeLetter('reminder')}><Plus size={14} /> {tplTitle('reminder', L)}</button>}
                 <button className="btn-ghost btn-sm" onClick={() => setLinking('letters')}><Link2 size={14} /> {tr('Link a letter', 'पत्र जोडा', 'पत्र जोड़ें')}</button>
               </div>}
-              {data.letters.length === 0 ? <p className="py-6 text-center text-sm text-slate-500">{tr('No letters yet. Every letter you write from here is kept with this project.', 'अजून पत्रे नाहीत. इथून लिहिलेले प्रत्येक पत्र या प्रकल्पासोबत ठेवले जाते.', 'अभी कोई पत्र नहीं. यहाँ से लिखा हर पत्र इस परियोजना के साथ रखा जाता है.')}</p> : (
+              {data.letters.length === 0 ? <p className="py-6 text-center text-sm text-slate-500">{lettersW ? tr('No letters yet. Every letter you write from here is kept with this project.', 'अजून पत्रे नाहीत. इथून लिहिलेले प्रत्येक पत्र या प्रकल्पासोबत ठेवले जाते.', 'अभी कोई पत्र नहीं. यहाँ से लिखा हर पत्र इस परियोजना के साथ रखा जाता है.') : tr('No letters yet.', 'अजून पत्रे नाहीत.', 'अभी कोई पत्र नहीं.')}</p> : (
                 <ul className="divide-y divide-slate-100">
                   {/* Round 5: letters grouped by chain (first letter, then its follow-ups), one follow-up and one reply button per chain */}
                   {groupChains(data.letters as (Row & ChainLetter)[]).map((g) => {
@@ -714,13 +714,18 @@ function AddUpdate({ project, letters, onDone }: { project: Row; letters: Row[];
     const text = note.trim() || (l ? replyNote(l, L) : '');
     if (!text) return;
     setBusy(true);
+    // The letter first: if it is refused nothing is saved. A note refused after the letter was marked says so.
+    try { if (l) await api.patch(`${base}/r/letters/${l.id}`, { status: 'replied', followup_date: null }); }
+    catch (err) { toast((err as Error).message, 'error'); setBusy(false); return; }
     try {
       await api.post(`${base}/r/project_updates`, { project_id: project.id, kind, note: text, update_date: date });
-      if (l) await api.patch(`${base}/r/letters/${l.id}`, { status: 'replied', followup_date: null });
       setNote(''); setLetterId('');
       toast(tr('Added to history', 'इतिहासात जोडले', 'इतिहास में जोड़ा'));
       onDone();
-    } catch (err) { toast((err as Error).message, 'error'); } finally { setBusy(false); }
+    } catch (err) {
+      toast(l ? `${tr('The letter is marked replied, but the note was not added.', 'पत्राला उत्तर मिळाल्याची नोंद झाली, पण इतिहासात टीप जोडली नाही.', 'पत्र का जवाब मिलना दर्ज हुआ, पर इतिहास में टिप्पणी नहीं जुड़ी.')} ${(err as Error).message}` : (err as Error).message, 'error');
+      if (l) { setLetterId(''); onDone(); }
+    } finally { setBusy(false); }
   }
   return (
     <form onSubmit={save} className="space-y-2 rounded-xl bg-slate-50 p-3">

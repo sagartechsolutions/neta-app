@@ -367,7 +367,7 @@ export function DocumentsPage() {
         {r.direction === 'inward' && r.status !== 'replied' && mayRes('letters', 'write') && (
           <button className="btn-outline btn-sm" onClick={() => nav(`${base}/letters/new?tpl=reply_ack&doc=${r.id}`)}>{tr('Write reply', 'उत्तर लिहा', 'जवाब लिखें')}</button>
         )}
-        {r.status !== 'replied' && r.status !== 'cancelled' && r.direction === 'inward' && mayRes('documents', 'write') && <button className="btn-ghost btn-sm" onClick={async () => { await api.patch(`${base}/r/documents/${r.id}`, { status: 'replied' }); reload(); }}><Check size={14} /> {tr('Mark replied', 'उत्तर दिले', 'जवाब दिया')}</button>}
+        {r.status !== 'replied' && r.status !== 'cancelled' && r.direction === 'inward' && mayRes('documents', 'write') && <button className="btn-ghost btn-sm" onClick={async () => { try { await api.patch(`${base}/r/documents/${r.id}`, { status: 'replied' }); } catch (e) { toast((e as Error).message, 'error'); return; } reload(); }}><Check size={14} /> {tr('Mark replied', 'उत्तर दिले', 'जवाब दिया')}</button>}
         {r.status !== 'cancelled' && mayDo('papers.cancel') && <button className="btn-ghost btn-sm text-red-600" onClick={async () => {
           const reason = prompt(tr('Register entries are never deleted. Why is this entry cancelled?', 'नोंदवहीतील नोंदी कधीही पुसल्या जात नाहीत. ही नोंद रद्द का करत आहात?', 'रजिस्टर की प्रविष्टियाँ कभी नहीं मिटाई जातीं. यह प्रविष्टि क्यों रद्द कर रहे हैं?'));
           if (!reason?.trim()) return;

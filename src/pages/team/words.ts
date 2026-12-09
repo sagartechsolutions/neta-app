@@ -172,9 +172,9 @@ export const W = {
   willHappen: T('What will happen', 'काय होईल', 'क्या होगा'),
   loseNow: (n: string) => T(`${n} will lose access to this office at once.`, `${n} यांचा या कार्यालयातील प्रवेश लगेच बंद होईल.`, `${n} का इस कार्यालय में प्रवेश तुरंत बंद होगा.`),
   goesTo: (c: string) => T(
-    `The post, its access and open work go to the new person when they join: ${c}.`,
-    `पद, त्याचा प्रवेश व अपूर्ण कामे नवीन व्यक्ती सामील झाल्यावर त्यांच्याकडे जातील: ${c}.`,
-    `पद, उसका प्रवेश और अधूरे काम नए व्यक्ति के जुड़ने पर उन्हें मिलेंगे: ${c}.`,
+    `Their designation, access and open work go to the new person when they join: ${c}.`,
+    `त्यांचा हुद्दा, प्रवेश व अपूर्ण कामे नवीन व्यक्ती सामील झाल्यावर त्यांच्याकडे जातील: ${c}.`,
+    `उनका पद-नाम, प्रवेश और अधूरे काम नए व्यक्ति के जुड़ने पर उन्हें मिलेंगे: ${c}.`,
   ),
   stays: (n: string) => T(`Everything done so far stays, with ${n}'s name on it.`, `आतापर्यंत केलेले सर्व ${n} यांच्या नावाने तसेच राहील.`, `अब तक किया सब कुछ ${n} के नाम से वैसा ही रहेगा.`),
   counts: (i: number, w: number, t: number) => T(

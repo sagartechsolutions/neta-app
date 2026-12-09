@@ -59,14 +59,17 @@ export function LetterFrom({ doc, office, profile, L, locked, onChange }: {
   );
 }
 
-/** Under "Print letterhead": the paper of the letter's (first) post, with a link to change it. Old letters: nothing. */
-export function PaperHint({ doc, profile, office, L }: { doc: LetterDoc; profile: OfficeProfile; office: OfficeRef; L: Lang }) {
+/**
+ * Under "Print letterhead": the paper of the letter's (first) post, with a link to change it for those who may change the
+ * letterhead (`canChange`: Settings › Letterhead, leader and PA). Old letters: nothing.
+ */
+export function PaperHint({ doc, profile, office, L, canChange = true }: { doc: LetterDoc; profile: OfficeProfile; office: OfficeRef; L: Lang; canChange?: boolean }) {
   if (!doc.post_ids?.length) return null;
   const paper = paperOf(profile, doc.post_ids[0]);
   return (
     <p className="pl-7 text-xs text-slate-600">
       {paper.printed ? W.printed((paper.top_mm / 10).toFixed(1))[L] : W.plain[L]}{' '}
-      <Link to={`/o/${office.id}/settings?tab=letterhead&post=${doc.post_ids[0]}`} className="inline-flex min-h-8 items-center font-medium text-brand-700 hover:underline">{W.change[L]}</Link>
+      {canChange && <Link to={`/o/${office.id}/settings?tab=letterhead&post=${doc.post_ids[0]}`} className="inline-flex min-h-8 items-center font-medium text-brand-700 hover:underline">{W.change[L]}</Link>}
     </p>
   );
 }

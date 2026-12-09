@@ -31,10 +31,16 @@ const W = {
   code: T('Changing office details or posts asks you to confirm it is you.', 'कार्यालयाची माहिती किंवा पदे बदलताना तुम्हीच आहात याची खात्री विचारली जाते.', 'कार्यालय की जानकारी या पद बदलते समय पूछा जाता है कि आप ही हैं.'),
   plan: T('Plan', 'योजना', 'प्लान'), validTill: T('valid till', 'पर्यंत वैध', 'तक मान्य'), verification: T('Verification', 'पडताळणी', 'सत्यापन'),
   posts: T('My posts', 'माझी पदे', 'मेरे पद'),
+  leaderPosts: T("Leader's posts", 'नेत्यांची पदे', 'नेता के पद'),
   postsHelp: T(
     'Many leaders hold more than one post. Add each one. A letter can be written as one post, or as two or three together on one letterhead.',
     'अनेक नेत्यांकडे एकापेक्षा जास्त पदे असतात. प्रत्येक पद जोडा. पत्र एका पदाने, किंवा दोन-तीन पदे मिळून एकाच लेटरहेडवर लिहिता येते.',
     'कई नेताओं के पास एक से ज़्यादा पद होते हैं. हर पद जोड़ें. पत्र एक पद से, या दो-तीन पद मिलाकर एक ही लेटरहेड पर लिखा जा सकता है.',
+  ),
+  postsRead: T(
+    'A letter can be written as one of these posts, or as two or three together on one letterhead.',
+    'पत्र यापैकी एका पदाने, किंवा दोन-तीन पदे मिळून एकाच लेटरहेडवर लिहिता येते.',
+    'पत्र इनमें से एक पद से, या दो-तीन पद मिलाकर एक ही लेटरहेड पर लिखा जा सकता है.',
   ),
   addPost: T('Add a post', 'पद जोडा', 'पद जोड़ें'),
   maxPosts: T('An office can have at most 5 posts.', 'एका कार्यालयात जास्तीत जास्त 5 पदे असू शकतात.', 'एक कार्यालय में अधिकतम 5 पद हो सकते हैं.'),
@@ -105,10 +111,10 @@ function PostsCard({ L }: { L: Lang }) {
   return (
     <div className="card p-4 sm:p-5">
       <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
-        <h3 className="font-semibold">{W.posts[L]}</h3>
+        <h3 className="font-semibold">{(lead ? W.posts : W.leaderPosts)[L]}</h3>
         {lead && live.length < MAX_POSTS && <button className="btn-soft min-h-10" onClick={() => setEdit('new')}><Plus size={16} /> {W.addPost[L]}</button>}
       </div>
-      <p className="mb-3 text-xs text-slate-500">{W.postsHelp[L]}</p>
+      <p className="mb-3 text-xs text-slate-500">{(lead ? W.postsHelp : W.postsRead)[L]}</p>
       <ul className="divide-y divide-slate-100 rounded-xl border border-slate-200">
         {live.map((p) => {
           const cnt = counts ? areaCountText(counts.filter((c) => c.position_id === p.id), L) : '';
