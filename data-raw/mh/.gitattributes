@@ -1,0 +1,2 @@
+# Keep official raw files byte-for-byte on every checkout
+* -text
