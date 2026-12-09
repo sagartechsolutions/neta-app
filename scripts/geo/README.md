@@ -18,7 +18,7 @@ REVIEW section 6.3 and `shared/geoTypes.ts`.
 | `scripts/geo/hand/ac.csv`, `pc.csv` | Number, English name (the Order's spelling) and reservation of the 288 ACs and 48 PCs, read from the Delimitation Order 2008. The build checks them against the Order and the CEO lists. |
 | `scripts/geo/hand/ac_taluka_fix.csv` | Two AC-to-taluka links that the Order's Pune city wards of 2001 get wrong in Census 2011 terms (AC 203 has no part of Pune City, AC 213 also has part of Haveli), each with its reason and sources. The build fails if a row no longer fits what it reads from the Order. |
 | `scripts/geo/hand/tehsil_alias.csv` | Where the Order spells a tehsil differently from Census 2011 (Taloda / Talode, Beed / Bid, ...): Order spelling to Census sub-district code, with the ACs where the spelling appears. |
-| `scripts/geo/hand/names_mr.csv` | The names of every row of the index (`id, c11, en, mr, src, alt`). `src` `lgd`: `en` and `mr` are LGD's, as the build reads them (391 rows: 36 districts, 355 talukas); `typed`: no LGD row, the name was typed (the two Mumbai talukas, PCs, ACs). `alt`: the Marathi typed before LGD where it differs (kept for search). `c11` is the Census code of districts and talukas (district, or district-subdistrict). |
+| `scripts/geo/hand/names_mr.csv` | The names of every row of the index (`id, c11, en, mr, src, alt`). `src` `lgd`: `en` and `mr` are LGD's, as the build reads them (342 rows: renames such as अहिल्यानगर included); `typed` with an LGD row (49 rows: 2 districts, 47 talukas): `en` is LGD's, `mr` the natural Marathi spelling typed before, because LGD's Marathi misspells the same name (शेगाव for Shevgaon, वनी for Wani), and LGD's spelling must be in `alt`; `typed` without an LGD row: the name was typed (the two Mumbai talukas, PCs, ACs). `alt`: the other Marathi spelling (typed before LGD, or LGD's), kept for search. `c11` is the Census code of districts and talukas (district, or district-subdistrict). |
 
 Rows of `index.json`: districts first, then talukas (Census order), then PCs, then ACs. Village rows: `{c: "C11-<6-digit code>",
 k: "village" | "town", p: <taluka id>, n: {en, mr?}, f}`; the sources of every village row are the file's own `src` (`census2011`
@@ -84,8 +84,17 @@ How the join works:
    build puts in Palghar (so the Palghar split read from the Order and the CEO lists agrees with LGD). Mumbai City is "Mumbai" in LGD.
 2. **Talukas** join on the Census 2011 sub-district code; LGD must put each in the same district as ours (it does, all 355).
    The two Mumbai talukas (one Census area per district, no sub-district) have no LGD row and keep their typed names.
-3. `n.en` and `n.mr` of the 36 districts and 355 talukas are LGD's (`mr_src: "lgd"`, and `lgd` among the row's `src`);
-   `names_mr.csv` holds the same names and the build fails when the two differ, so a new LGD download shows its changes there.
+3. `n.en` of the 36 districts and 355 talukas is LGD's (`lgd` among the row's `src`), and so is `n.mr` (`mr_src: "lgd"`) except
+   on 49 rows where LGD's Marathi misspells the name: there `n.mr` is the Marathi typed before (`mr_src: "typed"`) and LGD's spelling
+   is in `alt`. Most drop ण or ळ, change a vowel or read as another place: talukas शेगाव for शेवगाव (Shevgaon; शेगाव is Shegaon taluka
+   of Buldhana), वनी for वणी, धारवा for दारव्हा, किनवत for किनवट, गुहाघर for गुहागर, अकर्नी for अक्राणी, जरी जामनी for झरी जामणी, सुरगना
+   for सुरगाणा, कालवण for कळवण, बागलण for बागलाण, तलोदा for तळोदा, इगतपूरी for इगतपुरी, मानगाव for माणगाव, पूसद for पुसद, अर्नी for आर्णी,
+   केलापूर for केळापूर, बाबूलगाव for बाभुळगाव, देवनी for देवणी, परंडा for परांडा, रहाता for राहाता, त्र्यंबक for त्र्यंबकेश्वर, बुलडाणा for
+   बुलढाणा (LGD's own district name); districts गोंदीया for गोंदिया and नंदूरबार for नंदुरबार. Renames (अहिल्यानगर, धाराशिव, छत्रपती
+   संभाजीनगर, राजगड, मुंबई) and LGD's longer मुक्ताईनगर(एदलाबाद) and खानापूर stay LGD's. `names_mr.csv` holds the same names and the
+   build fails when they no longer fit LGD (an `lgd` row whose names differ, a `typed` row whose English differs or whose `alt` lacks
+   LGD's Marathi), so a new LGD download shows its changes there; `check-geo.mjs` fails when two talukas with unlike English names share
+   one Marathi name (Shevgaon and Shegaon), while Malegaon and Malegaon, or Seloo and Selu, may.
    The old English name, the Census 2011 spelling and the Marathi typed before go into `alt` (search finds them, and a post saved
    with the old district name still finds its district). 24 English names changed: Aurangabad > Chhatrapati Sambhajinagar,
    Ahmednagar > Ahilyanagar, Osmanabad > Dharashiv, Gondiya > Gondia, Mumbai City > Mumbai; talukas such as Akola > Akole,
@@ -121,20 +130,14 @@ wanted: Mumbai Suburban's three talukas from the LGD ward or village coverage li
 
 ## Known gaps
 
-- `index.json` is 241,301 bytes raw (40,399 bytes gzipped), under its 250 KB limit; the LGD names, `alt` and `lgd` sources added
-  4.5 KB. The largest taluka file is 87,665 bytes (limit 400,000); Marathi names added 1.35 MB to the 357 files (11.5 MB in all).
+- `index.json` is 241,399 bytes raw (40,426 bytes with `gzip -9`), under its 250 KB limit; the LGD names, `alt` and `lgd` sources
+  added 4.6 KB. The largest taluka file is 87,665 bytes (limit 400,000); Marathi names added 1.35 MB to the 357 files (11.5 MB in all).
   Codes as attributes on every row (a later step) may need the limit raised or a second file.
 - Mumbai Suburban's three LGD talukas (Andheri, Borivali, Kurla) are not in the file, and 23 villages sit in their 2011 taluka where
   LGD has moved them (see "Talukas made after 2011").
-- LGD's Marathi spelling is used as printed, also where it looks wrong or unusual to a Marathi reader. 58 of the 391 LGD names
-  differ from the Marathi typed before (each such row of `names_mr.csv` has the typed spelling in `alt`, so search finds both). Most
-  are small (नंदूरबार, बुलडाणा, ब्रम्हपुरी) or renames (अहिल्यानगर, धाराशिव, छत्रपती संभाजीनगर, राजगड), but about 30 drop ण or ळ, change
-  a vowel or read as another place: talukas शेगाव (Shevgaon; Shegaon is another town), धारवा (Darwha), अकर्नी (Akrani), किनवत
-  (Kinwat), वनी (Wani), गुहाघर (Guhagar), सुरगना (Surgana), जरी जामनी (Zari-Jamani), कालवण (Kalwan), बागलण (Baglan), तलोदा (Talode),
-  त्र्यंबक (Trimbakeshwar), इगतपूरी (Igatpuri), मानगाव (Mangaon), म्हासळा (Mhasla), पूसद (Pusad), अर्नी (Arni), केलापूर (Kelapur),
-  बाबूलगाव (Babulgaon), धामनगाव रेल्वे, लाखंदूर, पोम्भूर्णा, बोधवड (Bodvad), सिंदखेडे (Sindkhede), आंबेजोगाई (Ambajogai), रेनापूर,
-  जलकोट, देवनी (Deoni), परंडा (Paranda), रहाता (Rahata); district गोंदीया (Gondia). If the owner prefers a typed spelling for a
-  row, the rule "typed only where LGD has no row" must be relaxed in `names()` of the build first.
+- District and taluka Marathi names: 58 of LGD's 391 differ from the Marathi typed before. 49 are LGD misspellings and keep the
+  typed spelling (see the join, point 3); 9 are renames or LGD's longer name and follow LGD. Village Marathi names are LGD's as
+  printed (only tidied); a village LGD misspells needs a typed list checked by a person, like the towns.
 - Statutory towns (M Corp., M Cl, NP, CB) have no Marathi name (see the join, point 5).
 - Pune: the Order lists Pune city by its wards of 2001; the wards of 130 and up are fringe villages, many of which are villages of
   Haveli or Mulshi again in Census 2011 (the '(N.V.)' villages). `ac_taluka_fix.csv` removes Pune City from AC 203 (wards 157, 159,
@@ -154,9 +157,14 @@ wanted: Mumbai Suburban's three talukas from the LGD ward or village coverage li
   English name otherwise (mostly Bk. / Budruk, Kh. / Khurd, (N.V) and one-letter changes; a few are new names, for example Thugaon
   (Purnanagar) > Purnanagar), and the Marathi name follows LGD. The LGD English spelling is not in the files (village rows have no
   `alt`), so search finds such a village by its Census English or its Marathi name.
-- Places an office added before these names keep the names they were saved with (`area_places.name`): an office that added villages
-  in Marathi on the old files sees them in English until it adds them again. English and Hindi screens show village names in English,
-  as before (the area page saves `n.mr` only for Marathi).
+- Places an office added keep the names they were saved with (`area_places.name`, in the language of whoever added them; villages
+  added before these names have their English name there). The area page does not rewrite them: on Marathi and Hindi screens a
+  ready-list place that the office did not rename (its saved name is its English name or one of the ready list's names) shows the
+  ready list's name, looked up by its code (`useShownNames` in `src/lib/area.ts`: the area, talukas and segments from the index,
+  villages and towns from their taluka's file), and the saved-list search finds it by that name too. So places saved on the old
+  files, by someone working in English, or in the demo office read in Marathi like new ones. A place the office renamed, a typed
+  one, and any place while its taluka file cannot be read (no network) show the saved name. New places are saved with `n.mr` (or
+  `n.en` where LGD has none) whoever adds them; English screens show `n.en`, Hindi screens the Marathi spelling (as for talukas).
 
 ## Types (`shared/geoTypes.ts`)
 

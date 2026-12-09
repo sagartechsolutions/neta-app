@@ -1,5 +1,5 @@
 id,c11,en,mr,src,alt
-MH-D-nandurbar,497,Nandurbar,नंदूरबार,lgd,नंदुरबार
+MH-D-nandurbar,497,Nandurbar,नंदुरबार,typed,नंदूरबार
 MH-D-dhule,498,Dhule,धुळे,lgd,
 MH-D-jalgaon,499,Jalgaon,जळगाव,lgd,
 MH-D-buldhana,500,Buldhana,बुलढाणा,lgd,
@@ -9,7 +9,7 @@ MH-D-amravati,503,Amravati,अमरावती,lgd,
 MH-D-wardha,504,Wardha,वर्धा,lgd,
 MH-D-nagpur,505,Nagpur,नागपूर,lgd,
 MH-D-bhandara,506,Bhandara,भंडारा,lgd,
-MH-D-gondiya,507,Gondia,गोंदीया,lgd,गोंदिया
+MH-D-gondiya,507,Gondia,गोंदिया,typed,गोंदीया
 MH-D-gadchiroli,508,Gadchiroli,गडचिरोली,lgd,
 MH-D-chandrapur,509,Chandrapur,चंद्रपूर,lgd,
 MH-D-yavatmal,510,Yavatmal,यवतमाळ,lgd,
@@ -36,20 +36,20 @@ MH-D-sindhudurg,529,Sindhudurg,सिंधुदुर्ग,lgd,
 MH-D-kolhapur,530,Kolhapur,कोल्हापूर,lgd,
 MH-D-sangli,531,Sangli,सांगली,lgd,
 MH-T-nandurbar-akkalkuwa,497-03950,Akkalkuwa,अक्कलकुवा,lgd,
-MH-T-nandurbar-akrani,497-03951,Akrani,अकर्नी,lgd,अक्राणी
-MH-T-nandurbar-talode,497-03952,Talode,तलोदा,lgd,तळोदा
+MH-T-nandurbar-akrani,497-03951,Akrani,अक्राणी,typed,अकर्नी
+MH-T-nandurbar-talode,497-03952,Talode,तळोदा,typed,तलोदा
 MH-T-nandurbar-shahade,497-03953,Shahade,शहादा,lgd,
-MH-T-nandurbar-nandurbar,497-03954,Nandurbar,नंदूरबार,lgd,नंदुरबार
+MH-T-nandurbar-nandurbar,497-03954,Nandurbar,नंदुरबार,typed,नंदूरबार
 MH-T-nandurbar-nawapur,497-03955,Nawapur,नवापूर,lgd,
 MH-T-dhule-shirpur,498-03956,Shirpur,शिरपूर,lgd,
-MH-T-dhule-sindkhede,498-03957,Sindkhede,सिंदखेडे,lgd,शिंदखेडा
+MH-T-dhule-sindkhede,498-03957,Sindkhede,शिंदखेडा,typed,सिंदखेडे
 MH-T-dhule-sakri,498-03958,Sakri,साक्री,lgd,
 MH-T-dhule-dhule,498-03959,Dhule,धुळे,lgd,
 MH-T-jalgaon-chopda,499-03960,Chopda,चोपडा,lgd,
 MH-T-jalgaon-yawal,499-03961,Yawal,यावल,lgd,
 MH-T-jalgaon-raver,499-03962,Raver,रावेर,lgd,
 MH-T-jalgaon-muktainagar,499-03963,Muktainagar (Edlabad),मुक्ताईनगर(एदलाबाद),lgd,मुक्ताईनगर
-MH-T-jalgaon-bodvad,499-03964,Bodvad,बोधवड,lgd,बोदवड
+MH-T-jalgaon-bodvad,499-03964,Bodvad,बोदवड,typed,बोधवड
 MH-T-jalgaon-bhusawal,499-03965,Bhusawal,भुसावळ,lgd,
 MH-T-jalgaon-jalgaon,499-03966,Jalgaon,जळगाव,lgd,
 MH-T-jalgaon-erandol,499-03967,Erandol,एरंडोल,lgd,
@@ -69,15 +69,15 @@ MH-T-buldhana-motala,500-03980,Motala,मोताळा,lgd,
 MH-T-buldhana-khamgaon,500-03981,Khamgaon,खामगाव,lgd,
 MH-T-buldhana-mehkar,500-03982,Mehkar,मेहकर,lgd,
 MH-T-buldhana-chikhli,500-03983,Chikhli,चिखली,lgd,
-MH-T-buldhana-buldana,500-03984,Buldana,बुलडाणा,lgd,बुलढाणा
-MH-T-buldhana-deolgaon-raja,500-03985,Deolgaon Raja,देउळगाव राजा,lgd,देऊळगाव राजा
+MH-T-buldhana-buldana,500-03984,Buldana,बुलढाणा,typed,बुलडाणा
+MH-T-buldhana-deolgaon-raja,500-03985,Deolgaon Raja,देऊळगाव राजा,typed,देउळगाव राजा
 MH-T-buldhana-sindkhed-raja,500-03986,Sindkhed Raja,सिंदखेड राजा,lgd,
 MH-T-buldhana-lonar,500-03987,Lonar,लोणार,lgd,
 MH-T-akola-telhara,501-03988,Telhara,तेल्हारा,lgd,
 MH-T-akola-akot,501-03989,Akot,अकोट,lgd,
 MH-T-akola-balapur,501-03990,Balapur,बाळापूर,lgd,
 MH-T-akola-akola,501-03991,Akola,अकोला,lgd,
-MH-T-akola-murtijapur,501-03992,Murtijapur,मुर्तिजापूर,lgd,मूर्तिजापूर
+MH-T-akola-murtijapur,501-03992,Murtijapur,मूर्तिजापूर,typed,मुर्तिजापूर
 MH-T-akola-patur,501-03993,Patur,पातूर,lgd,
 MH-T-akola-barshitakli,501-03994,Barshitakli,बार्शीटाकळी,lgd,
 MH-T-washim-malegaon,502-03995,Malegaon,मालेगाव,lgd,
@@ -99,7 +99,7 @@ MH-T-amravati-bhatkuli,503-04010,Bhatkuli,भातकुली,lgd,
 MH-T-amravati-daryapur,503-04011,Daryapur,दर्यापूर,lgd,
 MH-T-amravati-nandgaon-khandeshwar,503-04012,Nandgaon-Khandeshwar,नांदगाव खंडेश्वर,lgd,
 MH-T-amravati-chandur-railway,503-04013,Chandur Railway,चांदूर रेल्वे,lgd,
-MH-T-amravati-dhamangaon-railway,503-04014,Dhamangaon Railway,धामनगाव रेल्वे,lgd,धामणगाव रेल्वे
+MH-T-amravati-dhamangaon-railway,503-04014,Dhamangaon Railway,धामणगाव रेल्वे,typed,धामनगाव रेल्वे
 MH-T-wardha-ashti,504-04015,Ashti,आष्टी,lgd,
 MH-T-wardha-karanja,504-04016,Karanja,कारंजा,lgd,
 MH-T-wardha-arvi,504-04017,Arvi,आर्वी,lgd,
@@ -128,7 +128,7 @@ MH-T-bhandara-bhandara,506-04039,Bhandara,भंडारा,lgd,
 MH-T-bhandara-sakoli,506-04040,Sakoli,साकोली,lgd,
 MH-T-bhandara-lakhani,506-04041,Lakhani,लाखनी,lgd,
 MH-T-bhandara-pauni,506-04042,Pauni,पवनी,lgd,
-MH-T-bhandara-lakhandur,506-04043,Lakhandur,लाखंदूर,lgd,लाखांदूर
+MH-T-bhandara-lakhandur,506-04043,Lakhandur,लाखांदूर,typed,लाखंदूर
 MH-T-gondiya-tirora,507-04044,Tirora,तिरोडा,lgd,
 MH-T-gondiya-goregaon,507-04045,Goregaon,गोरेगाव,lgd,
 MH-T-gondiya-gondiya,507-04046,Gondiya,गोंदिया,lgd,
@@ -151,37 +151,37 @@ MH-T-gadchiroli-aheri,508-04062,Aheri,अहेरी,lgd,
 MH-T-gadchiroli-sironcha,508-04063,Sironcha,सिरोंचा,lgd,
 MH-T-chandrapur-warora,509-04064,Warora,वरोरा,lgd,
 MH-T-chandrapur-chimur,509-04065,Chimur,चिमूर,lgd,
-MH-T-chandrapur-nagbhir,509-04066,Nagbhid,नागभिड,lgd,नागभीड
-MH-T-chandrapur-brahmapuri,509-04067,Brahmapuri,ब्रम्हपुरी,lgd,ब्रह्मपुरी
+MH-T-chandrapur-nagbhir,509-04066,Nagbhid,नागभीड,typed,नागभिड
+MH-T-chandrapur-brahmapuri,509-04067,Brahmapuri,ब्रह्मपुरी,typed,ब्रम्हपुरी
 MH-T-chandrapur-sawali,509-04068,Sawali,सावली,lgd,
 MH-T-chandrapur-sindewahi,509-04069,Sindewahi,सिंदेवाही,lgd,
 MH-T-chandrapur-bhadravati,509-04070,Bhadravati,भद्रावती,lgd,
 MH-T-chandrapur-chandrapur,509-04071,Chandrapur,चंद्रपूर,lgd,
-MH-T-chandrapur-mul,509-04072,Mul,मुल,lgd,मूल
-MH-T-chandrapur-pombhurna,509-04073,Pombhurna,पोम्भूर्णा,lgd,पोंभुर्णा
+MH-T-chandrapur-mul,509-04072,Mul,मूल,typed,मुल
+MH-T-chandrapur-pombhurna,509-04073,Pombhurna,पोंभुर्णा,typed,पोम्भूर्णा
 MH-T-chandrapur-ballarpur,509-04074,Ballarpur,बल्लारपूर,lgd,
 MH-T-chandrapur-korpana,509-04075,Korpana,कोरपना,lgd,
 MH-T-chandrapur-jiwati,509-04076,Jiwati,जिवती,lgd,
 MH-T-chandrapur-rajura,509-04077,Rajura,राजुरा,lgd,
 MH-T-chandrapur-gondpipri,509-04078,Gondpipri,गोंडपिपरी,lgd,
 MH-T-yavatmal-ner,510-04079,Ner,नेर,lgd,
-MH-T-yavatmal-babulgaon,510-04080,Babulgaon,बाबूलगाव,lgd,बाभुळगाव
+MH-T-yavatmal-babulgaon,510-04080,Babulgaon,बाभुळगाव,typed,बाबूलगाव
 MH-T-yavatmal-kalamb,510-04081,Kalamb,कळंब,lgd,
 MH-T-yavatmal-yavatmal,510-04082,Yavatmal,यवतमाळ,lgd,
-MH-T-yavatmal-darwha,510-04083,Darwha,धारवा,lgd,दारव्हा
+MH-T-yavatmal-darwha,510-04083,Darwha,दारव्हा,typed,धारवा
 MH-T-yavatmal-digras,510-04084,Digras,दिग्रस,lgd,
-MH-T-yavatmal-pusad,510-04085,Pusad,पूसद,lgd,पुसद
+MH-T-yavatmal-pusad,510-04085,Pusad,पुसद,typed,पूसद
 MH-T-yavatmal-umarkhed,510-04086,Umarkhed,उमरखेड,lgd,
 MH-T-yavatmal-mahagaon,510-04087,Mahagaon,महागाव,lgd,
-MH-T-yavatmal-arni,510-04088,Arni,अर्नी,lgd,आर्णी
+MH-T-yavatmal-arni,510-04088,Arni,आर्णी,typed,अर्नी
 MH-T-yavatmal-ghatanji,510-04089,Ghatanji,घाटंजी,lgd,
-MH-T-yavatmal-kelapur,510-04090,Kelapur,केलापूर,lgd,केळापूर
+MH-T-yavatmal-kelapur,510-04090,Kelapur,केळापूर,typed,केलापूर
 MH-T-yavatmal-ralegaon,510-04091,Ralegaon,राळेगाव,lgd,
 MH-T-yavatmal-maregaon,510-04092,Maregaon,मारेगाव,lgd,
-MH-T-yavatmal-zari-jamani,510-04093,Zari-Jamani,जरी जामनी,lgd,झरी जामणी
-MH-T-yavatmal-wani,510-04094,Wani,वनी,lgd,वणी
+MH-T-yavatmal-zari-jamani,510-04093,Zari-Jamani,झरी जामणी,typed,जरी जामनी
+MH-T-yavatmal-wani,510-04094,Wani,वणी,typed,वनी
 MH-T-nanded-mahoor,511-04095,Mahur,माहूर,lgd,
-MH-T-nanded-kinwat,511-04096,Kinwat,किनवत,lgd,किनवट
+MH-T-nanded-kinwat,511-04096,Kinwat,किनवट,typed,किनवत
 MH-T-nanded-himayatnagar,511-04097,Himayatnagar,हिमायतनगर,lgd,
 MH-T-nanded-hadgaon,511-04098,Hadgaon,हदगाव,lgd,
 MH-T-nanded-ardhapur,511-04099,Ardhapur,अर्धापूर,lgd,
@@ -195,23 +195,23 @@ MH-T-nanded-naigaon-khairgaon,511-04106,Naigaon (Khairgaon),नायगाव (
 MH-T-nanded-loha,511-04107,Loha,लोहा,lgd,
 MH-T-nanded-kandhar,511-04108,Kandhar,कंधार,lgd,
 MH-T-nanded-mukhed,511-04109,Mukhed,मुखेड,lgd,
-MH-T-nanded-deglur,511-04110,Deglur,देगलुर,lgd,देगलूर
+MH-T-nanded-deglur,511-04110,Deglur,देगलूर,typed,देगलुर
 MH-T-hingoli-sengaon,512-04111,Sengaon,सेनगाव,lgd,
 MH-T-hingoli-hingoli,512-04112,Hingoli,हिंगोली,lgd,
 MH-T-hingoli-aundha-nagnath,512-04113,Aundha (Nagnath),औंढा (नागनाथ),lgd,
 MH-T-hingoli-kalamnuri,512-04114,Kalamnuri,कळमनुरी,lgd,
 MH-T-hingoli-basmath,512-04115,Vasmath,वसमत,lgd,
 MH-T-parbhani-sailu,513-04116,Selu,सेलू,lgd,
-MH-T-parbhani-jintur,513-04117,Jintur,जिंतुर,lgd,जिंतूर
+MH-T-parbhani-jintur,513-04117,Jintur,जिंतूर,typed,जिंतुर
 MH-T-parbhani-parbhani,513-04118,Parbhani,परभणी,lgd,
 MH-T-parbhani-manwath,513-04119,Manwath,मानवत,lgd,
-MH-T-parbhani-pathri,513-04120,Pathri,पाथ्री,lgd,पाथरी
+MH-T-parbhani-pathri,513-04120,Pathri,पाथरी,typed,पाथ्री
 MH-T-parbhani-sonpeth,513-04121,Sonpeth,सोनपेठ,lgd,
 MH-T-parbhani-gangakhed,513-04122,Gangakhed,गंगाखेड,lgd,
 MH-T-parbhani-palam,513-04123,Palam,पालम,lgd,
-MH-T-parbhani-purna,513-04124,Purna,पुर्णा,lgd,पूर्णा
+MH-T-parbhani-purna,513-04124,Purna,पूर्णा,typed,पुर्णा
 MH-T-jalna-bhokardan,514-04125,Bhokardan,भोकरदन,lgd,
-MH-T-jalna-jafferabad,514-04126,Jafrabad,जाफ्राबाद,lgd,जाफराबाद
+MH-T-jalna-jafferabad,514-04126,Jafrabad,जाफराबाद,typed,जाफ्राबाद
 MH-T-jalna-jalna,514-04127,Jalna,जालना,lgd,
 MH-T-jalna-badnapur,514-04128,Badnapur,बदनापूर,lgd,
 MH-T-jalna-ambad,514-04129,Ambad,अंबड,lgd,
@@ -227,18 +227,18 @@ MH-T-chhatrapati-sambhajinagar-khuldabad,515-04138,Khuldabad,खुलताब�
 MH-T-chhatrapati-sambhajinagar-vaijapur,515-04139,Vaijapur,वैजापूर,lgd,
 MH-T-chhatrapati-sambhajinagar-gangapur,515-04140,Gangapur,गंगापूर,lgd,
 MH-T-chhatrapati-sambhajinagar-paithan,515-04141,Paithan,पैठण,lgd,
-MH-T-nashik-surgana,516-04142,Surgana,सुरगना,lgd,सुरगाणा
-MH-T-nashik-kalwan,516-04143,Kalwan,कालवण,lgd,कळवण
+MH-T-nashik-surgana,516-04142,Surgana,सुरगाणा,typed,सुरगना
+MH-T-nashik-kalwan,516-04143,Kalwan,कळवण,typed,कालवण
 MH-T-nashik-deola,516-04144,Deola,देवळा,lgd,
-MH-T-nashik-baglan,516-04145,Baglan,बागलण,lgd,बागलाण
+MH-T-nashik-baglan,516-04145,Baglan,बागलाण,typed,बागलण
 MH-T-nashik-malegaon,516-04146,Malegaon,मालेगाव,lgd,
 MH-T-nashik-nandgaon,516-04147,Nandgaon,नांदगाव,lgd,
 MH-T-nashik-chandvad,516-04148,Chandvad,चांदवड,lgd,
 MH-T-nashik-dindori,516-04149,Dindori,दिंडोरी,lgd,
 MH-T-nashik-peint,516-04150,Peth,पेठ,lgd,
-MH-T-nashik-trimbakeshwar,516-04151,Trimbakeshwar,त्र्यंबक,lgd,त्र्यंबकेश्वर
+MH-T-nashik-trimbakeshwar,516-04151,Trimbakeshwar,त्र्यंबकेश्वर,typed,त्र्यंबक
 MH-T-nashik-nashik,516-04152,Nashik,नाशिक,lgd,
-MH-T-nashik-igatpuri,516-04153,Igatpuri,इगतपूरी,lgd,इगतपुरी
+MH-T-nashik-igatpuri,516-04153,Igatpuri,इगतपुरी,typed,इगतपूरी
 MH-T-nashik-sinnar,516-04154,Sinnar,सिन्नर,lgd,
 MH-T-nashik-niphad,516-04155,Niphad,निफाड,lgd,
 MH-T-nashik-yevla,516-04156,Yevla,येवला,lgd,
@@ -265,13 +265,13 @@ MH-T-raigad-karjat,520-04174,Karjat,कर्जत,lgd,
 MH-T-raigad-khalapur,520-04175,Khalapur,खालापूर,lgd,
 MH-T-raigad-pen,520-04176,Pen,पेण,lgd,
 MH-T-raigad-alibag,520-04177,Alibag,अलिबाग,lgd,
-MH-T-raigad-murud,520-04178,Murud,मुरूड,lgd,मुरुड
+MH-T-raigad-murud,520-04178,Murud,मुरुड,typed,मुरूड
 MH-T-raigad-roha,520-04179,Roha,रोहा,lgd,
 MH-T-raigad-sudhagad,520-04180,Sudhagad,सुधागड,lgd,
-MH-T-raigad-mangaon,520-04181,Mangaon,मानगाव,lgd,माणगाव
+MH-T-raigad-mangaon,520-04181,Mangaon,माणगाव,typed,मानगाव
 MH-T-raigad-tala,520-04182,Tala,तळा,lgd,
 MH-T-raigad-shrivardhan,520-04183,Shrivardhan,श्रीवर्धन,lgd,
-MH-T-raigad-mhasla,520-04184,Mhasla,म्हासळा,lgd,म्हसळा
+MH-T-raigad-mhasla,520-04184,Mhasla,म्हसळा,typed,म्हासळा
 MH-T-raigad-mahad,520-04185,Mahad,महाड,lgd,
 MH-T-raigad-poladpur,520-04186,Poladpur,पोलादपूर,lgd,
 MH-T-pune-junnar,521-04187,Junnar,जुन्नर,lgd,
@@ -291,10 +291,10 @@ MH-T-pune-indapur,521-04200,Indapur,इंदापूर,lgd,
 MH-T-ahilyanagar-akola,522-04201,Akole,अकोले,lgd,
 MH-T-ahilyanagar-sangamner,522-04202,Sangamner,संगमनेर,lgd,
 MH-T-ahilyanagar-kopargaon,522-04203,Kopargaon,कोपरगाव,lgd,
-MH-T-ahilyanagar-rahta,522-04204,Rahta,रहाता,lgd,राहाता
+MH-T-ahilyanagar-rahta,522-04204,Rahta,राहाता,typed,रहाता
 MH-T-ahilyanagar-shrirampur,522-04205,Shrirampur,श्रीरामपूर,lgd,
 MH-T-ahilyanagar-nevasa,522-04206,Nevasa,नेवासा,lgd,
-MH-T-ahilyanagar-shevgaon,522-04207,Shevgaon,शेगाव,lgd,शेवगाव
+MH-T-ahilyanagar-shevgaon,522-04207,Shevgaon,शेवगाव,typed,शेगाव
 MH-T-ahilyanagar-pathardi,522-04208,Pathardi,पाथर्डी,lgd,
 MH-T-ahilyanagar-nagar,522-04209,Nagar,नगर,lgd,
 MH-T-ahilyanagar-rahuri,522-04210,Rahuri,राहुरी,lgd,
@@ -312,18 +312,18 @@ MH-T-beed-bid,523-04221,Beed,बीड,lgd,
 MH-T-beed-kaij,523-04222,Kaij,केज,lgd,
 MH-T-beed-dharur,523-04223,Dharur,धारूर,lgd,
 MH-T-beed-parli,523-04224,Parli,परळी,lgd,
-MH-T-beed-ambejogai,523-04225,Ambejogai,आंबेजोगाई,lgd,अंबाजोगाई
+MH-T-beed-ambejogai,523-04225,Ambejogai,अंबाजोगाई,typed,आंबेजोगाई
 MH-T-latur-latur,524-04226,Latur,लातूर,lgd,
-MH-T-latur-renapur,524-04227,Renapur,रेनापूर,lgd,रेणापूर
+MH-T-latur-renapur,524-04227,Renapur,रेणापूर,typed,रेनापूर
 MH-T-latur-ahmadpur,524-04228,Ahmadpur,अहमदपूर,lgd,
-MH-T-latur-jalkot,524-04229,Jalkot,जलकोट,lgd,जळकोट
+MH-T-latur-jalkot,524-04229,Jalkot,जळकोट,typed,जलकोट
 MH-T-latur-chakur,524-04230,Chakur,चाकूर,lgd,
 MH-T-latur-shirur-anantpal,524-04231,Shirur Anantpal,शिरूर अनंतपाळ,lgd,
 MH-T-latur-ausa,524-04232,Ausa,औसा,lgd,
 MH-T-latur-nilanga,524-04233,Nilanga,निलंगा,lgd,
-MH-T-latur-deoni,524-04234,Deoni,देवनी,lgd,देवणी
+MH-T-latur-deoni,524-04234,Deoni,देवणी,typed,देवनी
 MH-T-latur-udgir,524-04235,Udgir,उदगीर,lgd,
-MH-T-dharashiv-paranda,525-04236,Paranda,परंडा,lgd,परांडा
+MH-T-dharashiv-paranda,525-04236,Paranda,परांडा,typed,परंडा
 MH-T-dharashiv-bhum,525-04237,Bhum,भूम,lgd,
 MH-T-dharashiv-washi,525-04238,Washi,वाशी,lgd,
 MH-T-dharashiv-kalamb,525-04239,Kalamb,कळंब,lgd,
@@ -338,8 +338,8 @@ MH-T-solapur-solapur-north,526-04247,Solapur North,उत्तर सोला�
 MH-T-solapur-mohol,526-04248,Mohol,मोहोळ,lgd,
 MH-T-solapur-pandharpur,526-04249,Pandharpur,पंढरपूर,lgd,
 MH-T-solapur-malshiras,526-04250,Malshiras,माळशिरस,lgd,
-MH-T-solapur-sangole,526-04251,Sangole,सांगोले,lgd,सांगोला
-MH-T-solapur-mangalvedhe,526-04252,Mangalvedhe,मंगळवेढे,lgd,मंगळवेढा
+MH-T-solapur-sangole,526-04251,Sangole,सांगोला,typed,सांगोले
+MH-T-solapur-mangalvedhe,526-04252,Mangalvedhe,मंगळवेढा,typed,मंगळवेढे
 MH-T-solapur-solapur-south,526-04253,Solapur South,दक्षिण सोलापूर,lgd,
 MH-T-solapur-akkalkot,526-04254,Akkalkot,अक्कलकोट,lgd,
 MH-T-satara-mahabaleshwar,527-04255,Mahabaleshwar,महाबळेश्वर,lgd,
@@ -357,7 +357,7 @@ MH-T-ratnagiri-mandangad,528-04266,Mandangad,मंडणगड,lgd,
 MH-T-ratnagiri-dapoli,528-04267,Dapoli,दापोली,lgd,
 MH-T-ratnagiri-khed,528-04268,Khed,खेड,lgd,
 MH-T-ratnagiri-chiplun,528-04269,Chiplun,चिपळूण,lgd,
-MH-T-ratnagiri-guhagar,528-04270,Guhagar,गुहाघर,lgd,गुहागर
+MH-T-ratnagiri-guhagar,528-04270,Guhagar,गुहागर,typed,गुहाघर
 MH-T-ratnagiri-ratnagiri,528-04271,Ratnagiri,रत्नागिरी,lgd,
 MH-T-ratnagiri-sangameshwar,528-04272,Sangameshwar,संगमेश्वर,lgd,
 MH-T-ratnagiri-lanja,528-04273,Lanja,लांजा,lgd,
@@ -378,13 +378,13 @@ MH-T-kolhapur-karvir,530-04287,Karvir,करवीर,lgd,
 MH-T-kolhapur-bavda,530-04288,Gaganbawada,गगनबावडा,lgd,
 MH-T-kolhapur-radhanagari,530-04289,Radhanagari,राधानगरी,lgd,
 MH-T-kolhapur-kagal,530-04290,Kagal,कागल,lgd,
-MH-T-kolhapur-bhudargad,530-04291,Bhudargad,भूदरगड,lgd,भुदरगड
+MH-T-kolhapur-bhudargad,530-04291,Bhudargad,भुदरगड,typed,भूदरगड
 MH-T-kolhapur-ajra,530-04292,Ajra,आजरा,lgd,
 MH-T-kolhapur-gadhinglaj,530-04293,Gadhinglaj,गडहिंग्लज,lgd,
 MH-T-kolhapur-chandgad,530-04294,Chandgad,चंदगड,lgd,
 MH-T-sangli-shirala,531-04295,Shirala,शिराळा,lgd,
 MH-T-sangli-walwa,531-04296,Walwa,वाळवा,lgd,
-MH-T-sangli-palus,531-04297,Palus,पलुस,lgd,पलूस
+MH-T-sangli-palus,531-04297,Palus,पलूस,typed,पलुस
 MH-T-sangli-kadegaon,531-04298,Kadegaon,कडेगाव,lgd,
 MH-T-sangli-khanapur-vita,531-04299,Khanapur,खानापूर,lgd,खानापूर (विटा)
 MH-T-sangli-atpadi,531-04300,Atpadi,आटपाडी,lgd,

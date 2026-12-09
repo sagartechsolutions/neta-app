@@ -570,7 +570,7 @@ def lgd_report(lgd, lgd_d, lgd_t, no_c11, talukas, tfiles, joined, rep, areas, h
     print('  LGD sub-districts without a Census 2011 code (not added, README "Talukas made after 2011"): '
           + ', '.join(f'{s["en"]} (LGD {s["code"]}, {lgd_dist.get(s["d"])})' for s in no_c11))
     old_en = {r['id']: r['en'] for r in hand_d} | {tid: t['en'] for tid, t in talukas.items()}
-    changed = [f'{old_en[i]} > {A[i]["n"]["en"]}' for i in old_en if A[i].get('mr_src') == 'lgd' and old_en[i] != A[i]['n']['en']]
+    changed = [f'{old_en[i]} > {A[i]["n"]["en"]}' for i in old_en if (i in lgd_d or i in lgd_t) and old_en[i] != A[i]['n']['en']]
     print(f'  English names now as LGD prints them ({len(changed)}; the old spelling stays in alt): ' + '; '.join(changed))
     places = [p for o in tfiles.values() for p in o['places']]
     census = {p['c'].split('@')[0][4:] for p in places}
@@ -798,15 +798,22 @@ def main(raw, out):
     def names(rid, en, c11='', row=None, other=()):
         """n, mr_src and alt of a row. With an LGD row (`row`) n is LGD's English and Marathi name and names_mr.csv must say
         the same with src lgd (so a change in LGD shows in that file); without one the typed name of names_mr.csv is used.
+        With an LGD row and src typed, LGD's Marathi is a misspelling of the same name (README, "Names"): n is LGD's English
+        and the typed Marathi, and LGD's Marathi must be in the alt column (search finds it; a new LGD spelling shows here).
         alt: the other names to find the row by (`other`: Census and CEO spellings; names_mr.csv alt: the Marathi typed before
-        LGD), each once and none equal to n in the app's search."""
+        LGD, or LGD's), each once and none equal to n in the app's search."""
         m = names_mr.get(rid)
         if not m or not m['mr']:
             fail(f'{rid}: no Marathi name in names_mr.csv')
             return {'en': en, 'mr': en}, 'typed', []
         if m['c11'] != c11:
             fail(f'{rid}: names_mr.csv has Census code "{m["c11"]}", the build "{c11}"')
-        if row:
+        if row and m['src'] == 'typed':
+            n, src = {'en': row['en'], 'mr': m['mr']}, 'typed'
+            if m['en'] != row['en'] or row['mr'] not in (m.get('alt') or '').split('|'):
+                fail(f'{rid}: LGD names it "{row["en"]}" / "{row["mr"]}"; names_mr.csv must say {row["en"]} and keep "{row["mr"]}" '
+                     f'in its alt column next to the typed Marathi (it says {m["en"]}, alt {m.get("alt")})')
+        elif row:
             n, src = {'en': row['en'], 'mr': row['mr']}, 'lgd'
             if (m['en'], m['mr'], m['src']) != (row['en'], row['mr'], 'lgd'):
                 fail(f'{rid}: LGD names it "{row["en"]}" / "{row["mr"]}"; names_mr.csv must say {row["en"]},{row["mr"]},lgd '
@@ -843,13 +850,13 @@ def main(raw, out):
         if alt:
             row['alt'] = alt
         row.update({'mr_src': mr_src, 'f': figures(c), 'fy': '2011', 'fs': 'census2011',
-                    'src': ['census2011', 'ceo_mh'] + (['delim2008'] if r['c11'] == '517' else []) + (['lgd'] if mr_src == 'lgd' else [])})
+                    'src': ['census2011', 'ceo_mh'] + (['delim2008'] if r['c11'] == '517' else []) + (['lgd'] if r['id'] in lgd_d else [])})
         areas.append(row)
     for tid, t in talukas.items():
         n, mr_src, alt = names(tid, t['en'], '-'.join(t['c11']), lgd_t.get(tid), [t['en']])
         row = {'id': tid, 'k': 'taluka', 'd': t['d'], 'n': n, **({'alt': alt} if alt else {}), 'mr_src': mr_src,
                'f': figures(t['census']['rows']['Total']), 'fy': '2011', 'fs': 'census2011',
-               'src': ['census2011'] + (['delim2008', 'ceo_mh'] if t['c11'][0] == '517' else []) + (['lgd'] if mr_src == 'lgd' else []),
+               'src': ['census2011'] + (['delim2008', 'ceo_mh'] if t['c11'][0] == '517' else []) + (['lgd'] if tid in lgd_t else []),
                'file': f't/{tid}.json'}
         areas.append(row)
     pc_d = defaultdict(list)

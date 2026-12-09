@@ -106,6 +106,7 @@ for (const r of areas) {
   ok(r.n && typeof r.n.en === 'string' && r.n.en.trim() && typeof r.n.mr === 'string' && /[ऀ-ॿ]/.test(r.n.mr), `${where}: n.en and n.mr (Devanagari) required`)
   ok(r.mr_src === undefined || r.mr_src === 'typed' || r.mr_src === 'lgd', `${where}: mr_src must be typed or lgd`)
   if (r.mr_src === 'lgd') ok(marathi(r.n?.mr) && (r.src || []).includes('lgd'), `${where}: a name from LGD must be Devanagari only ("${r.n?.mr}") and lgd one of its sources`)
+  else if ((r.src || []).includes('lgd')) ok(marathi(r.n?.mr), `${where}: a typed Marathi name next to LGD's English must be Devanagari only ("${r.n?.mr}")`)
   ok(Array.isArray(r.src) && r.src.length > 0 && r.src.every((s) => SRC[s]), `${where}: src must name sources of the index`)
   if (r.k === 'district' || r.k === 'taluka') {
     checkFigures(r.f, where)
@@ -135,7 +136,16 @@ for (const d of D) {
   ok(ts.length > 0, `${d.id}: no talukas`)
   for (const k of COUNT) ok(sum(ts, k) === d.f[k], `${d.id}: talukas add up to ${sum(ts, k)} ${k}, the district says ${d.f[k]}`)
 }
-count(b) && pass(`${T.length} talukas, each under a district; talukas add up to their district (all 8 counts)`)
+// One Marathi name on two talukas only when their English names are alike (Malegaon and Malegaon, Seloo and Selu): LGD's
+// Marathi for Shevgaon is शेगाव, the name of Shegaon taluka, so names_mr.csv keeps the typed शेवगाव (README, "Names").
+const enKey = (s) => s.toLowerCase().replace(/[^a-z]/g, '').replace(/oo/g, 'u').replace(/ee/g, 'i')
+const byMr = new Map()
+for (const r of T) {
+  const o = byMr.get(r.n.mr)
+  if (o) ok(enKey(o.n.en) === enKey(r.n.en), `${r.id} (${r.n.en}): Marathi name "${r.n.mr}" is also the name of ${o.id} (${o.n.en}), another place`)
+  else byMr.set(r.n.mr, r)
+}
+count(b) && pass(`${T.length} talukas, each under a district; talukas add up to their district (all 8 counts); a Marathi name used twice only for the same English name`)
 
 // PCs and ACs
 b = failures
