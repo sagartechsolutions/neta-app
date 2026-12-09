@@ -14,7 +14,7 @@ import { moveStage, stageError } from '../projects/stageApi';
 import { MARK_NO_REPLY, NO_REPLY_AFTER, noReplyText, stageAs, stageLabel } from '../projects/stages';
 import { T, type L3 } from '../../shared/library/types';
 import { dateL, daysL, rtiNoteL, stageL } from './screenWords';
-import { STEP_W, nextAfter } from '../letters/followUp';
+import { STEP_W, newestLetter, nextAfter, type ChainLetter } from '../letters/followUp';
 import { stepOf } from '../letters/model';
 import { ESC_W } from '../projects/stages';
 
@@ -198,9 +198,10 @@ export function PendingList({ items, onChange, showDept = true }: { items: Pendi
   // A project that needs escalating: the escalation letter, following up its latest sent letter when there is one.
   async function escalate(i: PendingItem) {
     const to = String(i.extra?.escalated_to ?? '').trim();
-    const r = await api.get<{ items: { id: string; lang?: string }[] }>(`${base}/r/letters?project_id=${encodeURIComponent(i.id)}&status=sent&limit=1`).catch(() => ({ items: [] }));
+    // The list comes newest-changed first, and sending a reminder also changes the letters before it: pick by letter date.
+    const r = await api.get<{ items: ChainLetter[] }>(`${base}/r/letters?project_id=${encodeURIComponent(i.id)}&status=sent&limit=200`).catch(() => ({ items: [] as ChainLetter[] }));
     prefillLetter({}, to ? { to, to_auto: false } : undefined);
-    const l = r.items[0];
+    const l = newestLetter(r.items);
     nav(l ? `${base}/letters/new?tpl=escalation&follow=${l.id}&lang=${l.lang || letterLang}` : `${base}/letters/new?tpl=escalation&project=${i.id}&lang=${letterLang}`);
   }
   // A reply to a letter of a follow-up subject: mark it, then move the subject to "Reply received" on its page.

@@ -31,7 +31,7 @@ import { ProjectForm } from './ProjectForm';
 import { InquiriesTab, INQUIRY_W } from './Inquiries';
 import { ESCALATE_TO, ESC_W, INQUIRY_MODE_W, OTHERS_LETTERS, WHOSE_Q, WHOSE_W, escalationText, whoseOf, whoseText } from './stages';
 import { ChainLine, FollowMenu } from '../letters/Chain';
-import { STEP_W, groupChains, latestOf, nextStep, waitingDays, type ChainLetter } from '../letters/followUp';
+import { STEP_W, groupChains, latestOf, newestLetter, nextStep, waitingDays, type ChainLetter } from '../letters/followUp';
 import { stepOf } from '../letters/model';
 
 type Full = { project: Row; updates: Row[]; documents: Row[]; letters: Row[]; tasks: Row[]; rti: Row[]; grs: Row[]; fund: Row | null; inquiries?: Row[] | null };
@@ -161,7 +161,7 @@ export function ProjectDetail() {
   const writeLetter = (tpl: string) => nav(`${base}/letters/new?tpl=${tpl}&project=${p.id}&lang=${letterLang}`);
   /** The escalation letter: a follow-up of the project's latest sent letter, to the senior it is escalated to. */
   const writeEscalation = (to?: string | null) => {
-    const sent = [...data.letters].filter((l) => l.status === 'sent' || l.status === 'replied').sort((a, b) => String(b.letter_date || b.created_at).localeCompare(String(a.letter_date || a.created_at)))[0];
+    const sent = newestLetter(data.letters.filter((l) => l.status === 'sent' || l.status === 'replied'));
     const addressee = (to ?? String(p.escalated_to ?? '')).trim();
     prefillLetter({}, addressee ? { to: addressee, to_auto: false } : {});
     nav(sent ? `${base}/letters/new?tpl=escalation&follow=${sent.id}&lang=${sent.lang || letterLang}` : `${base}/letters/new?tpl=escalation&project=${p.id}&lang=${letterLang}`);

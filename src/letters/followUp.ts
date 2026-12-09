@@ -60,6 +60,16 @@ export function groupChains<R extends ChainLetter>(letters: R[]): R[][] {
   return groups.sort((a, b) => key(b[b.length - 1]).localeCompare(key(a[a.length - 1])));
 }
 
+/**
+ * The newest of these letters, the one an escalation follows: by the letter's date and, for letters of the same date, by
+ * when it was made (not by when it was last changed: sending a reminder also changes the letters before it).
+ */
+export function newestLetter<R extends object>(letters: R[]): R | undefined {
+  const f = (l: R, k: string) => String((l as Record<string, unknown>)[k] ?? '');
+  const when = (l: R) => (f(l, 'letter_date') || f(l, 'created_at')).slice(0, 10);
+  return [...letters].sort((a, b) => when(b).localeCompare(when(a)) || f(b, 'created_at').localeCompare(f(a, 'created_at')))[0];
+}
+
 /** The letter in a chain that a follow-up should follow: the newest sent (or final / replied) letter, else the newest. */
 export function latestOf(chain: ChainLetter[]): ChainLetter | undefined {
   const live = chain.filter((l) => l.status !== 'cancelled' && l.status !== 'draft');
