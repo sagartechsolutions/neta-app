@@ -1,9 +1,10 @@
 import { MAX_UPLOAD, prepareUpload, type PrepareOpts } from './compress';
 import type { Access, StaffType } from '../../shared/access';
 import {
-  changedNow, enqueue, hasWaitingId, isKeepError, keptOnPhone, localAnswer, mergeAnswer, newKey, offlineText, queueRule, reach, ready, rememberOffice,
+  changedNow, enqueue, hasWaitingId, isKeepError, keptOnPhone, localAnswer, mergeAnswer, newKey, offlineLang, offlineText, queueRule, reach, ready, rememberOffice,
   rewriteBody, rewritePath, sawData, sawUser, sendWait, signedIn, signedOut, tempWrite, wantFresh,
 } from './offline';
+import { said } from './codeWords';
 
 export class ApiError extends Error {
   status: number;
@@ -95,7 +96,9 @@ async function request<T>(method: string, path: string, body?: unknown, retried 
     }
     // Refused although the screen offered it: what this person may do may have changed since the app loaded.
     if (res.status === 403 && d.code === 'no_access') window.dispatchEvent(new Event('neta:refused'));
-    throw new ApiError(res.status, d.error || `Request failed (${res.status})`, d.code);
+    // A refusal is said in the person's language on whichever screen shows it (lib/codeWords.ts).
+    const msg = d.code === 'no_access' && d.error ? said(new Error(d.error), offlineLang()) : d.error;
+    throw new ApiError(res.status, msg || `Request failed (${res.status})`, d.code);
   }
   if (method === 'GET') {
     // "Showing saved data" when the answer came from the copy saved on this phone (public/sw.js marks it).
