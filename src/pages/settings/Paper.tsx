@@ -31,9 +31,18 @@ const W = {
 const cm = (mm: number) => (mm / 10).toFixed(1);
 const li = (L: Lang) => (L === 'mr' ? 1 : L === 'hi' ? 2 : 0);
 
-/** − 5.5 cm + in steps of 0.5 cm. */
-function Stepper({ id, label, mm, range, onChange, L }: { id: string; label: string; mm: number; range: readonly [number, number]; onChange: (mm: number) => void; L: Lang }) {
-  const down = Math.max(range[0], Math.ceil(mm / 5) * 5 - 5), up = Math.min(range[1], Math.floor(mm / 5) * 5 + 5);
+// The spacing every letter on printed paper had before Round 5 (shared/positions.ts gives it to existing offices). It stays one of
+// the stepper's stops, so after trying other values it can always be picked again.
+const OLD_MM = { top: 56, bottom: 14 } as const;
+
+/** − 5.5 cm + in steps of 0.5 cm, with `home` as one more stop. */
+function Stepper({ id, label, mm, range, home, onChange, L }: { id: string; label: string; mm: number; range: readonly [number, number]; home: number; onChange: (mm: number) => void; L: Lang }) {
+  const step = (d: 1 | -1) => {
+    const grid = d < 0 ? Math.ceil(mm / 5) * 5 - 5 : Math.floor(mm / 5) * 5 + 5;
+    const v = (d < 0 ? home < mm && home > grid : home > mm && home < grid) ? home : grid;
+    return Math.min(range[1], Math.max(range[0], v));
+  };
+  const down = step(-1), up = step(1);
   return (
     <div className="flex flex-wrap items-center justify-between gap-2">
       <span id={id} className="text-sm font-medium text-slate-800">{label}</span>
@@ -83,7 +92,7 @@ export function PaperCard({ paper, onChange, L, title }: { paper: Paper; onChang
           <div className="flex items-center gap-4">
             <MiniSheet paper={paper} />
             <div className="min-w-0 flex-1 space-y-3">
-              <Stepper id="paper-top" label={W.top[L]} mm={paper.top_mm} range={PAPER_LIMITS.top} onChange={(top_mm) => onChange({ ...paper, top_mm })} L={L} />
+              <Stepper id="paper-top" label={W.top[L]} mm={paper.top_mm} range={PAPER_LIMITS.top} home={OLD_MM.top} onChange={(top_mm) => onChange({ ...paper, top_mm })} L={L} />
               <button type="button" className="btn-outline min-h-11 w-full" onClick={() => printContent(<TestSheet paper={paper} L={L} />)}><Printer size={16} /> {W.test[L]}</button>
             </div>
           </div>
@@ -91,7 +100,7 @@ export function PaperCard({ paper, onChange, L, title }: { paper: Paper; onChang
           <details className="rounded-xl border border-slate-200 px-3 text-sm">
             <summary className="flex min-h-11 cursor-pointer items-center font-medium text-slate-700">{W.moreOptions[L]}</summary>
             <div className="space-y-3 pb-3">
-              <Stepper id="paper-bottom" label={W.bottom[L]} mm={paper.bottom_mm} range={PAPER_LIMITS.bottom} onChange={(bottom_mm) => onChange({ ...paper, bottom_mm })} L={L} />
+              <Stepper id="paper-bottom" label={W.bottom[L]} mm={paper.bottom_mm} range={PAPER_LIMITS.bottom} home={OLD_MM.bottom} onChange={(bottom_mm) => onChange({ ...paper, bottom_mm })} L={L} />
               <label className="flex min-h-11 cursor-pointer items-start gap-3">
                 <input type="checkbox" className="mt-1" checked={paper.pdf_lh !== false} onChange={(e) => onChange({ ...paper, pdf_lh: e.target.checked })} />
                 <span><span className="text-slate-800">{W.pdfLh[L]}</span><span className="block text-xs text-slate-500">{W.pdfLhHint[L]}</span></span>
