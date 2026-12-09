@@ -97,6 +97,7 @@ export function ProjectDetail() {
   const [linking, setLinking] = useState<null | 'documents' | 'letters' | 'rti' | 'grs'>(null);
   const writable = mayRes('works', 'write');
   const lettersW = mayRes('letters', 'write');
+  const docsW = mayRes('documents', 'write'), rtiW = mayRes('rti', 'write');
   const [stageNote, setStageNote] = useState('');
   const [cancelNote, setCancelNote] = useState<string | null>(null); // a reply note kept in the history if the stage is not changed
   const opened = useRef<string | null>(null);
@@ -168,12 +169,11 @@ export function ProjectDetail() {
   };
   /** A reply came to a letter: every sent letter of its chain is marked replied; a subject moves to Reply received. */
   async function replyReceived(l: Row) {
-    try {
-      await api.patch(`${base}/r/letters/${l.id}`, { status: 'replied', followup_date: null });
-      if (kind === 'subject' && writable && status !== 'reply_received') { setCancelNote(replyNote(l, L)); setStageNote(replyNote(l, L)); setStageTo('reply_received'); load(); return; }
-      await api.post(`${base}/r/project_updates`, { project_id: p.id, kind: 'reply_received', note: replyNote(l, L), update_date: today });
-      toast(tr('Marked as replied', 'उत्तर मिळाल्याची नोंद केली', 'जवाब मिलना दर्ज किया')); load();
-    } catch (e) { toast((e as Error).message, 'error'); }
+    try { await api.patch(`${base}/r/letters/${l.id}`, { status: 'replied', followup_date: null }); } catch (e) { toast((e as Error).message, 'error'); return; }
+    if (kind === 'subject' && writable && status !== 'reply_received') { setCancelNote(replyNote(l, L)); setStageNote(replyNote(l, L)); setStageTo('reply_received'); load(); return; }
+    // The note in the project's history needs Projects Add & edit; the reply is saved either way (as in the letter screen).
+    if (writable) await api.post(`${base}/r/project_updates`, { project_id: p.id, kind: 'reply_received', note: replyNote(l, L), update_date: today }).catch(() => {});
+    toast(tr('Marked as replied', 'उत्तर मिळाल्याची नोंद केली', 'जवाब मिलना दर्ज किया')); load();
   }
   const suggested = others ? OTHERS_LETTERS : STAGE_LETTERS[status] ?? [];
   const projectLetters = TEMPLATES.filter((t) => t.cat === 'project' && !suggested.includes(t.id));
@@ -378,7 +378,7 @@ export function ProjectDetail() {
                 {openPapers.map((d) => (
                   <li key={d.id} className="flex items-start gap-2">
                     <span className="chip shrink-0 bg-sky-100 text-sky-800">{tr('Reply', 'उत्तर द्या', 'जवाब दें')}</span>
-                    <button className="min-w-0 text-left hover:text-brand-700" onClick={() => nav(`${base}/letters/new?tpl=reply_ack&doc=${d.id}&project=${p.id}&lang=${letterLang}`)}>
+                    <button className="min-w-0 text-left hover:text-brand-700" onClick={() => nav(lettersW ? `${base}/letters/new?tpl=reply_ack&doc=${d.id}&project=${p.id}&lang=${letterLang}` : `${base}/documents?open=${d.id}`)}>
                       {String(d.subject)} <span className="text-xs text-slate-500">· {T(`from ${String(d.from_to ?? '')}`, `${String(d.from_to ?? '')} कडून`, `${String(d.from_to ?? '')} से`)[L]} · {fmtDate(d.doc_date)}</span>
                     </button>
                   </li>
@@ -505,10 +505,10 @@ export function ProjectDetail() {
 
             {tab === 'papers' && (<>
               <div className="mb-3 flex flex-wrap gap-2">
-                {writable && <button className="btn-primary btn-sm" onClick={() => setAddPaper('inward')}><Plus size={14} /> {tr('Paper received', 'आलेले पत्र', 'आया पत्र')}</button>}
-                {writable && <button className="btn-outline btn-sm" onClick={() => setAddPaper('outward')}><Plus size={14} /> {tr('Paper sent', 'पाठवलेले पत्र', 'भेजा पत्र')}</button>}
-                {writable && <button className="btn-outline btn-sm" onClick={() => nav(`${base}/scan?project=${p.id}`)}><ScanLine size={14} /> {tr('Scan a paper', 'कागद स्कॅन करा', 'कागज़ स्कैन करें')}</button>}
-                {writable && <button className="btn-ghost btn-sm" onClick={() => setLinking('documents')}><Link2 size={14} /> {tr('Link from register', 'नोंदवहीतून जोडा', 'रजिस्टर से जोड़ें')}</button>}
+                {docsW && <button className="btn-primary btn-sm" onClick={() => setAddPaper('inward')}><Plus size={14} /> {tr('Paper received', 'आलेले पत्र', 'आया पत्र')}</button>}
+                {docsW && <button className="btn-outline btn-sm" onClick={() => setAddPaper('outward')}><Plus size={14} /> {tr('Paper sent', 'पाठवलेले पत्र', 'भेजा पत्र')}</button>}
+                {docsW && <button className="btn-outline btn-sm" onClick={() => nav(`${base}/scan?project=${p.id}`)}><ScanLine size={14} /> {tr('Scan a paper', 'कागद स्कॅन करा', 'कागज़ स्कैन करें')}</button>}
+                {docsW && <button className="btn-ghost btn-sm" onClick={() => setLinking('documents')}><Link2 size={14} /> {tr('Link from register', 'नोंदवहीतून जोडा', 'रजिस्टर से जोड़ें')}</button>}
               </div>
               {data.documents.length === 0 ? <p className="py-6 text-center text-sm text-slate-500">{work ? tr('No papers yet. Add estimates, sanction orders, replies and letters received for this work.', 'अजून कागदपत्रे नाहीत. या कामाची अंदाजपत्रके, मंजुरी आदेश, उत्तरे व आलेली पत्रे जोडा.', 'अभी कोई कागज़ात नहीं. इस कार्य के प्राक्कलन, स्वीकृति आदेश, जवाब और आए पत्र जोड़ें.') : tr('No papers yet. Add replies and letters received for this subject.', 'अजून कागदपत्रे नाहीत. या विषयाची उत्तरे व आलेली पत्रे जोडा.', 'अभी कोई कागज़ात नहीं. इस विषय के जवाब और आए पत्र जोड़ें.')}</p> : (
                 <ul className="divide-y divide-slate-100">
@@ -524,12 +524,12 @@ export function ProjectDetail() {
                           {d.direction === 'inward' && ['open', 'pending_reply'].includes(String(d.status)) && lettersW && (
                             <button className="text-xs font-medium text-brand-700 hover:underline" onClick={() => nav(`${base}/letters/new?tpl=reply_ack&doc=${d.id}&project=${p.id}&lang=${letterLang}`)}>{tr('Write reply', 'उत्तर लिहा', 'जवाब लिखें')}</button>
                           )}
-                          {d.direction === 'inward' && ['open', 'pending_reply'].includes(String(d.status)) && writable && (
-                            <button className="text-xs text-slate-500 hover:text-emerald-700" onClick={async () => { await api.patch(`${base}/r/documents/${d.id}`, { status: 'replied' }); load(); }}>{tr('Mark replied', 'उत्तर दिले', 'जवाब दिया')}</button>
+                          {d.direction === 'inward' && ['open', 'pending_reply'].includes(String(d.status)) && docsW && (
+                            <button className="text-xs text-slate-500 hover:text-emerald-700" onClick={async () => { try { await api.patch(`${base}/r/documents/${d.id}`, { status: 'replied' }); } catch (e) { toast((e as Error).message, 'error'); } load(); }}>{tr('Mark replied', 'उत्तर दिले', 'जवाब दिया')}</button>
                           )}
                         </div>
                       </div>
-                      {writable && <button className="text-slate-300 hover:text-red-500" title={tr('Remove link', 'जोडणी काढा', 'जुड़ाव हटाएँ')} onClick={() => unlinkPaper(d.id, 'documents')}><Unlink size={14} /></button>}
+                      {docsW && <button className="text-slate-300 hover:text-red-500" title={tr('Remove link', 'जोडणी काढा', 'जुड़ाव हटाएँ')} onClick={() => unlinkPaper(d.id, 'documents')}><Unlink size={14} /></button>}
                     </li>
                   ))}
                 </ul>
@@ -537,11 +537,11 @@ export function ProjectDetail() {
             </>)}
 
             {tab === 'letters' && (<>
-              <div className="mb-3 flex flex-wrap gap-2">
+              {lettersW && <div className="mb-3 flex flex-wrap gap-2">
                 {suggested.slice(0, 2).map((id) => <button key={id} className="btn-primary btn-sm" onClick={() => writeLetter(id)}><Plus size={14} /> {tplTitle(id, L)}</button>)}
                 <button className="btn-outline btn-sm" onClick={() => writeLetter('reminder')}><Plus size={14} /> {tplTitle('reminder', L)}</button>
                 <button className="btn-ghost btn-sm" onClick={() => setLinking('letters')}><Link2 size={14} /> {tr('Link a letter', 'पत्र जोडा', 'पत्र जोड़ें')}</button>
-              </div>
+              </div>}
               {data.letters.length === 0 ? <p className="py-6 text-center text-sm text-slate-500">{tr('No letters yet. Every letter you write from here is kept with this project.', 'अजून पत्रे नाहीत. इथून लिहिलेले प्रत्येक पत्र या प्रकल्पासोबत ठेवले जाते.', 'अभी कोई पत्र नहीं. यहाँ से लिखा हर पत्र इस परियोजना के साथ रखा जाता है.')}</p> : (
                 <ul className="divide-y divide-slate-100">
                   {/* Round 5: letters grouped by chain (first letter, then its follow-ups), one follow-up and one reply button per chain */}
@@ -576,10 +576,10 @@ export function ProjectDetail() {
             </>)}
 
             {tab === 'rti' && (<>
-              <div className="mb-3 flex flex-wrap gap-2">
+              {rtiW && <div className="mb-3 flex flex-wrap gap-2">
                 <button className="btn-primary btn-sm" onClick={() => nav(`${base}/rti?new=1&project=${p.id}`)}><Plus size={14} /> {work ? tr('New RTI for this work', 'या कामासाठी नवा माहिती अधिकार अर्ज', 'इस कार्य के लिए नया RTI आवेदन') : tr('New RTI for this subject', 'या विषयासाठी नवा माहिती अधिकार अर्ज', 'इस विषय के लिए नया RTI आवेदन')}</button>
                 <button className="btn-ghost btn-sm" onClick={() => setLinking('rti')}><Link2 size={14} /> {tr('Link an RTI', 'माहिती अधिकार अर्ज जोडा', 'RTI आवेदन जोड़ें')}</button>
-              </div>
+              </div>}
               <p className="mb-3 text-xs text-slate-500">{tr('When a department does not share the estimate, sanction or reason for delay, ask for it under the RTI Act. Deadlines are tracked for you.', 'विभाग अंदाजपत्रक, मंजुरी किंवा विलंबाचे कारण देत नसेल तर माहिती अधिकार कायद्याखाली मागा. मुदतींचा हिशोब ॲप ठेवते.', 'विभाग प्राक्कलन, स्वीकृति या देरी का कारण नहीं बताता तो सूचना का अधिकार कानून के तहत माँगें. समय सीमा का हिसाब ऐप रखता है.')}</p>
               {data.rti.length === 0 ? <p className="py-4 text-center text-sm text-slate-500">{tr('No RTI application for this project.', 'या प्रकल्पासाठी माहिती अधिकार अर्ज नाही.', 'इस परियोजना के लिए कोई RTI आवेदन नहीं.')}</p> : (
                 <ul className="divide-y divide-slate-100">
@@ -593,7 +593,7 @@ export function ProjectDetail() {
                           <div className="text-xs text-slate-500">{String(r.ref_no)} · {tr('filed', 'दाखल', 'दायर')} {fmtDate(r.application_date)} · {word(RTI_W, r.status, L)}</div>
                           {n.due && <div className={`text-xs ${n.due < today ? 'font-medium text-red-600' : 'text-amber-700'}`}>{RTI_NOTE[n.note]?.[L] ?? n.note}: {fmtDate(n.due)}</div>}
                         </div>
-                        <button className="text-slate-300 hover:text-red-500" title={tr('Remove link', 'जोडणी काढा', 'जुड़ाव हटाएँ')} onClick={() => unlinkPaper(r.id, 'rti')}><Unlink size={14} /></button>
+                        {rtiW && <button className="text-slate-300 hover:text-red-500" title={tr('Remove link', 'जोडणी काढा', 'जुड़ाव हटाएँ')} onClick={() => unlinkPaper(r.id, 'rti')}><Unlink size={14} /></button>}
                       </li>
                     );
                   })}
@@ -654,11 +654,11 @@ export function ProjectDetail() {
       {linking && linking !== 'grs' && (
         <PickModal resource={linking} title={linking === 'documents' ? tr('Link a paper from the register', 'नोंदवहीतील पत्र जोडा', 'रजिस्टर से पत्र जोड़ें') : linking === 'letters' ? tr('Link a letter', 'पत्र जोडा', 'पत्र जोड़ें') : tr('Link an RTI application', 'माहिती अधिकार अर्ज जोडा', 'RTI आवेदन जोड़ें')}
           render={linkRender} onClose={() => setLinking(null)}
-          onPick={async (r) => { await api.patch(`${base}/r/${linking}/${r.id}`, { project_id: p.id }).catch((e) => toast((e as Error).message, 'error')); load(); toast(tr('Linked', 'जोडले', 'जोड़ा गया')); }} />
+          onPick={async (r) => { try { await api.patch(`${base}/r/${linking}/${r.id}`, { project_id: p.id }); toast(tr('Linked', 'जोडले', 'जोड़ा गया')); } catch (e) { toast((e as Error).message, 'error'); } load(); }} />
       )}
       {linking === 'grs' && (
         <PickModal resource="grs" title={tr('Link a GR / order', 'शासन निर्णय / आदेश जोडा', 'शासनादेश / आदेश जोड़ें')} render={linkRender} onClose={() => setLinking(null)}
-          onPick={async (r) => { await api.post(`${base}/gr-links`, { gr_id: r.id, resource: 'works', record_id: p.id }).catch((e) => toast((e as Error).message, 'error')); load(); toast(tr('Linked', 'जोडले', 'जोड़ा गया')); }} />
+          onPick={async (r) => { try { await api.post(`${base}/gr-links`, { gr_id: r.id, resource: 'works', record_id: p.id }); toast(tr('Linked', 'जोडले', 'जोड़ा गया')); } catch (e) { toast((e as Error).message, 'error'); } load(); }} />
       )}
     </div>
   );
@@ -691,7 +691,7 @@ function kindName(k: string, L: Lang) {
 
 /** Add a note, call, meeting, site visit or reply to the history. */
 function AddUpdate({ project, letters, onDone }: { project: Row; letters: Row[]; onDone: () => void }) {
-  const { base } = useOffice();
+  const { base, mayRes } = useOffice();
   const { lang } = useSession();
   const L = uiLang(lang);
   const [kind, setKind] = useState('update');
@@ -699,7 +699,7 @@ function AddUpdate({ project, letters, onDone }: { project: Row; letters: Row[];
   const [date, setDate] = useState(todayIso());
   const [letterId, setLetterId] = useState('');
   const [busy, setBusy] = useState(false);
-  const sent = letters.filter((l) => l.status === 'sent');
+  const sent = mayRes('letters', 'write') ? letters.filter((l) => l.status === 'sent') : [];
   const tr = (en: string, mr: string, hi: string) => T(en, mr, hi)[L];
   const hints: Record<string, string> = {
     update: tr('What happened? e.g. File is with the Deputy Engineer for checking', 'काय झाले? उदा. फाईल तपासणीसाठी उपअभियंत्यांकडे आहे', 'क्या हुआ? जैसे फ़ाइल जाँच के लिए उप अभियंता के पास है'),

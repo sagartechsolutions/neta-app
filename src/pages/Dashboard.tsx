@@ -440,7 +440,7 @@ type Follow = {
 
 /** Everything whose follow-up date has come: reminders, projects, letters awaiting reply and RTI deadlines. */
 function FollowUps() {
-  const { base, office, who } = useOffice();
+  const { base, office, who, mayRes } = useOffice();
   const { lang } = useSession();
   const L: Lang = lang === 'mr' || lang === 'hi' ? lang : 'en';
   const [f, setF] = useState<Follow | null>(null);
@@ -472,7 +472,7 @@ function FollowUps() {
               <div className="truncate text-xs text-slate-500">{i.sub}</div>
             </Link>
             <span className={`shrink-0 text-xs ${i.due < f.today ? 'font-medium text-red-600' : 'text-slate-500'}`}>{i.due === f.today ? TX.today[L] : dayMonth(i.due, L)}</span>
-            {i.done && <button className="btn-ghost btn-sm shrink-0 px-2" title={TX.markDone[L]} aria-label={TX.markDone[L]} onClick={async () => { try { await api.patch(`${base}/r/tasks/${i.done}`, { done: 1 }); } catch (e) { toast((e as Error).message, 'error'); } load(); }}><Check size={15} /></button>}
+            {i.done && mayRes('tasks', 'write') && <button className="btn-ghost btn-sm shrink-0 px-2" title={TX.markDone[L]} aria-label={TX.markDone[L]} onClick={async () => { try { await api.patch(`${base}/r/tasks/${i.done}`, { done: 1 }); } catch (e) { toast((e as Error).message, 'error'); } load(); }}><Check size={15} /></button>}
           </li>
         ))}
       </ul>
