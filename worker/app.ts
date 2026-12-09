@@ -19,7 +19,7 @@ import { idempotency } from './offline';
 import { INDEPENDENT, PARTY } from '../shared/library/parties';
 import {
   MAX_POSTS_KEPT, NEEDS_WORDS, POST_LIMITS, PostError, cleanPaper, cleanPositions, cleanWords, linesFromOldApp, mainOf, mergePaper, mergePosts, newPaper,
-  positionsOf, printShown, type PaperByPost, type PostKind, type Position,
+  oldLines, oldViewOf, pageLines, positionsOf, printShown, type OldView, type PaperByPost, type PostKind, type Position,
 } from '../shared/positions';
 
 const SESSION_DAYS = 30;
@@ -442,7 +442,16 @@ app.patch('/o/:officeId/info', async (c) => {
     const raw = Array.isArray(old.positions) && old.positions.length ? old.positions as Position[] : null;
     const oldPosts = positionsOf(row ?? {}, old as { positions?: Position[] });
     const obj = (v: unknown) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {}) as Record<string, unknown>;
-    const sentPosts = next.positions, sentPaper = next.paper, sentPrint = next.print_letterhead;
+    const sentPosts = next.positions, sentPaper = next.paper, sentPrint = next.print_letterhead, sentLines = oldLines(next.lh);
+    // What older app versions' pages showed (shared/positions.ts OldView); only this route writes it.
+    const view = oldViewOf(old.old_view);
+    // An older app's page: this login and the posts and paper it read (its screen is not read again after its own save).
+    // When this same page is the one OldView `by` remembers, it holds what it sent then.
+    let page = '', held: OldView['by'];
+    if (!base) {
+      page = (await sha256(`${c.get('user').sid ?? ''}:${officeId}:${JSON.stringify([sentPosts ?? null, sentPaper ?? null])}`)).slice(0, 16);
+      if (view.by?.s === page) held = view.by;
+    }
     // A post (its words, lines, logo, paper, main mark, removed mark) changes only when this save means to change it.
     let list: Position[] | null = null;
     let mainChanged = false, fromLh = false;
@@ -455,12 +464,14 @@ app.patch('/o/:officeId/info', async (c) => {
           if (list.length > MAX_POSTS_KEPT) { const dropped = await removedToDrop(c.env.DB, officeId, list); list = list.filter((p) => !dropped.has(p.id)); }
           // A post stored without words (an Other office made before posts had words) keeps saving as it is.
           list = cleanPositions(list, officeId, [...oldPosts, ...(raw ?? [])]);
+          // The office's first saved posts: older apps' pages that read none show the lines from before.
+          if (!raw) view.lh = oldLines(old.lh);
         }
         next.paper = mergePaper(old.paper, base.paper, sentPaper);
       } else {
         // Older app versions know neither posts nor paper and send them back as they read them: both stay as stored. Their
         // letterhead screen changes the designation and second line in `lh`, which is a change of the main post's own lines.
-        if (raw) { list = linesFromOldApp(oldPosts, raw, sentPosts, next.lh, old.lh); fromLh = !!list; }
+        if (raw) { list = linesFromOldApp(oldPosts, raw, sentPosts, next.lh, old.lh, view.lh, held?.lh); fromLh = !!list; }
         next.paper = old.paper;
       }
     } catch (e) { throw e instanceof PostError ? bad(e.message) : e; }
@@ -506,21 +517,35 @@ app.patch('/o/:officeId/info', async (c) => {
     if (next.paper !== undefined) { const pp = cleanPaper(next.paper, ids); if (pp) next.paper = pp; else delete next.paper; }
     // print_letterhead stays equal to the main post's paper, for older app versions. This version has no such switch, so its
     // saves keep what is stored. An older version flipping it moves the main post's paper too, when it means to: the value
-    // differs from the stored one and from the one its page read (its posts' main paper).
-    const shown = printShown(sentPosts, sentPaper);
-    if (base || sentPrint === old.print_letterhead || sentPrint === shown) {
+    // differs from the stored one and from the one its page holds (what it sent last when OldView `by` remembers it; else what
+    // it showed: its posts' main paper, or the setting from before the main post had paper).
+    const on = (v: unknown) => v !== false;
+    const printed = printShown(sentPosts, sentPaper, view.print), shown = held ? held.print : printed;
+    if (base || sentPrint === old.print_letterhead || on(sentPrint) === shown) {
       if (old.print_letterhead !== undefined) next.print_letterhead = old.print_letterhead; else delete next.print_letterhead;
     }
     const main = mainOf(posts);
     const paper = next.paper as PaperByPost | undefined;
     if (paper?.[main.id]) {
+      // The main post's first own paper: older apps' pages that read none show the setting from before.
+      if (!(old.paper as PaperByPost | undefined)?.[mainOf(oldPosts).id]) view.print = on(old.print_letterhead);
       const oldMainPaper = JSON.stringify((old.paper as PaperByPost | undefined)?.[main.id] ?? null);
       if (next.print_letterhead !== old.print_letterhead && JSON.stringify(paper[main.id]) === oldMainPaper) paper[main.id].printed = next.print_letterhead === false;
       next.print_letterhead = !paper[main.id].printed;
     }
+    if (!base) {
+      // Remember an older app's page that now holds lines (of saved posts) or a setting (of a main post with paper) other than
+      // what it showed: a later save from it is told apart from a page that is only old. Other saves leave old_view as it is.
+      const by = { s: page, lh: sentLines, print: on(sentPrint) };
+      const lines = pageLines(sentPosts, view.lh);
+      const differs = (!!raw && !!lines && JSON.stringify(sentLines) !== JSON.stringify(lines)) || (!!paper?.[main.id] && printed !== undefined && by.print !== printed);
+      if (held ? JSON.stringify(held) !== JSON.stringify(by) : differs) view.by = by;
+    }
+    if (Object.keys(view).length) next.old_view = view; else delete next.old_view;
     if (JSON.stringify(next).length > MAX_PROFILE) throw bad('Profile is too large');
     const changed = [...new Set([...Object.keys(old), ...Object.keys(next)])].filter((k) => JSON.stringify(old[k] ?? null) !== JSON.stringify(next[k] ?? null));
-    if (changed.some((k) => !FREE_PROFILE_KEYS.has(k))) needStepup(c);
+    // old_view is the server's own note (see above), never a change a person makes.
+    if (changed.some((k) => !FREE_PROFILE_KEYS.has(k) && k !== 'old_view')) needStepup(c);
     await c.env.DB.prepare('UPDATE offices SET profile = ? WHERE id = ?').bind(JSON.stringify(next), officeId).run();
     await logActivity(c, 'update', 'office_profile', officeId, changed.includes('positions') && !fromLh ? 'Posts' : 'Letterhead / branding');
   }

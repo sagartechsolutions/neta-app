@@ -355,26 +355,75 @@ export function mergePosts(stored: Position[], raw: Position[] | null, base: unk
   return { posts: out, mainMoved, mainChanged };
 }
 
+/** The designation and second line of a letterhead, per language, as older app versions show and send them. */
+export type OldLines = Partial<Record<Lang, { designation?: string; line2?: string }>>;
+/**
+ * Kept in the office profile as `old_view`, written only by PATCH /info (what an app sends there is ignored), for saves from
+ * older app versions. Their screens send back the whole profile as they read it and never read it again after their own
+ * save, so what they showed must be known to tell a change from a value that is only old:
+ * `lh`: the lines before the office first saved posts (what a page that read no posts showed);
+ * `print`: the "print the letterhead" setting before the main post had its own paper (what a page that read no paper for
+ * its main post showed);
+ * `by`: the last older-app page that held lines or a setting other than what it showed: the page (a tag of the login and of
+ * the posts and paper it read) and the lines and setting it sent in its last save.
+ */
+export type OldView = { lh?: OldLines; print?: boolean; by?: { s: string; lh: OldLines; print: boolean } };
+const LANGS = ['en', 'mr', 'hi'] as const;
+/** A designation or second line as compared and kept: spaces tidied, cut like a post's line. */
+const oldLine = (lines: unknown, l: Lang, k: string) => said(rec(rec(lines)[l])[k]).slice(0, POST_LIMITS.lh_line);
+/** The designation and second line of a letterhead (`lh`), empty ones left out. */
+export function oldLines(lh: unknown): OldLines {
+  const out: OldLines = {};
+  for (const l of LANGS) {
+    const w: { designation?: string; line2?: string } = {};
+    for (const k of ['designation', 'line2'] as const) { const v = oldLine(lh, l, k); if (v) w[k] = v; }
+    if (Object.keys(w).length) out[l] = w;
+  }
+  return out;
+}
+/** `old_view` as stored (anything unreadable is left out). */
+export function oldViewOf(v: unknown): OldView {
+  const o = rec(v), out: OldView = {};
+  if (o.lh && typeof o.lh === 'object' && !Array.isArray(o.lh)) out.lh = oldLines(o.lh);
+  if (typeof o.print === 'boolean') out.print = o.print;
+  const by = rec(o.by);
+  if (typeof by.s === 'string' && by.s) out.by = { s: by.s, lh: oldLines(by.lh), print: by.print !== false };
+  return out;
+}
+
+/**
+ * The designation and second line an older app's page showed, from what it sent back: those of the main post among the posts
+ * it read (a post without its own designation shows its words); with no posts read, `before` (OldView `lh`); undefined when
+ * that is not known.
+ */
+export function pageLines(sentPosts: unknown, before?: OldLines): OldLines | undefined {
+  const read = recs(sentPosts), shown = read.find((p) => p.id === mainIdOf(read));
+  if (!shown) return before;
+  const lh: Rec = {};
+  for (const l of LANGS) lh[l] = { designation: lhLine(shown, l, 'designation') || said(rec(shown.title)[l]), line2: lhLine(shown, l, 'line2') };
+  return oldLines(lh);
+}
+
 /**
  * Older app versions have no posts on their letterhead screen: they change the designation and second line in the profile's
  * `lh`, which shows the main post's lines (PATCH /info writes them there), and send the posts back as they read them. Such a
  * change is a change of the main post's own lines; emptying one removes the post's own line, so its words print again.
- * A line counts as changed when it differs from the stored `lh` and from what the page showed (the main post among the posts
- * it sent back), so a second save from the same screen keeps the lines, and a page opened before another phone changed the
- * main post does not put the old lines back. Nothing else of any post changes. Returns the stored posts with the main post's
- * lines changed, or null when no line changed.
+ * A line counts as changed when it differs from the stored `lh` and from what the page holds: `held`, what this same page
+ * sent in its last save (OldView `by`), else what it showed (pageLines; no line changes when that is not known). So a second
+ * save from the same screen keeps the lines, or changes them back as typed, and a page opened before another phone saved or
+ * changed the posts does not put the old lines back. Nothing else of any post changes. Returns the stored posts with the main
+ * post's lines changed, or null when no line changed.
  */
-export function linesFromOldApp(stored: Position[], raw: Position[], sentPosts: unknown, sentLh: unknown, storedLh: unknown): Position[] | null {
-  const read = recs(sentPosts), rid = mainIdOf(read), shown = read.find((p) => p.id === rid);
+export function linesFromOldApp(stored: Position[], raw: Position[], sentPosts: unknown, sentLh: unknown, storedLh: unknown, before?: OldLines, held?: OldLines): Position[] | null {
+  const shown = held ?? pageLines(sentPosts, before);
   const main = mainOf(stored);
   let lh: Rec | null = null;
-  for (const l of ['en', 'mr', 'hi'] as const) for (const k of ['designation', 'line2'] as const) {
-    const v = said(rec(rec(sentLh)[l])[k]);
-    if (v === said(rec(rec(storedLh)[l])[k])) continue;
-    if (shown && v === (lhLine(shown, l, k) || (k === 'designation' ? said(rec(shown.title)[l]) : ''))) continue;
+  for (const l of LANGS) for (const k of ['designation', 'line2'] as const) {
+    const v = oldLine(sentLh, l, k);
+    if (v === oldLine(storedLh, l, k) || !shown || v === oldLine(shown, l, k)) continue;
     lh ??= { ...rec(main.lh) };
     const lines = { ...rec(lh[l]) };
-    if (v) lines[k] = v.slice(0, POST_LIMITS.lh_line); else delete lines[k];
+    if (v) lines[k] = v; else delete lines[k];
     if (Object.keys(lines).length) lh[l] = lines; else delete lh[l];
   }
   if (!lh) return null;
@@ -384,11 +433,14 @@ export function linesFromOldApp(stored: Position[], raw: Position[], sentPosts: 
   return raw.some((p) => p.id === main.id) ? raw.map((p) => (p.id === main.id ? m : { ...p })) : [m];
 }
 
-/** The "print the letterhead" setting a page showed, from the posts and paper it sent back (undefined: it read no paper). */
-export function printShown(sentPosts: unknown, sentPaper: unknown): boolean | undefined {
+/**
+ * The "print the letterhead" setting a page showed, from the posts and paper it sent back; when it read no paper for its
+ * main post, `before` (OldView `print`; undefined when not known).
+ */
+export function printShown(sentPosts: unknown, sentPaper: unknown, before?: boolean): boolean | undefined {
   const id = mainIdOf(recs(sentPosts)) ?? 'p0';
   const p = rec(rec(sentPaper)[String(id)]);
-  return typeof p.printed === 'boolean' ? !p.printed : undefined;
+  return typeof p.printed === 'boolean' ? !p.printed : before;
 }
 
 /**
