@@ -37,7 +37,7 @@ export function AdminPage() {
           { k: 'offices', l: <><Building2 size={15} /> Offices</> },
           { k: 'users', l: <><Users size={15} /> Users</> },
           { k: 'announcements', l: <><Megaphone size={15} /> Announcements</> },
-          { k: 'ai', l: <><Sparkles size={15} /> AI usage</> },
+          { k: 'ai', l: <><Sparkles size={15} /> AI key and limits</> },
           { k: 'library', l: <><Library size={15} /> Library</> },
         ]} />
         {tab === 'overview' && <Overview go={setTab} />}
@@ -466,19 +466,171 @@ function Announcements() {
   );
 }
 
+type AiSettingsData = {
+  settings: { model: string; webSearch: boolean; usdInr: number; totalMonthlyInr: number; officeMonthlyInr: number; dailyRequests: number };
+  key: { source: 'admin' | 'env' | 'none'; hint: string | null; unreadable: boolean; savedAt: string | null; protectedBy: string | null };
+  models: { id: string; name: string; inUsd: number; outUsd: number }[];
+  month: { start: string; requests: number; usd: number };
+  offices: { id: string; name: string; monthly_budget_inr: number | null; daily_requests: number | null; note: string | null; n: number; usd: number }[];
+};
+const rupees = (n: number) => '₹' + (n >= 100 ? Math.round(n).toLocaleString('en-IN') : n.toFixed(2));
+
+/** AI: the platform's Claude key, model, spending limits (whole platform and per office) and usage with cost. */
 function AiUsage() {
-  const [d, setD] = useState<{ byDay: { d: string; n: number }[]; byKind: { kind: string; n: number }[]; byOffice: { name: string; n: number }[]; engine: string } | null>(null);
-  useEffect(() => { api.get<typeof d & object>('/admin/ai-usage').then(setD).catch(() => {}); }, []);
-  if (!d) return <Spinner />;
+  const [d, setD] = useState<{ byDay: { d: string; n: number; usd: number }[]; byKind: { kind: string; n: number; usd: number }[]; byOffice: { name: string; n: number; usd: number }[]; engine: string; usdInr: number } | null>(null);
+  const [s, setS] = useState<AiSettingsData | null>(null);
+  const load = useCallback(() => {
+    api.get<NonNullable<typeof d>>('/admin/ai-usage').then(setD).catch(() => {});
+    api.get<AiSettingsData>('/admin/ai-settings').then(setS).catch((e) => toast((e as Error).message, 'error'));
+  }, []);
+  useEffect(() => { load(); }, [load]);
+  if (!d || !s) return <Spinner />;
   const total = d.byKind.reduce((a, k) => a + k.n, 0);
+  const inr = (usd: number) => usd * s.settings.usdInr;
   return (
     <div className="space-y-4">
-      <PageHeader title="AI usage, last 30 days" subtitle={`Engine: ${d.engine}. Templates, scanning and text reading are free and do not use AI. Each office can make up to 100 AI requests a day.`} />
+      <PageHeader title="AI" subtitle={`Engine now: ${d.engine}. Templates, scanning and on-phone text reading are free and do not use AI.`} />
       <div className="grid gap-4 lg:grid-cols-2">
-        <div className="card space-y-2 p-4"><h3 className="font-semibold">By task ({total})</h3>{d.byKind.map((k) => <Bar key={k.kind} l={label(k.kind)} n={k.n} max={total} />)}{!total && <p className="text-sm text-slate-500">No AI use yet.</p>}</div>
-        <div className="card space-y-2 p-4"><h3 className="font-semibold">Top offices</h3>{d.byOffice.map((k) => <Bar key={k.name} l={k.name} n={k.n} max={d.byOffice[0]?.n ?? 1} />)}{!d.byOffice.length && <p className="text-sm text-slate-500">No AI use yet.</p>}</div>
+        <AiKeyCard s={s} onChanged={load} />
+        <div className="card space-y-3 p-4">
+          <h3 className="font-semibold">This month</h3>
+          <div className="grid grid-cols-2 gap-3">
+            <Stat label="Spent (all offices)" value={rupees(inr(s.month.usd))} hint={`$${s.month.usd.toFixed(2)} · ${s.month.requests} requests`} />
+            <Stat label="Platform limit" value={rupees(s.settings.totalMonthlyInr)} hint={`${Math.min(100, Math.round((inr(s.month.usd) / Math.max(1, s.settings.totalMonthlyInr)) * 100))}% used`} />
+          </div>
+          <div className="h-2 rounded bg-slate-100"><div className={`h-2 rounded ${inr(s.month.usd) >= s.settings.totalMonthlyInr ? 'bg-red-500' : 'bg-brand-500'}`} style={{ width: `${Math.min(100, (inr(s.month.usd) / Math.max(1, s.settings.totalMonthlyInr)) * 100)}%` }} /></div>
+          <p className="text-xs text-slate-500">Cost is worked out from Anthropic's prices for each request. Your Anthropic bill is the final word: check it at platform.claude.com › Billing, and set a spend limit there as well.</p>
+        </div>
+      </div>
+      <AiSettingsCard s={s} onChanged={load} />
+      <AiOfficeLimits s={s} onChanged={load} />
+      <h3 className="pt-2 font-semibold">Usage, last 30 days</h3>
+      <div className="grid gap-4 lg:grid-cols-2">
+        <div className="card space-y-2 p-4"><h3 className="font-semibold">By task ({total})</h3>{d.byKind.map((k) => <Bar key={k.kind} l={`${label(k.kind)} · ${rupees(inr(k.usd))}`} n={k.n} max={total} />)}{!total && <p className="text-sm text-slate-500">No AI use yet.</p>}</div>
+        <div className="card space-y-2 p-4"><h3 className="font-semibold">Top offices</h3>{d.byOffice.map((k) => <Bar key={k.name} l={`${k.name} · ${rupees(inr(k.usd))}`} n={k.n} max={d.byOffice[0]?.n ?? 1} />)}{!d.byOffice.length && <p className="text-sm text-slate-500">No AI use yet.</p>}</div>
       </div>
     </div>
+  );
+}
+
+function AiKeyCard({ s, onChanged }: { s: AiSettingsData; onChanged: () => void }) {
+  const [key, setKey] = useState('');
+  const [busy, setBusy] = useState(false);
+  async function save(e: React.FormEvent) {
+    e.preventDefault(); setBusy(true);
+    try { await api.put('/admin/ai-key', { key }); setKey(''); toast('Key checked with Anthropic and saved'); onChanged(); }
+    catch (err) { toast((err as Error).message, 'error'); } finally { setBusy(false); }
+  }
+  async function remove() {
+    if (!confirm('Remove the saved AI key? AI will use the free engine (or stop) until a new key is saved.')) return;
+    try { await api.del('/admin/ai-key'); toast('Key removed'); onChanged(); } catch (err) { toast((err as Error).message, 'error'); }
+  }
+  const k = s.key;
+  return (
+    <form className="card space-y-3 p-4" onSubmit={save}>
+      <h3 className="flex items-center gap-2 font-semibold"><KeyRound size={16} /> Claude API key</h3>
+      {k.unreadable ? <p className="rounded bg-amber-50 p-2 text-sm text-amber-800">The saved key can no longer be read (the server secret changed). Please paste the key again.</p>
+        : k.source === 'admin' ? <p className="text-sm text-slate-600">Saved: <b className="font-mono">{k.hint}</b>{k.savedAt ? ` on ${fmtDateTime(k.savedAt)}` : ''}. It is stored encrypted and is never shown again.</p>
+        : k.source === 'env' ? <p className="text-sm text-slate-600">Using the key set in Cloudflare (<span className="font-mono">{k.hint}</span>). A key saved here takes its place.</p>
+        : <p className="text-sm text-slate-600">No key yet, so AI uses the free Cloudflare engine, which gives weaker answers. Create a key at <a className="text-brand-700 underline" href="https://platform.claude.com/settings/keys" target="_blank" rel="noreferrer">platform.claude.com › API keys</a> and paste it here.</p>}
+      <div><label className="label" htmlFor="ai-key">{k.source === 'none' ? 'API key' : 'Replace with a new key'}</label>
+        <input id="ai-key" className="input font-mono" type="password" autoComplete="off" placeholder="sk-ant-..." value={key} onChange={(e) => setKey(e.target.value)} /></div>
+      {!k.protectedBy && <p className="text-xs text-red-600">The server has no secret to encrypt the key with. Add AI_KEY_SECRET in Cloudflare first.</p>}
+      <div className="flex gap-2">
+        <button className="btn-primary" disabled={busy || key.trim().length < 20}>{busy ? <Loader2 size={14} className="animate-spin" /> : null} Check and save</button>
+        {k.source === 'admin' || k.unreadable ? <button type="button" className="btn-ghost text-red-600" onClick={remove}>Remove key</button> : null}
+      </div>
+    </form>
+  );
+}
+
+function AiSettingsCard({ s, onChanged }: { s: AiSettingsData; onChanged: () => void }) {
+  const [f, setF] = useState(s.settings);
+  useEffect(() => setF(s.settings), [s.settings]);
+  const set = (k: keyof typeof f, v: unknown) => setF({ ...f, [k]: v });
+  const m = s.models.find((x) => x.id === f.model);
+  async function save(e: React.FormEvent) {
+    e.preventDefault();
+    try { await api.put('/admin/ai-settings', f); toast('AI settings saved'); onChanged(); } catch (err) { toast((err as Error).message, 'error'); }
+  }
+  return (
+    <form className="card space-y-3 p-4" onSubmit={save}>
+      <h3 className="font-semibold">Model and limits</h3>
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div><label className="label" htmlFor="ai-model">Model</label>
+          <select id="ai-model" className="input" value={f.model} onChange={(e) => set('model', e.target.value)}>{s.models.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select>
+          {m ? <p className="mt-1 text-xs text-slate-500">${m.inUsd} in / ${m.outUsd} out per million tokens</p> : null}</div>
+        <div><label className="label" htmlFor="ai-total">Platform limit per month (₹)</label>
+          <input id="ai-total" className="input" type="number" min={0} value={f.totalMonthlyInr} onChange={(e) => set('totalMonthlyInr', Number(e.target.value))} />
+          <p className="mt-1 text-xs text-slate-500">All offices together. AI pauses when reached. 0 turns AI off.</p></div>
+        <div><label className="label" htmlFor="ai-office">Each office per month (₹)</label>
+          <input id="ai-office" className="input" type="number" min={0} value={f.officeMonthlyInr} onChange={(e) => set('officeMonthlyInr', Number(e.target.value))} />
+          <p className="mt-1 text-xs text-slate-500">Default for offices without their own limit below.</p></div>
+        <div><label className="label" htmlFor="ai-daily">Requests per office per day</label>
+          <input id="ai-daily" className="input" type="number" min={0} value={f.dailyRequests} onChange={(e) => set('dailyRequests', Number(e.target.value))} /></div>
+        <div><label className="label" htmlFor="ai-rate">Rupees per US dollar</label>
+          <input id="ai-rate" className="input" type="number" min={1} step="0.01" value={f.usdInr} onChange={(e) => set('usdInr', Number(e.target.value))} />
+          <p className="mt-1 text-xs text-slate-500">Anthropic bills in dollars; limits here are in rupees.</p></div>
+        <label className="flex items-start gap-2 pt-6 text-sm"><input type="checkbox" className="mt-1" checked={f.webSearch} onChange={(e) => set('webSearch', e.target.checked)} />
+          <span>Let the assistant search the web for current facts (schemes, GRs, news). About ₹1 per search.</span></label>
+      </div>
+      <button className="btn-primary">Save</button>
+    </form>
+  );
+}
+
+function AiOfficeLimits({ s, onChanged }: { s: AiSettingsData; onChanged: () => void }) {
+  const [edit, setEdit] = useState<AiSettingsData['offices'][number] | null>(null);
+  const [q, setQ] = useState('');
+  const inr = (usd: number) => usd * s.settings.usdInr;
+  const rows = s.offices.filter((o) => !q || o.name.toLowerCase().includes(q.toLowerCase()));
+  return (
+    <div className="card">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 p-4">
+        <h3 className="font-semibold">Offices this month</h3>
+        <input className="input w-56" placeholder="Search office" value={q} onChange={(e) => setQ(e.target.value)} />
+      </div>
+      <div className="max-h-[420px] divide-y divide-slate-100 overflow-auto">
+        {rows.map((o) => {
+          const lim = o.monthly_budget_inr ?? s.settings.officeMonthlyInr;
+          const spent = inr(o.usd);
+          return (
+            <div key={o.id} className="flex items-center gap-3 px-4 py-2.5 text-sm">
+              <div className="min-w-0 flex-1">
+                <div className="truncate font-medium">{o.name}</div>
+                <div className="text-xs text-slate-500">{o.n} requests · {rupees(spent)} of {rupees(lim)}{o.monthly_budget_inr !== null ? ' (own limit)' : ''} · {o.daily_requests ?? s.settings.dailyRequests}/day{o.daily_requests !== null ? ' (own)' : ''}{o.note ? ` · ${o.note}` : ''}</div>
+              </div>
+              <div className="hidden w-28 sm:block"><div className="h-1.5 rounded bg-slate-100"><div className={`h-1.5 rounded ${spent >= lim ? 'bg-red-500' : 'bg-brand-500'}`} style={{ width: `${Math.min(100, (spent / Math.max(0.01, lim)) * 100)}%` }} /></div></div>
+              <button className="btn-ghost btn-sm" onClick={() => setEdit(o)}>Change</button>
+            </div>
+          );
+        })}
+        {!rows.length && <p className="p-6 text-center text-sm text-slate-500">No offices.</p>}
+      </div>
+      {edit && <AiOfficeLimitModal o={edit} s={s} onClose={() => setEdit(null)} onSaved={() => { setEdit(null); onChanged(); }} />}
+    </div>
+  );
+}
+
+function AiOfficeLimitModal({ o, s, onClose, onSaved }: { o: AiSettingsData['offices'][number]; s: AiSettingsData; onClose: () => void; onSaved: () => void }) {
+  const [monthly, setMonthly] = useState(o.monthly_budget_inr === null ? '' : String(o.monthly_budget_inr));
+  const [daily, setDaily] = useState(o.daily_requests === null ? '' : String(o.daily_requests));
+  const [note, setNote] = useState(o.note ?? '');
+  async function save(clear = false) {
+    try {
+      await api.put(`/admin/ai-limits/${o.id}`, clear ? { monthlyInr: null, dailyRequests: null } : { monthlyInr: monthly, dailyRequests: daily, note });
+      toast(clear ? 'Back to the default limits' : 'Limits saved'); onSaved();
+    } catch (err) { toast((err as Error).message, 'error'); }
+  }
+  return (
+    <Modal title={`AI limits: ${o.name}`} onClose={onClose} footer={<><button className="btn-ghost" onClick={() => save(true)}>Use defaults</button><button className="btn-primary" onClick={() => save()}>Save</button></>}>
+      <div className="space-y-3">
+        <div><label className="label" htmlFor="ol-m">Per month (₹)</label><input id="ol-m" className="input" type="number" min={0} placeholder={`Default ${s.settings.officeMonthlyInr}`} value={monthly} onChange={(e) => setMonthly(e.target.value)} /></div>
+        <div><label className="label" htmlFor="ol-d">Requests per day</label><input id="ol-d" className="input" type="number" min={0} placeholder={`Default ${s.settings.dailyRequests}`} value={daily} onChange={(e) => setDaily(e.target.value)} /></div>
+        <div><label className="label" htmlFor="ol-n">Note (for example the plan or invoice)</label><input id="ol-n" className="input" value={note} onChange={(e) => setNote(e.target.value)} /></div>
+        <p className="text-xs text-slate-500">Leave a box empty to use the default. 0 turns AI off for this office.</p>
+      </div>
+    </Modal>
   );
 }
 

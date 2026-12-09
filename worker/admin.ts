@@ -7,6 +7,8 @@ import { handOver, isPlaceholder, makeInvite, memberRow, removeMember } from './
 import { STAFF_TYPES, startAccess, type StaffType } from '../shared/access';
 import { phone10, validMobile } from './otp';
 import { seedDemo, DEMO_OFFICE_ID } from './demo/seed';
+import Anthropic from '@anthropic-ai/sdk';
+import { AI_MODELS, aiConfig, cleanSettings, getSetting, keyHint, monthStartUtc, putSetting, sealKey, forgetAiConfig, type AiSettings } from './aiConfig';
 
 export function isAdminEmail(env: Env, email: string | null | undefined) {
   if (!email || isPlaceholder(email)) return false;
@@ -286,13 +288,91 @@ export function registerAdmin(app: Hono<{ Bindings: Env; Variables: Vars }>) {
     return c.json({ ok: true });
   });
 
+  // ---------- AI: usage, cost, the platform key and the spending limits ----------
   app.get('/admin/ai-usage', async (c) => {
     const d30 = new Date(Date.now() - 30 * 864e5).toISOString().replace('T', ' ').slice(0, 19);
     const [byDay, byKind, byOffice] = await c.env.DB.batch([
-      c.env.DB.prepare('SELECT substr(created_at,1,10) d, COUNT(*) n FROM ai_requests WHERE created_at > ? GROUP BY d ORDER BY d').bind(d30),
-      c.env.DB.prepare('SELECT kind, COUNT(*) n FROM ai_requests WHERE created_at > ? GROUP BY kind ORDER BY n DESC').bind(d30),
-      c.env.DB.prepare('SELECT o.name, COUNT(*) n FROM ai_requests a JOIN offices o ON o.id = a.office_id WHERE a.created_at > ? GROUP BY a.office_id ORDER BY n DESC LIMIT 20').bind(d30),
+      c.env.DB.prepare('SELECT substr(created_at,1,10) d, COUNT(*) n, COALESCE(SUM(cost_usd),0) usd FROM ai_requests WHERE created_at > ? GROUP BY d ORDER BY d').bind(d30),
+      c.env.DB.prepare('SELECT kind, COUNT(*) n, COALESCE(SUM(cost_usd),0) usd FROM ai_requests WHERE created_at > ? GROUP BY kind ORDER BY n DESC').bind(d30),
+      c.env.DB.prepare('SELECT o.name, COUNT(*) n, COALESCE(SUM(a.cost_usd),0) usd FROM ai_requests a JOIN offices o ON o.id = a.office_id WHERE a.created_at > ? GROUP BY a.office_id ORDER BY n DESC LIMIT 20').bind(d30),
     ]);
-    return c.json({ byDay: byDay.results, byKind: byKind.results, byOffice: byOffice.results, engine: c.env.ANTHROPIC_API_KEY ? 'Claude' : 'Cloudflare Workers AI (free tier)' });
+    const cfg = await aiConfig(c.env);
+    return c.json({ byDay: byDay.results, byKind: byKind.results, byOffice: byOffice.results, usdInr: cfg.usdInr, engine: cfg.apiKey ? AI_MODELS[cfg.model].name : 'Cloudflare Workers AI (free tier)' });
+  });
+
+  /** Settings, key status (never the key) and this month's spending, total and per office. */
+  app.get('/admin/ai-settings', async (c) => {
+    const cfg = await aiConfig(c.env);
+    const month = monthStartUtc();
+    const [total, offices] = await c.env.DB.batch([
+      c.env.DB.prepare('SELECT COUNT(*) n, COALESCE(SUM(cost_usd),0) usd FROM ai_requests WHERE created_at >= ?').bind(month),
+      c.env.DB.prepare(`SELECT o.id, o.name, l.monthly_budget_inr, l.daily_requests, l.note,
+          (SELECT COUNT(*) FROM ai_requests a WHERE a.office_id = o.id AND a.created_at >= ?1) n,
+          (SELECT COALESCE(SUM(cost_usd),0) FROM ai_requests a WHERE a.office_id = o.id AND a.created_at >= ?1) usd
+        FROM offices o LEFT JOIN ai_office_limits l ON l.office_id = o.id
+        ORDER BY usd DESC, n DESC, o.name LIMIT 300`).bind(month),
+    ]);
+    const saved = await getSetting<{ hint: string; at?: string }>(c.env.DB, 'ai_key');
+    const { apiKey: _k, ...pub } = cfg;
+    return c.json({
+      settings: { model: cfg.model, webSearch: cfg.webSearch, usdInr: cfg.usdInr, totalMonthlyInr: cfg.totalMonthlyInr, officeMonthlyInr: cfg.officeMonthlyInr, dailyRequests: cfg.dailyRequests },
+      key: { source: pub.keySource, hint: pub.keyHint, unreadable: pub.keyUnreadable, savedAt: saved?.at ?? null, protectedBy: c.env.AI_KEY_SECRET ? 'AI_KEY_SECRET' : c.env.ADMIN_SETUP_KEY ? 'ADMIN_SETUP_KEY' : null },
+      models: Object.entries(AI_MODELS).map(([id, m]) => ({ id, ...m })),
+      month: { start: month, requests: (total.results[0] as { n: number }).n, usd: (total.results[0] as { usd: number }).usd },
+      offices: offices.results,
+    });
+  });
+
+  app.put('/admin/ai-settings', async (c) => {
+    const b = await body(c);
+    const cur = await aiConfig(c.env);
+    const next: AiSettings = cleanSettings(b as Partial<Record<keyof AiSettings, unknown>>, cur);
+    await putSetting(c.env.DB, 'ai', next, c.get('user').id);
+    await log(c, 'ai_settings', 'ai', `AI settings: ${next.model}, web ${next.webSearch ? 'on' : 'off'}, platform ₹${next.totalMonthlyInr}/month, office ₹${next.officeMonthlyInr}/month, ${next.dailyRequests}/day`);
+    return c.json({ ok: true, settings: next });
+  });
+
+  // The key is checked with Anthropic before it is saved, stored encrypted, and never sent back.
+  app.put('/admin/ai-key', async (c) => {
+    const b = await body(c);
+    const key = String(b.key ?? '').trim().replace(/^["'`]+|["'`]+$/g, '');
+    if (!/^sk-ant-[A-Za-z0-9_-]{20,}$/.test(key)) throw bad('This does not look like a Claude API key. It starts with sk-ant-');
+    try {
+      await new Anthropic({ apiKey: key, maxRetries: 1 }).models.retrieve('claude-opus-5-5');
+    } catch (e) {
+      if (e instanceof Anthropic.AuthenticationError || e instanceof Anthropic.PermissionDeniedError) throw bad('Anthropic did not accept this key. Copy it again from the Claude Console.');
+      if (!(e instanceof Anthropic.NotFoundError)) throw new HttpError(502, 'Could not reach Anthropic to check the key. Try again in a minute.');
+    }
+    let sealed: string;
+    try { sealed = await sealKey(c.env, key); } catch (e) { throw new HttpError(503, (e as Error).message); }
+    await putSetting(c.env.DB, 'ai_key', { sealed, hint: keyHint(key), at: new Date().toISOString() }, c.get('user').id);
+    await log(c, 'ai_key_set', 'ai', `AI key saved (${keyHint(key)})`);
+    return c.json({ ok: true, hint: keyHint(key) });
+  });
+  app.delete('/admin/ai-key', async (c) => {
+    await c.env.DB.prepare("DELETE FROM platform_settings WHERE key = 'ai_key'").run();
+    forgetAiConfig();
+    await log(c, 'ai_key_removed', 'ai', 'AI key removed');
+    return c.json({ ok: true });
+  });
+
+  /** One office's own limits. Empty values go back to the platform defaults. */
+  app.put('/admin/ai-limits/:officeId', async (c) => {
+    const id = c.req.param('officeId');
+    const b = await body(c);
+    const opt = (v: unknown, max: number) => (v === null || v === undefined || v === '' ? null : Math.min(max, Math.max(0, Number(v))));
+    const monthly = opt(b.monthlyInr, 1_000_000), daily = opt(b.dailyRequests, 100_000);
+    if ((monthly !== null && !Number.isFinite(monthly)) || (daily !== null && !Number.isFinite(daily))) throw bad('Please enter numbers');
+    const o = await c.env.DB.prepare('SELECT name FROM offices WHERE id = ?').bind(id).first<{ name: string }>();
+    if (!o) throw new HttpError(404, 'Office not found');
+    if (monthly === null && daily === null) {
+      await c.env.DB.prepare('DELETE FROM ai_office_limits WHERE office_id = ?').bind(id).run();
+    } else {
+      await c.env.DB.prepare(`INSERT INTO ai_office_limits (office_id, monthly_budget_inr, daily_requests, note, updated_by, updated_at) VALUES (?, ?, ?, ?, ?, datetime('now'))
+        ON CONFLICT(office_id) DO UPDATE SET monthly_budget_inr = excluded.monthly_budget_inr, daily_requests = excluded.daily_requests, note = excluded.note, updated_by = excluded.updated_by, updated_at = excluded.updated_at`)
+        .bind(id, monthly, daily === null ? null : Math.round(daily), str(b.note, 200), c.get('user').id).run();
+    }
+    await log(c, 'ai_limits', id, `AI limits for ${o.name}: ${monthly ?? 'default'} ₹/month, ${daily ?? 'default'}/day`);
+    return c.json({ ok: true });
   });
 }

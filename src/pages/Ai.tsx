@@ -7,6 +7,7 @@ import { api, ApiError } from '../lib/api';
 import { useOffice, useSession } from '../lib/session';
 import { stopSpeaking, voicePrefs } from '../lib/speech';
 import { T, type L3, type Lang } from '../../shared/library/types';
+import { useAiLang } from '../lib/aiLang';
 
 const TASKS: { k: string; l: L3; ph: L3 }[] = [
   { k: 'letter', l: T('Write a letter', 'पत्र लिहा', 'पत्र लिखें'),
@@ -53,7 +54,7 @@ export function AiPage() {
   const L: Lang = uiLang === 'mr' || uiLang === 'hi' ? uiLang : 'en';
   const nav = useNavigate();
   const [task, setTask] = useState('letter');
-  const [lang, setLang] = useState<Lang>(uiLang === 'hi' ? 'hi' : 'mr');
+  const [lang, setLang] = useAiLang(uiLang === 'hi' ? 'hi' : uiLang === 'en' ? 'en' : 'mr');
   const [input, setInput] = useState('');
   const [out, setOut] = useState('');
   const [busy, setBusy] = useState(false);

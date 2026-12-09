@@ -4,6 +4,7 @@ import { Copy, FileText, Languages, Loader2, Megaphone, MessageSquareReply, Note
 import { api, ApiError } from '../lib/api';
 import { useOffice, useSession } from '../lib/session';
 import type { Lang } from '../lib/format';
+import { useAiLang } from '../lib/aiLang';
 import { backStepOnTop, useBackClose, useEscape } from '../lib/layers';
 import { stopSpeaking, useSpeaking, voicePrefs } from '../lib/speech';
 import { T, type L3 } from '../../shared/library/types';
@@ -70,7 +71,7 @@ export function AssistantPanel({ onClose, task: task0 }: { onClose: () => void; 
   const { lang: ui } = useSession();
   const L: Lang = ui === 'mr' || ui === 'hi' ? ui : 'en';
   const nav = useNavigate();
-  const [lang, setLang] = useState<Lang>(ui === 'hi' ? 'hi' : ui === 'en' ? 'en' : 'mr');
+  const [lang, setLang] = useAiLang(ui === 'hi' ? 'hi' : ui === 'en' ? 'en' : 'mr');
   const [turns, setTurns] = useState<Turn[]>(() => { try { return JSON.parse(sessionStorage.getItem('neta_ai') || '[]'); } catch { return []; } });
   const [task, setTask] = useState<string | null>(task0 ?? null);
   const [input, setInput] = useState('');
