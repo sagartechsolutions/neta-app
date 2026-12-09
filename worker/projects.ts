@@ -133,6 +133,29 @@ export function worksListFilter(c: C, where: string[], params: unknown[]) {
   }
 }
 
+/**
+ * Rows of the generic works list (round 5): `noreply_since`, the date of the oldest letter of the project still waiting
+ * past its reply-by date (people who may read letters only), and `open_inquiries`, its inquiries not answered yet
+ * (people who may read inquiries only). One grouped query each, for this office only.
+ */
+export async function worksListRows(c: C, rows: Record<string, unknown>[]) {
+  if (!rows.length) return;
+  const o = c.get('office').id;
+  const jobs: D1PreparedStatement[] = [];
+  const letters = mayResC(c, 'letters', 'read'), inq = mayResC(c, 'inquiries', 'read');
+  if (letters) jobs.push(c.env.DB.prepare(`SELECT project_id k, MIN(COALESCE(NULLIF(letter_date, ''), substr(created_at, 1, 10))) v FROM letters
+    WHERE office_id = ? AND project_id IS NOT NULL AND status = 'sent' AND followup_date IS NOT NULL AND followup_date <> '' AND followup_date < ? GROUP BY project_id`).bind(o, istToday()));
+  if (inq) jobs.push(c.env.DB.prepare("SELECT project_id k, COUNT(*) v FROM project_inquiries WHERE office_id = ? AND (answer IS NULL OR answer = '') GROUP BY project_id").bind(o));
+  if (!jobs.length) return;
+  const res = await c.env.DB.batch(jobs);
+  const map = (i: number) => new Map((res[i].results as { k: string; v: unknown }[]).map((x) => [x.k, x.v]));
+  const late = letters ? map(0) : null, open = inq ? map(letters ? 1 : 0) : null;
+  for (const r of rows) {
+    if (late) r.noreply_since = late.get(String(r.id)) ?? null;
+    if (open) r.open_inquiries = Number(open.get(String(r.id)) ?? 0);
+  }
+}
+
 // ---------- Inquiries about a project (round 5) ----------
 /** Throws 400 unless `id` (when given) is a row of `table` in this office. */
 async function inOffice(c: C, table: 'letters' | 'rti_applications' | 'officers', id: unknown, what: string) {
@@ -551,7 +574,7 @@ export async function workSummary(c: C): Promise<WorkSummary> {
       COALESCE(SUM(CASE WHEN whose = 'others' AND ${ACTIVE} THEN 1 ELSE 0 END), 0) others
       FROM works WHERE office_id = ?`, fyStart, o);
     if (IQ) add('othersInq', `SELECT COUNT(DISTINCT i.project_id) n FROM project_inquiries i JOIN works w ON w.id = i.project_id AND w.office_id = i.office_id
-      WHERE i.office_id = ? AND w.whose = 'others' AND w.status NOT IN ('completed','handed_over','done','cancelled') AND (i.answer IS NULL OR i.answer = '')`, o);
+      WHERE i.office_id = ? AND w.whose = 'others' AND (i.answer IS NULL OR i.answer = '')`, o); // the same works as projects?side=others&inq=1
   }
   if (LT) {
     add('letDue', `SELECT ${DUE('followup_date')} FROM letters WHERE office_id = ? AND followup_date IS NOT NULL AND status NOT IN ('replied','closed','draft')`, today, today, o);

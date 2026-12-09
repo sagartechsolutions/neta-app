@@ -48,7 +48,7 @@ export function ProjectsPage() {
   const funds = useFunds();
   const members = useMembers();
   const [stats, setStats] = useState<Stats | null>(null);
-  const [adding, setAdding] = useState(false);
+  const [adding, setAdding] = useState(false); // ?new=1 (home screen, + sheet) opens it through RecordPage's onAdd
   // Subjects marked "No reply yet" from this list (the list itself is not loaded again).
   const [marked, setMarked] = useState<Record<string, string>>({});
   const [statsAt, setStatsAt] = useState(0);
@@ -91,12 +91,6 @@ export function ProjectsPage() {
   const subjects = sum((s) => s.kind === 'subject', 'n');
   const today = todayIso();
   const setParam = (k: string, v: string | null) => { if (v) sp.set(k, v); else sp.delete(k); setSp(sp, { replace: true }); };
-  // `?new=1` (the home screen's "Add a work") opens the form once.
-  useEffect(() => {
-    if (sp.get('new') !== '1') return;
-    if (writable) setAdding(true);
-    sp.delete('new'); setSp(sp, { replace: true });
-  }, [sp, setSp, writable]);
   /** Clears the stage, chip and home-screen filters (the side stays), then sets `k`. */
   const only = (k: string | null, v: string | null) => {
     for (const x of ['stage', 'stages', 'noreply', 'inq', 'kind']) sp.delete(x);
@@ -219,6 +213,11 @@ export function ProjectsPage() {
         columns={[
           { key: 'title', label: tr('Project', 'प्रकल्प', 'परियोजना'), text: (r) => `${r.ref_no ?? ''} ${r.title}`, render: (r) => {
             const nr = marked[r.id] ? null : noReplyDays(r, today);
+            // Round 5: a letter of the project waiting past its reply-by date (server: noreply_since) also shows the hint;
+            // "Mark as No reply yet" stays for subjects at a step stage.
+            const late = !nr && !marked[r.id] && r.noreply_since && !isClosed(r.status) && !STUCK.includes(String(r.status)) ? Math.max(0, daysBetween(String(r.noreply_since).slice(0, 10), today)) : null;
+            const markable = r.kind === 'subject' && (nr !== null || (late !== null && ['raised', 'under_process'].includes(stageAs(r.status))));
+            const openInq = Number(r.open_inquiries ?? 0);
             return (
               <div>
                 <div className="font-medium text-slate-900">{String(r.title)}</div>
@@ -228,11 +227,12 @@ export function ProjectsPage() {
                   {r.whose === 'others' ? <span className="ml-1 rounded bg-slate-100 px-1 text-slate-600">{whoseText(r, L)}</span> : null}
                   {[r.village_ward || r.location, r.department].filter(Boolean).map((x) => ` · ${x}`).join('')}
                 </div>
-                {/* A subject raised 15+ days ago with no reply: a hint, and one tap to record it. */}
-                {nr !== null && (
+                {/* A subject raised 15+ days ago with no reply, or a letter waiting past its reply-by date: a hint, and one tap to record it. */}
+                {(nr !== null || late !== null || openInq > 0) && (
                   <div className="mt-1.5 flex flex-wrap items-center gap-2">
-                    <NoReplyChip days={nr} lang={L} />
-                    {writable && <button type="button" className="btn-outline btn-sm" onClick={(e) => { e.stopPropagation(); markNoReply(r); }}>{MARK_NO_REPLY[L]}</button>}
+                    <NoReplyChip days={nr ?? late} lang={L} />
+                    {openInq > 0 && <span className="chip bg-sky-50 text-sky-800"><MessageCircleQuestion size={12} /> {tr('Inquiry awaiting answer', 'चौकशीचे उत्तर बाकी', 'पूछताछ का जवाब बाकी')}{openInq > 1 ? `: ${openInq}` : ''}</span>}
+                    {writable && markable && <button type="button" className="btn-outline btn-sm" onClick={(e) => { e.stopPropagation(); markNoReply(r); }}>{MARK_NO_REPLY[L]}</button>}
                   </div>
                 )}
               </div>

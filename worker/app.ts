@@ -9,7 +9,7 @@ import { runAi, runVisionOcr, checkAiQuota, logAiUse, AI_TASKS, type AiTask, typ
 import { type C, type Vars, HttpError, bad, body, str, needRes, needDo, mayResC, mayDoC, needStepup, istToday, logActivity, nextNumber, sqlNow } from './http';
 import { smsMode, otpChannels, sendOtp, checkOtp, phone10, validMobile } from './otp';
 import { registerAdmin, isAdminEmail } from './admin';
-import { registerProjects, worksAddHook, worksEditHook, worksListFilter, inquiryAddHook, inquiryEditHook, workSummary } from './projects';
+import { registerProjects, worksAddHook, worksEditHook, worksListFilter, worksListRows, inquiryAddHook, inquiryEditHook, workSummary } from './projects';
 import { registerExtra, issueNumber, letterFollowHook, letterChainAfterStatus, lettersListFilter } from './extra';
 import { registerFinder } from './finder';
 import { registerLibrary } from './library';
@@ -760,6 +760,7 @@ app.get('/o/:officeId/r/:resource', async (c) => {
     c.env.DB.prepare(`SELECT * FROM ${d.table} WHERE ${where.join(' AND ')} ORDER BY ${d.order} LIMIT ${limit} OFFSET ${offset}`).bind(...params),
     c.env.DB.prepare(`SELECT COUNT(*) n FROM ${d.table} WHERE ${where.join(' AND ')}`).bind(...params),
   ]);
+  if (d.table === 'works') await worksListRows(c, rows.results as Record<string, unknown>[]); // work feature: noreply_since, open_inquiries
   return c.json({ items: rows.results, total: (count.results[0] as { n: number })?.n ?? 0 });
 });
 
