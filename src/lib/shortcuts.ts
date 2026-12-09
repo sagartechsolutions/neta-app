@@ -45,8 +45,8 @@ export const NAV: { group: string; items: NavItem[] }[] = [
   { group: 'Projects & departments', items: [
     { to: 'scheme-finder', label: 'Scheme finder', icon: Lightbulb, short: T('Which scheme?', 'कोणती योजना?', 'कौन सी योजना?') },
     { to: 'projects', label: 'Projects', icon: HardHat, res: 'works', short: T('Projects', 'प्रकल्प', 'परियोजनाएँ') },
-    // Round 5 (positions part): hidden until the page is built; the positions part removes `hidden`.
-    { to: 'area', label: 'Constituency & area', icon: MapPinned, res: 'works', hidden: true },
+    // Round 5 (positions part): the constituency and area page.
+    { to: 'area', label: 'Constituency & area', icon: MapPinned, res: 'works' },
     { to: 'departments', label: 'Departments', icon: Building2, res: 'departments' },
     { to: 'funds', label: 'Funds', icon: Wallet, res: 'funds' },
     { to: 'grs', label: 'GR library', icon: Landmark, res: 'grs', short: T('GR library', 'GR संग्रह', 'GR संग्रह') },

@@ -39,7 +39,7 @@ const FundsPage = lazyPage(() => import('./pages/Funds').then((m) => ({ default:
 const SchemeGuidePage = lazyPage(() => import('./pages/Funds').then((m) => ({ default: m.SchemeGuidePage })));
 const SchemeFinderPage = lazyPage(() => import('./pages/SchemeFinder').then((m) => ({ default: m.SchemeFinderPage })));
 const RightsPage = lazyPage(() => import('./pages/Rights').then((m) => ({ default: m.RightsPage })));
-// Round 5 pages, stubs for now: nothing links to them yet (the "area" menu item is hidden).
+// Round 5 pages: the area page (side menu item for those who read works) and the invitation link page.
 const AreaPage = lazyPage(() => import('./pages/Area').then((m) => ({ default: m.AreaPage })));
 const JoinPage = lazyPage(() => import('./pages/Join').then((m) => ({ default: m.JoinPage })));
 
