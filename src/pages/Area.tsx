@@ -207,10 +207,12 @@ export function AreaPage() {
 }
 
 function CountsLine({ counts, L }: { counts: { talukas: number; villages: number; towns: number; wards: number; localities: number }; L: Lang }) {
+  // One of a kind is said in the singular: "1 town", not "1 towns".
   const parts = ([
-    ['talukas', T('talukas', 'तालुके', 'तहसीलें')], ['villages', T('villages', 'गावे', 'गाँव')], ['towns', T('towns', 'शहरे', 'शहर')],
-    ['wards', T('wards', 'प्रभाग', 'वार्ड')], ['localities', T('localities', 'भाग / वस्त्या', 'मोहल्ले / बस्तियाँ')],
-  ] as const).filter(([k]) => counts[k] > 0).map(([k, w]) => `${num(counts[k])} ${w[L]}`);
+    ['talukas', T('talukas', 'तालुके', 'तहसीलें'), T('taluka', 'तालुका', 'तहसील')], ['villages', T('villages', 'गावे', 'गाँव'), T('village', 'गाव', 'गाँव')],
+    ['towns', T('towns', 'शहरे', 'शहर'), T('town', 'शहर', 'शहर')], ['wards', T('wards', 'प्रभाग', 'वार्ड'), T('ward', 'प्रभाग', 'वार्ड')],
+    ['localities', T('localities', 'भाग / वस्त्या', 'मोहल्ले / बस्तियाँ'), T('locality', 'भाग / वस्ती', 'मोहल्ला / बस्ती')],
+  ] as const).filter(([k]) => counts[k] > 0).map(([k, w, w1]) => `${num(counts[k])} ${(counts[k] === 1 ? w1 : w)[L]}`);
   return parts.length ? <p className="text-sm text-slate-500">{parts.join(' · ')}</p> : null;
 }
 
@@ -230,6 +232,7 @@ function FiguresCard({ post, area, index, L, canEdit, onChange }: { post: Positi
     return index.areas.find((a) => a.k === 'district' && (a.id === did || (!!n && [a.n.en, a.n.mr, a.n.hi ?? '', ...(a.alt ?? [])].some((x) => norm(x) === n)))) ?? null;
   }, [summed, index, post.area_code, post.district]);
   const base: PlaceFigures = summed ? { ...t.figures, ...rates(t.figures) } : dist?.f ?? {};
+  // A figure wraps only at a space, never inside the number, and its size is held to the screen width.
   // One line under the tiles says where the figures come from: "Census of India 2011, added up from 1 taluka and 41 villages",
   // or "Figures of Pune district, Census of India 2011". Figures the office entered carry their own source on the tile.
   const baseNote = summed
@@ -272,7 +275,7 @@ function FiguresCard({ post, area, index, L, canEdit, onChange }: { post: Positi
           {tiles.map((x) => (
             <div key={x.k} className="rounded-xl bg-slate-50 px-3 py-2.5">
               <div className="text-xs font-medium leading-snug text-slate-500">{x.label}</div>
-              <div className="mt-0.5 break-words text-xl font-semibold tracking-tight text-slate-900">{x.value}</div>
+              <div className="mt-0.5 text-xl font-semibold tracking-tight text-slate-900" style={{ fontSize: 'min(var(--text-xl), 6vw)' }}>{x.value}</div>
               {x.hint && <div className="mt-0.5 text-[11px] leading-snug text-slate-500">{x.hint}</div>}
             </div>
           ))}

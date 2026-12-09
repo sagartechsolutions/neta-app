@@ -70,8 +70,12 @@ const LANG_NAME: Record<Lang, string> = { en: 'English', mr: 'मराठी', 
 /** "2 talukas, 118 villages" for a post, from the place counts. */
 function areaCountText(rows: { kind: string; n: number }[], L: Lang): string {
   const n = (k: string) => rows.filter((r) => r.kind === k).reduce((a, r) => a + Number(r.n), 0);
-  const W2: [string, L3][] = [['taluka', T('talukas', 'तालुके', 'तहसीलें')], ['village', T('villages', 'गावे', 'गाँव')], ['town', T('towns', 'शहरे', 'शहर')], ['ward', T('wards', 'प्रभाग', 'वार्ड')], ['locality', T('localities', 'भाग / वस्त्या', 'मोहल्ले')]];
-  return W2.filter(([k]) => n(k) > 0).map(([k, w]) => `${num(n(k))} ${w[L]}`).join(', ');
+  const W2: [string, L3, L3][] = [
+    ['taluka', T('talukas', 'तालुके', 'तहसीलें'), T('taluka', 'तालुका', 'तहसील')], ['village', T('villages', 'गावे', 'गाँव'), T('village', 'गाव', 'गाँव')],
+    ['town', T('towns', 'शहरे', 'शहर'), T('town', 'शहर', 'शहर')], ['ward', T('wards', 'प्रभाग', 'वार्ड'), T('ward', 'प्रभाग', 'वार्ड')],
+    ['locality', T('localities', 'भाग / वस्त्या', 'मोहल्ले'), T('locality', 'भाग / वस्ती', 'मोहल्ला')],
+  ];
+  return W2.filter(([k]) => n(k) > 0).map(([k, w, w1]) => `${num(n(k))} ${(n(k) === 1 ? w1 : w)[L]}`).join(', ');
 }
 
 export function OfficeAndPosts({ L }: { L: Lang }) {
