@@ -525,19 +525,22 @@ app.get('/o/:officeId/summary', async (c) => {
     q("SELECT COUNT(*) n FROM documents WHERE office_id = ? AND status = 'pending_reply'"),
     c.env.DB.prepare('SELECT id, title, body, tone, created_at FROM announcements WHERE active = 1 ORDER BY created_at DESC LIMIT 3'),
   ]);
-  const celebrations = [...bc.results, ...ac.results, ...(mayResC(c, 'karyakartas', 'read') ? bk.results : [])] as { d: string }[];
+  // Counts and lists only for people who may read their record type: every role reads these by default, but a person's
+  // own access can close a part (Complaints and people, Projects, Calendar). Same JSON shape either way.
+  const may = (resource: string) => mayResC(c, resource, 'read');
+  const celebrations = [...(may('citizens') ? [...bc.results, ...ac.results] : []), ...(may('karyakartas') ? bk.results : [])] as { d: string }[];
   celebrations.sort((a, b) => md.indexOf(a.d.slice(5, 10)) - md.indexOf(b.d.slice(5, 10)));
   const byCat = await q("SELECT category, COUNT(*) n FROM issues WHERE office_id = ? AND status IN ('new','in_progress','with_department') GROUP BY category ORDER BY n DESC LIMIT 8").all();
   return c.json({
     celebrations, today,
-    overdueIssues: (overdue.results[0] as { n: number })?.n ?? 0,
-    darbarWaiting: (darbar.results[0] as { n: number })?.n ?? 0,
+    overdueIssues: may('issues') ? (overdue.results[0] as { n: number })?.n ?? 0 : 0,
+    darbarWaiting: may('visitors') ? (darbar.results[0] as { n: number })?.n ?? 0 : 0,
     pendingReplies: (pendingDocs.results[0] as { n: number })?.n ?? 0,
-    announcements: ann.results, openByCategory: byCat.results,
+    announcements: ann.results, openByCategory: may('issues') ? byCat.results : [],
     deadlines: dl.slice(0, 10),
-    issues: issues.results, visitorsToday: (visitorsToday.results[0] as { n: number })?.n ?? 0,
-    works: works.results, openTasks: (tasks.results[0] as { n: number })?.n ?? 0,
-    upcoming: events.results, ledger, openIssues: recent.results,
+    issues: may('issues') ? issues.results : [], visitorsToday: may('visitors') ? (visitorsToday.results[0] as { n: number })?.n ?? 0 : 0,
+    works: may('works') ? works.results : [], openTasks: may('tasks') ? (tasks.results[0] as { n: number })?.n ?? 0 : 0,
+    upcoming: may('events') ? events.results : [], ledger, openIssues: may('issues') ? recent.results : [],
   });
 });
 
