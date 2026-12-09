@@ -18,7 +18,6 @@ import { downloadWord, inlineImages } from './word';
 import { sheetToPdf, safeFileName } from '../lib/pdf';
 import { WaIcon, WhatsAppShare } from '../components/WhatsApp';
 import { T, type L3 } from '../../shared/library/types';
-import { said } from '../lib/codeWords';
 import { dateIn, dateTimeIn } from '../projects/dates';
 import { LETTER_W, word } from '../lib/words';
 
@@ -305,7 +304,7 @@ export function LetterComposer() {
           if (r && live) setDoc(fromCustom(d, r.item));
         }
         if (!sp.get('tpl') && !issue && !pre && !project && !docId && !rtiId) setGallery(true);
-      } catch (e) { setError(said(e, L)); }
+      } catch (e) { setError((e as Error).message); }
     })();
     return () => { live = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -337,7 +336,7 @@ export function LetterComposer() {
       nav(`${base}/letters/${r.id}`, { replace: true });
       if (!quiet) toast(CX.draftSaved[L]);
       return r.id;
-    } catch (e) { setError(said(e, L)); return null; } finally { setSaving(false); }
+    } catch (e) { setError((e as Error).message); return null; } finally { setSaving(false); }
   }, [doc, id, base, nav, L]);
 
   // Autosave an existing letter a moment after each change.
@@ -382,7 +381,7 @@ export function LetterComposer() {
       setRow((x) => ({ ...(x ?? { id: lid }), status: r.status, ref_no: r.ref_no }));
       setDirty(true);
       toast(finalText(r.ref_no, L));
-    } catch (e) { setError(said(e, L)); }
+    } catch (e) { setError((e as Error).message); }
   }
   async function markSent() {
     const lid = id && !dirty ? id : await save(true);
@@ -397,7 +396,7 @@ export function LetterComposer() {
       if (doc!.project_id) await api.post(`${base}/r/project_updates`, { project_id: doc!.project_id, kind: 'letter_sent', note: sentNote(doc!.ref_no, doc!.subject, L), update_date: todayIso() }).catch(() => {});
       setSending(null);
       toast(followup ? sentFollowText(dateIn(followup, L), L) : CX.markedSent[L]);
-    } catch (e) { toast(said(e, L), 'error'); }
+    } catch (e) { toast((e as Error).message, 'error'); }
   }
   async function markReplied() {
     if (!id) return;
@@ -427,7 +426,7 @@ export function LetterComposer() {
       const a = document.createElement('a');
       a.href = URL.createObjectURL(f); a.download = f.name; a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 30000);
-    } catch (e) { toast(said(e, L), 'error'); }
+    } catch (e) { toast((e as Error).message, 'error'); }
   }
   const waText = (l: Lang) => {
     const no = doc!.ref_no ? (l === 'en' ? ` (No. ${doc!.ref_no})` : ` (जा.क्र. ${doc!.ref_no})`) : '';
@@ -834,7 +833,7 @@ function CancelLetter({ base, id, refNo, L, onClose, onDone }: { base: string; i
   async function go(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true); setError(null);
-    try { await api.post(`${base}/letters/${id}/cancel`, { reason }); onDone(reason); } catch (err) { setError(said(err, L)); } finally { setBusy(false); }
+    try { await api.post(`${base}/letters/${id}/cancel`, { reason }); onDone(reason); } catch (err) { setError((err as Error).message); } finally { setBusy(false); }
   }
   return (
     <Modal title={CX.cancelTitle[L]} onClose={onClose}
