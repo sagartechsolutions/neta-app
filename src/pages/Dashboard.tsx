@@ -260,6 +260,13 @@ export function Dashboard() {
                 <h3 className="flex items-center gap-2 font-semibold"><AlertTriangle size={17} className="shrink-0 text-amber-500" /> {TX.attention[L]}</h3>
                 <Link to={`${base}/issues`} className="flex min-h-9 items-center pointer-coarse:min-h-10 gap-1 text-sm text-brand-700 hover:underline">{TX.allIssues[L]} <ArrowRight size={14} /></Link>
               </div>
+              {/* Round 5: the open-issues count that was a tile before the three cards */}
+              {open > 0 && (
+                <Link to={`${base}/issues${s.overdueIssues ? '?tab=overdue' : ''}`} className="-mt-1 mb-2 flex min-h-9 flex-wrap items-center gap-x-2 text-sm text-slate-600 hover:text-brand-700 pointer-coarse:min-h-10">
+                  <span>{TX.openIssues[L]}: <b className="text-slate-900">{open}</b></span>
+                  {s.overdueIssues ? <span className="font-medium text-red-600">· {T(`${s.overdueIssues} past follow-up date`, `मुदत उलटलेल्या: ${s.overdueIssues}`, `तारीख निकल चुकी: ${s.overdueIssues}`)[L]}</span> : null}
+                </Link>
+              )}
               {s.openIssues.length === 0 ? <p className="py-6 text-center text-sm text-slate-500">{TX.nothingOpen[L]}</p> : (
                 <ul className="divide-y divide-slate-100">
                   {s.openIssues.map((i) => (
