@@ -234,7 +234,7 @@ export function registerProjects(app: Hono<{ Bindings: Env; Variables: Vars }>) 
       updates: r[0].results,
       documents: mayResC(c, 'documents', 'read') ? r[1].results : [],
       letters: mayResC(c, 'letters', 'read') ? r[2].results : [],
-      tasks: r[3].results,
+      tasks: mayResC(c, 'tasks', 'read') ? r[3].results : [],
       rti: mayResC(c, 'rti', 'read') ? r[4].results : [],
       grs: r[5].results,
       fund: r[6].results[0] ?? null,
