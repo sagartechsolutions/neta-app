@@ -223,16 +223,17 @@ function FiguresCard({ post, area, index, L, canEdit, onChange }: { post: Positi
   const own = (Array.isArray(area.root?.figures) ? area.root!.figures : []) as RootFigure[];
   const t = area.totals;
   const summed = t.fromTalukas + t.fromPlaces > 0 && !!t.figures.population;
-  // The district's figures, when nothing in the area has any.
-  const dist = useMemo(() => {
-    if (summed || !index) return null;
+  // The post's district in the ready list: its figures are shown when nothing in the area has any, its name in the
+  // screen's language.
+  const distRow = useMemo(() => {
+    if (!index) return null;
     const fromCode = post.area_code ? index.areas.find((a) => a.id === post.area_code) : undefined;
     const did = typeof fromCode?.d === 'string' ? fromCode.d : undefined;
     const n = norm(post.district ?? '');
     return index.areas.find((a) => a.k === 'district' && (a.id === did || (!!n && [a.n.en, a.n.mr, a.n.hi ?? '', ...(a.alt ?? [])].some((x) => norm(x) === n)))) ?? null;
-  }, [summed, index, post.area_code, post.district]);
+  }, [index, post.area_code, post.district]);
+  const dist = summed ? null : distRow;
   const base: PlaceFigures = summed ? { ...t.figures, ...rates(t.figures) } : dist?.f ?? {};
-  // A figure wraps only at a space, never inside the number, and its size is held to the screen width.
   // One line under the tiles says where the figures come from: "Census of India 2011, added up from 1 taluka and 41 villages",
   // or "Figures of Pune district, Census of India 2011". Figures the office entered carry their own source on the tile.
   const baseNote = summed
@@ -258,7 +259,7 @@ function FiguresCard({ post, area, index, L, canEdit, onChange }: { post: Positi
   }
   const distNote = !summed && !!dist && !!baseNote && tiles.some((x) => !x.hint);
   const title = area.root ? placeName(area.root, L) : post.area || postTitle(post, L);
-  const sub = [post.area_code ? areaLine(post, L) : '', post.district ? `${post.district} ${W.districtFig[L]}` : ''].filter((x) => x && x !== title).join(' · ');
+  const sub = [post.area_code ? areaLine(post, L) : '', post.district ? `${distRow ? geoName(distRow.n, L) : post.district} ${W.districtFig[L]}` : ''].filter((x) => x && x !== title).join(' · ');
   return (
     <div className="card min-w-0 self-start p-4 sm:p-5">
       <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
@@ -272,6 +273,7 @@ function FiguresCard({ post, area, index, L, canEdit, onChange }: { post: Positi
       {distNote && <p className="mb-2.5 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">{baseNote}{canEdit ? ` ${W.addForOwn[L]}` : ''}</p>}
       {tiles.length === 0 ? <p className="rounded-lg bg-slate-50 px-3 py-3 text-sm text-slate-600">{W.noFigures[L]}</p> : (
         <div className="grid grid-cols-2 gap-2.5">
+          {/* A figure wraps only at a space, never inside the number, and its size is held to the screen width. */}
           {tiles.map((x) => (
             <div key={x.k} className="rounded-xl bg-slate-50 px-3 py-2.5">
               <div className="text-xs font-medium leading-snug text-slate-500">{x.label}</div>
