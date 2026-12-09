@@ -206,7 +206,7 @@ function Offices() {
 }
 
 function OfficeDrawer({ id, onClose, onChanged }: { id: string; onClose: () => void; onChanged: () => void }) {
-  const [d, setD] = useState<{ office: Row; members: Row[]; counts: Record<string, number>; activity: Row[]; ai: Row[] } | null>(null);
+  const [d, setD] = useState<{ office: Row; members: Row[]; invites?: Row[]; counts: Record<string, number>; activity: Row[]; ai: Row[] } | null>(null);
   const [form, setForm] = useState({ verification_status: '', plan: '', plan_until: '', admin_notes: '' });
   const load = useCallback(() => api.get<typeof d & object>(`/admin/offices/${id}`).then((r) => {
     setD(r);
@@ -245,15 +245,7 @@ function OfficeDrawer({ id, onClose, onChanged }: { id: string; onClose: () => v
         <KV k="Storage used" v={`${((Number(d.counts.bytes) || 0) / 1048576).toFixed(1)} MB`} />
         <KV k="AI requests (recent days)" v={d.ai.map((a) => `${String(a.d).slice(5)}: ${a.n}`).join(', ') || 'None'} />
       </div>
-      <h4 className="mb-2 mt-5 text-sm font-semibold">Team</h4>
-      <div className="divide-y divide-slate-100 rounded-lg border border-slate-200">
-        {d.members.map((m) => (
-          <div key={String(m.id)} className="flex items-center justify-between gap-2 px-3 py-2 text-sm">
-            <span className="min-w-0"><b>{String(m.full_name)}</b> <span className="text-xs text-slate-500">{String(m.email)} {m.phone ? `· ${m.phone}` : ''}</span></span>
-            <span className="flex shrink-0 items-center gap-1.5"><span className="chip bg-slate-100 capitalize text-slate-700">{m.role === 'pa' ? 'PA' : String(m.role)}</span>{!Number(m.active) && <Chip value="pending" />}{Number(m.disabled) ? <Chip value="suspended" text="disabled" /> : null}</span>
-          </div>
-        ))}
-      </div>
+      <AdminTeam officeId={id} members={d.members} invites={d.invites ?? []} onChanged={load} />
       <DeleteLetter officeId={id} />
       <h4 className="mb-2 mt-5 text-sm font-semibold">Recent activity <span className="font-normal text-slate-400">(types only, no record contents)</span></h4>
       <div className="space-y-1 text-xs text-slate-600">
@@ -261,6 +253,96 @@ function OfficeDrawer({ id, onClose, onChanged }: { id: string; onClose: () => v
         {d.activity.map((a, i) => <div key={i}>{fmtDateTime(String(a.created_at).replace(' ', 'T') + 'Z')} · {String(a.full_name ?? '')} · {label(a.action)} {label(a.resource)}</div>)}
       </div>
     </Drawer>
+  );
+}
+
+/**
+ * Team of an office, for Neta App support: add someone (they wait until the office approves and sends the link), hand over
+ * charge, remove. Support never sees links, codes or what each person may see.
+ */
+const POST_TYPES: Record<string, string> = { govt: 'Government staff', private: 'Private staff' };
+function AdminTeam({ officeId, members, invites, onChanged }: { officeId: string; members: Row[]; invites: Row[]; onChanged: () => void }) {
+  const [form, setForm] = useState<null | { kind: 'add' } | { kind: 'handover'; m: Row }>(null);
+  const [f, setF] = useState({ full_name: '', phone: '', designation: '', staff_type: 'private', role: 'staff', date: '', note: '' });
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const open = (x: NonNullable<typeof form>) => { setF({ full_name: '', phone: '', designation: '', staff_type: 'private', role: 'staff', date: '', note: '' }); setError(null); setForm(x); };
+  async function save(e: React.FormEvent) {
+    e.preventDefault();
+    if (!form) return;
+    setBusy(true); setError(null);
+    try {
+      if (form.kind === 'add') {
+        await api.post(`/admin/offices/${officeId}/invites`, { full_name: f.full_name, phone: f.phone, designation: f.designation || null, staff_type: f.staff_type, role: f.role });
+        toast('Added. They wait for the office to approve.');
+      } else {
+        await api.post(`/admin/offices/${officeId}/members/${String(form.m.id)}/handover`, { full_name: f.full_name, phone: f.phone, date: f.date || null, note: f.note || null });
+        toast('Charge handed over. The new person waits for the office to approve.');
+      }
+      setForm(null); onChanged();
+    } catch (err) { setError((err as Error).message); } finally { setBusy(false); }
+  }
+  async function remove(m: Row) {
+    if (!confirm(`Remove ${String(m.full_name)} from this office? They lose access at once. The office sees this in its activity log.`)) return;
+    try { await api.del(`/admin/offices/${officeId}/members/${String(m.id)}`); toast('Removed'); onChanged(); } catch (err) { toast((err as Error).message, 'error'); }
+  }
+  const status = (m: Row) => (!Number(m.active) ? 'Waiting for office approval' : m.last_login_at ? 'Active' : 'Not logged in yet');
+  return (
+    <>
+      <div className="mb-2 mt-5 flex items-center justify-between gap-2">
+        <h4 className="text-sm font-semibold">Team</h4>
+        <button className="btn-outline btn-sm" onClick={() => open({ kind: 'add' })}><Users size={14} /> Add team member</button>
+      </div>
+      <div className="divide-y divide-slate-100 rounded-lg border border-slate-200">
+        {members.map((m) => (
+          <div key={String(m.id)} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-sm">
+            <span className="min-w-0">
+              <b>{String(m.full_name)}</b>{m.designation ? <span className="text-slate-600"> · {String(m.designation)}</span> : null}
+              <span className="block text-xs text-slate-500">{[m.email, m.phone, POST_TYPES[String(m.staff_type)]].filter(Boolean).join(' · ')}</span>
+              <span className="block text-xs text-slate-500">{status(m)}{String(m.added_by ?? '').startsWith('admin:') ? ' · added by support' : ''}</span>
+            </span>
+            <span className="flex shrink-0 flex-wrap items-center gap-1.5">
+              <span className="chip bg-slate-100 capitalize text-slate-700">{m.role === 'pa' ? 'PA' : String(m.role)}</span>
+              {Number(m.disabled) ? <Chip value="suspended" text="disabled" /> : null}
+              {m.role !== 'leader' && Number(m.active) ? <>
+                <button className="btn-ghost btn-sm" onClick={() => open({ kind: 'handover', m })}>Hand over</button>
+                <button className="btn-danger btn-sm" onClick={() => remove(m)}>Remove</button>
+              </> : null}
+            </span>
+          </div>
+        ))}
+        {invites.map((i) => (
+          <div key={String(i.id)} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-sm">
+            <span className="min-w-0"><b>{String(i.full_name)}</b>{i.designation ? <span className="text-slate-600"> · {String(i.designation)}</span> : null}
+              <span className="block text-xs text-slate-500">{Number(i.by_admin) && !i.approved_at ? 'Waiting for office approval' : 'Link sent, not joined yet'}{i.from_name ? ` · takes over from ${String(i.from_name)}` : ''}</span></span>
+            <span className="chip bg-slate-100 capitalize text-slate-700">{i.role === 'pa' ? 'PA' : String(i.role)}</span>
+          </div>
+        ))}
+      </div>
+      <p className="mt-1.5 text-xs text-slate-500">People added here wait until the office leader or PA approves them. The link goes only from the office to the person; you never see it.</p>
+      {form && (
+        <Modal title={form.kind === 'add' ? 'Add team member' : `Hand over charge of ${String(form.m.full_name)}`} onClose={() => setForm(null)}>
+          <form onSubmit={save} className="space-y-3">
+            <ErrorNote error={error} />
+            <div><label className="label">{form.kind === 'add' ? 'Name' : "New person's name"} *</label><input className="input" required value={f.full_name} onChange={(e) => setF({ ...f, full_name: e.target.value })} /></div>
+            <div><label className="label">{form.kind === 'add' ? 'Mobile number' : "New person's mobile"} *</label><input className="input" required inputMode="numeric" placeholder="98XXXXXXXX" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value.replace(/\D/g, '').slice(-10) })} /></div>
+            {form.kind === 'add' ? <>
+              <div><label className="label">Designation in office</label><input className="input" maxLength={60} placeholder="e.g. Personal Assistant" value={f.designation} onChange={(e) => setF({ ...f, designation: e.target.value })} /></div>
+              <div className="grid grid-cols-2 gap-3">
+                <div><label className="label">Type</label><select className="input" value={f.staff_type} onChange={(e) => setF({ ...f, staff_type: e.target.value })}>{Object.entries(POST_TYPES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></div>
+                <div><label className="label">Role</label><select className="input" value={f.role} onChange={(e) => setF({ ...f, role: e.target.value })}>{[['pa', 'PA'], ['staff', 'Office staff'], ['associate', 'Field associate'], ['accountant', 'Accountant']].map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></div>
+              </div>
+              <p className="text-xs text-slate-500">What they can see follows the role and type. The office can change it after approving.</p>
+            </> : <>
+              <div><label className="label">Handover date</label><input className="input" type="date" min="2000-01-01" value={f.date} onChange={(e) => setF({ ...f, date: e.target.value })} /></div>
+              <div><label className="label">Order no. and date, or a note</label><input className="input" maxLength={200} value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} /></div>
+              <p className="text-xs text-slate-500">{String(form.m.full_name)} loses access at once. The post and its access go to the new person, who waits for the office to approve and send the link. Open work moves when they join.</p>
+            </>}
+            <div className="flex justify-end gap-2"><button type="button" className="btn-ghost" onClick={() => setForm(null)}>Cancel</button><button className="btn-primary" disabled={busy}>{busy ? 'Please wait…' : form.kind === 'add' ? 'Add' : 'Hand over now'}</button></div>
+          </form>
+        </Modal>
+      )}
+    </>
   );
 }
 
@@ -290,7 +372,7 @@ function UsersTab() {
             <tbody className="divide-y divide-slate-100">
               {items.map((u) => (
                 <tr key={u.id}>
-                  <td className="px-3 py-2.5"><div className="flex items-center gap-1.5 font-medium">{String(u.full_name)}{Number(u.is_admin) ? <ShieldCheck size={14} className="text-brand-600" /> : null}{Number(u.disabled) ? <Chip value="suspended" text="disabled" /> : null}</div><div className="text-xs text-slate-500">{String(u.email)} {u.phone ? `· ${u.phone}` : ''}</div></td>
+                  <td className="px-3 py-2.5"><div className="flex items-center gap-1.5 font-medium">{String(u.full_name)}{Number(u.is_admin) ? <ShieldCheck size={14} className="text-brand-600" /> : null}{Number(u.disabled) ? <Chip value="suspended" text="disabled" /> : null}</div><div className="text-xs text-slate-500">{[u.email, u.phone].filter(Boolean).map(String).join(' · ')}</div></td>
                   <td className="max-w-xs truncate px-3 py-2.5 text-xs text-slate-600" title={String(u.office_names ?? '')}>{String(u.office_names ?? '—')}</td>
                   <td className="px-3 py-2.5 text-xs">{fmtDate(u.created_at)}</td>
                   <td className="px-3 py-2.5 text-xs">{u.last_login_at ? fmtDateTime(String(u.last_login_at).replace(' ', 'T') + 'Z') : '—'}</td>

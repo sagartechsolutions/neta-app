@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import { api, type Me, type OfficeRef, type Role } from './api';
 import { t as translate } from './i18n';
+import { checkStamps, meWasSaved, wipeOffice } from './offline';
 import { loadAccountPrefs } from './prefs';
 import type { ActionId, Op, Who } from '../../shared/access';
 
@@ -24,6 +25,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     try {
       const m = await api.get<Me>('/auth/me');
       loadAccountPrefs(m.user?.id ?? null, m.user?.prefs);
+      // What this person may see in an office changed, or they were taken out of it: that office's saved screens go.
+      if (m.user && !meWasSaved()) await checkStamps(m.offices ?? []);
       setMe(m);
       if (m.user?.lang && !localStorage.getItem('lang')) setLangState(m.user.lang);
     } catch {
@@ -34,6 +37,18 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => { refresh(); }, [refresh]);
+  // The server says this person is no longer in an office (lib/api.ts), or refused something the screen offered: load who they are again.
+  useEffect(() => {
+    let last = 0;
+    const lost = (e: Event) => {
+      const id = (e as CustomEvent<{ officeId?: string }>).detail?.officeId;
+      (id ? wipeOffice(id) : Promise.resolve()).then(refresh);
+    };
+    const refused = () => { if (Date.now() - last > 30e3) { last = Date.now(); refresh(); } };
+    window.addEventListener('neta:office-lost', lost);
+    window.addEventListener('neta:refused', refused);
+    return () => { window.removeEventListener('neta:office-lost', lost); window.removeEventListener('neta:refused', refused); };
+  }, [refresh]);
 
   const setLang = (l: string) => {
     localStorage.setItem('lang', l);

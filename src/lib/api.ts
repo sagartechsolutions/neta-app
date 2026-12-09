@@ -1,4 +1,5 @@
 import { MAX_UPLOAD, prepareUpload, type PrepareOpts } from './compress';
+import type { Access, StaffType } from '../../shared/access';
 import {
   changedNow, enqueue, hasWaitingId, isKeepError, keptOnPhone, localAnswer, mergeAnswer, newKey, offlineText, queueRule, reach, ready, rememberOffice,
   rewriteBody, rewritePath, sawData, sawUser, sendWait, signedIn, signedOut, tempWrite, wantFresh,
@@ -87,6 +88,13 @@ async function request<T>(method: string, path: string, body?: unknown, retried 
     const d = data as { error?: string; code?: string };
     if (res.status === 428 && d.code === 'stepup' && !retried && stepupHandler && await stepupHandler(d.error || '')) return request<T>(method, path, body, true, key);
     if (res.status === 428 && d.code === 'phone') window.dispatchEvent(new Event('neta:phone-required'));
+    // Taken out of this office (removed, or charge handed over): the app wipes what it saved for the office (lib/session.tsx).
+    if (res.status === 403 && d.code === 'not_member') {
+      const officeId = /^\/o\/([^/?]+)/.exec(path)?.[1];
+      if (officeId) window.dispatchEvent(new CustomEvent('neta:office-lost', { detail: { officeId } }));
+    }
+    // Refused although the screen offered it: what this person may do may have changed since the app loaded.
+    if (res.status === 403 && d.code === 'no_access') window.dispatchEvent(new Event('neta:refused'));
     throw new ApiError(res.status, d.error || `Request failed (${res.status})`, d.code);
   }
   if (method === 'GET') {
@@ -123,10 +131,13 @@ export type OfficeRef = {
   id: string; name: string; leader_name: string; level: string; verification_status: string; role: Role; active: number;
   profile?: string | null; suspended?: number; plan?: string; plan_until?: string | null;
   constituency?: string | null; district?: string | null; state?: string | null; party?: string | null; phone?: string | null;
+  /** This person's post in the office, their staff type, own access (null: as the role), and a stamp that changes when any of these change. */
+  designation?: string | null; staff_type?: StaffType | null; access?: Access | null; access_bad?: boolean; access_stamp?: string;
 };
 export type Me = {
   user: {
-    id: string; email: string; full_name: string; phone: string | null; lang: string; is_admin?: number; phone_verified?: number;
+    /** null for an account made from an invitation with a mobile number only. */
+    id: string; email: string | null; full_name: string; phone: string | null; lang: string; is_admin?: number; phone_verified?: number;
     /** Own profile photo as a small data URL, when set. */
     avatar?: string | null;
     /** Small personal settings kept with the account (see lib/prefs.ts). */

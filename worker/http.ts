@@ -3,15 +3,20 @@
 //   needDo(c, action)          throws 403 unless the person may do that action (ACTIONS in shared/access.ts)
 //   mayResC(c, resource, op)   the same answer as true / false (for leaving out parts of an answer)
 //   mayDoC(c, action)          the same answer as true / false
-//   whoOf(c)                   the person as shared/access.ts sees them (role now; their own access once the team part adds it)
+//   whoOf(c)                   the person as shared/access.ts sees them (role, their own access, staff type)
 // The names end in C ("with the request context") so they never clash with mayRes / mayDo of shared/access.ts, which take a Who.
 // need(c, roles) is old and kept for one round only; do not use it in new code.
 import type { Context } from 'hono';
 import type { Env, Role, User } from './lib';
 import { allowed } from './resources';
-import { mayDo, mayRes, type ActionId, type Op, type Who } from '../shared/access';
+import { mayDo, mayRes, type Access, type ActionId, type Op, type StaffType, type Who } from '../shared/access';
 
-export type Vars = { user: User; office: { id: string; role: Role } };
+/**
+ * The office of an `/o/:officeId/...` request, as the membership guard (worker/app.ts) found it: the person's role, their
+ * own access (null: the role's rules), staff type and post in words. `readOnly` when their stored access could not be read.
+ */
+export type OfficeVars = { id: string; role: Role; access?: Access | null; staff_type?: StaffType | null; designation?: string | null; readOnly?: boolean };
+export type Vars = { user: User; office: OfficeVars };
 export type C = Context<{ Bindings: Env; Variables: Vars }>;
 
 export class HttpError extends Error {
@@ -41,9 +46,12 @@ export function need(c: C, roles: Role[] | 'all') {
   if (!allowed(roles, c.get('office').role)) throw forbidden();
 }
 
-/** The refusal every permission check gives (the same words and status as before Round 5). */
-export const forbidden = () => new HttpError(403, 'Your role cannot do this');
-export const whoOf = (c: C): Who => c.get('office');
+/** The refusal every permission check gives (the same words and status as before Round 5; code no_access for the app's words). */
+export const forbidden = () => new HttpError(403, 'Your role cannot do this', 'no_access');
+export const whoOf = (c: C): Who => {
+  const o = c.get('office');
+  return { role: o.role, access: o.access ?? null, staff_type: o.staff_type ?? null, readOnly: o.readOnly };
+};
 export const mayResC = (c: C, resource: string, op: Op) => mayRes(whoOf(c), resource, op);
 export const mayDoC = (c: C, action: ActionId) => mayDo(whoOf(c), action);
 export function needRes(c: C, resource: string, op: Op) {
@@ -56,6 +64,18 @@ export function needDo(c: C, action: ActionId) {
 // India time (IST) date, YYYY-MM-DD.
 export const istToday = () => new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
 export const sqlNow = () => new Date().toISOString().replace('T', ' ').slice(0, 19);
+
+/**
+ * Statements that record failed tries (log-in, invitation links: table auth_fails, counted for an hour) and clear rows
+ * older than that hour, oldest first and a few at a time, so the table never grows.
+ */
+export function failRows(db: D1Database, keys: string[]) {
+  const hourAgo = new Date(Date.now() - 3600e3).toISOString().replace('T', ' ').slice(0, 19);
+  return [
+    ...keys.map((k) => db.prepare('INSERT INTO auth_fails (key) VALUES (?)').bind(k)),
+    db.prepare('DELETE FROM auth_fails WHERE rowid IN (SELECT rowid FROM auth_fails ORDER BY rowid LIMIT 50) AND created_at < ?').bind(hourAgo),
+  ];
+}
 
 export async function logActivity(c: C, action: string, resource: string | null, recordId: string | null, summary: string | null) {
   try {

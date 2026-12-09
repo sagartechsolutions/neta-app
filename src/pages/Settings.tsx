@@ -40,6 +40,10 @@ const PALETTE_W: Record<string, [string, string, string, string, string, string]
 const ACTION_W: Record<string, [string, string, string]> = {
   create: ['added', 'जोडले', 'जोड़ा'], update: ['changed', 'बदलले', 'बदला'], delete: ['deleted', 'काढून टाकले', 'हटाया'], cancel: ['cancelled', 'रद्द केले', 'रद्द किया'],
   finalize: ['finalised', 'अंतिम केले', 'अंतिम किया'], stage: ['moved to a new stage', 'पुढच्या टप्प्यावर नेले', 'अगले चरण में ले गए'], attach: ['added a file to', 'फाईल जोडली', 'फ़ाइल जोड़ी'],
+  // Team (worker/team.ts)
+  member_invite: ['sent a link to join', 'सामील होण्याची लिंक पाठवली', 'जुड़ने का लिंक भेजा'], member_add: ['approved', 'मंजुरी दिली', 'मंज़ूरी दी'],
+  member_update: ['changed', 'बदलले', 'बदला'], member_remove: ['removed', 'काढले', 'हटाया'], member_join: ['joined', 'सामील झाले', 'जुड़े'],
+  member_request: ['asked to join', 'सामील होण्याची विनंती केली', 'जुड़ने का अनुरोध किया'], handover: ['handed over charge', 'पदभार सोपवला', 'पदभार सौंपा'],
 };
 const STATUS_W: Record<string, [string, string, string]> = {
   pending: ['Pending', 'प्रलंबित', 'लंबित'], verified: ['Verified', 'पडताळले', 'सत्यापित'], rejected: ['Not accepted', 'स्वीकारले नाही', 'स्वीकार नहीं'],
@@ -383,7 +387,7 @@ function MySettings() {
         <PhotoCard name={u?.full_name} photo={u?.avatar ?? null} partyId={parseProfile(office).party_id} onSaved={refresh} />
         <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); run('name', () => api.patch('/me', { full_name: name }), tr('Name saved', 'नाव जतन केले', 'नाम सहेजा गया')); }}>
           <div><label className="label">{tr('Full name', 'पूर्ण नाव', 'पूरा नाम')}</label><input className="input" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" /></div>
-          <div className="break-all text-xs text-slate-500">{tr('Email', 'ईमेल', 'ईमेल')}: <b className="text-slate-700">{u?.email}</b></div>
+          {u?.email && <div className="break-all text-xs text-slate-500">{tr('Email', 'ईमेल', 'ईमेल')}: <b className="text-slate-700">{u.email}</b></div>}
           <button className="btn-primary" disabled={busy === 'name' || !name.trim() || name === u?.full_name}>{tr('Save name', 'नाव जतन करा', 'नाम सहेजें')}</button>
         </form>
       </div>

@@ -90,7 +90,7 @@ const TX = {
   close: T('Close', 'बंद करा', 'बंद करें'),
   closeMenu: T('Close menu', 'मेनू बंद करा', 'मेनू बंद करें'),
   openMenu: T('Menu: all screens', 'मेनू: सर्व विभाग', 'मेनू: सभी विभाग'),
-  closed: T('This page is not open for your role', 'हे पान तुमच्या भूमिकेसाठी उघडलेले नाही', 'यह पन्ना आपकी भूमिका के लिए खुला नहीं है'),
+  closed: T('This page is not open for you', 'हे पान तुमच्यासाठी उघडलेले नाही', 'यह पन्ना आपके लिए खुला नहीं है'),
   closedAsk: T('Ask the office head if you need it.', 'हवे असल्यास कार्यालय प्रमुखांना विचारा.', 'ज़रूरत हो तो कार्यालय प्रमुख से पूछें.'),
   home: T('Go to home screen', 'मुख्यपानावर जा', 'होम पर जाएँ'),
 };
@@ -135,7 +135,8 @@ export function Layout() {
   const groups = useOpenGroup(loc.pathname, navGroupOf(loc.pathname.slice(`/o/${officeId}`.length)));
   const ctx = useMemo(() => {
     if (!office) return undefined;
-    const who: Who = { role: office.role };
+    // Own access in this office (null: as the role). Stored access the app cannot read: view only, as the role (shared/access.ts).
+    const who: Who = { role: office.role, access: office.access ?? null, staff_type: office.staff_type ?? null, readOnly: !!office.access_bad };
     return {
       office, role: office.role, base: `/o/${office.id}`, who,
       mayRes: (resource: string, op: Op) => mayRes(who, resource, op),
@@ -176,7 +177,8 @@ export function Layout() {
   const base = ctx.base;
   const logo = profile.logo_key ? fileUrl(base, profile.logo_key, true) : null;
   const visible = (i: NavItem) => navVisible(i, ctx.who, office.level);
-  const roleName = ROLE_NAMES[office.role]?.[L] ?? office.role;
+  // The post in the office (as the leader wrote it) when there is one, else the role.
+  const roleName = office.designation || (ROLE_NAMES[office.role]?.[L] ?? office.role);
   const verified = office.verification_status === 'verified';
   const wide = /\/letters\/(new|[\w-]{8,})/.test(loc.pathname);
   const userName = me?.user?.full_name ?? '';
@@ -332,7 +334,7 @@ export function Layout() {
                         <div className="min-w-0">
                           <div className="break-words text-sm font-semibold leading-snug text-slate-900">{userName}</div>
                           <div className="mt-0.5 break-words text-xs leading-snug text-slate-600">{roleName} · {office.name}</div>
-                          <div className="truncate text-xs text-slate-400">{me?.user?.email}</div>
+                          {me?.user?.email && <div className="truncate text-xs text-slate-400">{me.user.email}</div>}
                         </div>
                       </div>
                       <MenuItem icon={<UserRound size={16} />} onClick={() => { close(); go(`${base}/settings?tab=me`); }}>{TX.profile[L]}</MenuItem>

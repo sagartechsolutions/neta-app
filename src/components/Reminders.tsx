@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { BellRing, Check, Trash2 } from 'lucide-react';
 import { api, type Row } from '../lib/api';
 import { useOffice, useSession } from '../lib/session';
-import { useMembers } from '../lib/members';
+import { canTake, useMembers } from '../lib/members';
 import { todayIso, type Lang } from '../lib/format';
 import { addDays } from '../../shared/rti';
 import { T } from '../../shared/library/types';
@@ -105,7 +105,7 @@ export function Reminders({ resource, recordId, recordTitle, suggest, onChange, 
           {members.length > 1 && (
             <select className="input w-auto py-1 text-sm" value={who} onChange={(e) => setWho(e.target.value)}>
               <option value="">{RX.anyone[L]}</option>
-              {members.map((m) => <option key={String(m.user_id)} value={String(m.user_id)}>{String(m.full_name)}</option>)}
+              {members.filter(canTake('tasks')).map((m) => <option key={String(m.user_id)} value={String(m.user_id)}>{String(m.full_name)}</option>)}
             </select>
           )}
           <button className="btn-soft btn-sm">{RX.set[L]}</button>

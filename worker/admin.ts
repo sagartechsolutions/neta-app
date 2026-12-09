@@ -1,12 +1,18 @@
 // Platform admin (the team that runs the app). Separate from any office: admins see accounts and usage,
 // verify offices, pause accounts and post announcements. They cannot read an office's records.
 import type { Hono } from 'hono';
-import { type Env, hashPassword, timingSafeEqual, newId, randomToken } from './lib';
+import { type Env, type Role, ROLES, hashPassword, timingSafeEqual, newId, randomToken } from './lib';
 import { type Vars, HttpError, bad, body, str } from './http';
+import { handOver, isPlaceholder, makeInvite, memberRow, removeMember } from './team';
+import { STAFF_TYPES, startAccess, type StaffType } from '../shared/access';
+import { phone10, validMobile } from './otp';
 
-export function isAdminEmail(env: Env, email: string) {
+export function isAdminEmail(env: Env, email: string | null | undefined) {
+  if (!email || isPlaceholder(email)) return false;
   return (env.ADMIN_EMAILS || '').split(',').map((e) => e.trim().toLowerCase()).filter(Boolean).includes(email.toLowerCase());
 }
+/** Rows of people in admin lists: an invitation-made account's placeholder address is never shown. */
+const hideEmail = <T extends Record<string, unknown>>(rows: T[], key = 'email') => rows.map((r) => (isPlaceholder(r[key]) ? { ...r, [key]: null } : r));
 
 const PLANS = ['pilot', 'trial', 'basic', 'standard', 'premium', 'custom'];
 const VERIFY = ['pending', 'verified', 'rejected'];
@@ -100,7 +106,8 @@ export function registerAdmin(app: Hono<{ Bindings: Env; Variables: Vars }>) {
     const o = await c.env.DB.prepare('SELECT * FROM offices WHERE id = ?').bind(id).first();
     if (!o) throw new HttpError(404, 'Office not found');
     const [members, counts, activity, ai] = await c.env.DB.batch([
-      c.env.DB.prepare('SELECT u.id, u.full_name, u.email, u.phone, u.last_login_at, u.disabled, m.role, m.active FROM office_members m JOIN users u ON u.id = m.user_id WHERE m.office_id = ? ORDER BY m.role').bind(id),
+      c.env.DB.prepare(`SELECT u.id, u.full_name, u.email, u.phone, u.last_login_at, u.disabled, m.role, m.active, m.designation, m.staff_type, m.added_by FROM office_members m JOIN users u ON u.id = m.user_id
+        WHERE m.office_id = ? ORDER BY m.active DESC, CASE m.role WHEN 'leader' THEN 0 WHEN 'pa' THEN 1 WHEN 'staff' THEN 2 WHEN 'associate' THEN 3 ELSE 4 END, u.full_name`).bind(id),
       c.env.DB.prepare(`SELECT
         (SELECT COUNT(*) FROM issues WHERE office_id = ?1) issues,
         (SELECT COUNT(*) FROM citizens WHERE office_id = ?1) citizens,
@@ -113,8 +120,11 @@ export function registerAdmin(app: Hono<{ Bindings: Env; Variables: Vars }>) {
       c.env.DB.prepare('SELECT a.action, a.resource, a.created_at, u.full_name FROM activity_log a LEFT JOIN users u ON u.id = a.user_id WHERE a.office_id = ? ORDER BY a.created_at DESC LIMIT 25').bind(id),
       c.env.DB.prepare("SELECT substr(created_at,1,10) d, COUNT(*) n FROM ai_requests WHERE office_id = ? GROUP BY d ORDER BY d DESC LIMIT 30").bind(id),
     ]);
+    // Invitations of this office: names, post and state only (never the links or the access chosen by the office).
+    const invites = await c.env.DB.prepare(`SELECT id, full_name, designation, staff_type, role, by_admin, approved_at, from_name, created_at, expires_at FROM member_invites
+      WHERE office_id = ? AND used_at IS NULL AND cancelled_at IS NULL ORDER BY created_at DESC LIMIT 50`).bind(id).all();
     // Admins see activity types only, never the content of an office's records.
-    return c.json({ office: o, members: members.results, counts: counts.results[0], activity: activity.results, ai: ai.results });
+    return c.json({ office: o, members: hideEmail(members.results as Record<string, unknown>[]), invites: invites.results, counts: counts.results[0], activity: activity.results, ai: ai.results });
   });
 
   app.patch('/admin/offices/:id', async (c) => {
@@ -164,7 +174,7 @@ export function registerAdmin(app: Hono<{ Bindings: Env; Variables: Vars }>) {
               (SELECT GROUP_CONCAT(o.name, ', ') FROM office_members m JOIN offices o ON o.id = m.office_id WHERE m.user_id = u.id) office_names
        FROM users u ${q ? 'WHERE u.full_name LIKE ? OR u.email LIKE ? OR u.phone LIKE ?' : ''} ORDER BY u.created_at DESC LIMIT 500`,
     ).bind(...(q ? [`%${q}%`, `%${q}%`, `%${q}%`] : [])).all();
-    return c.json({ items: r.results });
+    return c.json({ items: hideEmail(r.results as Record<string, unknown>[]) });
   });
 
   app.patch('/admin/users/:id', async (c) => {
@@ -192,6 +202,55 @@ export function registerAdmin(app: Hono<{ Bindings: Env; Variables: Vars }>) {
     await c.env.DB.prepare('DELETE FROM sessions WHERE user_id = ?').bind(id).run();
     await log(c, 'reset_password', id, 'Temporary password issued');
     return c.json({ temp_password: temp });
+  });
+
+  // ---------- Team of an office (Neta App support) ----------
+  // People added here wait until the office's leader or PA approves them and sends the link; the admin never sees a link,
+  // a code or anyone's access. Removing and handing over lock the person out at once and are written in the office's
+  // activity log (shown on its Team page).
+  const officeOf = async (c: { env: Env; req: { param: (k: string) => string } }) => {
+    const o = await c.env.DB.prepare('SELECT id FROM offices WHERE id = ?').bind(c.req.param('id')).first<{ id: string }>();
+    if (!o) throw new HttpError(404, 'Office not found');
+    return o.id;
+  };
+  app.post('/admin/offices/:id/invites', async (c) => {
+    const officeId = await officeOf(c);
+    const b = await body(c);
+    const full_name = str(b.full_name, 120);
+    const phone = phone10(b.phone);
+    if (!full_name) throw bad('Enter the name');
+    if (!validMobile(phone)) throw bad('Enter a valid 10-digit mobile number');
+    const role = String(b.role ?? '') as Role;
+    if (!ROLES.includes(role) || role === 'leader') throw bad('Choose a role');
+    const staffType = b.staff_type ? String(b.staff_type) : null;
+    if (staffType && !(STAFF_TYPES as readonly string[]).includes(staffType)) throw bad('Choose a staff type');
+    const inv = await makeInvite(c.env.DB, officeId, { userId: c.get('user').id, admin: true }, {
+      full_name, phone, designation: str(b.designation, 60), staff_type: staffType as StaffType | null, role, access: startAccess(role, staffType as StaffType | null), area: null,
+    });
+    await c.env.DB.prepare('INSERT INTO activity_log (id, office_id, user_id, action, resource, record_id, summary) VALUES (?, ?, NULL, ?, ?, ?, ?)')
+      .bind(newId(), officeId, 'member_invite', 'team', inv.id, `Neta App support: ${full_name}${b.designation ? ` (${str(b.designation, 60)})` : ''}`.slice(0, 200)).run();
+    await log(c, 'team_add', officeId, `Added ${full_name} (waits for the office)`);
+    return c.json({ id: inv.id });
+  });
+  const activeMember = async (db: D1Database, officeId: string, userId: string) => {
+    const m = await memberRow(db, officeId, userId);
+    if (!m || !m.active) throw new HttpError(404, 'Member not found');
+    if (m.role === 'leader') throw bad('The leader cannot be changed here');
+    return m;
+  };
+  app.post('/admin/offices/:id/members/:uid/handover', async (c) => {
+    const officeId = await officeOf(c);
+    const m = await activeMember(c.env.DB, officeId, c.req.param('uid'));
+    const r = await handOver(c.env.DB, officeId, m, { userId: c.get('user').id, admin: true }, await body(c));
+    await log(c, 'team_handover', officeId, `Handed over ${m.full_name}`);
+    return c.json({ ok: true, open: r.open });
+  });
+  app.delete('/admin/offices/:id/members/:uid', async (c) => {
+    const officeId = await officeOf(c);
+    const m = await activeMember(c.env.DB, officeId, c.req.param('uid'));
+    await removeMember(c.env.DB, officeId, m, { userId: c.get('user').id, admin: true }, null);
+    await log(c, 'team_remove', officeId, `Removed ${m.full_name}`);
+    return c.json({ ok: true });
   });
 
   app.get('/admin/announcements', async (c) => {
