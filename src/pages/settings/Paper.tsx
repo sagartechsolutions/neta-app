@@ -48,7 +48,7 @@ function Stepper({ id, label, mm, range, home, onChange, L }: { id: string; labe
       <span id={id} className="text-sm font-medium text-slate-800">{label}</span>
       <div className="flex items-center gap-1" role="group" aria-labelledby={id}>
         <button type="button" className="btn-outline h-11 w-11 p-0" disabled={mm <= range[0]} onClick={() => onChange(down)} aria-label={`${label}: ${W.less[L]}`}><Minus size={16} /></button>
-        <output className="w-20 text-center text-base font-semibold tabular-nums text-slate-900" aria-live="polite">{cm(mm)} {W.cm[L]}</output>
+        <output className="min-w-20 whitespace-nowrap px-1 text-center text-base font-semibold tabular-nums text-slate-900" aria-live="polite">{cm(mm)} {W.cm[L]}</output>
         <button type="button" className="btn-outline h-11 w-11 p-0" disabled={mm >= range[1]} onClick={() => onChange(up)} aria-label={`${label}: ${W.more[L]}`}><Plus size={16} /></button>
       </div>
     </div>
