@@ -224,7 +224,7 @@ export function ProjectsPage() {
                 <div className="text-xs text-slate-500">
                   <span className="font-mono">{String(r.ref_no ?? '')}</span>
                   {r.kind === 'subject' ? <span className="ml-1 rounded bg-sky-50 px-1 text-sky-700">{KINDS[1].t[L]}</span> : null}
-                  {r.whose === 'others' ? <span className="ml-1 rounded bg-slate-100 px-1 text-slate-600">{whoseText(r, L)}</span> : null}
+                  {r.whose === 'others' ? <span className="ml-1 rounded bg-slate-100 px-1 text-slate-600 wrap-anywhere">{whoseText(r, L)}</span> : null}
                   {[r.village_ward || r.location, r.department].filter(Boolean).map((x) => ` · ${x}`).join('')}
                 </div>
                 {/* A subject raised 15+ days ago with no reply, or a letter waiting past its reply-by date: a hint, and one tap to record it. */}

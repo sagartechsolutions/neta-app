@@ -143,7 +143,8 @@ export function ProjectDetail() {
   const others = work && whoseOf(p) === 'others';
   const lettersLate = data.letters.reduce<number | null>((m, l) => { const w = waitingDays(l as ChainLetter, today); return w !== null && (m === null || w > m) ? w : m; }, null);
   const histStep = (() => { for (const u of data.updates) if (u.kind === 'stage') { const i = stages.indexOf(stageAs(u.stage)); if (i >= 0) return i; } return -1; })();
-  const escText = escalationText(p, L, fmtDate);
+  // Escalated: "Escalated to X on <date>." replaces "Escalated since <date>." (the stage day stands in for a missing date).
+  const escText = escalationText(status === 'escalated' ? { ...p, escalated_on: p.escalated_on || p.stage_changed_at } : p, L, fmtDate);
   async function markNoReply() {
     setMarking(true);
     try { await moveStage(base, p.id, 'no_reply', stageLabel('no_reply', L)); await load(); toast(`${tr('Stage', 'टप्पा', 'चरण')}: ${stageLabel('no_reply', L)}`); }
@@ -263,7 +264,7 @@ export function ProjectDetail() {
             <span className="font-mono text-slate-500">{String(p.ref_no ?? '')}</span>
             <StageChip stage={status} lang={L} kind={kind} />
             <NoReplyChip days={noReply ?? lettersLate} lang={L} />
-            {others && <span className="chip bg-slate-200 text-slate-700">{whoseText(p, L)}</span>}
+            {others && <span className="chip max-w-full whitespace-normal bg-slate-200 text-slate-700 wrap-anywhere">{whoseText(p, L)}</span>}
             {kind === 'subject' && <span className="chip bg-sky-50 text-sky-700">{KINDS[1].t[L]}</span>}
             {['high', 'urgent'].includes(String(p.priority)) && <Chip value={p.priority} text={word(PRIORITY_W, p.priority, L)} />}
             {late && <span className="chip bg-red-100 text-red-700">{tr('Follow-up due', 'पाठपुरावा बाकी', 'अनुवर्तन बाकी')}</span>}
@@ -302,17 +303,20 @@ export function ProjectDetail() {
       {/* Stage by stage */}
       <div className="card mb-4 p-4">
         {(STUCK.includes(status) || status === 'cancelled') && (
-          <div className={`mb-3 flex items-start gap-2 rounded-lg px-3 py-2 text-sm ${status !== 'cancelled' ? 'bg-red-50 text-red-800' : 'bg-slate-100 text-slate-700'}`}>
-            <AlertTriangle size={16} className="mt-0.5 shrink-0" />
-            <span className="min-w-0 flex-1">
-              {T(`${stageLabel(status, L, kind)} since ${fmtDate(p.stage_changed_at)}.`, `${fmtDate(p.stage_changed_at)} पासून ${stageLabel(status, L, kind)}.`, `${fmtDate(p.stage_changed_at)} से ${stageLabel(status, L, kind)}.`)[L]} {escText ? `${escText} ` : ''}{STUCK_HINT[status]?.[L] ?? ''}
-              {histStep >= 0 && status !== 'cancelled' && <span className="block text-xs opacity-80">{ESC_W.wasAt[L]}: {stageLabel(stages[histStep], L, kind)}</span>}
-            </span>
-            {(status === 'to_escalate' || status === 'escalated') && (
-              <span className="flex flex-wrap gap-1.5">
+          <div className={`mb-3 rounded-lg px-3 py-2 text-sm ${status !== 'cancelled' ? 'bg-red-50 text-red-800' : 'bg-slate-100 text-slate-700'}`}>
+            <div className="flex items-start gap-2">
+              <AlertTriangle size={16} className="mt-0.5 shrink-0" />
+              <span className="min-w-0 flex-1">
+                {status === 'escalated' && escText ? '' : `${T(`${stageLabel(status, L, kind)} since ${fmtDate(p.stage_changed_at)}.`, `${fmtDate(p.stage_changed_at)} पासून ${stageLabel(status, L, kind)}.`, `${fmtDate(p.stage_changed_at)} से ${stageLabel(status, L, kind)}.`)[L]} `}{escText ? `${escText} ` : ''}{STUCK_HINT[status]?.[L] ?? ''}
+                {histStep >= 0 && status !== 'cancelled' && <span className="block text-xs opacity-80">{ESC_W.wasAt[L]}: {stageLabel(stages[histStep], L, kind)}</span>}
+              </span>
+            </div>
+            {/* The buttons go under the whole text, so on a phone with big text the words keep the full width. */}
+            {(status === 'to_escalate' || status === 'escalated') && (lettersW || (kind === 'subject' && writable)) && (
+              <div className="mt-2 flex flex-wrap gap-1.5 pl-6">
                 {lettersW && <button className="btn-outline btn-sm bg-white" onClick={() => writeEscalation()}><Mail size={14} /> {status === 'to_escalate' ? ESC_W.write[L] : ESC_W.writeTo[L]}</button>}
                 {kind === 'subject' && writable && <button className="btn-outline btn-sm bg-white" onClick={() => setStageTo('reply_received')}><MailCheck size={14} /> {tr('Reply received', 'उत्तर मिळाले', 'जवाब मिला')}</button>}
-              </span>
+              </div>
             )}
           </div>
         )}
