@@ -386,14 +386,15 @@ const postShape = (p: Position) => JSON.stringify({ ...p, lh: undefined, logo_ke
 /**
  * Removed posts to let go of when a save would keep more than MAX_POSTS_KEPT: those no letter of the office was written
  * as (letters.data names its post ids), first removed first. Posts in use and posts a letter names are always kept, and
- * so is the first post 'p0': letters written before posts existed name no post and print with it.
+ * so is the first post 'p0': letters written before posts existed name no post and print with it. A post the save leaves
+ * out is kept as stored (PATCH /info), so only a removed one of those can be let go of.
  */
 async function removedToDrop(db: D1Database, officeId: string, sent: unknown[], oldPosts: Position[]): Promise<Set<string>> {
   const out = new Set<string>();
   const sentIds = new Set(sent.map((r) => (r && typeof r === 'object' ? (r as { id?: unknown }).id : undefined)));
   const removed = [
     ...sent.filter((r): r is { id: string } => !!r && typeof r === 'object' && (r as { archived?: unknown }).archived === true && typeof (r as { id?: unknown }).id === 'string'),
-    ...oldPosts.filter((p) => !sentIds.has(p.id)),
+    ...oldPosts.filter((p) => p.archived && !sentIds.has(p.id)),
   ].map((r) => r.id).filter((id) => id !== 'p0');
   let total = sent.length + oldPosts.filter((p) => !sentIds.has(p.id)).length;
   if (total <= MAX_POSTS_KEPT || !removed.length) return out;
@@ -442,13 +443,41 @@ app.patch('/o/:officeId/info', async (c) => {
     for (const k of ['positions', 'paper']) if (next[k] === undefined && old[k] !== undefined) next[k] = old[k];
     const oldPosts = positionsOf(row ?? {}, old as { positions?: Position[] });
     let posts = oldPosts;
+    // Older app versions have no posts on their letterhead screen: they change the designation and second line in `lh` and
+    // send the posts as they read them. Such a change is a change of the main post's lines (as on this version's letterhead
+    // screen), unless the request changes that line of the main post itself. Before posts are saved, the first post is read
+    // from `lh` anyway.
+    const sent = Array.isArray(next.positions) && next.positions.every((p) => p && typeof p === 'object' && !Array.isArray(p)) ? next.positions as Position[] : [];
+    let fromLh = false;
+    if (sent.length && Array.isArray(old.positions) && old.positions.length) {
+      const sm = mainOf(sent), om = mainOf(old.positions as Position[]);
+      const obj = (v: unknown) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {}) as Record<string, unknown>;
+      const word = (v: unknown, k: string) => { const s = obj(v)[k]; return typeof s === 'string' ? s.replace(/\s+/g, ' ').trim() : ''; };
+      const lh = { ...obj(sm.lh) };
+      if (sm.id === om.id) for (const l of ['en', 'mr', 'hi'] as const) for (const k of ['designation', 'line2'] as const) {
+        const v = word(obj(next.lh)[l], k);
+        if (v === word(obj(old.lh)[l], k)) continue;
+        if (word(obj(sm.lh)[l], k) !== word(obj(om.lh)[l], k) || (k === 'designation' && word(sm.title, l) !== word(om.title, l))) continue;
+        const w = { ...obj(lh[l]) };
+        if (v) w[k] = v.slice(0, POST_LIMITS.lh_line); else delete w[k];
+        lh[l] = w;
+        fromLh = true;
+      }
+      if (fromLh) next.positions = positionsOf(row ?? {}, { positions: sent }).map((p) => (p.id === sm.id ? { ...p, lh } : p));
+    }
     if (next.positions !== undefined && JSON.stringify(next.positions) !== JSON.stringify(old.positions)) {
       const dropped = Array.isArray(next.positions) ? await removedToDrop(c.env.DB, officeId, next.positions, oldPosts) : new Set<string>();
       if (dropped.size) next.positions = (next.positions as { id?: unknown }[]).filter((r) => !(r && dropped.has(r.id as string)));
       try { posts = cleanPositions(next.positions, officeId, oldPosts); } catch (e) { throw e instanceof PostError ? bad(e.message) : e; }
-      // A post is never deleted while a letter was written as it: such letters still print with it. One left out is kept
-      // as removed.
-      for (const p of oldPosts) if (!posts.some((q) => q.id === p.id) && !dropped.has(p.id)) posts.push({ ...p, main: undefined, archived: true });
+      // A post is removed only when marked removed, and never deleted while a letter was written as it (such letters still
+      // print with it). One the request leaves out is kept as stored, with its paper: another phone added it after this
+      // page read the office, or an older app sent the posts it read.
+      const op = old.paper as PaperByPost | undefined, np = next.paper as PaperByPost | undefined;
+      for (const p of oldPosts) {
+        if (posts.some((q) => q.id === p.id) || dropped.has(p.id)) continue;
+        posts.push({ ...p, main: undefined });
+        if (op?.[p.id] && np && typeof np === 'object' && !Array.isArray(np) && !np[p.id]) np[p.id] = op[p.id];
+      }
       try { posts = cleanPositions(posts, officeId, oldPosts); } catch (e) { throw e instanceof PostError ? bad(e.message) : e; }
       if (!lead) {
         // A PA changes only letterhead lines and logos. The main post follows the office columns on every read (older
@@ -485,7 +514,7 @@ app.patch('/o/:officeId/info', async (c) => {
     const changed = [...new Set([...Object.keys(old), ...Object.keys(next)])].filter((k) => JSON.stringify(old[k] ?? null) !== JSON.stringify(next[k] ?? null));
     if (changed.some((k) => !FREE_PROFILE_KEYS.has(k))) needStepup(c);
     await c.env.DB.prepare('UPDATE offices SET profile = ? WHERE id = ?').bind(JSON.stringify(next), officeId).run();
-    await logActivity(c, 'update', 'office_profile', officeId, changed.includes('positions') ? 'Posts' : 'Letterhead / branding');
+    await logActivity(c, 'update', 'office_profile', officeId, changed.includes('positions') && !fromLh ? 'Posts' : 'Letterhead / branding');
   }
   if (lead && b.name !== undefined) {
     const level = LEVELS.includes(String(b.level)) ? String(b.level) : null;
