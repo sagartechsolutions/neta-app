@@ -27,6 +27,7 @@ const LettersPage = lazyPage(() => import('./letters/LettersPage').then((m) => (
 const LetterComposer = lazyPage(() => import('./letters/Composer').then((m) => ({ default: m.LetterComposer })));
 const ScanPage = lazyPage(() => import('./scan/ScanPage').then((m) => ({ default: m.ScanPage })));
 const AdminPage = lazyPage(() => import('./pages/admin/AdminPage').then((m) => ({ default: m.AdminPage })));
+const BillingPage = lazyPage(() => import('./pages/Billing').then((m) => ({ default: m.BillingPage })));
 const SettingsPage = lazyPage(() => import('./pages/Settings').then((m) => ({ default: m.SettingsPage })));
 const ProjectsPage = lazyPage(() => import('./projects/ProjectsPage').then((m) => ({ default: m.ProjectsPage })));
 const ProjectDetail = lazyPage(() => import('./projects/ProjectDetail').then((m) => ({ default: m.ProjectDetail })));
@@ -105,6 +106,7 @@ function Routed() {
         <Route path="tijori" element={<TijoriPage />} />
         <Route path="team" element={<TeamPage />} />
         <Route path="settings" element={<SettingsPage />} />
+        <Route path="billing" element={<BillingPage />} />
         <Route path="reports" element={<ReportsPage />} />
         <Route path="messages" element={<MessagesPage />} />
         <Route path="citizen-link" element={<CitizenLinkPage />} />

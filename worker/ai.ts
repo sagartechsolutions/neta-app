@@ -1,3 +1,4 @@
+import { aiDailyLimit } from './billing';
 import Anthropic from '@anthropic-ai/sdk';
 import { type Env, b64, newId } from './lib';
 import { type C, HttpError } from './http';
@@ -47,19 +48,23 @@ export async function runAi(env: Env, task: AiTask, input: string, lang: string,
 
 /** Each office can make this many AI requests in 24 hours. */
 export const AI_DAILY_LIMIT = 100;
+const aiLimits = new WeakMap<Request, number>();
 
 /** Throws when the office has used its AI requests for the day. Returns how many are used. Call before any AI work. */
 export async function checkAiQuota(c: C): Promise<number> {
   const since = new Date(Date.now() - 864e5).toISOString().replace('T', ' ').slice(0, 19);
   const used = await c.env.DB.prepare('SELECT COUNT(*) n FROM ai_requests WHERE office_id = ? AND created_at > ?').bind(c.get('office').id, since).first<{ n: number }>();
-  if ((used?.n ?? 0) >= AI_DAILY_LIMIT) throw new HttpError(429, 'Daily AI limit reached for this office. Try again tomorrow.');
+  // The office's plan sets how many AI uses a day (worker/billing.ts); kept on the request for logAiUse.
+  const limit = await aiDailyLimit(c.env.DB, c.get('office').id);
+  aiLimits.set(c.req.raw, limit);
+  if ((used?.n ?? 0) >= limit) throw new HttpError(429, limit ? 'Daily AI limit of your plan is reached. Try again tomorrow, or choose a bigger plan.' : 'Your plan has ended. Renew it to use the AI again.');
   return used?.n ?? 0;
 }
 
 /** Records one AI request against the office. `used` is what checkAiQuota returned. Returns how many are left today. */
 export async function logAiUse(c: C, kind: string, used: number): Promise<number> {
   await c.env.DB.prepare('INSERT INTO ai_requests (id, office_id, user_id, kind) VALUES (?, ?, ?, ?)').bind(newId(), c.get('office').id, c.get('user').id, kind.slice(0, 40)).run();
-  return AI_DAILY_LIMIT - used - 1;
+  return (aiLimits.get(c.req.raw) ?? AI_DAILY_LIMIT) - used - 1;
 }
 
 /** The office line every prompt starts with. */

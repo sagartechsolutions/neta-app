@@ -13,6 +13,7 @@
 //   sessions end when they belong to no other office; their open work moves to whoever is chosen (or to the new person
 //   when they join, for a handover).
 // - Phone numbers and emails of members go only to people who may manage the team. Activity lines name people, never numbers.
+import { checkSeat } from './billing';
 import type { Hono } from 'hono';
 import { type Env, type Role, type User, ROLES, hashPassword, mobileSalt, newId, randomToken, sha256, timingSafeEqual } from './lib';
 import { type C, type Vars, HttpError, bad, body, str, needDo, mayDoC, whoOf, logActivity, istToday, sqlNow, failRows } from './http';
@@ -345,6 +346,7 @@ export function registerTeam(app: App, auth: { currentUser: (c: C) => Promise<Us
     const p = readPerson(b);
     const x = readMemberInput(b);
     if (!canManage(whoOf(c), { role: x.role, access: x.access })) throw new HttpError(403, 'Your role cannot do this', 'no_access');
+    await checkSeat(c.env.DB, officeId); // the plan's team logins
     // The same answer for every number, members of this office included: the Team screen warns about a number already in
     // the team from the list it already has. A link sent to a member anyway only says "already in the team" when opened.
     const inv = await makeInvite(c.env.DB, officeId, { userId: c.get('user').id, admin: false }, { ...p, staff_type: x.staffType, role: x.role, access: x.access });
