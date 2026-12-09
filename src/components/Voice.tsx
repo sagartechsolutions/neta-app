@@ -6,6 +6,7 @@ import { useContext, useEffect, useId, useRef, useState, type ReactNode } from '
 import { useNavigate } from 'react-router-dom';
 import { AlertCircle, CalendarDays, Check, CheckCircle2, ListChecks, Loader2, Mic, MicOff, Plus, RotateCcw, Sparkles, Square, UsersRound, Volume2 } from 'lucide-react';
 import type { Lang } from '../lib/format';
+import { useAiLang } from '../lib/aiLang';
 import { formatDate } from '../lib/format';
 import { api, ApiError, notifyChanged, type Row } from '../lib/api';
 import { OfficeContext, useSession } from '../lib/session';
@@ -296,7 +297,7 @@ function VoiceAddSheet({ kind, onClose }: { kind: VoiceKind; onClose: () => void
   const nav = useNavigate();
   const members = useMembers();
   const allowEvents = mayRes('events', 'write');
-  const [lang, setLang] = useState<Lang>(L);
+  const [lang, setLang] = useAiLang(L);
   const [step, setStep] = useState<Step>('speak');
   const [heard, setHeard] = useState('');
   const [typed, setTyped] = useState('');
