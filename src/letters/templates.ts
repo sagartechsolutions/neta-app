@@ -22,9 +22,10 @@ export type Template = {
   body: L3;
 };
 
-export type Category = 'request' | 'project' | 'rti' | 'recommend' | 'certificate' | 'social' | 'notice' | 'party' | 'general';
+export type Category = 'request' | 'followup' | 'project' | 'rti' | 'recommend' | 'certificate' | 'social' | 'notice' | 'party' | 'general';
 export const CATEGORIES: { k: Category; t: L3 }[] = [
   { k: 'request', t: { en: 'Requests to departments', mr: 'विभागांना विनंती', hi: 'विभागों को अनुरोध' } },
+  { k: 'followup', t: { en: 'Follow-up letters', mr: 'पाठपुरावा पत्रे', hi: 'फॉलो-अप पत्र' } },
   { k: 'project', t: { en: 'Projects & works', mr: 'प्रकल्प व विकासकामे', hi: 'परियोजना व विकास कार्य' } },
   { k: 'rti', t: { en: 'RTI', mr: 'माहितीचा अधिकार', hi: 'सूचना का अधिकार' } },
   { k: 'recommend', t: { en: 'Recommendations', mr: 'शिफारस पत्रे', hi: 'अनुशंसा पत्र' } },
@@ -62,6 +63,8 @@ export const FIELD_LABELS: Record<string, L3> = {
   earlier_ref: { en: 'Earlier letter no.', mr: 'पूर्वीच्या पत्राचा क्र.', hi: 'पिछले पत्र का क्र.' },
   earlier_date: { en: 'Earlier letter date', mr: 'पूर्वीच्या पत्राचा दिनांक', hi: 'पिछले पत्र की तारीख' },
   earlier_subject: { en: 'Earlier letter subject', mr: 'पूर्वीच्या पत्राचा विषय', hi: 'पिछले पत्र का विषय' },
+  reply_days: { en: 'Reply within (days)', mr: 'उत्तरासाठी मुदत (दिवस)', hi: 'उत्तर की अवधि (दिन)' },
+  earlier_to: { en: 'Office written to earlier', mr: 'पूर्वी पत्र दिलेले कार्यालय', hi: 'पहले जिस कार्यालय को लिखा' },
   patient_name: { en: 'Patient name', mr: 'रुग्णाचे नाव', hi: 'रोगी का नाम' },
   patient_address: { en: 'Patient address', mr: 'रुग्णाचा पत्ता', hi: 'रोगी का पता' },
   illness: { en: 'Illness', mr: 'आजार', hi: 'बीमारी' },
@@ -219,7 +222,7 @@ export const TEMPLATES: Template[] = [
     ),
   },
   {
-    id: 'reminder', cat: 'request',
+    id: 'reminder', cat: 'followup',
     title: T('Reminder letter', 'स्मरणपत्र', 'स्मरण पत्र'),
     fields: [{ key: 'earlier_ref' }, { key: 'earlier_date', type: 'date' }, { key: 'earlier_subject', wide: true }],
     subject: T('Reminder: {{earlier_subject}}', 'स्मरणपत्र: {{earlier_subject}}', 'स्मरण पत्र: {{earlier_subject}}'),
@@ -227,6 +230,52 @@ export const TEMPLATES: Template[] = [
       'By this office\'s letter no. {{earlier_ref}} dated {{earlier_date}}, you were requested regarding "{{earlier_subject}}". However, this office has not yet been informed of any action taken.\n\nAs the matter concerns citizens directly, I request you to take action urgently and send this office a report of the action taken.',
       'या कार्यालयाचे पत्र क्र. {{earlier_ref}}, दिनांक {{earlier_date}} अन्वये "{{earlier_subject}}" याबाबत आपणास विनंती करण्यात आली होती. तथापि, अद्यापपर्यंत याबाबत कोणतीही कार्यवाही झाल्याचे या कार्यालयास कळविण्यात आलेले नाही.\n\nसदर प्रकरण नागरिकांच्या दृष्टीने महत्त्वाचे असल्याने त्यावर तातडीने कार्यवाही करून केलेल्या कार्यवाहीचा अहवाल या कार्यालयास सादर करावा, ही विनंती.',
       'इस कार्यालय के पत्र क्र. {{earlier_ref}}, दिनांक {{earlier_date}} द्वारा "{{earlier_subject}}" के संबंध में आपसे निवेदन किया गया था। किंतु अब तक इस कार्यालय को किसी कार्यवाही की सूचना प्राप्त नहीं हुई है।\n\nप्रकरण नागरिकों से सीधे जुड़ा होने के कारण निवेदन है कि इस पर तत्काल कार्यवाही कर की गई कार्यवाही का प्रतिवेदन इस कार्यालय को भेजें।',
+    ),
+  },
+  // Follow-up sequence (Round 5): second and final reminder and escalation. Their bodies say "the letters referred to above",
+  // so the numbers and dates live only in the reference lines.
+  {
+    id: 'reminder_2', cat: 'followup',
+    title: T('Second reminder', 'द्वितीय स्मरणपत्र', 'द्वितीय स्मरण पत्र'),
+    fields: [{ key: 'earlier_subject', wide: true }],
+    subject: T('Second reminder: {{earlier_subject}}', 'द्वितीय स्मरणपत्र: {{earlier_subject}}', 'द्वितीय स्मरण पत्र: {{earlier_subject}}'),
+    body: T(
+      'By the letters referred to above, you were requested regarding "{{earlier_subject}}" and reminded once. However, this office has still not been informed of any action taken.\n\nI request you once again to take action without further delay and send this office a report of the action taken at the earliest.',
+      'उपरोक्त संदर्भीय पत्रान्वये "{{earlier_subject}}" याबाबत आपणास विनंती करण्यात आली होती व त्यानंतर स्मरणपत्रही देण्यात आले होते. तथापि, अद्यापपर्यंत याबाबत कोणतीही कार्यवाही झाल्याचे या कार्यालयास कळविण्यात आलेले नाही.\n\nसदर प्रकरणी आणखी विलंब न करता तातडीने कार्यवाही करून केलेल्या कार्यवाहीचा अहवाल या कार्यालयास लवकरात लवकर सादर करावा, ही पुन्हा विनंती.',
+      'उपरोक्त संदर्भित पत्रों द्वारा "{{earlier_subject}}" के संबंध में आपसे निवेदन किया गया था तथा उसके बाद स्मरण पत्र भी भेजा गया था। किंतु अब तक इस कार्यालय को किसी कार्यवाही की सूचना प्राप्त नहीं हुई है।\n\nपुनः निवेदन है कि इस प्रकरण में बिना और विलंब के तत्काल कार्यवाही कर की गई कार्यवाही का प्रतिवेदन इस कार्यालय को शीघ्र भेजें।',
+    ),
+  },
+  {
+    id: 'reminder_final', cat: 'followup',
+    title: T('Final reminder', 'अंतिम स्मरणपत्र', 'अंतिम स्मरण पत्र'),
+    fields: [{ key: 'earlier_subject', wide: true }, { key: 'reply_days', type: 'number' }],
+    subject: T('Final reminder: {{earlier_subject}}', 'अंतिम स्मरणपत्र: {{earlier_subject}}', 'अंतिम स्मरण पत्र: {{earlier_subject}}'),
+    body: T(
+      'By the letters referred to above, this office has repeatedly requested you regarding "{{earlier_subject}}". It is regretted that no action has been taken so far and no reply has been received.\n\nThis is the final reminder. If action is not taken and this office is not informed within {{reply_days}} days of receiving this letter, the matter will be taken up with the senior authorities, and the responsibility for the delay will rest with your office.',
+      'उपरोक्त संदर्भीय पत्रान्वये "{{earlier_subject}}" याबाबत या कार्यालयाकडून आपणास वारंवार विनंती करण्यात आली आहे. तथापि, अद्यापपर्यंत कोणतीही कार्यवाही झालेली नाही अथवा उत्तरही प्राप्त झालेले नाही, ही खेदाची बाब आहे.\n\nहे अंतिम स्मरणपत्र आहे. हे पत्र मिळाल्यापासून {{reply_days}} दिवसांत कार्यवाही करून या कार्यालयास न कळविल्यास सदर प्रकरण वरिष्ठ स्तरावर नेण्यात येईल व होणाऱ्या विलंबाची जबाबदारी आपल्या कार्यालयाची राहील, याची नोंद घ्यावी.',
+      'उपरोक्त संदर्भित पत्रों द्वारा "{{earlier_subject}}" के संबंध में इस कार्यालय द्वारा आपसे बार-बार निवेदन किया गया है। खेद का विषय है कि अब तक न तो कोई कार्यवाही हुई है और न ही कोई उत्तर प्राप्त हुआ है।\n\nयह अंतिम स्मरण पत्र है। यह पत्र प्राप्त होने के {{reply_days}} दिनों के भीतर कार्यवाही कर इस कार्यालय को सूचित न करने पर यह प्रकरण वरिष्ठ स्तर पर ले जाया जाएगा तथा विलंब का उत्तरदायित्व आपके कार्यालय का होगा।',
+    ),
+  },
+  {
+    id: 'escalation', cat: 'followup',
+    title: T('Escalation to a higher officer', 'वरिष्ठांकडे तक्रार', 'वरिष्ठ अधिकारी को शिकायत'),
+    fields: [{ key: 'earlier_subject', wide: true }, { key: 'earlier_to', wide: true }],
+    subject: T('No action on "{{earlier_subject}}": request for your intervention', '"{{earlier_subject}}" याबाबत कार्यवाही होत नसल्याबाबत व आपल्या हस्तक्षेपाची विनंती', '"{{earlier_subject}}" के संबंध में कार्यवाही न होने एवं आपके हस्तक्षेप हेतु निवेदन'),
+    body: T(
+      'By the letters referred to above, this office wrote to {{earlier_to}} regarding "{{earlier_subject}}" and sent reminders. However, no action has been taken and no reply has been received to date. Copies of these letters are enclosed.\n\nAs the matter concerns citizens directly, I request you to direct {{earlier_to}} to take action at once and to inform this office of the action taken.',
+      'उपरोक्त संदर्भीय पत्रान्वये "{{earlier_subject}}" याबाबत या कार्यालयाने {{earlier_to}} यांना पत्र व स्मरणपत्रे दिली आहेत. तथापि, आजपर्यंत कोणतीही कार्यवाही झालेली नाही अथवा उत्तरही प्राप्त झालेले नाही. सदर पत्रांच्या प्रती सोबत जोडल्या आहेत.\n\nसदर प्रकरण नागरिकांच्या दृष्टीने महत्त्वाचे असल्याने {{earlier_to}} यांना तातडीने कार्यवाही करण्याचे निर्देश द्यावेत व केलेल्या कार्यवाहीची माहिती या कार्यालयास कळवावी, ही विनंती.',
+      'उपरोक्त संदर्भित पत्रों द्वारा "{{earlier_subject}}" के संबंध में इस कार्यालय ने {{earlier_to}} को पत्र एवं स्मरण पत्र भेजे हैं। किंतु आज तक न कोई कार्यवाही हुई है और न ही कोई उत्तर प्राप्त हुआ है। उक्त पत्रों की प्रतियाँ संलग्न हैं।\n\nप्रकरण नागरिकों से सीधे जुड़ा होने के कारण निवेदन है कि {{earlier_to}} को तत्काल कार्यवाही करने के निर्देश दें तथा की गई कार्यवाही की सूचना इस कार्यालय को दें।',
+    ),
+  },
+  {
+    id: 'work_inquiry', cat: 'followup',
+    title: T('Information about a work', 'कामाबाबत माहिती मिळणेबाबत', 'कार्य की जानकारी हेतु'),
+    fields: [{ key: 'work_name', wide: true }, { key: 'location' }],
+    subject: T('Information about the work "{{work_name}}"', '"{{work_name}}" या कामाबाबत माहिती मिळणेबाबत', '"{{work_name}}" कार्य की जानकारी उपलब्ध कराने बाबत'),
+    body: T(
+      'Citizens of {{location}} have been asking this office about the work "{{work_name}}". I request you to provide this office with the following information about the work:\n\n1. Sanction order number and date\n2. Sanctioned amount and the fund or scheme\n3. Work order number and date, and the name of the contractor\n4. Amount spent so far and the present status of the work\n5. Expected date of completion\n\nI request you to send the information at the earliest.',
+      '{{location}} येथील "{{work_name}}" या कामाबाबत नागरिकांकडून या कार्यालयाकडे विचारणा होत आहे. त्यामुळे सदर कामाबाबत पुढील माहिती या कार्यालयास उपलब्ध करून द्यावी, ही विनंती:\n\n1. मंजुरी आदेश क्रमांक व दिनांक\n2. मंजूर रक्कम व निधी किंवा योजना\n3. कार्यारंभ आदेश क्रमांक, दिनांक व ठेकेदाराचे नाव\n4. आतापर्यंत झालेला खर्च व कामाची सद्यस्थिती\n5. काम पूर्ण होण्याचा अपेक्षित दिनांक\n\nसदर माहिती लवकरात लवकर सादर करावी.',
+      '{{location}} स्थित "{{work_name}}" कार्य के संबंध में नागरिकों द्वारा इस कार्यालय से पूछताछ की जा रही है। अतः निवेदन है कि उक्त कार्य के संबंध में निम्नलिखित जानकारी इस कार्यालय को उपलब्ध कराएँ:\n\n1. स्वीकृति आदेश क्रमांक व दिनांक\n2. स्वीकृत राशि व निधि या योजना\n3. कार्यादेश क्रमांक व दिनांक तथा ठेकेदार का नाम\n4. अब तक हुआ व्यय एवं कार्य की वर्तमान स्थिति\n5. कार्य पूर्ण होने की संभावित तिथि\n\nकृपया यह जानकारी शीघ्र भेजें।',
     ),
   },
   {
@@ -634,3 +683,7 @@ export function fill(text: string, values: Record<string, string>, lang: Lang): 
 }
 
 export const fieldLabel = (key: string, lang: Lang) => FIELD_LABELS[key]?.[lang] ?? key.replace(/_/g, ' ');
+
+/** The follow-up sequence, in order: what a letter's 1st, 2nd, 3rd and later follow-ups are (Round 5, work part). */
+export const FOLLOW_STEPS = ['reminder', 'reminder_2', 'reminder_final', 'escalation'] as const;
+export const isFollowStep = (id?: string | null) => !!id && (FOLLOW_STEPS as readonly string[]).includes(id);

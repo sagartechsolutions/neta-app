@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
-  AlertTriangle, ArrowLeft, ArrowRight, Check, CheckCircle2, ExternalLink, FileText, Images, IndianRupee, Landmark, Link2, Mail, MessageCircle, Pencil,
+  AlertTriangle, ArrowLeft, ArrowRight, Check, CheckCircle2, ExternalLink, FileText, Images, IndianRupee, Landmark, Link2, Mail, MailCheck, MessageCircle, Pencil,
   Phone, Plus, Printer, ScanLine, ScrollText, Send, Unlink, UserSearch,
 } from 'lucide-react';
 import { RecordForm } from '../components/RecordPage';
@@ -28,9 +28,14 @@ import { NoReplyChip, StageChip, fundName, mailto, prefillLetter, uiLang, useFun
 import { moveStage, stageError } from './stageApi';
 import { dateIn } from './dates';
 import { ProjectForm } from './ProjectForm';
+import { InquiriesTab, INQUIRY_W } from './Inquiries';
+import { ESCALATE_TO, ESC_W, INQUIRY_MODE_W, OTHERS_LETTERS, WHOSE_Q, WHOSE_W, escalationText, whoseOf, whoseText } from './stages';
+import { ChainLine, FollowMenu } from '../letters/Chain';
+import { STEP_W, groupChains, latestOf, nextStep, waitingDays, type ChainLetter } from '../letters/followUp';
+import { stepOf } from '../letters/model';
 
-type Full = { project: Row; updates: Row[]; documents: Row[]; letters: Row[]; tasks: Row[]; rti: Row[]; grs: Row[]; fund: Row | null };
-type DTab = 'timeline' | 'papers' | 'letters' | 'rti' | 'grs' | 'photos';
+type Full = { project: Row; updates: Row[]; documents: Row[]; letters: Row[]; tasks: Row[]; rti: Row[]; grs: Row[]; fund: Row | null; inquiries?: Row[] | null };
+type DTab = 'timeline' | 'inquiries' | 'papers' | 'letters' | 'rti' | 'grs' | 'photos';
 
 const tplTitle = (id: string, L: Lang) => TEMPLATES.find((t) => t.id === id)?.title[L] ?? label(id);
 
@@ -92,11 +97,25 @@ export function ProjectDetail() {
   const [linking, setLinking] = useState<null | 'documents' | 'letters' | 'rti' | 'grs'>(null);
   const writable = mayRes('works', 'write');
   const lettersW = mayRes('letters', 'write');
+  const [stageNote, setStageNote] = useState('');
+  const [cancelNote, setCancelNote] = useState<string | null>(null); // a reply note kept in the history if the stage is not changed
+  const opened = useRef<string | null>(null);
 
   const load = useCallback(async () => {
-    try { setData(await api.get<Full>(`${base}/projects/${projectId}/full`)); } catch (e) { setError((e as Error).message); }
+    try { const d = await api.get<Full>(`${base}/projects/${projectId}/full`); setData(d); return d; } catch (e) { setError((e as Error).message); return null; }
   }, [base, projectId]);
-  useEffect(() => { load(); }, [load]);
+  // Round 5, first load of a project only: others' works open on their inquiries; `?stage=&note=` (from Pending or a reply
+  // marked on a letter) opens the stage dialog, and `reply=1` keeps the reply in the history if the dialog is cancelled.
+  function firstLoad(d: Full) {
+    if (opened.current === projectId) return;
+    opened.current = projectId ?? null;
+    if (whoseOf(d.project) === 'others' && d.inquiries) setTab('inquiries');
+    const q = new URLSearchParams(window.location.search), st = q.get('stage');
+    if (!st) return;
+    if (/^[a-z_]+$/.test(st) && writable) { setStageNote(q.get('note') ?? ''); setStageTo(st); if (q.get('reply') === '1' && q.get('note')) setCancelNote(q.get('note')); }
+    nav(window.location.pathname, { replace: true });
+  }
+  useEffect(() => { load().then((d) => { if (d) firstLoad(d); }); }, [load]); // eslint-disable-line react-hooks/exhaustive-deps
   const stepRef = useRef<HTMLOListElement>(null);
   const curStage = data ? String(data.project.status) : '';
   useEffect(() => {
@@ -105,19 +124,9 @@ export function ProjectDetail() {
     if (ol && li) ol.scrollLeft += li.getBoundingClientRect().left - ol.getBoundingClientRect().left - ol.clientWidth / 2 + li.clientWidth / 2;
   }, [curStage]);
 
-  const timeline = useMemo(() => {
-    if (!data) return [];
-    const t: { date: string; kind: string; title: string; sub?: string; tone: string; to?: string; stage?: string }[] = [];
-    for (const u of data.updates) t.push({ date: String(u.update_date || u.created_at).slice(0, 10), kind: String(u.kind || 'update'), title: String(u.note), tone: u.kind === 'stage' ? 'bg-brand-600' : u.kind === 'reply_received' ? 'bg-emerald-500' : 'bg-slate-300', stage: u.stage as string });
-    const no = T('No.', 'क्र.', 'क्र.')[L];
-    for (const d of data.documents) t.push({ date: String(d.doc_date || d.created_at).slice(0, 10), kind: d.direction === 'inward' ? 'paper_in' : 'paper_out', title: String(d.subject), sub: [d.from_to, d.ref_no ? `${no} ${d.ref_no}` : null].filter(Boolean).join(' · '), tone: d.direction === 'inward' ? 'bg-sky-500' : 'bg-violet-500', to: `documents?open=${d.id}` });
-    for (const l of data.letters) t.push({ date: String(l.letter_date || l.created_at).slice(0, 10), kind: 'letter', title: String(l.subject), sub: [l.addressed_to, l.ref_no ? `${no} ${l.ref_no}` : null, word(LETTER_W, l.status, L)].filter(Boolean).join(' · '), tone: 'bg-violet-500', to: `letters/${l.id}` });
-    for (const r of data.rti) t.push({ date: String(r.application_date || '').slice(0, 10), kind: 'rti', title: String(r.subject), sub: `${r.ref_no} · ${word(RTI_W, r.status, L)}`, tone: 'bg-amber-500', to: `rti?open=${r.id}` });
-    t.push({ date: String(data.project.created_at).slice(0, 10), kind: 'created', title: T('Project added', 'प्रकल्प जोडला', 'परियोजना जोड़ी')[L], tone: 'bg-slate-400' });
-    return t.filter((x) => x.date).sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
-  }, [data, L]);
 
   if (!data) return error ? <ErrorNote error={error} /> : <Spinner />;
+  const timeline = timelineOf(data, L);
   const p = data.project;
   const kind = p.kind === 'subject' ? 'subject' : 'work';
   const work = kind === 'work';
@@ -130,6 +139,12 @@ export function ProjectDetail() {
   const next = idx >= 0 && idx < stages.length - 1 ? stages[idx + 1] : null;
   const today = todayIso();
   const noReply = noReplyDays(p, today);
+  // Round 5: whose work, letters waiting past their reply-by date, and where a stuck project was before.
+  const others = work && whoseOf(p) === 'others';
+  const lettersLate = data.letters.reduce<number | null>((m, l) => { const w = waitingDays(l as ChainLetter, today); return w !== null && (m === null || w > m) ? w : m; }, null);
+  const histStep = (() => { for (const u of data.updates) if (u.kind === 'stage') { const i = stages.indexOf(stageAs(u.stage)); if (i >= 0) return i; } return -1; })();
+  // Escalated: "Escalated to X on <date>." replaces "Escalated since <date>." (the stage day stands in for a missing date).
+  const escText = escalationText(status === 'escalated' ? { ...p, escalated_on: p.escalated_on || p.stage_changed_at } : p, L, fmtDate);
   async function markNoReply() {
     setMarking(true);
     try { await moveStage(base, p.id, 'no_reply', stageLabel('no_reply', L)); await load(); toast(`${tr('Stage', 'टप्पा', 'चरण')}: ${stageLabel('no_reply', L)}`); }
@@ -144,7 +159,23 @@ export function ProjectDetail() {
   const share = (l: Lang) => projectShareText(l, { title: String(p.title), location: String(p.village_ward || p.location || ''), stage: status, leader: lhFor(profile, office, l).name || office.leader_name, amount: amountTxt });
   const letterLang = (profile.default_lang as Lang) || 'mr';
   const writeLetter = (tpl: string) => nav(`${base}/letters/new?tpl=${tpl}&project=${p.id}&lang=${letterLang}`);
-  const suggested = STAGE_LETTERS[status] ?? [];
+  /** The escalation letter: a follow-up of the project's latest sent letter, to the senior it is escalated to. */
+  const writeEscalation = (to?: string | null) => {
+    const sent = [...data.letters].filter((l) => l.status === 'sent' || l.status === 'replied').sort((a, b) => String(b.letter_date || b.created_at).localeCompare(String(a.letter_date || a.created_at)))[0];
+    const addressee = (to ?? String(p.escalated_to ?? '')).trim();
+    prefillLetter({}, addressee ? { to: addressee, to_auto: false } : {});
+    nav(sent ? `${base}/letters/new?tpl=escalation&follow=${sent.id}&lang=${sent.lang || letterLang}` : `${base}/letters/new?tpl=escalation&project=${p.id}&lang=${letterLang}`);
+  };
+  /** A reply came to a letter: every sent letter of its chain is marked replied; a subject moves to Reply received. */
+  async function replyReceived(l: Row) {
+    try {
+      await api.patch(`${base}/r/letters/${l.id}`, { status: 'replied', followup_date: null });
+      if (kind === 'subject' && writable && status !== 'reply_received') { setCancelNote(replyNote(l, L)); setStageNote(replyNote(l, L)); setStageTo('reply_received'); load(); return; }
+      await api.post(`${base}/r/project_updates`, { project_id: p.id, kind: 'reply_received', note: replyNote(l, L), update_date: today });
+      toast(tr('Marked as replied', 'उत्तर मिळाल्याची नोंद केली', 'जवाब मिलना दर्ज किया')); load();
+    } catch (e) { toast((e as Error).message, 'error'); }
+  }
+  const suggested = others ? OTHERS_LETTERS : STAGE_LETTERS[status] ?? [];
   const projectLetters = TEMPLATES.filter((t) => t.cat === 'project' && !suggested.includes(t.id));
   const openPapers = data.documents.filter((d) => d.direction === 'inward' && ['open', 'pending_reply'].includes(String(d.status)));
   const waitingLetters = data.letters.filter((l) => l.status === 'sent' && l.followup_date);
@@ -192,7 +223,9 @@ export function ProjectDetail() {
       [tr('Work order no. / date', 'कार्यारंभ आदेश क्र. / दिनांक', 'कार्यादेश क्र. / तारीख'), [p.work_order_no, fmtDate(p.work_order_date)].filter(Boolean).join(' / ')],
       [tr('Contractor', 'ठेकेदार', 'ठेकेदार'), p.contractor], [tr('Officer', 'अधिकारी', 'अधिकारी'), [p.officer_name, p.officer_phone].filter(Boolean).join(' · ')],
       [tr('Next follow-up', 'पुढील पाठपुरावा', 'अगला अनुवर्तन'), fmtDate(p.next_followup)],
+      [WHOSE_Q[L], work ? (others ? whoseText(p, L) : WHOSE_W.ours[L]) : ''], [ESC_W.to[L].replace(/ \(.*\)$/, ''), p.escalated_to ? [p.escalated_to, fmtDate(p.escalated_on)].filter(Boolean).join(' · ') : ''],
     ];
+    const inq = inquiryRows(data!.inquiries ?? [], L);
     printContent(
       <div className="sheet" style={{ fontFamily: 'var(--font-sans)', fontSize: '10pt', lineHeight: 1.45 }}>
         <ReportHeader office={office} title={String(p.title)} sub={`${String(p.ref_no ?? '')} · ${fmtDate(todayIso())}`} />
@@ -200,6 +233,12 @@ export function ProjectDetail() {
         <table style={{ width: '100%', borderCollapse: 'collapse', marginBottom: 10 }}><tbody>
           {rows.filter(([, v]) => v).map(([k, v]) => <tr key={k}><td style={{ ...cell, width: '30%', color: '#555' }}>{k}</td><td style={cell}>{String(v)}</td></tr>)}
         </tbody></table>
+        {inq.length > 0 && (<>
+          <div style={{ fontWeight: 700, margin: '8px 0 4px' }}>{INQUIRY_W.title[L]}</div>
+          <table style={{ width: '100%', borderCollapse: 'collapse', marginBottom: 10 }}><tbody>
+            {inq.map((r, i) => <tr key={i}><td style={{ ...cell, width: '16%', whiteSpace: 'nowrap' }}>{r[0]}</td><td style={{ ...cell, width: '18%' }}>{[r[2], r[1]].filter(Boolean).join(' · ')}</td><td style={cell}>{r[3]}{r[4] ? <div style={{ color: '#444', fontSize: '9pt' }}>{INQUIRY_W.answer[L]}: {r[4]}</div> : null}</td></tr>)}
+          </tbody></table>
+        </>)}
         <div style={{ fontWeight: 700, margin: '8px 0 4px' }}>{tr('History', 'इतिहास', 'इतिहास')}</div>
         <table style={{ width: '100%', borderCollapse: 'collapse' }}><tbody>
           {timeline.map((x, i) => <tr key={i}><td style={{ ...cell, width: '16%', whiteSpace: 'nowrap' }}>{fmtDate(x.date)}</td><td style={{ ...cell, width: '18%' }}>{kindName(x.kind, L)}</td><td style={cell}>{x.title}{x.sub ? <div style={{ color: '#666', fontSize: '9pt' }}>{x.sub}</div> : null}</td></tr>)}
@@ -224,7 +263,8 @@ export function ProjectDetail() {
           <div className="mb-1 flex flex-wrap items-center gap-2 text-sm">
             <span className="font-mono text-slate-500">{String(p.ref_no ?? '')}</span>
             <StageChip stage={status} lang={L} kind={kind} />
-            <NoReplyChip days={noReply} lang={L} />
+            <NoReplyChip days={noReply ?? lettersLate} lang={L} />
+            {others && <span className="chip max-w-full whitespace-normal bg-slate-200 text-slate-700 wrap-anywhere">{whoseText(p, L)}</span>}
             {kind === 'subject' && <span className="chip bg-sky-50 text-sky-700">{KINDS[1].t[L]}</span>}
             {['high', 'urgent'].includes(String(p.priority)) && <Chip value={p.priority} text={word(PRIORITY_W, p.priority, L)} />}
             {late && <span className="chip bg-red-100 text-red-700">{tr('Follow-up due', 'पाठपुरावा बाकी', 'अनुवर्तन बाकी')}</span>}
@@ -250,7 +290,7 @@ export function ProjectDetail() {
             {(close) => (<>
               {p.officer_email ? <MenuItem icon={<Mail size={15} />} href={mailto(p.officer_email, `${p.title} (${p.ref_no})`, emailBody)} onClick={close}>{tr('Email the officer', 'अधिकाऱ्यांना ईमेल करा', 'अधिकारी को ईमेल करें')}</MenuItem> : null}
               {p.officer_phone ? <MenuItem icon={<Phone size={15} />} href={`tel:${p.officer_phone}`} onClick={close}>{tr('Call the officer', 'अधिकाऱ्यांना फोन करा', 'अधिकारी को फोन करें')}</MenuItem> : null}
-              {(['mr', 'hi', 'en'] as Lang[]).map((l) => <MenuItem key={l} icon={<Send size={15} />} href={waLink('', share(l))} onClick={close}>{tr('WhatsApp update in', 'WhatsApp संदेश:', 'WhatsApp संदेश:')} {l === 'mr' ? 'मराठी' : l === 'hi' ? 'हिंदी' : 'English'}</MenuItem>)}
+              {!others && (['mr', 'hi', 'en'] as Lang[]).map((l) => <MenuItem key={l} icon={<Send size={15} />} href={waLink('', share(l))} onClick={close}>{tr('WhatsApp update in', 'WhatsApp संदेश:', 'WhatsApp संदेश:')} {l === 'mr' ? 'मराठी' : l === 'hi' ? 'हिंदी' : 'English'}</MenuItem>)}
               <MenuItem icon={<Mail size={15} />} href={mailto('', `${p.title} (${p.ref_no})`, emailBody)} onClick={close}>{tr('Email (choose recipient)', 'ईमेल (कोणाला ते निवडा)', 'ईमेल (किसे, यह चुनें)')}</MenuItem>
             </>)}
           </Menu>
@@ -263,8 +303,21 @@ export function ProjectDetail() {
       {/* Stage by stage */}
       <div className="card mb-4 p-4">
         {(STUCK.includes(status) || status === 'cancelled') && (
-          <div className={`mb-3 flex items-start gap-2 rounded-lg px-3 py-2 text-sm ${status !== 'cancelled' ? 'bg-red-50 text-red-800' : 'bg-slate-100 text-slate-700'}`}>
-            <AlertTriangle size={16} className="mt-0.5 shrink-0" /> <span>{T(`${stageLabel(status, L, kind)} since ${fmtDate(p.stage_changed_at)}.`, `${fmtDate(p.stage_changed_at)} पासून ${stageLabel(status, L, kind)}.`, `${fmtDate(p.stage_changed_at)} से ${stageLabel(status, L, kind)}.`)[L]} {STUCK_HINT[status]?.[L] ?? ''}</span>
+          <div className={`mb-3 rounded-lg px-3 py-2 text-sm ${status !== 'cancelled' ? 'bg-red-50 text-red-800' : 'bg-slate-100 text-slate-700'}`}>
+            <div className="flex items-start gap-2">
+              <AlertTriangle size={16} className="mt-0.5 shrink-0" />
+              <span className="min-w-0 flex-1">
+                {status === 'escalated' && escText ? '' : `${T(`${stageLabel(status, L, kind)} since ${fmtDate(p.stage_changed_at)}.`, `${fmtDate(p.stage_changed_at)} पासून ${stageLabel(status, L, kind)}.`, `${fmtDate(p.stage_changed_at)} से ${stageLabel(status, L, kind)}.`)[L]} `}{escText ? `${escText} ` : ''}{STUCK_HINT[status]?.[L] ?? ''}
+                {histStep >= 0 && status !== 'cancelled' && <span className="block text-xs opacity-80">{ESC_W.wasAt[L]}: {stageLabel(stages[histStep], L, kind)}</span>}
+              </span>
+            </div>
+            {/* The buttons go under the whole text, so on a phone with big text the words keep the full width. */}
+            {(status === 'to_escalate' || status === 'escalated') && (lettersW || (kind === 'subject' && writable)) && (
+              <div className="mt-2 flex flex-wrap gap-1.5 pl-6">
+                {lettersW && <button className="btn-outline btn-sm bg-white" onClick={() => writeEscalation()}><Mail size={14} /> {status === 'to_escalate' ? ESC_W.write[L] : ESC_W.writeTo[L]}</button>}
+                {kind === 'subject' && writable && <button className="btn-outline btn-sm bg-white" onClick={() => setStageTo('reply_received')}><MailCheck size={14} /> {tr('Reply received', 'उत्तर मिळाले', 'जवाब मिला')}</button>}
+              </div>
+            )}
           </div>
         )}
         <ol ref={stepRef} className="no-scrollbar flex items-start gap-0 overflow-x-auto pb-1">
@@ -418,7 +471,9 @@ export function ProjectDetail() {
 
         <div className="min-w-0 lg:col-span-2">
           <Tabs value={tab} onChange={setTab} items={[
+            ...(others && data.inquiries ? [{ k: 'inquiries' as DTab, l: INQUIRY_W.title[L], n: data.inquiries.length }] : []),
             { k: 'timeline', l: tr('History', 'इतिहास', 'इतिहास'), n: timeline.length },
+            ...(!others && data.inquiries ? [{ k: 'inquiries' as DTab, l: INQUIRY_W.title[L], n: data.inquiries.length }] : []),
             { k: 'papers', l: tr('Papers', 'कागदपत्रे', 'कागज़ात'), n: data.documents.length },
             ...(mayRes('letters', 'read') ? [{ k: 'letters' as DTab, l: tr('Letters', 'पत्रे', 'पत्र'), n: data.letters.length }] : []),
             ...(mayRes('rti', 'read') ? [{ k: 'rti' as DTab, l: tr('RTI', 'माहिती अधिकार', 'RTI'), n: data.rti.length }] : []),
@@ -445,6 +500,8 @@ export function ProjectDetail() {
                 ))}
               </ol>
             </>)}
+
+            {tab === 'inquiries' && data.inquiries && <InquiriesTab project={p} inquiries={data.inquiries} letters={data.letters} rti={data.rti} onChange={load} />}
 
             {tab === 'papers' && (<>
               <div className="mb-3 flex flex-wrap gap-2">
@@ -487,29 +544,33 @@ export function ProjectDetail() {
               </div>
               {data.letters.length === 0 ? <p className="py-6 text-center text-sm text-slate-500">{tr('No letters yet. Every letter you write from here is kept with this project.', 'अजून पत्रे नाहीत. इथून लिहिलेले प्रत्येक पत्र या प्रकल्पासोबत ठेवले जाते.', 'अभी कोई पत्र नहीं. यहाँ से लिखा हर पत्र इस परियोजना के साथ रखा जाता है.')}</p> : (
                 <ul className="divide-y divide-slate-100">
-                  {data.letters.map((l) => (
-                    <li key={l.id} className="flex items-start gap-3 py-2.5 text-sm">
-                      <Mail size={16} className="mt-0.5 shrink-0 text-violet-500" />
-                      <div className="min-w-0 flex-1">
-                        <button className="text-left font-medium text-slate-900 hover:text-brand-700" onClick={() => nav(`${base}/letters/${l.id}`)}>{String(l.subject)}</button>
-                        <div className="text-xs text-slate-500">{[fmtDate(l.letter_date || l.created_at), l.addressed_to, l.ref_no ? `${tr('No.', 'क्र.', 'क्र.')} ${l.ref_no}` : null].filter(Boolean).join(' · ')}</div>
-                        <div className="mt-1 flex flex-wrap items-center gap-1.5">
-                          <Chip value={l.status} text={word(LETTER_W, l.status, L)} />
-                          {l.followup_date && l.status === 'sent' ? <span className={`text-xs ${String(l.followup_date) <= today ? 'font-medium text-red-600' : 'text-slate-500'}`}>{tr('Reply expected by', 'उत्तर अपेक्षित:', 'जवाब अपेक्षित:')} {fmtDate(l.followup_date)}</span> : null}
-                          {l.status === 'sent' && <button className="text-xs font-medium text-emerald-700 hover:underline" onClick={async () => {
-                            await api.patch(`${base}/r/letters/${l.id}`, { status: 'replied', followup_date: null });
-                            await api.post(`${base}/r/project_updates`, { project_id: p.id, kind: 'reply_received', note: replyNote(l, L), update_date: today });
-                            toast(tr('Marked as replied', 'उत्तर मिळाल्याची नोंद केली', 'जवाब मिलना दर्ज किया')); load();
-                          }}>{tr('Reply received', 'उत्तर मिळाले', 'जवाब मिला')}</button>}
-                          {l.status === 'sent' && <button className="text-xs text-brand-700 hover:underline" onClick={() => {
-                            prefillLetter({ earlier_ref: l.ref_no, earlier_date: l.letter_date, earlier_subject: l.subject });
-                            writeLetter('reminder');
-                          }}>{tr('Send reminder', 'स्मरणपत्र पाठवा', 'स्मरण पत्र भेजें')}</button>}
-                        </div>
-                      </div>
-                      <button className="text-slate-300 hover:text-red-500" title={tr('Remove link', 'जोडणी काढा', 'जुड़ाव हटाएँ')} onClick={() => unlinkPaper(l.id, 'letters')}><Unlink size={14} /></button>
-                    </li>
-                  ))}
+                  {/* Round 5: letters grouped by chain (first letter, then its follow-ups), one follow-up and one reply button per chain */}
+                  {groupChains(data.letters as (Row & ChainLetter)[]).map((g) => {
+                    const latest = latestOf(g) as Row & ChainLetter;
+                    const waiting = g.find((l) => l.status === 'sent');
+                    return (
+                      <li key={g[0].id} className="py-2.5 text-sm">
+                        {g.map((l, i) => (
+                          <div key={l.id} className={`flex items-start gap-3 ${i > 0 ? 'mt-1.5 pl-6' : ''}`}>
+                            {i === 0 ? <Mail size={16} className="mt-0.5 shrink-0 text-violet-500" /> : null}
+                            <div className="min-w-0 flex-1">
+                              {i === 0 && <button className="text-left font-medium text-slate-900 hover:text-brand-700" onClick={() => nav(`${base}/letters/${l.id}`)}>{String(l.subject)}</button>}
+                              {i === 0 && <div className="text-xs text-slate-500">{[l.addressed_to].filter(Boolean).join(' · ')}</div>}
+                              <ChainLine l={l} L={L} indent={i > 0} onOpen={() => nav(`${base}/letters/${l.id}`)} />
+                            </div>
+                            {lettersW && <button className="text-slate-300 hover:text-red-500" title={tr('Remove link', 'जोडणी काढा', 'जुड़ाव हटाएँ')} onClick={() => unlinkPaper(l.id, 'letters')}><Unlink size={14} /></button>}
+                          </div>
+                        ))}
+                        {(lettersW || waiting) && (
+                          <div className="mt-2 flex flex-wrap items-center gap-2 pl-7">
+                            {waiting?.followup_date ? <span className={`text-xs ${String(waiting.followup_date) <= today ? 'font-medium text-red-600' : 'text-slate-500'}`}>{tr('Reply expected by', 'उत्तर अपेक्षित:', 'जवाब अपेक्षित:')} {fmtDate(waiting.followup_date)}</span> : null}
+                            {lettersW && latest && (latest.status === 'sent' || latest.status === 'replied') && <FollowMenu base={base} followId={latest.id} lang={latest.lang} next={nextStep(g)} L={L} small />}
+                            {lettersW && waiting && <button className="btn-ghost btn-sm text-emerald-700" onClick={() => replyReceived(waiting)}><MailCheck size={14} /> {tr('Reply received', 'उत्तर मिळाले', 'जवाब मिला')}</button>}
+                          </div>
+                        )}
+                      </li>
+                    );
+                  })}
                 </ul>
               )}
             </>)}
@@ -576,8 +637,13 @@ export function ProjectDetail() {
       </div>
 
       {editing && <ProjectForm row={p} onClose={() => setEditing(false)} onSaved={() => { setEditing(false); load(); toast(tr('Saved', 'जतन केले', 'सहेजा गया')); }} />}
-      {stageTo && <StageModal project={p} initial={stageTo} onClose={() => setStageTo(null)} onDone={(s) => {
-        setStageTo(null); load(); toast(`${tr('Stage', 'टप्पा', 'चरण')}: ${stageLabel(s, L, kind)}`);
+      {stageTo && <StageModal project={p} initial={stageTo} note={stageNote} canWrite={lettersW} onClose={() => {
+        // A reply was marked but the stage was not changed: keep the reply in the history.
+        if (cancelNote) api.post(`${base}/r/project_updates`, { project_id: p.id, kind: 'reply_received', note: cancelNote, update_date: today }).then(load).catch(() => {});
+        setStageTo(null); setStageNote(''); setCancelNote(null);
+      }} onDone={(s, writeTo) => {
+        setStageTo(null); setStageNote(''); setCancelNote(null); load(); toast(`${tr('Stage', 'टप्पा', 'चरण')}: ${stageLabel(s, L, kind)}`);
+        if (writeTo !== undefined) writeEscalation(writeTo);
       }} />}
       {money && <MoneyModal project={p} onClose={() => setMoney(false)} onDone={() => { setMoney(false); load(); }} />}
       {addPaper && (
@@ -598,10 +664,26 @@ export function ProjectDetail() {
   );
 }
 
+/** Inquiries for the printed project summary: date, to, how, question, answer. */
+const inquiryRows = (inquiries: Row[], L: Lang) => inquiries.map((i) => [dateIn(i.inquiry_date || i.created_at, L), String(i.asked_to ?? ''), INQUIRY_MODE_W[String(i.mode)]?.[L] ?? String(i.mode ?? ''), String(i.question), String(i.answer ?? '')]);
+
+/** The project's history, newest first: updates, papers, letters (with their follow-up step), inquiries, RTI. */
+function timelineOf(data: Full, L: Lang) {
+  const t: { date: string; kind: string; title: string; sub?: string; tone: string; to?: string; stage?: string }[] = [];
+  for (const u of data.updates) t.push({ date: String(u.update_date || u.created_at).slice(0, 10), kind: String(u.kind || 'update'), title: String(u.note), tone: u.kind === 'stage' ? 'bg-brand-600' : u.kind === 'reply_received' ? 'bg-emerald-500' : 'bg-slate-300', stage: u.stage as string });
+  const no = T('No.', 'क्र.', 'क्र.')[L];
+  for (const d of data.documents) t.push({ date: String(d.doc_date || d.created_at).slice(0, 10), kind: d.direction === 'inward' ? 'paper_in' : 'paper_out', title: String(d.subject), sub: [d.from_to, d.ref_no ? `${no} ${d.ref_no}` : null].filter(Boolean).join(' · '), tone: d.direction === 'inward' ? 'bg-sky-500' : 'bg-violet-500', to: `documents?open=${d.id}` });
+  for (const l of data.letters) t.push({ date: String(l.letter_date || l.created_at).slice(0, 10), kind: 'letter', title: String(l.subject), sub: [stepOf(l.template_id as string) ? STEP_W[stepOf(l.template_id as string)][L] : null, l.addressed_to, l.ref_no ? `${no} ${l.ref_no}` : null, word(LETTER_W, l.status, L)].filter(Boolean).join(' · '), tone: 'bg-violet-500', to: `letters/${l.id}` });
+  for (const q of data.inquiries ?? []) t.push({ date: String(q.inquiry_date || q.created_at).slice(0, 10), kind: 'inquiry', title: String(q.question), sub: [INQUIRY_MODE_W[String(q.mode)]?.[L], q.asked_to, q.answer ? `${T('Answer', 'उत्तर', 'जवाब')[L]}: ${String(q.answer)}` : null].filter(Boolean).join(' · '), tone: 'bg-teal-500' });
+  for (const r of data.rti) t.push({ date: String(r.application_date || '').slice(0, 10), kind: 'rti', title: String(r.subject), sub: `${r.ref_no} · ${word(RTI_W, r.status, L)}`, tone: 'bg-amber-500', to: `rti?open=${r.id}` });
+  t.push({ date: String(data.project.created_at).slice(0, 10), kind: 'created', title: T('Project added', 'प्रकल्प जोडला', 'परियोजना जोड़ी')[L], tone: 'bg-slate-400' });
+  return t.filter((x) => x.date).sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+}
+
 function kindName(k: string, L: Lang) {
   const extra: Record<string, [string, string, string]> = {
     paper_in: ['Paper received', 'आवक पत्र', 'आवक पत्र'], paper_out: ['Paper sent', 'जावक पत्र', 'जावक पत्र'], letter: ['Letter', 'पत्र', 'पत्र'],
-    rti: ['RTI', 'माहिती अधिकार', 'सूचना का अधिकार'], created: ['Added', 'नोंद', 'दर्ज'],
+    rti: ['RTI', 'माहिती अधिकार', 'सूचना का अधिकार'], created: ['Added', 'नोंद', 'दर्ज'], inquiry: ['Inquiry', 'चौकशी', 'पूछताछ'],
   };
   if (extra[k]) return extra[k][L === 'mr' ? 1 : L === 'hi' ? 2 : 0];
   return UPDATE_KIND[k]?.[L] ?? label(k);
@@ -661,7 +743,7 @@ function AddUpdate({ project, letters, onDone }: { project: Row; letters: Row[];
 }
 
 /** Move the project to a stage, with the details that stage brings and a reminder for the next step. */
-function StageModal({ project, initial, onClose, onDone }: { project: Row; initial: string; onClose: () => void; onDone: (stage: string) => void }) {
+function StageModal({ project, initial, note: note0, canWrite, onClose, onDone }: { project: Row; initial: string; note?: string; canWrite?: boolean; onClose: () => void; onDone: (stage: string, writeEscalationTo?: string) => void }) {
   const { base } = useOffice();
   const { lang } = useSession();
   const L = uiLang(lang);
@@ -672,8 +754,11 @@ function StageModal({ project, initial, onClose, onDone }: { project: Row; initi
   const picker = stagePicker(kind, project.status);
   const [stage, setStage] = useState(stageAs(initial) === stageAs(project.status) ? String(project.status) : initial);
   const [date, setDate] = useState(todayIso());
-  const [note, setNote] = useState('');
+  const [note, setNote] = useState(note0 ?? '');
   const [x, setX] = useState<Record<string, string>>({});
+  const [escTo, setEscTo] = useState(String(project.escalated_to ?? ''));
+  const [savedEsc, setSavedEsc] = useState<string | null>(null);
+  const escalating = stage === 'to_escalate' || stage === 'escalated';
   const [remind, setRemind] = useState(15);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -721,9 +806,19 @@ function StageModal({ project, initial, onClose, onDone }: { project: Row; initi
       const follow = !closed && remind ? addDays(todayIso(), remind) : null;
       patch.next_followup = follow;
       await api.patch(`${base}/r/works/${project.id}`, patch);
-      await moveStage(base, project.id, stage, note.trim() || stageLabel(stage, L, kind), date);
-      onDone(stage);
+      await moveStage(base, project.id, stage, note.trim() || stageLabel(stage, L, kind), date, escalating ? { escalated_to: escTo.trim() || null } : undefined);
+      if (escalating && canWrite) setSavedEsc(escTo.trim());
+      else onDone(stage);
     } catch (err) { setError(stageError(err, L)); } finally { setBusy(false); }
+  }
+  if (savedEsc !== null) {
+    // After saving "Need to escalate" or "Escalated": offer the escalation letter (not a checkbox before saving).
+    return (
+      <Modal title={tr('Change stage', 'टप्पा बदला', 'चरण बदलें')} onClose={() => onDone(stage)}
+        footer={<div className="flex justify-end gap-2"><button type="button" className="btn-ghost" onClick={() => onDone(stage)}>{ESC_W.later[L]}</button><button type="button" className="btn-primary" onClick={() => onDone(stage, savedEsc)}><FileText size={15} /> {ESC_W.write[L]}</button></div>}>
+        <p className="flex items-center gap-2 text-sm text-slate-700"><CheckCircle2 size={18} className="text-emerald-600" /> {ESC_W.saved[L]} {escalationText({ ...project, status: stage, escalated_to: savedEsc, escalated_on: stage === 'escalated' ? date : null }, L, (d) => dateIn(d, L))}</p>
+      </Modal>
+    );
   }
   return (
     <Modal title={tr('Change stage', 'टप्पा बदला', 'चरण बदलें')} onClose={onClose}
@@ -744,9 +839,20 @@ function StageModal({ project, initial, onClose, onDone }: { project: Row; initi
           </div>
         ))}
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <div><label className="label">{tr('Date', 'दिनांक', 'दिनांक')}</label><input type="date" className="input" min="2000-01-01" max={todayIso()} value={date} onChange={(e) => setDate(e.target.value)} /></div>
+          <div><label className="label">{stage === 'escalated' ? ESC_W.on[L] : tr('Date', 'दिनांक', 'दिनांक')}</label><input type="date" className="input" min="2000-01-01" max={todayIso()} value={date} onChange={(e) => setDate(e.target.value)} /></div>
           {extra[stage]}
         </div>
+        {escalating && (
+          <div>
+            <label className="label">{stage === 'escalated' ? ESC_W.to[L] : ESC_W.plan[L]}</label>
+            <input className="input" value={escTo} onChange={(e) => setEscTo(e.target.value)} maxLength={300} />
+            <div className="mt-1.5 flex flex-wrap gap-1.5">
+              {ESCALATE_TO.map((t) => (
+                <button type="button" key={t.en} onClick={() => setEscTo(t[L])} className={`min-h-9 rounded-full border px-2.5 py-1 text-xs pointer-coarse:min-h-10 ${escTo === t[L] ? 'border-brand-500 bg-brand-50 text-brand-800' : 'border-slate-200 text-slate-600 hover:border-slate-300'}`}>{t[L]}</button>
+              ))}
+            </div>
+          </div>
+        )}
         <div>
           <label className="label">{tr('Note', 'नोंद', 'टिप्पणी')}</label>
           <textarea className="input min-h-16" value={note} onChange={(e) => setNote(e.target.value)} placeholder={placeholder[stage] ?? tr('Optional. e.g. Order received from the Executive Engineer', 'ऐच्छिक. उदा. कार्यकारी अभियंत्यांकडून आदेश आला', 'वैकल्पिक. जैसे कार्यकारी अभियंता से आदेश मिला')} />

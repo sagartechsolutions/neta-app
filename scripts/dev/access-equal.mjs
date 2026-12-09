@@ -88,9 +88,16 @@ function passes(fn) {
 
 // ---------- (a) every role x every record type and module x read / write / remove ----------
 {
-  const now = Object.keys(RESOURCES).sort().join(','), before = Object.keys(OLD_ALL).sort().join(',');
+  // Round 5 work part: `inquiries` (questions asked about a project) is new on purpose; it is left out of the round4 names
+  // and its rule is checked on its own: read and write leader, pa, staff; remove leader, pa (as shared/access.ts says).
+  const now = Object.keys(RESOURCES).filter((n) => n !== 'inquiries').sort().join(','), before = Object.keys(OLD_ALL).sort().join(',');
   count++;
   if (now !== before) diffs.push(`worker/resources.ts RESOURCES names differ: round4 ${before} / now ${now}`);
+  const office = ['leader', 'pa', 'staff'], senior = ['leader', 'pa'];
+  for (const role of ROLES) for (const [op, list] of [['read', office], ['write', office], ['remove', senior]]) {
+    same(`worker/resources.ts inquiries.${op} (work part)`, role, list.includes(role), mayRes({ role, access: null }, 'inquiries', op));
+    same(`worker/app.ts generic /r/inquiries ${op} (work part)`, role, list.includes(role), passes(() => needRes(ctx(role), 'inquiries', op)));
+  }
 }
 for (const name of Object.keys(OLD_ALL)) {
   const where = OLD_ALL[name][0];

@@ -1,7 +1,9 @@
 import { formatDate, todayIso, type DateStyle, type Lang } from '../lib/format';
+import { toDevanagariDigits } from '../lib/format'; // Round 5, work part
 import type { OfficeRef } from '../lib/api';
 import { lhFor, type OfficeProfile } from '../lib/profile';
 import { PARTS, fill, tplById, type Template, type TplKind } from './templates';
+import { FOLLOW_STEPS } from './templates'; // Round 5, work part
 
 /**
  * An earlier letter or paper a letter refers to (Round 5, work part). `src`: one of our letters, a paper in the inward /
@@ -71,6 +73,8 @@ export function displayValues(t: Template | undefined, d: Pick<LetterDoc, 'value
 
 /** Recompute the parts that still follow the template. */
 export function applyTemplate(d: LetterDoc, office: OfficeRef, profile: OfficeProfile, custom?: CustomTpl[]): LetterDoc {
+  // Round 5, work part: the reference follows the earlier letters until it is typed by hand.
+  if (d.reference_auto) d = { ...d, reference: referenceText(d.refs ?? [], d) };
   const L = d.lang;
   const dateText = formatDate(d.date, L, d.date_style, d.dev_digits);
   if (d.template_id?.startsWith('custom:')) return d;
@@ -148,6 +152,7 @@ export function parseDoc(row: Record<string, unknown>, office: OfficeRef, profil
     // Round 5 fields: old letters get no references and keep their typed reference text; post_ids stays as saved (absent = main post).
     refs: Array.isArray(saved.refs) ? saved.refs : [],
     reference_auto: saved.reference_auto === true,
+    follow_of: (row.follow_of as string) ?? null, // Round 5, work part: a column, not part of data
   };
   if (!row.data) {
     // Letter made before the letter studio: keep its text exactly.
@@ -162,6 +167,7 @@ export function docToRow(d: LetterDoc) {
   const data: Partial<LetterDoc> = { ...d };
   if (!data.refs?.length) delete data.refs;
   if (!data.reference_auto) delete data.reference_auto;
+  delete data.follow_of; // Round 5, work part: kept in its column (sent below when known)
   return {
     lang: d.lang,
     addressed_to: d.to.split('\n').map((s) => s.trim()).filter(Boolean).join(', ').slice(0, 900),
@@ -173,6 +179,7 @@ export function docToRow(d: LetterDoc) {
     project_id: d.project_id ?? null,
     department: d.department || null,
     data,
+    ...(d.follow_of !== undefined ? { follow_of: d.follow_of } : {}), // Round 5, work part
   };
 }
 
@@ -200,4 +207,59 @@ export function plainText(d: LetterDoc): string {
 export const blanksIn = (d: LetterDoc) => {
   const all = [d.to, d.subject, d.body, d.reference].join('\n').match(/\[[^\]\n]{1,60}\]/g) ?? [];
   return [...new Set(all)];
+};
+
+// ======================================================================================================================
+// Round 5, work part: references to earlier letters and follow-up letters. Everything below belongs to that part.
+// ======================================================================================================================
+
+/** Step of a letter in a follow-up sequence, from its format: 0 = a first letter, 1 to 4 = reminder 1, 2, final, escalation. */
+export const stepOf = (templateId?: string | null) => {
+  const i = (FOLLOW_STEPS as readonly string[]).indexOf(String(templateId ?? ''));
+  return i < 0 ? 0 : i + 1;
+};
+
+const REF_WORDS: Record<Lang, { our: string; ourReminder: string; your: string; no: string; dated: string; from: (who: string) => string }> = {
+  mr: { our: 'आमचे पत्र', ourReminder: 'आमचे स्मरणपत्र', your: 'आपले पत्र', no: 'क्र.', dated: 'दिनांक', from: (w) => `${w} यांचे पत्र` },
+  hi: { our: 'हमारा पत्र', ourReminder: 'हमारा स्मरण पत्र', your: 'आपका पत्र', no: 'क्र.', dated: 'दिनांक', from: (w) => `${w} का पत्र` },
+  en: { our: 'Our letter', ourReminder: 'Our reminder', your: 'Your letter', no: 'No.', dated: 'dated', from: () => 'Letter' },
+};
+
+/** One reference line in the letter's language and date style, e.g. "आमचे पत्र क्र. 45/2026, दिनांक 01/11/2026". */
+export function refLine(r: LetterRef, d: Pick<LetterDoc, 'lang' | 'date_style' | 'dev_digits' | 'template_id'>): string {
+  const W = REF_WORDS[d.lang] ?? REF_WORDS.en;
+  const date = r.date ? formatDate(r.date, d.lang, d.date_style === 'long_day' ? 'long' : d.date_style, d.dev_digits) : '';
+  // In an escalation their letters are named by who wrote them; to the office itself they are "your letter".
+  const fromWho = !r.ours && d.template_id === 'escalation' && r.from ? r.from.trim() : '';
+  const what = r.ours ? ((r.step ?? 0) >= 1 && (r.step ?? 0) <= 3 ? W.ourReminder : W.our) : fromWho ? W.from(fromWho) : W.your;
+  const no = r.no?.trim() ? ` ${W.no} ${r.no.trim()}` : '';
+  if (d.lang === 'en') return `${what}${no}${date ? ` ${W.dated} ${date}` : ''}${fromWho ? ` from ${fromWho}` : ''}`;
+  return `${what}${no}${date ? `, ${W.dated} ${date}` : ''}`;
+}
+
+/** The reference text: one line, or numbered lines "1) ...", oldest first. */
+export function referenceText(refs: LetterRef[], d: Pick<LetterDoc, 'lang' | 'date_style' | 'dev_digits' | 'template_id'>): string {
+  if (refs.length === 1) return refLine(refs[0], d);
+  return refs.map((r, i) => `${d.dev_digits && d.lang !== 'en' ? toDevanagariDigits(String(i + 1)) : i + 1}) ${refLine(r, d)}`).join('\n');
+}
+
+/** A follow-up letter looks like the letter it follows: same posts, letterhead, signature lines, language and dates. */
+export function copyLetterFrom(d: LetterDoc, earlier: LetterDoc): LetterDoc {
+  const out: LetterDoc = {
+    ...d,
+    show_letterhead: earlier.show_letterhead,
+    sign_name: earlier.sign_name,
+    sign_designation: earlier.sign_designation,
+    lang: earlier.lang,
+    date_style: earlier.date_style,
+    dev_digits: earlier.dev_digits,
+  };
+  if (earlier.post_ids !== undefined) out.post_ids = earlier.post_ids;
+  else delete out.post_ids;
+  return out;
+}
+
+/** "Copies of the letters referred to" (enclosures of an escalation). */
+export const ENCLOSED_COPIES: Record<Lang, string> = {
+  en: 'Copies of the letters referred to', mr: 'संदर्भीय पत्रांच्या प्रती', hi: 'संदर्भित पत्रों की प्रतियाँ',
 };

@@ -90,12 +90,13 @@ export const RESOURCES: Record<string, ResourceDef> = {
     fields: ['title', 'kind', 'description', 'location', 'village_ward', 'department', 'fund_source', 'fund_id', 'financial_year',
       'estimated_cost', 'sanctioned_amount', 'released_amount', 'spent_amount', 'status', 'progress', 'priority', 'contractor',
       'sanction_no', 'sanction_date', 'work_order_no', 'work_order_date', 'officer_name', 'officer_phone', 'officer_email',
-      'start_date', 'end_date', 'completed_date', 'next_followup', 'assigned_to', 'notes'],
+      'start_date', 'end_date', 'completed_date', 'next_followup', 'assigned_to', 'notes',
+      'whose', 'whose_name', 'escalated_to', 'escalated_on'], // round 5: whose work, escalation (rules: worker/projects.ts)
     required: ['title'],
     ...RES_ROLES.works,
     order: "CASE WHEN status IN ('completed','handed_over','done','cancelled') THEN 1 ELSE 0 END, COALESCE(updated_at, created_at) DESC",
     search: ['title', 'ref_no', 'location', 'village_ward', 'contractor', 'fund_source', 'department', 'sanction_no', 'work_order_no', 'officer_name'],
-    filters: ['status', 'kind', 'department', 'fund_id', 'fund_source', 'financial_year', 'priority', 'assigned_to'],
+    filters: ['status', 'kind', 'department', 'fund_id', 'fund_source', 'financial_year', 'priority', 'assigned_to', 'whose'],
     dateCol: 'start_date',
     titleCol: 'title',
   },
@@ -106,6 +107,18 @@ export const RESOURCES: Record<string, ResourceDef> = {
     ...RES_ROLES.project_updates,
     order: 'COALESCE(update_date, created_at) DESC, created_at DESC',
     filters: ['project_id', 'kind'],
+  },
+  // Round 5: questions asked about a project (mostly others' works) and their answers. Checks: worker/projects.ts inquiry hooks.
+  inquiries: {
+    table: 'project_inquiries',
+    fields: ['project_id', 'inquiry_date', 'mode', 'asked_to', 'officer_id', 'question', 'answer', 'answer_date', 'next_date', 'letter_id', 'rti_id'],
+    required: ['project_id', 'question'],
+    ...RES_ROLES.inquiries,
+    order: 'COALESCE(inquiry_date, created_at) DESC, created_at DESC',
+    search: ['question', 'answer', 'asked_to'],
+    filters: ['project_id', 'mode'],
+    dateCol: 'inquiry_date',
+    titleCol: 'question',
   },
   departments: {
     table: 'departments',
@@ -165,7 +178,8 @@ export const RESOURCES: Record<string, ResourceDef> = {
   },
   letters: {
     table: 'letters',
-    fields: ['lang', 'addressed_to', 'subject', 'body', 'status', 'template_id', 'letter_date', 'data', 'issue_id', 'project_id', 'department', 'followup_date'],
+    fields: ['lang', 'addressed_to', 'subject', 'body', 'status', 'template_id', 'letter_date', 'data', 'issue_id', 'project_id', 'department', 'followup_date',
+      'follow_of'], // round 5: the letter this one follows up (rules and chain_id: worker/extra.ts letterFollowHook)
     required: ['subject', 'body'],
     // Letters are never deleted by the office (only cancelled with a reason). The platform admin can delete one on request.
     ...RES_ROLES.letters,
@@ -280,7 +294,8 @@ export const OPTIONS: Record<string, Record<string, readonly string[]>> = {
     category: ['complaint', 'work_request', 'recommendation_letter', 'medical_help', 'invitation', 'meeting', 'greeting', 'party_work', 'other'],
     visit_status: ['waiting', 'meeting', 'done', 'left'],
   },
-  works: { kind: ['work', 'subject'], status: PROJECT_STAGES, priority: PRIORITY },
+  works: { kind: ['work', 'subject'], status: PROJECT_STAGES, priority: PRIORITY, whose: ['ours', 'others'] },
+  inquiries: { mode: ['visit', 'call', 'letter', 'rti', 'meeting'] },
   project_updates: { kind: ['update', 'call', 'meeting', 'site_visit', 'letter_sent', 'reply_received', 'stage'], stage: PROJECT_STAGES },
   departments: { level: ['village', 'block', 'city', 'district', 'division', 'state', 'central'] },
   rti: { status: RTI_STATUS, mode: ['by_post', 'by_hand', 'online_portal', 'email'] },

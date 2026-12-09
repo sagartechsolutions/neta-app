@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { BellRing, Building2, CalendarPlus, Check, ClipboardList, FileInput, Flag, HardHat, Hourglass, Mail, MoreHorizontal, Printer, ScrollText, Send } from 'lucide-react';
+import { BellRing, Building2, CalendarPlus, Check, ClipboardList, FileInput, Flag, HardHat, Hourglass, Mail, MoreHorizontal, Printer, ScrollText, Send, TrendingUp, X } from 'lucide-react';
 import { Empty, ErrorNote, Menu, MenuItem, PageHeader, Segmented, Spinner, Stat, printContent, toast } from '../components/ui';
 import { api } from '../lib/api';
 import { useOffice, useSession } from '../lib/session';
@@ -11,9 +11,12 @@ import { ReportHeader } from '../letters/Sheet';
 import { addDays } from '../../shared/rti';
 import { NoReplyChip, prefillLetter, uiLang } from '../projects/common';
 import { moveStage, stageError } from '../projects/stageApi';
-import { MARK_NO_REPLY, NO_REPLY_AFTER, stageAs, stageLabel } from '../projects/stages';
+import { MARK_NO_REPLY, NO_REPLY_AFTER, noReplyText, stageAs, stageLabel } from '../projects/stages';
 import { T, type L3 } from '../../shared/library/types';
 import { dateL, daysL, rtiNoteL, stageL } from './screenWords';
+import { STEP_W, nextAfter } from '../letters/followUp';
+import { stepOf } from '../letters/model';
+import { ESC_W } from '../projects/stages';
 
 export type PendingItem = {
   kind: 'paper' | 'letter' | 'issue' | 'project' | 'rti' | 'reminder';
@@ -77,6 +80,11 @@ const W = {
   after7: T('Follow up after 7 days', '7 दिवसांनी पाठपुरावा', '7 दिन बाद अनुवर्तन'),
   after15: T('Follow up after 15 days', '15 दिवसांनी पाठपुरावा', '15 दिन बाद अनुवर्तन'),
   replyReceived: T('Reply received', 'उत्तर मिळाले', 'जवाब मिला'),
+  showing: T('Showing', 'दाखवत आहे', 'दिखा रहे हैं'),
+  showAll: T('Show all', 'सर्व दाखवा', 'सभी दिखाएँ'),
+  dueToday: T('Due today', 'आज करायचे', 'आज करना है'),
+  dueLate: T('Overdue', 'मुदत उलटलेले', 'समय निकल चुका'),
+  noReply: T('No reply yet', 'उत्तर आले नाही', 'जवाब नहीं आया'),
   markReplied: T('Mark replied', 'उत्तर दिले म्हणून नोंदवा', 'जवाब दिया दर्ज करें'),
   markDone: T('Mark done', 'झाले म्हणून नोंदवा', 'पूरा हुआ दर्ज करें'),
   done: T('Done', 'झाले', 'हो गया'),
@@ -108,6 +116,8 @@ export function usePending(department?: string) {
 }
 
 const subOf = (i: PendingItem, L: Lang) => (i.kind === 'project' ? stageL(i.extra?.stage, L) : i.kind === 'rti' ? rtiNoteL(i.sub, L) : i.sub);
+/** Round 5: one of our letters sent and past its reply-by date ("No reply"): days since its date; null otherwise. */
+const letterNoReply = (i: PendingItem, today = todayIso()) => (i.kind === 'letter' && i.extra?.status === 'sent' && !!i.due && i.due < today ? i.age : null);
 
 /** A plain text list of pending subjects, for WhatsApp or email to an officer. */
 export function pendingText(items: PendingItem[], dept: string, L: Lang) {
@@ -131,7 +141,7 @@ export function printAgenda(items: PendingItem[], dept: string, brand: ReturnTyp
         <tbody>{list.map((i, n) => (
           <tr key={i.kind + i.id}>
             <td style={cell}>{n + 1}</td>
-            <td style={cell}><b>{i.title}</b>{i.ref ? ` (${i.ref})` : ''}<div style={{ fontSize: '9pt', color: '#555' }}>{subOf(i, L)}</div></td>
+            <td style={cell}><b>{i.title}</b>{i.ref ? ` (${i.ref})` : ''}<div style={{ fontSize: '9pt', color: '#555' }}>{[subOf(i, L), letterNoReply(i) !== null ? noReplyText(letterNoReply(i)!, L) : ''].filter(Boolean).join(' · ')}</div></td>
             <td style={cell}>{KIND[i.kind].t[L]}</td>
             <td style={{ ...cell, whiteSpace: 'nowrap' }}>{dateL(i.since, L)}</td>
             <td style={cell}>{i.age}</td>
@@ -178,11 +188,29 @@ export function PendingList({ items, onChange, showDept = true }: { items: Pendi
     try { await moveStage(base, i.id, 'no_reply', stageLabel('no_reply', L)); toast(`${W.stage[L]}: ${stageLabel('no_reply', L)}`); onChange(); } catch (e) { toast(stageError(e, L), 'error'); }
   }
   function remind(i: PendingItem) {
-    prefillLetter({ earlier_ref: i.ref ?? '', earlier_date: i.kind === 'paper' ? i.extra?.doc_date : i.kind === 'letter' ? i.extra?.letter_date : i.since, earlier_subject: i.title },
+    // Round 5: a reminder for one of our letters is its follow-up (the next step of its chain).
+    if (i.kind === 'letter') { nav(`${base}/letters/new?tpl=${nextAfter(String(i.extra?.template_id ?? ''))}&follow=${i.id}&lang=${String(i.extra?.lang || letterLang)}`); return; }
+    prefillLetter({ earlier_ref: i.ref ?? '', earlier_date: i.kind === 'paper' ? i.extra?.doc_date : i.since, earlier_subject: i.title },
       i.department ? { to: i.kind === 'paper' ? String(i.extra?.from_to ?? i.department) : i.department, to_auto: false } : undefined);
     nav(`${base}/letters/new?tpl=reminder&lang=${letterLang}${i.kind === 'project' ? `&project=${i.id}` : ''}`);
   }
 
+  // A project that needs escalating: the escalation letter, following up its latest sent letter when there is one.
+  async function escalate(i: PendingItem) {
+    const to = String(i.extra?.escalated_to ?? '').trim();
+    const r = await api.get<{ items: { id: string; lang?: string }[] }>(`${base}/r/letters?project_id=${encodeURIComponent(i.id)}&status=sent&limit=1`).catch(() => ({ items: [] }));
+    prefillLetter({}, to ? { to, to_auto: false } : undefined);
+    const l = r.items[0];
+    nav(l ? `${base}/letters/new?tpl=escalation&follow=${l.id}&lang=${l.lang || letterLang}` : `${base}/letters/new?tpl=escalation&project=${i.id}&lang=${letterLang}`);
+  }
+  // A reply to a letter of a follow-up subject: mark it, then move the subject to "Reply received" on its page.
+  async function replied(i: PendingItem) {
+    const pid = String(i.extra?.project_id ?? '');
+    if (i.kind !== 'letter' || i.extra?.project_kind !== 'subject' || !pid) return done(i);
+    try { await api.patch(`${base}/r/letters/${i.id}`, { status: 'replied', followup_date: null }); } catch (e) { toast((e as Error).message, 'error'); return; }
+    const note = T(`Reply received to letter${i.ref ? ` No. ${i.ref}` : ''}: ${i.title}`, `पत्राला उत्तर आले${i.ref ? ` (जा.क्र. ${i.ref})` : ''}: ${i.title}`, `पत्र का जवाब आया${i.ref ? ` (क्र. ${i.ref})` : ''}: ${i.title}`)[L];
+    nav(`${base}/projects/${pid}?stage=reply_received&reply=1&note=${encodeURIComponent(note)}`);
+  }
   return (
     <ul className="card divide-y divide-slate-100">
       {items.map((i) => {
@@ -198,7 +226,8 @@ export function PendingList({ items, onChange, showDept = true }: { items: Pendi
                 <span className="hidden sm:inline">{K.t[L]}</span>
                 {i.ref ? <span className="font-mono">{i.ref}</span> : null}
                 {subOf(i, L) ? <span>{subOf(i, L)}</span> : null}
-                <NoReplyChip days={noReplyOf(i)} lang={L} />
+                {i.kind === 'letter' && stepOf(String(i.extra?.template_id ?? '')) > 0 ? <span className="chip bg-amber-100 text-amber-800">{STEP_W[stepOf(String(i.extra?.template_id))][L]}</span> : null}
+                <NoReplyChip days={noReplyOf(i) ?? letterNoReply(i, today)} lang={L} />
                 {showDept && i.department ? <span className="inline-flex items-center gap-1"><Building2 size={11} />{i.department}</span> : null}
               </div>
             </div>
@@ -211,11 +240,12 @@ export function PendingList({ items, onChange, showDept = true }: { items: Pendi
                 {(close) => (<>
                   {i.kind === 'paper' && <MenuItem icon={<Mail size={15} />} onClick={() => { close(); nav(`${base}/letters/new?tpl=reply_ack&doc=${i.id}&lang=${letterLang}`); }}>{W.writeReply[L]}</MenuItem>}
                   {['letter', 'project', 'issue'].includes(i.kind) && <MenuItem icon={<Send size={15} />} onClick={() => { close(); remind(i); }}>{W.writeReminder[L]}</MenuItem>}
+                  {i.kind === 'project' && ['to_escalate', 'escalated'].includes(String(i.extra?.stage)) && mayRes('letters', 'write') && <MenuItem icon={<TrendingUp size={15} />} onClick={() => { close(); escalate(i); }}>{ESC_W.write[L]}</MenuItem>}
                   {noReplyOf(i) !== null && <MenuItem icon={<Hourglass size={15} />} onClick={() => { close(); markNoReply(i); }}>{MARK_NO_REPLY[L]}</MenuItem>}
                   {i.kind === 'rti' && <MenuItem icon={<ScrollText size={15} />} onClick={() => { close(); nav(`${base}/${i.route}`); }}>{W.openRti[L]}{RTI_STEP[String(i.extra?.next ?? '')] ? ` (${RTI_STEP[String(i.extra?.next)][L]})` : ''}</MenuItem>}
                   {i.kind !== 'rti' && <MenuItem icon={<CalendarPlus size={15} />} onClick={() => { close(); later(i, 7); }}>{W.after7[L]}</MenuItem>}
                   {i.kind !== 'rti' && <MenuItem icon={<CalendarPlus size={15} />} onClick={() => { close(); later(i, 15); }}>{W.after15[L]}</MenuItem>}
-                  {['letter', 'paper', 'reminder'].includes(i.kind) && <MenuItem icon={<Check size={15} />} onClick={() => { close(); done(i); }}>{i.kind === 'letter' ? W.replyReceived[L] : i.kind === 'paper' ? W.markReplied[L] : W.markDone[L]}</MenuItem>}
+                  {['letter', 'paper', 'reminder'].includes(i.kind) && <MenuItem icon={<Check size={15} />} onClick={() => { close(); replied(i); }}>{i.kind === 'letter' ? W.replyReceived[L] : i.kind === 'paper' ? W.markReplied[L] : W.markDone[L]}</MenuItem>}
                 </>)}
               </Menu>
             )}
@@ -234,15 +264,25 @@ export function PendingPage() {
   const dept = sp.get('department') || '';
   const depts = useDepartments();
   const { items, error, load } = usePending();
-  const [kind, setKind] = useState<'all' | PendingItem['kind']>('all');
+  const kindQ = sp.get('kind') as PendingItem['kind'] | null;
+  const [kind, setKind] = useState<'all' | PendingItem['kind']>(kindQ && kindQ in KIND ? kindQ : 'all');
+  // `?due=today|late|noreply` (from the home screen's tiles): what those tiles count.
+  const due = (['today', 'late', 'noreply'] as const).find((d) => d === sp.get('due')) ?? null;
+  const today = todayIso();
+  const dueOk = (i: PendingItem) => {
+    if (!due) return true;
+    if (due === 'noreply') return letterNoReply(i, today) !== null || (i.kind === 'project' && (stageAs(i.extra?.stage) === 'no_reply' || (i.extra?.kind === 'subject' && stageAs(i.extra?.stage) === 'raised' && i.age >= NO_REPLY_AFTER)));
+    if (!['letter', 'project', 'rti', 'reminder'].includes(i.kind) || !i.due) return false;
+    return due === 'today' ? i.due === today : i.due < today;
+  };
   const [bucket, setBucket] = useState<(typeof BUCKETS)[number]['k']>('all');
   const [group, setGroup] = useState<'dept' | 'list'>('dept');
 
   const shown = useMemo(() => {
     const b = BUCKETS.find((x) => x.k === bucket)!;
-    return (items ?? []).filter((i) => (kind === 'all' || i.kind === kind) && b.test(i.age) && (!dept || i.department.toLowerCase() === dept.toLowerCase()))
+    return (items ?? []).filter((i) => (kind === 'all' || i.kind === kind) && b.test(i.age) && (!dept || i.department.toLowerCase() === dept.toLowerCase()) && dueOk(i))
       .sort((a, b2) => Number(b2.overdue) - Number(a.overdue) || b2.age - a.age);
-  }, [items, kind, bucket, dept]);
+  }, [items, kind, bucket, dept, due]); // eslint-disable-line react-hooks/exhaustive-deps
   // Items without a department are grouped under '' and shown last.
   const groups = useMemo(() => {
     const m = new Map<string, PendingItem[]>();
@@ -280,6 +320,12 @@ export function PendingPage() {
         <div className="no-scrollbar overflow-x-auto"><Segmented size="sm" value={bucket} onChange={setBucket} items={BUCKETS.map((b) => ({ k: b.k, l: b.l[L] }))} /></div>
         {!dept && <div className="ml-auto"><Segmented size="sm" value={group} onChange={setGroup} items={[{ k: 'dept', l: W.byDept[L] }, { k: 'list', l: W.oneList[L] }]} /></div>}
       </div>
+      {due && (
+        <div className="mb-3 flex flex-wrap items-center gap-2 rounded-lg bg-brand-50 px-3 py-2 text-sm text-brand-900">
+          <span>{W.showing[L]}: <b>{(due === 'today' ? W.dueToday : due === 'late' ? W.dueLate : W.noReply)[L]}</b> ({shown.length})</span>
+          <button className="btn-ghost btn-sm ml-auto" onClick={() => { sp.delete('due'); setSp(sp, { replace: true }); }}><X size={14} /> {W.showAll[L]}</button>
+        </div>
+      )}
       <ErrorNote error={error} />
       {!items ? <Spinner /> : shown.length === 0 ? (
         <Empty icon={<Check size={22} />}>{W.empty[L]}</Empty>

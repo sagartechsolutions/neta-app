@@ -14,6 +14,11 @@ import { PickModal } from '../components/Pickers';
 import { CATEGORIES, TEMPLATES, fieldLabel, tplById, type Template } from './templates';
 import { applyTemplate, blanksIn, docToRow, newDoc, parseDoc, plainText, switchLang, type CustomTpl, type LetterDoc } from './model';
 import { LetterSheet } from './Sheet';
+// ---- Round 5, work part: follow-up letters, references and the letter chain ----
+import { FollowMenu, LetterChain } from './Chain';
+import { linkInquiry, loadFollow, nextAfter, replyStageLink } from './followUp';
+import { RefBlock } from './Refs';
+// ---- end work part ----
 import { downloadWord, inlineImages } from './word';
 import { sheetToPdf, safeFileName } from '../lib/pdf';
 import { WaIcon, WhatsAppShare } from '../components/WhatsApp';
@@ -195,6 +200,8 @@ export function LetterComposer() {
   const [cancelling, setCancelling] = useState(false);
   const [history, setHistory] = useState(false);
   const dateRef = useRef<HTMLInputElement>(null);
+  const inquiryFor = useRef<string | null>(null); // Round 5, work part: the inquiry a new letter is written for (?inq=)
+  const worksW = useOffice().mayRes('works', 'write'); // Round 5, work part: a reply on a subject's letter moves its stage
 
   // Load an existing letter, or start a new one (optionally from an issue, an OCR text, or a template).
   useEffect(() => {
@@ -288,6 +295,11 @@ export function LetterComposer() {
             if (x.department) extra = { ...extra, department: String(x.department) };
           }
         }
+        // ---- Round 5, work part: a follow-up of an earlier letter (?follow=<id>); an inquiry to link once saved (?inq=<id>) ----
+        const followId = sp.get('follow');
+        const followUp = followId ? await loadFollow(base, followId, tpl, office, profile).catch(() => null) : null;
+        inquiryFor.current = sp.get('inq');
+        // ---- end work part ----
         const pre = sessionStorage.getItem('neta_prefill');
         if (pre) {
           sessionStorage.removeItem('neta_prefill');
@@ -296,6 +308,7 @@ export function LetterComposer() {
         if (!live) return;
         let d = newDoc(office, profile, { template_id: tpl.startsWith('custom:') ? 'general' : tpl, lang, values, issue_id: issueId });
         d = applyTemplate({ ...d, ...extra }, office, profile);
+        if (followUp) d = followUp(d); // Round 5, work part
         // Address an open "The Executive Engineer," line to the project's department.
         if (deptTo && d.to_auto && (d.to === '' || /,\s*$/.test(d.to.trim()))) d = { ...d, to: `${d.to.trim()}\n${deptTo}`.trim(), to_auto: false };
         setDoc(d);
@@ -313,6 +326,8 @@ export function LetterComposer() {
   const locked = useRef(false);
   const set = useCallback((patch: Partial<LetterDoc>) => {
     if (locked.current) { toast(CX.locked[L], 'error'); return; }
+    // Round 5, work part: typing the reference by hand stops it following the earlier letters.
+    if ('reference' in patch && !('reference_auto' in patch)) patch = { ...patch, reference_auto: false };
     setDoc((d) => (d ? applyTemplate({ ...d, ...patch }, office, profile) : d));
     setDirty(true);
   }, [office, profile, L]);
@@ -330,6 +345,7 @@ export function LetterComposer() {
       }
       const r = await api.post<{ id: string }>(`${base}/r/letters`, { ...payload, status: 'draft' });
       created.current = r.id;
+      linkInquiry(base, inquiryFor.current, r.id); inquiryFor.current = null; // Round 5, work part
       setId(r.id);
       setRow({ id: r.id, status: 'draft' });
       setDirty(false);
@@ -402,6 +418,10 @@ export function LetterComposer() {
     if (!id) return;
     await api.patch(`${base}/r/letters/${id}`, { status: 'replied', followup_date: null });
     setRow((x) => ({ ...(x ?? { id }), status: 'replied', followup_date: null }));
+    // ---- Round 5, work part: a follow-up subject opens its stage dialog at Reply received (Cancel keeps the stage; the reply stays in its history) ----
+    const toStage = await replyStageLink(base, doc!.project_id, replyNote(doc!.ref_no, doc!.subject, L), worksW);
+    if (toStage) { toast(CX.markedReplied[L]); nav(toStage); return; }
+    // ---- end work part ----
     if (doc!.project_id) await api.post(`${base}/r/project_updates`, { project_id: doc!.project_id, kind: 'reply_received', note: replyNote(doc!.ref_no, doc!.subject, L), update_date: todayIso() }).catch(() => {});
     toast(CX.markedReplied[L]);
   }
@@ -480,6 +500,8 @@ export function LetterComposer() {
         ) : status === 'sent' ? (
           <button className="btn-soft btn-sm" onClick={markReplied} title={row?.followup_date ? followOn(dateIn(row.followup_date, L), L) : undefined}><MailCheck size={15} /> {CX.replyReceived[L]}</button>
         ) : null}
+        {/* Round 5, work part: write the next letter of the chain */}
+        {status === 'sent' && id && <FollowMenu base={base} followId={id} lang={doc.lang} next={nextAfter(doc.template_id)} L={L} />}
         {doc.project_id && <button className="btn-ghost btn-sm hidden md:inline-flex" onClick={() => nav(`${base}/projects/${doc.project_id}`)}><HardHat size={15} /> {CX.project[L]}</button>}
         <button className="btn-wa btn-sm" onClick={() => setWa('pdf')} title={CX.waPdf[L]} aria-label={CX.waPdf[L]}><WaIcon size={15} /> <span className="hidden sm:inline">WhatsApp</span></button>
         <button className="btn-primary btn-sm" onClick={() => printContent(sheet('print'))}><Printer size={15} /> {CX.print[L]}</button>
@@ -501,6 +523,7 @@ export function LetterComposer() {
         </Menu>
       </div>
       {error && <div className="px-4 pt-3"><ErrorNote error={error} /></div>}
+      <LetterChain base={base} id={id} followOf={doc.follow_of} L={L} />{/* Round 5, work part */}
       {status === 'cancelled' && (
         <div className="no-print flex flex-wrap items-center gap-2 border-b border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-800">
           <Ban size={16} /> <b>{CX.cancelled[L]}</b>{row?.cancelled_at ? cancelledOn(dateIn(String(row.cancelled_at).slice(0, 10), L), L) : ''}{row?.cancel_reason ? `: ${String(row.cancel_reason)}` : ''}.
@@ -608,9 +631,8 @@ export function LetterComposer() {
                 <Labeled L={L} l={CX.subject[L]} reset={!doc.subject_auto && !!tpl ? () => set({ subject_auto: true }) : undefined}>
                   <input className="input" value={doc.subject} onChange={(e) => set({ subject: e.target.value, subject_auto: false })} />
                 </Labeled>
-                <Labeled L={L} l={CX.reference[L]}>
-                  <input className="input" value={doc.reference} onChange={(e) => set({ reference: e.target.value })} placeholder={CX.referenceEg[L]} />
-                </Labeled>
+                {/* Round 5, work part: earlier letters and the reference written from them (the plain box when there are none) */}
+                <RefBlock doc={doc} set={set} L={L} letterId={id} />
                 {doc.kind !== 'letter' && (
                   <Labeled L={L} l={CX.heading[L]} reset={!doc.heading_auto ? () => set({ heading_auto: true }) : undefined}>
                     <input className="input" value={doc.heading} onChange={(e) => set({ heading: e.target.value, heading_auto: false })} />
