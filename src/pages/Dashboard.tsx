@@ -170,7 +170,7 @@ const worksIn = (area: string, L: Lang) => (area ? T(`Works in ${area}`, `${area
 const thisYear = (n: number, L: Lang) => T(`${n} this year`, `या वर्षी ${n}`, `इस वर्ष ${n}`)[L];
 const escalatedN = (n: number, L: Lang) => T(`${n} escalated`, `${n} वरिष्ठांकडे`, `${n} वरिष्ठ के पास`)[L];
 const othersLine = (n: number, L: Lang) => T(`Opponent's or others' works: ${n}`, `विरोधकांची किंवा इतरांची कामे: ${n}`, `विपक्ष या अन्य के कार्य: ${n}`)[L];
-const othersInq = (n: number, L: Lang) => T(`${n} inquiries awaiting answer`, `${n} चौकशींचे उत्तर बाकी`, `${n} पूछताछ का जवाब बाकी`)[L];
+const othersInq = (n: number, L: Lang) => (n === 1 ? T('1 inquiry awaiting answer', '1 चौकशीचे उत्तर बाकी', '1 पूछताछ का जवाब बाकी') : T(`${n} inquiries awaiting answer`, `${n} चौकशींचे उत्तर बाकी`, `${n} पूछताछ का जवाब बाकी`))[L];
 const darbarLine = (n: number, w: number, L: Lang) => T(`${n} came · ${w} waiting`, `${n} आले · ${w} प्रतीक्षेत`, `${n} आए · ${w} प्रतीक्षा में`)[L];
 const timeOf = (s: unknown, L: Lang) => {
   const d = new Date(String(s));
@@ -535,8 +535,8 @@ function WorkCards({ w, area }: { w: Work; area: string }) {
             {k.others > 0 && (
               <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-slate-100 pt-2.5 text-sm">
                 <Eye size={15} className="shrink-0 text-slate-400" />
-                <Link to={`${base}/projects?side=others`} className="text-slate-700 hover:text-brand-700">{othersLine(k.others, L)}</Link>
-                {k.othersInquiries ? <Link to={`${base}/projects?side=others&inq=1`} className="chip bg-amber-100 text-amber-800">{othersInq(k.othersInquiries, L)}</Link> : null}
+                <Link to={`${base}/projects?side=others`} className="inline-flex items-center text-slate-700 hover:text-brand-700 pointer-coarse:min-h-10">{othersLine(k.others, L)}</Link>
+                {k.othersInquiries ? <Link to={`${base}/projects?side=others&inq=1`} className="inline-flex items-center pointer-coarse:min-h-10"><span className="chip bg-amber-100 text-amber-800">{othersInq(k.othersInquiries, L)}</span></Link> : null}
               </div>
             )}
           </>)}
@@ -550,18 +550,18 @@ function WorkCards({ w, area }: { w: Work; area: string }) {
               <li className="py-2">
                 <div className="mb-1 text-xs font-medium text-slate-500">{TX.events[L]}</div>
                 {t.events.length === 0 ? <p className="text-slate-500">{TX.noEventsToday[L]}</p> : t.events.map((e) => (
-                  <Link key={e.id} to={`${base}/events`} className="flex gap-2 py-0.5 hover:text-brand-700"><span className="w-20 shrink-0 text-xs text-slate-500">{timeOf(e.starts_at, L)}</span><span className="min-w-0 truncate">{e.title}{e.place ? <span className="text-xs text-slate-500"> · {e.place}</span> : null}</span></Link>
+                  <Link key={e.id} to={`${base}/events`} className="flex items-center gap-2 py-0.5 hover:text-brand-700 pointer-coarse:min-h-10"><span className="w-20 shrink-0 text-xs text-slate-500">{timeOf(e.starts_at, L)}</span><span className="min-w-0 truncate">{e.title}{e.place ? <span className="text-xs text-slate-500"> · {e.place}</span> : null}</span></Link>
                 ))}
               </li>
             )}
             {t.visitors !== null && (
-              <li><Link to={`${base}/darbar`} className="flex items-center justify-between gap-2 py-2 hover:text-brand-700"><span className="flex items-center gap-2"><UsersRound size={15} className="text-sky-600" /> {TX.darbarToday[L]}</span><span className={`text-xs ${t.waiting ? 'font-medium text-amber-700' : 'text-slate-500'}`}>{darbarLine(t.visitors, t.waiting ?? 0, L)}</span></Link></li>
+              <li><Link to={`${base}/darbar`} className="flex items-center justify-between gap-2 py-2 hover:text-brand-700 pointer-coarse:min-h-10"><span className="flex items-center gap-2"><UsersRound size={15} className="text-sky-600" /> {TX.darbarToday[L]}</span><span className={`text-xs ${t.waiting ? 'font-medium text-amber-700' : 'text-slate-500'}`}>{darbarLine(t.visitors, t.waiting ?? 0, L)}</span></Link></li>
             )}
             {t.openTasks !== null && (
-              <li><Link to={`${base}/tasks`} className="flex items-center justify-between gap-2 py-2 hover:text-brand-700"><span className="flex items-center gap-2"><ListChecks size={15} className="text-violet-600" /> {TX.pendingTasks[L]}</span><b>{t.openTasks}</b></Link></li>
+              <li><Link to={`${base}/tasks`} className="flex items-center justify-between gap-2 py-2 hover:text-brand-700 pointer-coarse:min-h-10"><span className="flex items-center gap-2"><ListChecks size={15} className="text-violet-600" /> {TX.pendingTasks[L]}</span><b>{t.openTasks}</b></Link></li>
             )}
             {t.papersToReply !== null && may('documents') && (
-              <li><Link to={`${base}/documents`} className="flex items-center justify-between gap-2 py-2 hover:text-brand-700"><span className="flex items-center gap-2"><ArrowLeftRight size={15} className="text-amber-600" /> {TX.lettersToReply[L]}</span><b>{t.papersToReply}</b></Link></li>
+              <li><Link to={`${base}/documents`} className="flex items-center justify-between gap-2 py-2 hover:text-brand-700 pointer-coarse:min-h-10"><span className="flex items-center gap-2"><ArrowLeftRight size={15} className="text-amber-600" /> {TX.lettersToReply[L]}</span><b>{t.papersToReply}</b></Link></li>
             )}
           </ul>
         </section>
