@@ -37,6 +37,18 @@ export const postsOf = (office: PostOfficeRef, profile?: OfficeProfile | null): 
 /** The posts in use (not removed), in the office's order. */
 export const livePosts = (office: PostOfficeRef, profile?: OfficeProfile | null): Position[] => postsOf(office, profile).filter((p) => !p.archived);
 
+/**
+ * The body of a profile save (PATCH /info) from a page that read `saved`: the profile, and what the page read of the posts
+ * and paper (`base`). The server changes a post, its paper or the main post only where this save differs from what the page
+ * read, so it keeps what another phone saved meanwhile. The posts go only when this page changed them; they are then as
+ * postsOf reads them, like `base`, so a post the page did not change compares equal.
+ */
+export function profileSave(office: PostOfficeRef, saved: OfficeProfile, next: OfficeProfile) {
+  const profile = { ...next };
+  if (JSON.stringify(next.positions ?? null) === JSON.stringify(saved.positions ?? null)) delete profile.positions;
+  return { profile, base: { positions: postsOf(office, saved), paper: saved.paper ?? null } };
+}
+
 /** The office's main post: the post marked main, else the first one that is not removed (shared/positions.ts positionsOf). */
 export function mainPosition(office: PostOfficeRef, profile?: OfficeProfile | null): Position {
   return mainOf(positionsOf(office, profile));

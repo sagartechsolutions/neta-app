@@ -5,7 +5,7 @@ import { api, ApiError, fmtDateTime, label, uploadFile, type Row } from '../lib/
 import { useOffice, useSession } from '../lib/session';
 import { useBrand } from '../lib/brand';
 import { PALETTES, applyTheme } from '../lib/theme';
-import { areaLine, levelTitle, livePosts, parseProfile, mainPosition, paperOf, postTitle, postsOf, type OfficeProfile } from '../lib/profile';
+import { areaLine, levelTitle, livePosts, parseProfile, mainPosition, paperOf, postTitle, postsOf, profileSave, type OfficeProfile } from '../lib/profile';
 import { placeError } from '../lib/area';
 import type { Paper, Position } from '../../shared/positions';
 import { PaperCard } from './settings/Paper';
@@ -134,7 +134,7 @@ function LetterheadSettings() {
 
   async function save() {
     setBusy(true);
-    try { await api.patch(`${base}/info`, { profile: p }); await refresh(); toast(tr('Letterhead saved', 'लेटरहेड जतन केले', 'लेटरहेड सहेजा गया')); } catch (e) { toast(placeError(e, L), 'error'); } finally { setBusy(false); }
+    try { await api.patch(`${base}/info`, profileSave(office, saved, p)); await refresh(); toast(tr('Letterhead saved', 'लेटरहेड जतन केले', 'लेटरहेड सहेजा गया')); } catch (e) { toast(placeError(e, L), 'error'); } finally { setBusy(false); }
   }
   async function upload(kind: 'logo_key' | 'photo_key' | 'signature_key' | 'stamp_key' | 'post_logo', file: File | undefined, clean: boolean) {
     if (!file) return;
@@ -563,7 +563,7 @@ function PhotoCrop({ file, busy, onClose, onDone }: { file: File; busy: boolean;
 function ThemeSettings() {
   const { base } = useOffice();
   const { refresh } = useSession();
-  const { profile: saved } = useBrand();
+  const { profile: saved, office } = useBrand();
   const [theme, setTheme] = useState(saved.theme ?? 'teal');
   const [sidebar, setSidebar] = useState<'brand' | 'light'>(saved.sidebar ?? 'brand');
   const [busy, setBusy] = useState(false);
@@ -573,7 +573,7 @@ function ThemeSettings() {
   const dirty = theme !== (saved.theme ?? 'teal') || sidebar !== (saved.sidebar ?? 'brand');
   async function save() {
     setBusy(true);
-    try { await api.patch(`${base}/info`, { profile: { ...saved, theme, sidebar } }); await refresh(); toast(tr('Theme saved for the whole office', 'संपूर्ण कार्यालयासाठी थीम जतन केली', 'पूरे कार्यालय के लिए थीम सहेजी गई')); } catch (e) { toast((e as Error).message, 'error'); } finally { setBusy(false); }
+    try { await api.patch(`${base}/info`, profileSave(office, saved, { ...saved, theme, sidebar })); await refresh(); toast(tr('Theme saved for the whole office', 'संपूर्ण कार्यालयासाठी थीम जतन केली', 'पूरे कार्यालय के लिए थीम सहेजी गई')); } catch (e) { toast((e as Error).message, 'error'); } finally { setBusy(false); }
   }
   return (
     <div className="space-y-5">
@@ -618,7 +618,7 @@ function ThemeSettings() {
 function NumberSettings() {
   const { base } = useOffice();
   const { refresh } = useSession();
-  const { profile: saved } = useBrand();
+  const { profile: saved, office } = useBrand();
   type N = { format: string; reset: 'fy' | 'year' | 'never'; next: number; sample: string };
   const [cur, setCur] = useState<{ inward: N; outward: N } | null>(null);
   const [f, setF] = useState<{ inward: N; outward: N } | null>(null);
@@ -636,7 +636,7 @@ function NumberSettings() {
     setBusy(true);
     try {
       const prof = { ...saved, inward_format: f!.inward.format, inward_reset: f!.inward.reset, outward_format: f!.outward.format, outward_reset: f!.outward.reset };
-      if (JSON.stringify(prof) !== JSON.stringify(saved)) await api.patch(`${base}/info`, { profile: prof });
+      if (JSON.stringify(prof) !== JSON.stringify(saved)) await api.patch(`${base}/info`, profileSave(office, saved, prof));
       await refresh();
       for (const k of ['inward', 'outward'] as const) {
         const n = await api.get<{ inward: N; outward: N }>(`${base}/numbering`);

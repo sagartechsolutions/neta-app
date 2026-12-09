@@ -8,7 +8,7 @@ import { api, label, type Row } from '../../lib/api';
 import { useOffice, useSession } from '../../lib/session';
 import { useBrand } from '../../lib/brand';
 import { STATES } from '../../config';
-import { areaLine, parseProfile, postTitle, postsOf, stateName } from '../../lib/profile';
+import { areaLine, parseProfile, postTitle, postsOf, profileSave, stateName } from '../../lib/profile';
 import { addReadyPlaces, num, placeError } from '../../lib/area';
 import { ErrorNote, Modal, Spinner, toast } from '../../components/ui';
 import { PartyPicker } from '../../components/Avatar';
@@ -170,7 +170,8 @@ function PostEditor({ post, all, L, counts, onClose }: { post: Position | null; 
       // A new post prints on the same paper as the main post until its own paper is set.
       const mainPaper = newId ? raw.paper?.[mainOf(all).id] : undefined;
       const paper = mainPaper ? { paper: { ...raw.paper, [newId!]: { ...mainPaper } } } : {};
-      await api.patch(`${base}/info`, { profile: { ...raw, positions: posts, ...paper } });
+      // With what this page read, so a post changed on another phone meanwhile stays as that phone saved it.
+      await api.patch(`${base}/info`, profileSave(office, raw, { ...raw, positions: posts, ...paper }));
       await refresh();
       toast(ok);
       onClose();
@@ -277,8 +278,12 @@ function OfficeCard({ L }: { L: Lang }) {
     const keys = ['name', 'leader_name', 'state', 'party', 'phone', 'district', 'constituency'];
     setBusy(true); setError(null);
     try {
+      // The main post's district and constituency are not on this card: they go as stored now, so a card opened before
+      // another phone changed the main post does not put the old ones back.
+      const now = (await api.get<{ office: Row }>(`${base}/info`)).office;
+      const from = (k: string) => (k === 'district' || k === 'constituency' ? now : o);
       // The party picked from the list goes with the office details, so both follow the same confirmation rule.
-      await api.patch(`${base}/info`, { ...Object.fromEntries(keys.map((k) => [k, o?.[k] ?? null])), party_id: partyId });
+      await api.patch(`${base}/info`, { ...Object.fromEntries(keys.map((k) => [k, from(k)?.[k] ?? null])), party_id: partyId });
       await refresh();
       toast(W.officeSaved[L]);
     } catch (err) { setError(placeError(err, L)); } finally { setBusy(false); }

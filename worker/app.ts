@@ -18,7 +18,8 @@ import { registerAreas } from './areas';
 import { idempotency } from './offline';
 import { INDEPENDENT, PARTY } from '../shared/library/parties';
 import {
-  MAX_POSTS_KEPT, NEEDS_WORDS, POST_LIMITS, PostError, cleanPaper, cleanPositions, cleanWords, mainOf, newPaper, positionsOf, type PaperByPost, type PostKind, type Position,
+  MAX_POSTS_KEPT, NEEDS_WORDS, POST_LIMITS, PostError, cleanPaper, cleanPositions, cleanWords, linesFromOldApp, mainOf, mergePaper, mergePosts, newPaper,
+  positionsOf, printShown, type PaperByPost, type PostKind, type Position,
 } from '../shared/positions';
 
 const SESSION_DAYS = 30;
@@ -386,17 +387,12 @@ const postShape = (p: Position) => JSON.stringify({ ...p, lh: undefined, logo_ke
 /**
  * Removed posts to let go of when a save would keep more than MAX_POSTS_KEPT: those no letter of the office was written
  * as (letters.data names its post ids), first removed first. Posts in use and posts a letter names are always kept, and
- * so is the first post 'p0': letters written before posts existed name no post and print with it. A post the save leaves
- * out is kept as stored (PATCH /info), so only a removed one of those can be let go of.
+ * so is the first post 'p0': letters written before posts existed name no post and print with it.
  */
-async function removedToDrop(db: D1Database, officeId: string, sent: unknown[], oldPosts: Position[]): Promise<Set<string>> {
+async function removedToDrop(db: D1Database, officeId: string, posts: Position[]): Promise<Set<string>> {
   const out = new Set<string>();
-  const sentIds = new Set(sent.map((r) => (r && typeof r === 'object' ? (r as { id?: unknown }).id : undefined)));
-  const removed = [
-    ...sent.filter((r): r is { id: string } => !!r && typeof r === 'object' && (r as { archived?: unknown }).archived === true && typeof (r as { id?: unknown }).id === 'string'),
-    ...oldPosts.filter((p) => p.archived && !sentIds.has(p.id)),
-  ].map((r) => r.id).filter((id) => id !== 'p0');
-  let total = sent.length + oldPosts.filter((p) => !sentIds.has(p.id)).length;
+  const removed = posts.filter((p) => p.archived === true && typeof p.id === 'string' && p.id !== 'p0').map((p) => p.id);
+  let total = posts.length;
   if (total <= MAX_POSTS_KEPT || !removed.length) return out;
   const used = await db.batch(removed.map((id) => db.prepare('SELECT 1 AS n FROM letters WHERE office_id = ? AND instr(data, ?) > 0 LIMIT 1').bind(officeId, `"${id}"`)));
   removed.forEach((id, i) => { if (total > MAX_POSTS_KEPT && !used[i].results.length) { out.add(id); total--; } });
@@ -433,64 +429,70 @@ app.patch('/o/:officeId/info', async (c) => {
   if (b.profile !== undefined) {
     if (!b.profile || typeof b.profile !== 'object' || Array.isArray(b.profile)) b.profile = {};
     if (JSON.stringify(b.profile).length > MAX_PROFILE) throw bad('Profile is too large');
+    // What the saving page read (`base`: its posts as positionsOf read them, and its paper). This version of the app sends it
+    // with every profile save; older versions do not.
+    const base = b.base && typeof b.base === 'object' && !Array.isArray(b.base) ? b.base as Record<string, unknown> : null;
+    if (base && JSON.stringify(base).length > MAX_PROFILE) throw bad('Profile is too large');
     const row = await c.env.DB.prepare('SELECT profile, level, constituency, district FROM offices WHERE id = ?').bind(officeId)
       .first<{ profile: string | null; level: string; constituency: string | null; district: string | null }>();
     const old = readProfile(row?.profile);
     const next = (b.profile ?? {}) as Record<string, unknown>;
     // The party id changes only with the office details (leader, above); other saves keep what is stored.
     if (!partySet) { if (old.party_id !== undefined) next.party_id = old.party_id; else delete next.party_id; }
-    // Posts and paper: an app that does not send them (older versions) keeps what is stored.
-    for (const k of ['positions', 'paper']) if (next[k] === undefined && old[k] !== undefined) next[k] = old[k];
+    const raw = Array.isArray(old.positions) && old.positions.length ? old.positions as Position[] : null;
     const oldPosts = positionsOf(row ?? {}, old as { positions?: Position[] });
-    let posts = oldPosts;
-    // Older app versions have no posts on their letterhead screen: they change the designation and second line in `lh` and
-    // send the posts as they read them. Such a change is a change of the main post's lines (as on this version's letterhead
-    // screen), unless the request changes that line of the main post itself. Before posts are saved, the first post is read
-    // from `lh` anyway.
-    const sent = Array.isArray(next.positions) && next.positions.every((p) => p && typeof p === 'object' && !Array.isArray(p)) ? next.positions as Position[] : [];
-    let fromLh = false;
-    if (sent.length && Array.isArray(old.positions) && old.positions.length) {
-      const sm = mainOf(sent), om = mainOf(old.positions as Position[]);
-      const obj = (v: unknown) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {}) as Record<string, unknown>;
-      const word = (v: unknown, k: string) => { const s = obj(v)[k]; return typeof s === 'string' ? s.replace(/\s+/g, ' ').trim() : ''; };
-      const lh = { ...obj(sm.lh) };
-      if (sm.id === om.id) for (const l of ['en', 'mr', 'hi'] as const) for (const k of ['designation', 'line2'] as const) {
-        const v = word(obj(next.lh)[l], k);
-        if (v === word(obj(old.lh)[l], k)) continue;
-        if (word(obj(sm.lh)[l], k) !== word(obj(om.lh)[l], k) || (k === 'designation' && word(sm.title, l) !== word(om.title, l))) continue;
-        const w = { ...obj(lh[l]) };
-        if (v) w[k] = v.slice(0, POST_LIMITS.lh_line); else delete w[k];
-        lh[l] = w;
-        fromLh = true;
+    const obj = (v: unknown) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {}) as Record<string, unknown>;
+    const sentPosts = next.positions, sentPaper = next.paper, sentPrint = next.print_letterhead;
+    // A post (its words, lines, logo, paper, main mark, removed mark) changes only when this save means to change it.
+    let list: Position[] | null = null;
+    let mainChanged = false, fromLh = false;
+    try {
+      if (base) {
+        const m = mergePosts(oldPosts, raw, base.positions, sentPosts);
+        if (m) {
+          list = m.posts;
+          mainChanged = m.mainChanged;
+          if (list.length > MAX_POSTS_KEPT) { const dropped = await removedToDrop(c.env.DB, officeId, list); list = list.filter((p) => !dropped.has(p.id)); }
+          // A post stored without words (an Other office made before posts had words) keeps saving as it is.
+          list = cleanPositions(list, officeId, [...oldPosts, ...(raw ?? [])]);
+        }
+        next.paper = mergePaper(old.paper, base.paper, sentPaper);
+      } else {
+        // Older app versions know neither posts nor paper and send them back as they read them: both stay as stored. Their
+        // letterhead screen changes the designation and second line in `lh`, which is a change of the main post's own lines.
+        if (raw) { list = linesFromOldApp(oldPosts, raw, sentPosts, next.lh, old.lh); fromLh = !!list; }
+        next.paper = old.paper;
       }
-      if (fromLh) next.positions = positionsOf(row ?? {}, { positions: sent }).map((p) => (p.id === sm.id ? { ...p, lh } : p));
+    } catch (e) { throw e instanceof PostError ? bad(e.message) : e; }
+    if (list) next.positions = list; else if (raw) next.positions = old.positions; else delete next.positions;
+    if (next.paper === undefined) delete next.paper;
+    const posts = list ?? oldPosts;
+    if (list && !lead) {
+      // A PA changes only letterhead lines and logos. The main post follows the office columns on every read (older apps
+      // change them), so it is compared as read.
+      const before = new Map(oldPosts.map((p) => [p.id, postShape(p)]));
+      const now = positionsOf(row ?? {}, { positions: list });
+      if (now.length !== oldPosts.length || now.some((p) => before.get(p.id) !== postShape(p))) throw new HttpError(403, 'Only the leader can add or change posts.');
     }
-    if (next.positions !== undefined && JSON.stringify(next.positions) !== JSON.stringify(old.positions)) {
-      const dropped = Array.isArray(next.positions) ? await removedToDrop(c.env.DB, officeId, next.positions, oldPosts) : new Set<string>();
-      if (dropped.size) next.positions = (next.positions as { id?: unknown }[]).filter((r) => !(r && dropped.has(r.id as string)));
-      try { posts = cleanPositions(next.positions, officeId, oldPosts); } catch (e) { throw e instanceof PostError ? bad(e.message) : e; }
-      // A post is removed only when marked removed, and never deleted while a letter was written as it (such letters still
-      // print with it). One the request leaves out is kept as stored, with its paper: another phone added it after this
-      // page read the office, or an older app sent the posts it read.
-      const op = old.paper as PaperByPost | undefined, np = next.paper as PaperByPost | undefined;
-      for (const p of oldPosts) {
-        if (posts.some((q) => q.id === p.id) || dropped.has(p.id)) continue;
-        posts.push({ ...p, main: undefined });
-        if (op?.[p.id] && np && typeof np === 'object' && !Array.isArray(np) && !np[p.id]) np[p.id] = op[p.id];
+    if (lead && mainChanged) mirror = mainOf(posts);
+    // The designation and second line in `lh` are the main post's (older app versions print them): a save changes them only
+    // through the posts. Older versions on offices without saved posts still keep their lines there.
+    if (base || raw) {
+      const lh = obj(next.lh) as Record<string, unknown>, kept = obj(old.lh);
+      for (const l of ['en', 'mr', 'hi'] as const) {
+        const from = obj(lh[l]), was = obj(kept[l]), w: Record<string, unknown> = {};
+        for (const k of new Set([...Object.keys(was), ...Object.keys(from)])) {
+          const v = k === 'designation' || k === 'line2' ? was[k] : from[k];
+          if (v !== undefined) w[k] = v;
+        }
+        if (Object.keys(w).length || (lh[l] !== undefined && kept[l] !== undefined)) lh[l] = w; else delete lh[l];
       }
-      try { posts = cleanPositions(posts, officeId, oldPosts); } catch (e) { throw e instanceof PostError ? bad(e.message) : e; }
-      if (!lead) {
-        // A PA changes only letterhead lines and logos. The main post follows the office columns on every read (older
-        // apps change them), so it is compared as read.
-        posts = positionsOf(row ?? {}, { positions: posts });
-        const before = new Map(oldPosts.map((p) => [p.id, postShape(p)]));
-        if (posts.length !== oldPosts.length || posts.some((p) => before.get(p.id) !== postShape(p))) throw new HttpError(403, 'Only the leader can add or change posts.');
-      }
-      next.positions = posts;
-      if (lead && JSON.stringify(posts) !== JSON.stringify(oldPosts)) mirror = mainOf(posts);
+      if (Object.keys(lh).length || old.lh !== undefined) next.lh = lh; else delete next.lh;
+    }
+    if (list) {
       // Older app versions read the letterhead designation from `lh`: give them the main post's words.
       const m = mainOf(posts);
-      const lh = { ...((next.lh && typeof next.lh === 'object' ? next.lh : {}) as Record<string, Record<string, unknown>>) };
+      const lh = { ...(obj(next.lh) as Record<string, Record<string, unknown>>) };
       for (const l of ['en', 'mr', 'hi'] as const) {
         const w = { ...(lh[l] ?? {}) };
         const d = m.lh?.[l]?.designation || m.title?.[l];
@@ -502,7 +504,13 @@ app.patch('/o/:officeId/info', async (c) => {
     }
     const ids = posts.map((p) => p.id);
     if (next.paper !== undefined) { const pp = cleanPaper(next.paper, ids); if (pp) next.paper = pp; else delete next.paper; }
-    // print_letterhead stays equal to the main post's paper, for older app versions; one of them flipping it moves the paper too.
+    // print_letterhead stays equal to the main post's paper, for older app versions. This version has no such switch, so its
+    // saves keep what is stored. An older version flipping it moves the main post's paper too, when it means to: the value
+    // differs from the stored one and from the one its page read (its posts' main paper).
+    const shown = printShown(sentPosts, sentPaper);
+    if (base || sentPrint === old.print_letterhead || sentPrint === shown) {
+      if (old.print_letterhead !== undefined) next.print_letterhead = old.print_letterhead; else delete next.print_letterhead;
+    }
     const main = mainOf(posts);
     const paper = next.paper as PaperByPost | undefined;
     if (paper?.[main.id]) {

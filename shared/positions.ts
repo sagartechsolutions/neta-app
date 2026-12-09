@@ -256,6 +256,159 @@ export function cleanPaper(raw: unknown, postIds: string[]): PaperByPost | undef
   return Object.keys(out).length ? out : undefined;
 }
 
+// ---------- Saves from pages opened before a change (PATCH /info) ----------
+// Every save of the profile sends the whole profile, posts and paper included, as its page read them. The app also sends what
+// the page read (`base`), and a post changes only where the save differs from it: a post added, changed, removed or made main
+// on another phone after the page read the office stays as stored. The same field of the same post changed on two phones: the
+// later save wins.
+
+type Rec = Record<string, unknown>;
+const rec = (v: unknown): Rec => (v && typeof v === 'object' && !Array.isArray(v) ? v as Rec : {});
+const recs = (v: unknown): Rec[] => (Array.isArray(v) ? v.filter((x) => x && typeof x === 'object' && !Array.isArray(x)) as Rec[] : []);
+/** Words as compared (spaces tidied, empty = absent), never cut, so any change shows. */
+const said = (v: unknown) => text(v, 1e6) ?? '';
+const LH_KEYS = ['designation', 'line2', 'address'] as const;
+/** The parts of a post a save changes one by one; an area's ready-list names and code go with its words. */
+const POST_PARTS: { keys: (keyof Position)[]; key: (p: Rec) => string }[] = [
+  { keys: ['kind'], key: (p) => String(p.kind ?? '') },
+  { keys: ['title'], key: (p) => JSON.stringify(cleanWords(p.title, 1e6) ?? null) },
+  { keys: ['area', 'area_names', 'area_code'], key: (p) => (said(p.area) ? JSON.stringify([said(p.area), typeof p.area_code === 'string' ? p.area_code : '', cleanWords(p.area_names, 1e6) ?? null]) : '') },
+  { keys: ['district'], key: (p) => said(p.district) },
+  { keys: ['logo_key'], key: (p) => (typeof p.logo_key === 'string' ? p.logo_key : '') },
+  { keys: ['archived'], key: (p) => String(p.archived === true) },
+];
+const lhLine = (p: Rec, l: Lang, k: (typeof LH_KEYS)[number]) => said(rec(rec(p.lh)[l])[k]);
+/** The id of the main post of a list as an app sent it: marked main and not removed, else the first not removed. */
+const mainIdOf = (list: Rec[]) => (list.find((p) => p.main === true && p.archived !== true) ?? list.find((p) => p.archived !== true))?.id;
+
+export type PostsMerge = {
+  posts: Position[];
+  /** This save made another post the main post. */
+  mainMoved: boolean;
+  /** This save moved the main post or changed its kind, area or district (the office columns follow it). */
+  mainChanged: boolean;
+};
+
+/**
+ * Three-way merge of the posts of a profile save. `stored`: the posts as stored now, read through positionsOf (the main post
+ * follows the office columns); `raw`: the stored list itself (null when the office has no saved posts yet); `base`: the posts
+ * the saving page read, as positionsOf read them then; `sent`: the posts the save sends (absent: it does not change posts).
+ * A part of a post (kind, words, area, district, each letterhead line, logo, removed mark) is taken from `sent` only where it
+ * differs from `base`; the main post moves only when the main of `sent` differs from the main of `base`. Posts the page did
+ * not read (added elsewhere) and posts the save leaves out stay as stored; a post the page read that is no longer stored
+ * (let go of) stays out; a post only in `sent` is new. Unknown values are checked afterwards by cleanPositions.
+ * Returns null when the save changes no post: the stored list is then kept exactly as it is.
+ */
+export function mergePosts(stored: Position[], raw: Position[] | null, base: unknown, sent: unknown): PostsMerge | null {
+  const baseList = recs(base), sentList = Array.isArray(sent) ? recs(sent) : null;
+  const B = new Map(baseList.map((p) => [p.id, p])), R = new Map((sentList ?? []).map((p) => [p.id, p]));
+  const rawById = new Map((raw ?? []).map((p) => [p.id, p]));
+  const storedMain = mainOf(stored).id;
+  let changed = false, mainChanged = false;
+  const out: Position[] = [];
+  for (const s of stored) {
+    const r = R.get(s.id), b = B.get(s.id);
+    const target: Rec = { ...s, lh: s.lh ? { ...s.lh } : undefined };
+    let touched = false;
+    if (r && b) {
+      for (const part of POST_PARTS) {
+        if (part.key(r) === part.key(b)) continue;
+        for (const k of part.keys) { if (r[k] === undefined || r[k] === null) delete target[k]; else target[k] = r[k]; }
+        touched = true;
+        if (s.id === storedMain && part.keys.some((k) => k === 'kind' || k === 'area' || k === 'district')) mainChanged = true;
+      }
+      for (const l of ['en', 'mr', 'hi'] as const) for (const k of LH_KEYS) {
+        if (lhLine(r, l, k) === lhLine(b, l, k)) continue;
+        const lh = rec(target.lh), lines = { ...rec(lh[l]) };
+        const v = rec(rec(r.lh)[l])[k];
+        if (typeof v === 'string' && v.trim()) lines[k] = v; else delete lines[k];
+        if (Object.keys(lines).length) lh[l] = lines; else delete lh[l];
+        target.lh = lh;
+        touched = true;
+      }
+    }
+    if (!target.lh || !Object.keys(rec(target.lh)).length) delete target.lh;
+    if (touched) changed = true;
+    // Untouched: exactly as stored (the main post keeps following the office columns on read).
+    out.push(touched ? target as Position : { ...(rawById.get(s.id) ?? s) });
+  }
+  // Posts this save adds (not stored, and not read by the page: a post the page read that is gone now was let go of).
+  for (const r of sentList ?? []) {
+    if (typeof r.id !== 'string' || stored.some((s) => s.id === r.id) || B.has(r.id)) continue;
+    out.push({ ...r } as Position);
+    changed = true;
+  }
+  const baseMain = mainIdOf(baseList), sentMain = sentList ? mainIdOf(sentList) : baseMain;
+  const mainMoved = !!sentList && typeof sentMain === 'string' && sentMain !== baseMain && sentMain !== storedMain;
+  const main = mainMoved ? sentMain as string : storedMain;
+  const m = out.find((p) => p.id === main);
+  if (mainMoved && (!m || m.archived === true)) throw new PostError('This post was removed.');
+  if (!mainMoved && m?.archived === true) throw new PostError('Make another post the main post first.');
+  if (mainMoved) {
+    changed = mainChanged = true;
+    // The post that was main keeps what it showed (it no longer follows the office columns).
+    const i = out.findIndex((p) => p.id === storedMain), was = stored.find((p) => p.id === storedMain);
+    if (i >= 0 && was && JSON.stringify(out[i]) === JSON.stringify(rawById.get(storedMain) ?? was)) out[i] = { ...was };
+  }
+  if (!changed) return null;
+  for (const p of out) { if (p.id === main) p.main = true; else delete p.main; }
+  return { posts: out, mainMoved, mainChanged };
+}
+
+/**
+ * Older app versions have no posts on their letterhead screen: they change the designation and second line in the profile's
+ * `lh`, which shows the main post's lines (PATCH /info writes them there), and send the posts back as they read them. Such a
+ * change is a change of the main post's own lines; emptying one removes the post's own line, so its words print again.
+ * A line counts as changed when it differs from the stored `lh` and from what the page showed (the main post among the posts
+ * it sent back), so a second save from the same screen keeps the lines, and a page opened before another phone changed the
+ * main post does not put the old lines back. Nothing else of any post changes. Returns the stored posts with the main post's
+ * lines changed, or null when no line changed.
+ */
+export function linesFromOldApp(stored: Position[], raw: Position[], sentPosts: unknown, sentLh: unknown, storedLh: unknown): Position[] | null {
+  const read = recs(sentPosts), rid = mainIdOf(read), shown = read.find((p) => p.id === rid);
+  const main = mainOf(stored);
+  let lh: Rec | null = null;
+  for (const l of ['en', 'mr', 'hi'] as const) for (const k of ['designation', 'line2'] as const) {
+    const v = said(rec(rec(sentLh)[l])[k]);
+    if (v === said(rec(rec(storedLh)[l])[k])) continue;
+    if (shown && v === (lhLine(shown, l, k) || (k === 'designation' ? said(rec(shown.title)[l]) : ''))) continue;
+    lh ??= { ...rec(main.lh) };
+    const lines = { ...rec(lh[l]) };
+    if (v) lines[k] = v.slice(0, POST_LIMITS.lh_line); else delete lines[k];
+    if (Object.keys(lines).length) lh[l] = lines; else delete lh[l];
+  }
+  if (!lh) return null;
+  const was = raw.find((p) => p.id === main.id) ?? main;
+  const m: Position = { ...was, lh: lh as Position['lh'] };
+  if (!Object.keys(lh).length) delete m.lh;
+  return raw.some((p) => p.id === main.id) ? raw.map((p) => (p.id === main.id ? m : { ...p })) : [m];
+}
+
+/** The "print the letterhead" setting a page showed, from the posts and paper it sent back (undefined: it read no paper). */
+export function printShown(sentPosts: unknown, sentPaper: unknown): boolean | undefined {
+  const id = mainIdOf(recs(sentPosts)) ?? 'p0';
+  const p = rec(rec(sentPaper)[String(id)]);
+  return typeof p.printed === 'boolean' ? !p.printed : undefined;
+}
+
+/**
+ * Three-way merge of the paper per post, like mergePosts: a post's paper is taken from `sent` only where it differs from what
+ * the page read (`base`); otherwise it stays as stored. Returns `stored` itself when nothing changes.
+ */
+export function mergePaper(stored: unknown, base: unknown, sent: unknown): unknown {
+  if (!sent || typeof sent !== 'object' || Array.isArray(sent)) return stored;
+  const S = rec(stored), Bp = rec(base), Rp = sent as Rec;
+  const key = (v: unknown) => JSON.stringify(cleanPaper({ x: v }, ['x'])?.x ?? null);
+  const out: Rec = { ...S };
+  let changed = false;
+  for (const id of Object.keys(Rp)) {
+    if (!POST_ID_RE.test(id) || key(Rp[id]) === key(Bp[id]) || !Rp[id] || typeof Rp[id] !== 'object') continue;
+    out[id] = Rp[id];
+    changed = true;
+  }
+  return changed ? out : stored;
+}
+
 // ---------- Places of a post's area (table area_places) ----------
 
 /** `area`: one root row per post (the constituency, ward or district itself); `segment`: an assembly segment of an MP seat. */
