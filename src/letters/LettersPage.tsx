@@ -38,10 +38,12 @@ const LX = {
 const moreText = (n: number, L: Lang) => T(`Show more (${n} more)`, `आणखी दाखवा (आणखी ${n})`, `और दिखाएँ (${n} और)`)[L];
 
 export function LettersPage() {
-  const { base } = useOffice();
+  const { base, mayRes } = useOffice();
   const { t, lang } = useSession();
   const nav = useNavigate();
   const L: Lang = lang === 'mr' || lang === 'hi' ? lang : 'en';
+  // Someone whose own access lets them only view letters gets the list without the ways to write one.
+  const canWrite = mayRes('letters', 'write');
   const [status, setStatus] = useState<'all' | 'draft' | 'final' | 'sent' | 'replied' | 'cancelled'>('all');
   const [q, setQ] = useState('');
   const [rows, setRows] = useState<Row[] | null>(null);
@@ -70,13 +72,13 @@ export function LettersPage() {
         icon={<Mail size={22} />}
         title={t('Letters')}
         subtitle={LX.subtitle[L]}
-        actions={<>
+        actions={canWrite && <>
           <button className="btn-outline" onClick={() => nav(`${base}/scan`)}><ScanLine size={16} /> {LX.scan[L]}</button>
           <button className="btn-primary" onClick={() => setGallery(true)}><Plus size={16} /> {LX.add[L]}</button>
         </>}
       />
 
-      <div className="mb-5 grid grid-cols-2 gap-2 sm:grid-cols-4">
+      {canWrite && <div className="mb-5 grid grid-cols-2 gap-2 sm:grid-cols-4">
         {QUICK.map((id, i) => {
           const tp = TEMPLATES.find((x) => x.id === id)!;
           const tone = ['from-violet-400 to-purple-600', 'from-sky-400 to-blue-600', 'from-amber-400 to-orange-500', 'from-emerald-400 to-teal-600', 'from-pink-400 to-rose-600', 'from-indigo-400 to-indigo-600', 'from-lime-400 to-green-600', 'from-cyan-400 to-sky-600'][i % 8];
@@ -87,7 +89,7 @@ export function LettersPage() {
             </button>
           );
         })}
-      </div>
+      </div>}
 
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <Tabs value={status} onChange={setStatus} items={[{ k: 'all', l: LX.all[L] }, { k: 'draft', l: LX.drafts[L] }, { k: 'final', l: LX.final[L] }, { k: 'sent', l: LX.sent[L] }, { k: 'replied', l: LX.replied[L] }, { k: 'cancelled', l: LX.cancelled[L] }]} />
@@ -98,7 +100,7 @@ export function LettersPage() {
       </div>
       <ErrorNote error={error} />
       {!rows ? <Spinner /> : rows.length === 0 ? (
-        <Empty icon={<Mail size={22} />} action={<button className="btn-primary" onClick={() => setGallery(true)}><Plus size={16} /> {LX.first[L]}</button>}>
+        <Empty icon={<Mail size={22} />} action={canWrite && <button className="btn-primary" onClick={() => setGallery(true)}><Plus size={16} /> {LX.first[L]}</button>}>
           {LX.empty[L]}
         </Empty>
       ) : (
