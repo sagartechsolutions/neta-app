@@ -1,7 +1,7 @@
 // Plan and billing (worker/billing.ts): where the office's plan stands, choose a plan for a month or a year, extra team
 // logins, a coupon, and pay with Razorpay (UPI, card, net banking). Paid receipts can be printed. Only the leader and PA pay.
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { CalendarClock, Check, CreditCard, Loader2, Minus, Plus, Printer, Receipt, Sparkles, Tag, Users } from 'lucide-react';
+import { CalendarClock, Check, CreditCard, FileText, HardDrive, Lock, Loader2, Minus, Plus, Printer, Receipt, Sparkles, Tag, Users } from 'lucide-react';
 import { api, fmtDate } from '../lib/api';
 import { useOffice, useSession } from '../lib/session';
 import { ErrorNote, Modal, PageHeader, Spinner, toast } from '../components/ui';
@@ -13,10 +13,19 @@ type Info = {
   state: 'free' | 'trial' | 'active' | 'grace' | 'expired'; daysLeft: number | null; planId: string | null; planName: string; until: string | null; extraSeats: number;
   seats: number | null; seatsUsed: number; aiDaily: number; suggested: string; graceDays: number; plans: PlanRow[]; extraPrice: number; gstPercent: number;
   online: boolean; canPay: boolean; payments: Pay[];
+  locked: string[]; limits: { posts: number; storage_gb: number }; storageUsed: number;
+  features: { features: { id: string; label: L3; plan: string }[]; limits: Record<string, { posts: number; storage_gb: number }> };
 };
 type Quote = { plan_id: string; plan_name: string; period: string; extra_seats: number; base: number; credit: number; discount: number; gst: number; amount: number; coupon: string | null; coupon_note: string | null; starts: string; ends: string; kind: string };
 
 const W = {
+  storage: T('File storage', 'फाइल जागा', 'फ़ाइल जगह'),
+  postsN: T('posts / letterheads', 'पदे / लेटरहेड', 'पद / लेटरहेड'),
+  storageN: T('GB file storage', 'GB फाइल जागा', 'GB फ़ाइल जगह'),
+  includes: T('What each plan includes', 'कोणत्या प्लॅनमध्ये काय', 'किस प्लान में क्या'),
+  includesSub: T('Everyday work (issues, Darbar, citizens, letters, inward/outward, scan, projects, scheme finder, cash book) is in every plan.', 'रोजचे काम (तक्रारी, दरबार, नागरिक, पत्रे, आवक/जावक, स्कॅन, प्रकल्प, योजना शोध, रोकड वही) सर्व प्लॅनमध्ये आहे.', 'रोज़ का काम (शिकायतें, दरबार, नागरिक, पत्र, आवक/जावक, स्कैन, परियोजनाएँ, योजना खोज, कैश बुक) हर प्लान में है.'),
+  trialAll: T('During the free trial everything is open. After it, on the {p} plan, these close (what you saved stays readable):', 'मोफत ट्रायलमध्ये सर्व चालू आहे. नंतर {p} प्लॅनवर हे बंद होईल (जतन केलेले पाहता येईल):', 'मुफ़्त ट्रायल में सब खुला है. बाद में {p} प्लान पर ये बंद होंगे (सहेजा हुआ देख सकेंगे):'),
+  lockedNow: T('Not in your plan', 'तुमच्या प्लॅनमध्ये नाही', 'आपके प्लान में नहीं'),
   title: T('Plan and billing', 'प्लॅन आणि बिल', 'प्लान और बिल'),
   sub: T('Your plan, team logins and payments', 'तुमचा प्लॅन, टीम लॉगिन आणि पेमेंट', 'आपका प्लान, टीम लॉगिन और भुगतान'),
   now: T('Your plan now', 'तुमचा सध्याचा प्लॅन', 'आपका अभी का प्लान'),
@@ -160,10 +169,11 @@ export function BillingPage() {
             <div className="mt-0.5 text-xl font-semibold text-slate-900">{info.state === 'trial' ? w('trial') : info.planName}</div>
             <div className="mt-1 inline-flex items-center gap-1.5 rounded-full bg-white/80 px-2.5 py-0.5 text-sm font-medium text-slate-700">{stateWord}</div>
           </div>
-          <div className="grid grid-cols-3 gap-4 text-sm">
+          <div className="grid grid-cols-2 gap-4 text-sm sm:grid-cols-4">
             <div><div className="text-slate-500"><CalendarClock size={14} className="mr-1 inline" />{w('validTill')}</div><div className="font-semibold">{info.until ? fmtDate(info.until) : w('noEnd')}</div>{info.daysLeft !== null && (info.state === 'trial' || info.state === 'active') ? <div className="text-xs text-slate-500">{info.daysLeft} {w('daysLeft')}</div> : null}</div>
             <div><div className="text-slate-500"><Users size={14} className="mr-1 inline" />{w('logins')}</div><div className="font-semibold">{info.seatsUsed} / {info.seats ?? '∞'}</div><div className="text-xs text-slate-500">{w('inUse')}</div></div>
             <div><div className="text-slate-500"><Sparkles size={14} className="mr-1 inline" />{w('aiDay')}</div><div className="font-semibold">{info.aiDaily}</div></div>
+            <div><div className="text-slate-500"><HardDrive size={14} className="mr-1 inline" />{w('storage')}</div><div className="font-semibold">{gb(info.storageUsed)} / {info.limits.storage_gb} GB</div></div>
           </div>
         </div>
         {info.state === 'trial' && <p className="mt-3 text-sm text-slate-700">{w('trialNote')}</p>}
@@ -196,6 +206,8 @@ export function BillingPage() {
                   <div className="mt-2 space-y-0.5 text-sm text-slate-700">
                     <div><Users size={13} className="mr-1 inline text-slate-400" />{p.seats} {w('loginsN')}</div>
                     <div><Sparkles size={13} className="mr-1 inline text-slate-400" />{p.ai_daily} {w('aiDay')}</div>
+                    {info.features.limits[p.id] && <div><FileText size={13} className="mr-1 inline text-slate-400" />{info.features.limits[p.id].posts} {w('postsN')}</div>}
+                    {info.features.limits[p.id] && <div><HardDrive size={13} className="mr-1 inline text-slate-400" />{info.features.limits[p.id].storage_gb} {w('storageN')}</div>}
                   </div>
                 </button>
               );
@@ -249,6 +261,8 @@ export function BillingPage() {
           </div>
         </>
       )}
+
+      <Includes info={info} L={L} />
 
       <section className="card mt-5 p-4">
         <h3 className="mb-2 flex items-center gap-2 font-semibold"><Receipt size={16} /> {w('history')}</h3>
@@ -304,5 +318,39 @@ function ReceiptView({ officeId, id, title, onClose }: { officeId: string; id: s
         </div>
       )}
     </Modal>
+  );
+}
+
+const gb = (n: number) => (n / 1024 ** 3).toFixed(n < 10 * 1024 ** 3 ? 1 : 0) + ' GB';
+const ORDER = ['gram', 'taluka', 'city', 'mla', 'mp'];
+/** The features table (shared/features.ts): which plan opens what; in the trial, what the suggested plan would close. */
+function Includes({ info, L }: { info: Info; L: Lang }) {
+  const plans = info.plans.filter((p) => ORDER.includes(p.id));
+  const opens = (f: { plan: string }, pid: string) => ORDER.indexOf(pid) >= ORDER.indexOf(f.plan);
+  const lose = info.state === 'trial' ? info.features.features.filter((f) => !opens(f, info.suggested)) : [];
+  const sug = info.plans.find((p) => p.id === info.suggested)?.name ?? info.suggested;
+  return (
+    <section className="card mt-5 p-4">
+      <h3 className="mb-1 font-semibold">{W.includes[L]}</h3>
+      <p className="mb-3 text-sm text-slate-600">{W.includesSub[L]}</p>
+      {lose.length > 0 && (
+        <div className="mb-3 rounded-xl bg-amber-50 p-3 text-sm text-amber-900">
+          {W.trialAll[L].replace('{p}', sug)} <span className="font-medium">{lose.map((f) => f.label[L]).join(', ')}</span>
+        </div>
+      )}
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-[560px] text-sm">
+          <thead><tr className="text-left text-slate-500"><th className="py-1.5 pr-2 font-medium" />{plans.map((p) => <th key={p.id} className={`px-1 py-1.5 text-center font-medium ${p.id === info.planId ? 'text-brand-700' : ''}`}>{p.name}</th>)}</tr></thead>
+          <tbody className="divide-y divide-slate-100">
+            {info.features.features.map((f) => (
+              <tr key={f.id}>
+                <td className="py-1.5 pr-2">{info.locked.includes(f.id) && <Lock size={12} className="mr-1 inline text-slate-400" aria-label={W.lockedNow[L]} />}{f.label[L]}</td>
+                {plans.map((p) => <td key={p.id} className="px-1 py-1.5 text-center">{opens(f, p.id) ? <Check size={15} className="inline text-emerald-600" /> : <span className="text-slate-300">–</span>}</td>)}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
   );
 }

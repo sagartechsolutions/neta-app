@@ -138,6 +138,8 @@ export type OfficeRef = {
   profile?: string | null; suspended?: number; plan?: string; plan_until?: string | null;
   /** Where the office's plan stands (shared/billing.ts) and the days left in it (or in the grace days). */
   plan_state?: 'free' | 'trial' | 'active' | 'grace' | 'expired'; plan_days_left?: number | null;
+  /** Features the plan keeps closed (shared/features.ts): shown with a lock; new entries there are refused. */
+  locked?: string[];
   constituency?: string | null; district?: string | null; state?: string | null; party?: string | null; phone?: string | null;
   /** This person's post in the office, their staff type, own access (null: as the role), and a stamp that changes when any of these change. */
   designation?: string | null; staff_type?: StaffType | null; access?: Access | null; access_bad?: boolean; access_stamp?: string;

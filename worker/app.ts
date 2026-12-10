@@ -20,7 +20,8 @@ import { registerTeam, isPlaceholder, phoneAccounts, PHONE_TRIES, type PhoneAcco
 import { accessStamp, storedAccess } from '../shared/access';
 import { registerAreas } from './areas';
 import { registerCitizens, insertCitizen } from './citizens';
-import { registerBilling, isExpired, settings as billingSettings } from './billing';
+import { registerBilling, isExpired, settings as billingSettings, needFeature, checkPosts, checkStorage, addStorage, standing, featurePlansOf, planLimitsOf } from './billing';
+import { BASIC_LETTERS, RESOURCE_FEATURE, readExtras, unlocks } from '../shared/features';
 import { planState } from '../shared/billing';
 import { idempotency } from './offline';
 import { INDEPENDENT, PARTY } from '../shared/library/parties';
@@ -201,14 +202,20 @@ app.get('/auth/me', async (c) => {
   const user = await currentUser(c);
   if (!user) return c.json({ user: null });
   const offices = await c.env.DB.prepare(
-    `SELECT o.id, o.name, o.leader_name, o.level, o.verification_status, o.profile, o.constituency, o.district, o.state, o.party, o.phone, o.suspended, o.plan, o.plan_until, m.role, m.active,
+    `SELECT o.id, o.name, o.leader_name, o.level, o.verification_status, o.profile, o.constituency, o.district, o.state, o.party, o.phone, o.suspended, o.plan, o.plan_until, o.plan_extras, m.role, m.active,
        m.designation, m.staff_type, m.access
      FROM office_members m JOIN offices o ON o.id = m.office_id WHERE m.user_id = ? ORDER BY o.created_at`,
   ).bind(user.id).all<Record<string, unknown> & { role: Role; access: string | null; staff_type: string | null }>();
   // The person's own access in each office (null: the role's rules) and a stamp that changes with role or access, so the
   // phone wipes that office's saved screens when what the person may see changed.
-  const today = istToday(), grace = (await billingSettings(c.env.DB)).grace_days;
-  const list = offices.results.map((o) => { const a = storedAccess(o.access); const ps = planState(o.plan as string, o.plan_until as string, today, grace); return { ...o, plan_state: o.id === DEMO_OFFICE_ID ? 'free' : ps.state, plan_days_left: o.id === DEMO_OFFICE_ID ? null : ps.daysLeft, access: a.access, ...(a.readOnly ? { access_bad: 1 } : {}), access_stamp: accessStamp(o.role, o.access, o.staff_type) }; });
+  const bs = await billingSettings(c.env.DB);
+  const today = istToday(), grace = bs.grace_days;
+  // Features the office's plan keeps closed (shared/features.ts), for the locks in the menu.
+  const lockedOf = (o: Record<string, unknown>, state: string) => {
+    if (o.id === DEMO_OFFICE_ID || state === 'free' || state === 'trial') return [];
+    return unlocks(String(o.plan), featurePlansOf(bs), planLimitsOf(bs), readExtras(o.plan_extras, today)).locked;
+  };
+  const list = offices.results.map(({ plan_extras: _x, ...o }) => { const a = storedAccess(o.access); const ps = planState(o.plan as string, o.plan_until as string, today, grace); return { ...o, plan_state: o.id === DEMO_OFFICE_ID ? 'free' : ps.state, plan_days_left: o.id === DEMO_OFFICE_ID ? null : ps.daysLeft, locked: lockedOf({ ...o, plan_extras: _x }, o.id === DEMO_OFFICE_ID ? 'free' : ps.state), access: a.access, ...(a.readOnly ? { access_bad: 1 } : {}), access_stamp: accessStamp(o.role, o.access, o.staff_type) }; });
   const canClaimAdmin = !user.is_admin && isAdminEmail(c.env, user.email);
   // Profile photo and personal settings are read here only (not on every request): they are bigger than the rest of the user row.
   const extra = await c.env.DB.prepare('SELECT avatar, prefs FROM users WHERE id = ?').bind(user.id).first<{ avatar: string | null; prefs: string | null }>();
@@ -461,6 +468,29 @@ app.use('/o/:officeId/*', async (c, next) => {
   c.set('office', { id: officeId!, role: m.role, access: a.access, staff_type: m.staff_type === 'govt' || m.staff_type === 'private' ? m.staff_type : null, designation: m.designation, ...(a.readOnly ? { readOnly: true } : {}) });
   await next();
 });
+// Features each plan opens (shared/features.ts): a closed feature refuses new entries only; old ones can still be read,
+// changed and exported. Checks that need more than the request are next to their routes (posts, storage, areas, team access).
+app.use('/o/:officeId/*', async (c, next) => {
+  if (c.req.method === 'POST') {
+    const m = /^\/api\/o\/[^/]+\/(?:r\/([^/]+)$|members\/[^/]+\/(handover)$)/.exec(c.req.path);
+    const res = m?.[1], f = res ? RESOURCE_FEATURE[res] : m?.[2] ? 'pa_handover' : undefined;
+    if (f) await needFeature(c, f);
+    if (res === 'works' || res === 'letters') {
+      const b = await c.req.json().catch(() => ({})) as Record<string, unknown>;
+      if (res === 'works' && b.whose === 'others') await needFeature(c, 'opponent');
+      if (res === 'letters') {
+        const t = typeof b.template_id === 'string' ? b.template_id : '';
+        if (t && t !== 'general' && !t.startsWith('custom:') && !BASIC_LETTERS.has(t)) await needFeature(c, 'letter_formats');
+        if (b.follow_of) await needFeature(c, 'followup_chain');
+        let d = b.data;
+        if (typeof d === 'string') { try { d = JSON.parse(d); } catch { d = null; } }
+        const ids = d && typeof d === 'object' ? (d as { post_ids?: unknown }).post_ids : null;
+        if (Array.isArray(ids) && ids.length > 1) await needFeature(c, 'merge_posts');
+      }
+    }
+  }
+  await next();
+});
 // Entries saved offline are sent again when the network returns; this makes a repeated request safe.
 app.use('/o/:officeId/*', idempotency);
 
@@ -573,6 +603,8 @@ app.patch('/o/:officeId/info', async (c) => {
       }
     } catch (e) { throw e instanceof PostError ? bad(e.message) : e; }
     if (list) next.positions = list; else if (raw) next.positions = old.positions; else delete next.positions;
+    // Posts of the plan (shared/features.ts): a save may keep the posts it has, but not add one beyond the plan.
+    if (list) { const live = (x: Position[]) => x.filter((p) => p.archived !== true).length; await checkPosts(c, live(oldPosts), live(list)); }
     if (next.paper === undefined) delete next.paper;
     const posts = list ?? oldPosts;
     if (list && !lead) {
@@ -761,6 +793,8 @@ app.get('/o/:officeId/report', async (c) => {
   const from = c.req.query('from') || '2000-01-01';
   const to = c.req.query('to') || '2999-12-31';
   const toEnd = to + ' 23:59:59';
+  // Without "Reports for any period" (shared/features.ts) a report covers one month at a time.
+  if (!(Date.parse(to) - Date.parse(from) <= 31 * 864e5)) await needFeature(c, 'reports_period');
   const q = (sql: string, ...p: unknown[]) => c.env.DB.prepare(sql).bind(id, ...p);
   const r = await c.env.DB.batch([
     q('SELECT COUNT(*) n FROM issues WHERE office_id = ? AND created_at BETWEEN ? AND ?', from, toEnd),
@@ -811,6 +845,7 @@ app.post('/o/:officeId/files', async (c) => {
   if (file.size > MAX_FILE) throw bad('File is larger than 15 MB');
   if (!file.size) throw bad('The file is empty');
   if (!c.env.DOCS) throw new HttpError(503, 'File storage is not switched on yet. You can save the record without a file for now.');
+  await checkStorage(c, file.size);
   const packed = form.get('stored') === 'gzip';
   let type = cleanType(file.type);
   if (packed) {
@@ -823,6 +858,7 @@ app.post('/o/:officeId/files', async (c) => {
   const safe = (file.name || 'file').replace(/[^\w.\-() \u0900-\u097F]+/g, '_').slice(-120);
   const key = `${c.get('office').id}/${newId()}/${safe}`;
   await c.env.DOCS.put(key, file.stream(), { httpMetadata: { contentType: type, ...(packed ? { contentEncoding: 'gzip' } : {}) } });
+  addStorage(c.get('office').id, file.size);
   return c.json({ file_key: key, file_name: safe, size: file.size, mime: type });
 });
 
@@ -893,6 +929,7 @@ app.get('/tijori', async (c) => {
 });
 
 app.post('/tijori/vault', async (c) => {
+  await needTijori(c);
   const b = await body(c);
   const u = c.get('user').id;
   const exists = await c.env.DB.prepare('SELECT 1 FROM tijori_vaults WHERE user_id = ?').bind(u).first();
@@ -913,7 +950,14 @@ app.delete('/tijori/vault', async (c) => {
   return c.json({ ok: true });
 });
 
+/** Tijori is the person's own: it opens when any of their offices' plans opens it (shared/features.ts). */
+async function needTijori(c: C) {
+  const r = await c.env.DB.prepare('SELECT office_id FROM office_members WHERE user_id = ? AND active = 1').bind(c.get('user').id).all<{ office_id: string }>();
+  for (const { office_id } of r.results) if (!(await standing(c.env.DB, office_id)).locked.includes('tijori')) return;
+  if (r.results.length) throw new HttpError(402, 'Tijori is in the Taluka / Zilla plan (₹799/month). Upgrade on the Plan and billing page. Everything saved so far stays safe.', 'feature_locked');
+}
 app.post('/tijori/entries', async (c) => {
+  await needTijori(c);
   const b = await body(c);
   const iv = str(b.iv, 100), cipher = str(b.cipher, 20000);
   if (!iv || !cipher) throw bad('Missing data');

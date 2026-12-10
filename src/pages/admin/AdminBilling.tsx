@@ -35,6 +35,7 @@ export function AdminBilling() {
         <div className="flex flex-wrap gap-2 text-sm">{d.byPlan.map((b) => <span key={String(b.k)} className="rounded-full bg-slate-100 px-3 py-1">{planName(b.k)}: <b>{b.n}</b></span>)}</div>
       </div>
       <Plans plans={d.plans} onChanged={load} />
+      <FeaturesBox plans={d.plans} />
       <Coupons coupons={d.coupons} plans={d.plans} onChanged={load} />
       <Payments plans={d.plans} />
       <SettingsBox d={d} onChanged={load} />
@@ -222,7 +223,8 @@ function SettingsBox({ d, onChanged }: { d: Data; onChanged: () => void }) {
 
 /** Inside an office (admin > Offices): its plan now, change or extend it by hand, record a payment made outside the app. */
 export function OfficePlanBox({ officeId, onChanged }: { officeId: string; onChanged: () => void }) {
-  type B = { state: string; daysLeft: number | null; planId: string | null; planName: string; until: string | null; extraSeats: number; seats: number | null; seatsUsed: number; aiDaily: number; payments: Row[]; plans: PlanRow[] };
+  type B = { state: string; daysLeft: number | null; planId: string | null; planName: string; until: string | null; extraSeats: number; seats: number | null; seatsUsed: number; aiDaily: number; payments: Row[]; plans: PlanRow[];
+    locked: string[]; limits: { posts: number; storage_gb: number }; storageUsed: number; extras: Extras; features: FT };
   const [b, setB] = useState<B | null>(null);
   const [open, setOpen] = useState(false);
   const [f, setF] = useState({ plan_id: '', until: '', extra_seats: 0, amount: '', method: 'free', note: '' });
@@ -245,9 +247,11 @@ export function OfficePlanBox({ officeId, onChanged }: { officeId: string; onCha
     <div className="mt-5 rounded-lg border border-slate-200 p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div><div className="text-sm font-semibold">Plan: {b.planName} <span className="font-normal text-slate-500">({label(b.state)})</span></div>
-          <div className="text-xs text-slate-500">{b.until ? `Valid till ${fmtDate(b.until)}` : 'No end date'} · logins {b.seatsUsed} / {b.seats ?? '∞'}{b.extraSeats ? ` (incl. ${b.extraSeats} extra)` : ''} · AI {b.aiDaily}/day</div></div>
+          <div className="text-xs text-slate-500">{b.until ? `Valid till ${fmtDate(b.until)}` : 'No end date'} · logins {b.seatsUsed} / {b.seats ?? '∞'}{b.extraSeats ? ` (incl. ${b.extraSeats} extra)` : ''} · AI {b.aiDaily}/day · posts {b.limits.posts} · storage {(b.storageUsed / 1024 ** 3).toFixed(1)} / {b.limits.storage_gb} GB</div>
+          <div className="text-xs text-slate-500">{b.locked.length ? `Closed by plan: ${b.locked.map((id) => b.features.features.find((x) => x.id === id)?.label.en ?? id).join(', ')}` : 'All features open'}</div></div>
         <button className="btn-outline btn-sm" onClick={() => { setError(null); setF({ plan_id: b.planId && b.planId !== 'trial' ? b.planId : b.plans[0]?.id ?? 'free', until: plus(1), extra_seats: b.extraSeats, amount: '', method: 'free', note: '' }); setOpen(true); }}><CreditCard size={14} /> Change plan</button>
       </div>
+      <ExtrasBox officeId={officeId} b={b} onSaved={load} />
       {b.payments.length > 0 && <div className="mt-2 space-y-0.5 text-xs text-slate-600">{b.payments.slice(0, 5).map((p) => <div key={String(p.id)}>{when(p.paid_at ?? p.created_at)} · {String(p.plan_id)} · {rs(p.amount)} · {String(p.method)} · {String(p.status)}</div>)}</div>}
       {open && (
         <Modal title="Change this office's plan" onClose={() => setOpen(false)}>
@@ -265,6 +269,89 @@ export function OfficePlanBox({ officeId, onChanged }: { officeId: string; onCha
             <p className="col-span-2 text-xs text-slate-500">The office sees “Neta App support set the plan” in its activity. A payment recorded here gets a receipt number.</p>
             <div className="col-span-2"><button className="btn-primary">Save plan</button></div>
           </form>
+        </Modal>
+      )}
+    </div>
+  );
+}
+
+type Extras = { features?: string[]; posts?: number; storage_gb?: number; ai_daily?: number; until?: string | null; note?: string };
+type FT = { features: { id: string; label: { en: string }; plan: string; defaultPlan: string }[]; limits: Record<string, { posts: number; storage_gb: number }> };
+const ORDER = ['gram', 'taluka', 'city', 'mla', 'mp'];
+
+/** Which plan opens each feature, and posts and storage of each plan (shared/features.ts; PUT /admin/billing/features). */
+function FeaturesBox({ plans }: { plans: PlanRow[] }) {
+  const [t, setT] = useState<FT | null>(null);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => { api.get<FT>('/admin/billing/features').then(setT).catch(() => setT(null)); }, []);
+  if (!t) return null;
+  const name = (id: string) => plans.find((p) => p.id === id)?.name ?? id;
+  const setPlan = (id: string, plan: string) => setT({ ...t, features: t.features.map((f) => (f.id === id ? { ...f, plan } : f)) });
+  const setLim = (pid: string, k: 'posts' | 'storage_gb', v: number) => setT({ ...t, limits: { ...t.limits, [pid]: { ...t.limits[pid], [k]: v } } });
+  async function save() {
+    setBusy(true);
+    try {
+      await api.put('/admin/billing/features', { feature_plans: Object.fromEntries(t!.features.map((f) => [f.id, f.plan])), plan_limits: t!.limits });
+      toast('Saved. Offices see the change within a minute.');
+    } catch (e) { toast((e as Error).message, 'error'); } finally { setBusy(false); }
+  }
+  return (
+    <div className="card p-4">
+      <h3 className="font-semibold">Features by plan</h3>
+      <p className="mb-3 text-xs text-slate-500">Tick the lowest plan that opens each feature. Everyday work is open on every plan. The free trial, free plans and the demo office open everything. A closed feature keeps old entries readable; only new ones are refused.</p>
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-[640px] text-sm">
+          <thead><tr className="text-left text-slate-500"><th className="py-1.5 pr-2 font-medium">Feature</th>{ORDER.map((p) => <th key={p} className="px-1 py-1.5 text-center font-medium">{name(p)}</th>)}</tr></thead>
+          <tbody className="divide-y divide-slate-100">
+            {t.features.map((f) => (
+              <tr key={f.id}>
+                <td className="py-1.5 pr-2">{f.label.en}{f.plan !== f.defaultPlan && <span className="ml-1 text-xs text-amber-700">(default {name(f.defaultPlan)})</span>}</td>
+                {ORDER.map((p) => (
+                  <td key={p} className="px-1 py-1.5 text-center">
+                    <button type="button" className={`h-6 w-6 rounded-md ${ORDER.indexOf(p) >= ORDER.indexOf(f.plan) ? 'bg-emerald-500 text-white' : 'bg-slate-100 text-slate-300'}`} onClick={() => setPlan(f.id, p)} aria-label={`${f.label.en} from ${name(p)}`}>{ORDER.indexOf(p) >= ORDER.indexOf(f.plan) ? '✓' : '–'}</button>
+                  </td>
+                ))}
+              </tr>
+            ))}
+            <tr><td className="py-1.5 pr-2">Posts / letterheads (1–5)</td>{ORDER.map((p) => <td key={p} className="px-1 py-1.5"><input type="number" min={1} max={5} className="input h-8 w-16 px-2 text-center" value={t.limits[p]?.posts ?? 1} onChange={(e) => setLim(p, 'posts', Number(e.target.value) || 1)} /></td>)}</tr>
+            <tr><td className="py-1.5 pr-2">File storage (GB)</td>{ORDER.map((p) => <td key={p} className="px-1 py-1.5"><input type="number" min={1} className="input h-8 w-16 px-2 text-center" value={t.limits[p]?.storage_gb ?? 1} onChange={(e) => setLim(p, 'storage_gb', Number(e.target.value) || 1)} /></td>)}</tr>
+          </tbody>
+        </table>
+      </div>
+      <button className="btn-primary mt-3" disabled={busy} onClick={save}>Save features</button>
+    </div>
+  );
+}
+
+/** Extras for one office above its plan: features, posts, storage, AI uses a day, till an optional date. */
+function ExtrasBox({ officeId, b, onSaved }: { officeId: string; b: { extras: Extras; features: FT }; onSaved: () => void }) {
+  const [open, setOpen] = useState(false);
+  const [f, setF] = useState<Extras>({});
+  async function save() {
+    try { await api.put(`/admin/offices/${officeId}/extras`, f); toast('Extras saved'); setOpen(false); onSaved(); } catch (e) { toast((e as Error).message, 'error'); }
+  }
+  const x = b.extras ?? {};
+  const has = !!(x.features?.length || x.posts || x.storage_gb || x.ai_daily);
+  const num = (k: 'posts' | 'storage_gb' | 'ai_daily') => <input type="number" min={0} className="input" value={f[k] ?? ''} onChange={(e) => setF({ ...f, [k]: Number(e.target.value) || undefined })} />;
+  return (
+    <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+      <span>{has ? `Extras given: ${[x.features?.length ? x.features.join(', ') : '', x.posts ? `${x.posts} posts` : '', x.storage_gb ? `${x.storage_gb} GB` : '', x.ai_daily ? `AI ${x.ai_daily}/day` : ''].filter(Boolean).join(' · ')}${x.until ? ` till ${fmtDate(x.until)}` : ''}` : 'No extras above the plan'}</span>
+      <button className="btn-outline btn-sm" onClick={() => { setF({ features: x.features ?? [], posts: x.posts, storage_gb: x.storage_gb, ai_daily: x.ai_daily, until: x.until ?? '', note: x.note ?? '' }); setOpen(true); }}><Plus size={14} /> Extras</button>
+      {open && (
+        <Modal title="Extras above this office's plan" onClose={() => setOpen(false)}>
+          <div className="grid grid-cols-2 gap-3">
+            <div className="col-span-2"><label className="label">Open these features</label>
+              <div className="grid gap-1 sm:grid-cols-2">{b.features.features.map((ft) => (
+                <label key={ft.id} className="flex items-center gap-2 text-sm"><input type="checkbox" checked={!!f.features?.includes(ft.id)} onChange={(e) => setF({ ...f, features: e.target.checked ? [...(f.features ?? []), ft.id] : (f.features ?? []).filter((y) => y !== ft.id) })} />{ft.label.en}</label>
+              ))}</div></div>
+            <div><label className="label">Posts (up to 5)</label>{num('posts')}</div>
+            <div><label className="label">Storage (GB)</label>{num('storage_gb')}</div>
+            <div><label className="label">AI uses a day</label>{num('ai_daily')}</div>
+            <div><label className="label">Till (blank = always)</label><input type="date" className="input" value={f.until ?? ''} onChange={(e) => setF({ ...f, until: e.target.value })} /></div>
+            <div className="col-span-2"><label className="label">Note (reason)</label><input className="input" value={f.note ?? ''} onChange={(e) => setF({ ...f, note: e.target.value })} /></div>
+            <p className="col-span-2 text-xs text-slate-500">Numbers are used only when higher than the plan's. Clear everything and save to remove the extras.</p>
+            <div className="col-span-2"><button className="btn-primary" onClick={save}>Save extras</button></div>
+          </div>
         </Modal>
       )}
     </div>
