@@ -9,10 +9,13 @@ import { said } from './codeWords';
 export class ApiError extends Error {
   status: number;
   code?: string;
-  constructor(status: number, message: string, code?: string) {
+  /** The rest of the server's answer (e.g. `existing` for code citizen_exists). */
+  data?: Record<string, unknown>;
+  constructor(status: number, message: string, code?: string, data?: Record<string, unknown>) {
     super(message);
     this.status = status;
     this.code = code;
+    this.data = data;
   }
 }
 
@@ -98,7 +101,7 @@ async function request<T>(method: string, path: string, body?: unknown, retried 
     if (res.status === 403 && d.code === 'no_access') window.dispatchEvent(new Event('neta:refused'));
     // A refusal is said in the person's language on whichever screen shows it (lib/codeWords.ts).
     const msg = d.code === 'no_access' && d.error ? said(new Error(d.error), offlineLang()) : d.error;
-    throw new ApiError(res.status, msg || `Request failed (${res.status})`, d.code);
+    throw new ApiError(res.status, msg || `Request failed (${res.status})`, d.code, data as Record<string, unknown>);
   }
   if (method === 'GET') {
     // "Showing saved data" when the answer came from the copy saved on this phone (public/sw.js marks it).
