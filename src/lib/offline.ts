@@ -625,7 +625,14 @@ async function run(): Promise<number> {
       // Not now for any entry (signed out, office paused, too busy, phone number needed, someone else signed in): stop, try later.
       // Not now for this one (server trouble, still being saved): it waits, entries that do not depend on it go on.
       // Anything else (a full photo place, a wrong field, no permission): the server refused this one; the rest go on.
-      const d = (await res.json().catch(() => ({}))) as { error?: string; code?: string };
+      const d = (await res.json().catch(() => ({}))) as { error?: string; code?: string; existing?: { id?: string } };
+      // A citizen saved on the phone who is already in the office (worker/citizens.ts): nothing to add, use the saved entry.
+      if (res.status === 409 && d.code === 'citizen_exists') {
+        if (e.tempId && d.existing?.id) await mapId(e.tempId, String(d.existing.id));
+        await drop(e.id);
+        changed.add(e.resource);
+        continue;
+      }
       if ([401, 423, 429].includes(res.status) || (res.status === 409 && d.code === 'other_user') || (res.status === 428 && d.code === 'phone')) break;
       if ([408, 425].includes(res.status) || res.status >= 500 || (res.status === 409 && d.code === 'in_progress')) {
         if (e.kind === 'edit') held.add(target);

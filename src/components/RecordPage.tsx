@@ -141,6 +141,12 @@ const nameIn = (s: string | L3, L: Lang) => (typeof s === 'string' ? s : s[L] ||
 const addText = (s: string, L: Lang) => (L === 'mr' ? `${s} जोडा` : L === 'hi' ? `${s} जोड़ें` : `Add ${s.toLowerCase()}`);
 const editText = (s: string, L: Lang) => (L === 'mr' ? `${s} बदला` : L === 'hi' ? `${s} बदलें` : `Edit ${s.toLowerCase()}`);
 const showingText = (n: number, t: number, L: Lang) => (L === 'mr' ? `${t} पैकी ${n} दाखवले` : L === 'hi' ? `${t} में से ${n} दिखाए` : `Showing ${n} of ${t}`);
+const sameText = (p: { name: string; phone: string; village: string }, L: Lang) => {
+  const who = [p.name, p.village, p.phone].filter(Boolean).join(', ');
+  return T(`${who} is already in your citizens. If this is a different person, add their own mobile number or village. Or tap Save anyway.`,
+    `${who} आधीच नागरिकांमध्ये आहे. ही वेगळी व्यक्ती असल्यास तिचा स्वतःचा मोबाईल नंबर किंवा गाव लिहा. किंवा "तरीही जतन करा" दाबा.`,
+    `${who} पहले से नागरिकों में हैं. अगर यह अलग व्यक्ति है तो उनका अपना मोबाइल नंबर या गाँव लिखें. या "फिर भी सहेजें" दबाएँ.`)[L];
+};
 const dupText = (names: string, L: Lang) => T(`This number is already saved for: ${names}. You can still save.`, `हा नंबर आधीच यांच्या नावे जतन आहे: ${names}. तरीही जतन करू शकता.`, `यह नंबर पहले से इनके नाम सहेजा है: ${names}. फिर भी सहेज सकते हैं.`)[L];
 /** 10 digits (a leading +91 or 0 is dropped), or '' when nothing was typed. */
 const mobile10 = (v: unknown) => { const d = String(v ?? '').replace(/\D/g, ''); return d.length === 12 && d.startsWith('91') ? d.slice(2) : d.length === 11 && d.startsWith('0') ? d.slice(1) : d; };
@@ -517,6 +523,10 @@ export function RecordForm({ resource, title, fields, row, canDelete, onClose, o
   const [error, setError] = useState<string | null>(null);
   const [bad, setBad] = useState<Record<string, string>>({});
   const [dup, setDup] = useState<{ key: string; phone: string; names: string } | null>(null);
+  /** Citizens: the server found the same person already saved (name + mobile, or name + village). `sig` is what was sent. */
+  const [same, setSame] = useState<{ sig: string; name: string; phone: string; village: string } | null>(null);
+  const saving = useRef(false);
+  const personSig = () => [data.name, data.phone, data.village_ward].map((v) => String(v ?? '').trim().toLowerCase()).join('|');
   const mobiles = fields.filter((f) => f.mobile && !f.hidden);
   const oldNoMobile = !!row && mobiles.some((f) => !mobile10(row[f.key]));
 
@@ -552,6 +562,8 @@ export function RecordForm({ resource, title, fields, row, canDelete, onClose, o
     for (const f of mobiles) { const m = mobileError(f, data[f.key]); if (m) errs[f.key] = m; }
     setBad(errs);
     if (Object.keys(errs).length) return;
+    if (saving.current) return; // a second tap while the first is still saving
+    saving.current = true;
     setBusy(true);
     try {
       // Same number already in the list: warn once, then "Save anyway" goes ahead.
@@ -588,15 +600,22 @@ export function RecordForm({ resource, title, fields, row, canDelete, onClose, o
         await api.patch(`${base}/r/${resource}/${row.id}`, payload);
         onSaved(row.id);
       } else {
+        if (same && same.sig === personSig()) payload.allow_duplicate = true;
         const r = await api.post<{ id: string }>(`${base}/r/${resource}`, payload);
         onSaved(r.id);
       }
     } catch (err) {
       const code = err instanceof ApiError ? err.code : undefined;
+      if (code === 'citizen_exists') {
+        const ex = ((err as ApiError).data?.existing ?? {}) as Record<string, unknown>;
+        setSame({ sig: personSig(), name: String(ex.name ?? data.name ?? ''), phone: String(ex.phone ?? ''), village: String(ex.village_ward ?? '') });
+        return;
+      }
       setError(code === 'mobile_required' ? RX.mobileNeeded[L] : code === 'mobile_invalid' ? RX.mobileWrong[L]
         : code === 'bad_option' ? T('One of the choices is not in the list. Please choose it again from the list and save.', 'एक निवड यादीत नाही. कृपया ती यादीतून पुन्हा निवडा आणि जतन करा.', 'एक चुनाव सूची में नहीं है. कृपया उसे सूची से फिर से चुनें और सहेजें.')[L] // options check
         : (err as Error).message);
     } finally {
+      saving.current = false;
       setBusy(false);
     }
   }
@@ -613,6 +632,7 @@ export function RecordForm({ resource, title, fields, row, canDelete, onClose, o
     }
   }
 
+  const warnSame = same && same.sig === personSig() ? same : null;
   const warnDup = dup && mobile10(data[dup.key]) === dup.phone ? dup : null;
   return (
     <Modal title={title} onClose={onClose} wide={fields.filter((f) => !f.hidden).length > 7}
@@ -621,12 +641,13 @@ export function RecordForm({ resource, title, fields, row, canDelete, onClose, o
           <div>{row && canDelete && <button type="button" className="btn-danger" onClick={remove} disabled={busy}><Trash2 size={15} /> {RX.del[L]}</button>}</div>
           <div className="flex gap-2">
             <button type="button" className="btn-ghost" onClick={onClose}>{RX.cancel[L]}</button>
-            <button className="btn-primary" form="record-form" disabled={busy}>{busy ? RX.saving[L] : warnDup ? RX.saveAnyway[L] : RX.save[L]}</button>
+            <button className="btn-primary" form="record-form" disabled={busy}>{busy ? RX.saving[L] : warnDup || warnSame ? RX.saveAnyway[L] : RX.save[L]}</button>
           </div>
         </div>
       }>
       <form id="record-form" onSubmit={save} noValidate={mobiles.length > 0 ? false : undefined}>
         <ErrorNote error={error} />
+        {warnSame && <div className="mb-3 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900"><AlertTriangle size={16} className="mt-0.5 shrink-0" />{sameText(warnSame, L)}</div>}
         {oldNoMobile && <div className="mb-3 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900"><AlertTriangle size={16} className="mt-0.5 shrink-0" />{RX.mobileOld[L]}</div>}
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {fields.filter((f) => !f.hidden).map((f) => (
@@ -875,7 +896,7 @@ function ImportCsv({ resource, fields, onClose, onDone }: { resource: string; fi
         if (repeated && skipDup) { dupSkip++; continue; }
         if (repeated) dupAdd++;
       }
-      try { await api.post(`${base}/r/${resource}`, rec); done++; } catch { failed++; }
+      try { await api.post(`${base}/r/${resource}`, rec); done++; } catch (e) { if (e instanceof ApiError && e.code === 'citizen_exists') dupSkip++; else failed++; }
       setProgress({ done, failed });
     }
     const lines = [IX.added(done, L)];

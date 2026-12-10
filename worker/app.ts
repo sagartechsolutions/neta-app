@@ -19,6 +19,7 @@ import { registerVoice } from './voice';
 import { registerTeam, isPlaceholder, phoneAccounts, PHONE_TRIES, type PhoneAccount } from './team';
 import { accessStamp, storedAccess } from '../shared/access';
 import { registerAreas } from './areas';
+import { registerCitizens, insertCitizen } from './citizens';
 import { registerBilling, isExpired, settings as billingSettings } from './billing';
 import { planState } from '../shared/billing';
 import { idempotency } from './offline';
@@ -1009,7 +1010,8 @@ const CLOSED = ['resolved', 'closed'];
 app.post('/o/:officeId/r/:resource', async (c) => {
   const d = def(c);
   needRes(c, c.req.param('resource'), 'write');
-  const data = clean(d, await body(c));
+  const raw = await body(c);
+  const data = clean(d, raw);
   for (const r of d.required) if (data[r] === undefined || data[r] === null || data[r] === '') throw bad(`${r.replace(/_/g, ' ')} is required`);
   checkMobile(d, data, true); // profiles feature: resources that declare a mobile number need a valid one
   await checkOptions(c.req.param('resource') ?? '', data); // a select field takes only its listed values
@@ -1050,9 +1052,15 @@ app.post('/o/:officeId/r/:resource', async (c) => {
     const fy = financialYear(String(data.entry_date || istToday()));
     data.voucher_no = `${data.direction === 'in' ? 'R' : 'P'}/${fy}/${await nextNumber(c.env.DB, officeId, 'voucher_' + data.direction, fy)}`;
   }
-  const cols = ['id', 'office_id', 'created_by', ...Object.keys(data)];
-  const vals = [id, officeId, c.get('user').id, ...Object.values(data)];
-  await c.env.DB.prepare(`INSERT INTO ${d.table} (${cols.join(',')}) VALUES (${cols.map(() => '?').join(',')})`).bind(...vals).run();
+  if (d.table === 'citizens') {
+    // The same person is not added twice (worker/citizens.ts): a repeat tap or a known person gets the saved entry back.
+    const found = await insertCitizen(c, id, data, raw.allow_duplicate === true);
+    if (found) return c.json({ error: 'This person is already in your citizens.', code: 'citizen_exists', existing: found }, 409);
+  } else {
+    const cols = ['id', 'office_id', 'created_by', ...Object.keys(data)];
+    const vals = [id, officeId, c.get('user').id, ...Object.values(data)];
+    await c.env.DB.prepare(`INSERT INTO ${d.table} (${cols.join(',')}) VALUES (${cols.map(() => '?').join(',')})`).bind(...vals).run();
+  }
   if (d.table === 'issue_updates' && data.status) {
     await c.env.DB.prepare(`UPDATE issues SET status = ?, updated_at = datetime('now'), resolved_at = CASE WHEN ? IN ('resolved','closed') THEN COALESCE(resolved_at, datetime('now')) ELSE NULL END WHERE id = ? AND office_id = ?`)
       .bind(data.status, data.status, data.issue_id, officeId).run();
@@ -1162,6 +1170,7 @@ registerLibrary(app);
 registerVoice(app);
 registerTeam(app, { currentUser, startSession, clientIp });
 registerAreas(app);
+registerCitizens(app);
 
 app.notFound((c) => c.json({ error: 'Not found' }, 404));
 

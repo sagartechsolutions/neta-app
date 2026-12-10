@@ -1,14 +1,14 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeftRight, Ban, Briefcase, CalendarDays, Check, ChevronLeft, ChevronRight, Contact, DoorOpen, Flag, HardHat, IndianRupee, List, ListChecks, Loader2,
-  Cake, Printer, ScanLine, ScanText, UserPlus, UsersRound, X,
+  Cake, Copy, Printer, ScanLine, ScanText, UserPlus, UsersRound, X,
 } from 'lucide-react';
 import { RecordPage, greetMsgs, type Field } from '../components/RecordPage';
 import { WaQuick } from '../components/WhatsApp';
 import { VoiceAddButton } from '../components/Voice';
-import { Chip, Segmented, Spinner, Stat, Tabs, printContent, toast } from '../components/ui';
-import { CHANGED_EVENT, api, fileUrl, fmtDate, inr, today, type Row } from '../lib/api';
+import { Chip, Modal, Segmented, Spinner, Stat, Tabs, printContent, toast } from '../components/ui';
+import { ApiError, CHANGED_EVENT, api, fileUrl, fmtDate, inr, today, type Row } from '../lib/api';
 import { useOffice, useSession } from '../lib/session';
 import { useBrand } from '../lib/brand';
 import { canTake, useMembers } from '../lib/members';
@@ -86,6 +86,15 @@ function DarbarQueue() {
   const [f, setF] = useState({ name: '', phone: '', village_ward: '', purpose: '', category: 'complaint' });
   const [hist, setHist] = useState<{ issues: Row[]; visits: Row[] } | null>(null);
   const [busy, setBusy] = useState(false);
+  // Visits being saved to citizens or turned into an issue (one tap only), and visits already saved to citizens.
+  const [working, setWorking] = useState<Set<string>>(() => new Set());
+  const [saved, setSaved] = useState<Set<string>>(() => new Set());
+  const inFlight = useRef(new Set<string>());
+  const once = async (key: string, fn: () => Promise<void>) => {
+    if (inFlight.current.has(key)) return;
+    inFlight.current.add(key); setWorking(new Set(inFlight.current));
+    try { await fn(); } catch (err) { toast((err as Error).message, 'error'); } finally { inFlight.current.delete(key); setWorking(new Set(inFlight.current)); }
+  };
   const load = useCallback(() => {
     api.get<{ items: Row[] }>(`${base}/r/visitors?visit_date=${date}&limit=500`).then((r) => setRows(r.items)).catch(() => setRows([]));
   }, [base, date]);
@@ -103,7 +112,8 @@ function DarbarQueue() {
 
   async function add(e: React.FormEvent) {
     e.preventDefault();
-    if (!f.name.trim()) return;
+    if (!f.name.trim() || inFlight.current.has('token')) return;
+    inFlight.current.add('token');
     setBusy(true);
     try {
       const r = await api.post<{ id: string; token_no: number }>(`${base}/r/visitors`, { ...f, visit_date: date });
@@ -111,7 +121,7 @@ function DarbarQueue() {
       setF({ name: '', phone: '', village_ward: '', purpose: '', category: 'complaint' });
       document.getElementById('darbar-name')?.focus();
       load();
-    } catch (err) { toast((err as Error).message, 'error'); } finally { setBusy(false); }
+    } catch (err) { toast((err as Error).message, 'error'); } finally { inFlight.current.delete('token'); setBusy(false); }
   }
   async function setStatus(r: Row, s: string) {
     let outcome: string | null = null;
@@ -120,18 +130,25 @@ function DarbarQueue() {
     if (outcome) await api.patch(`${base}/r/visitors/${r.id}`, { outcome });
     load();
   }
-  async function toIssue(r: Row) {
+  const toIssue = (r: Row) => once('issue:' + r.id, async () => {
     const res = await api.post<{ id: string }>(`${base}/r/issues`, {
       title: String(r.purpose || T(`Request from ${r.name}`, `${r.name} यांची मागणी`, `${r.name} की माँग`)[L]).slice(0, 140), description: r.purpose, source: 'janata_darbar',
       citizen_name: r.name, citizen_phone: r.phone, area: r.village_ward, category: ISSUE_CATS.includes(String(r.category)) ? r.category : 'other',
     });
     await api.patch(`${base}/r/visitors/${r.id}`, { issue_id: res.id });
     nav(`${base}/issues/${res.id}`);
-  }
-  async function saveCitizen(r: Row) {
-    await api.post(`${base}/r/citizens`, { name: r.name, phone: r.phone, village_ward: r.village_ward });
-    toast(tr('Added to citizens', 'नागरिकांमध्ये जोडले', 'नागरिकों में जोड़ा'));
-  }
+  });
+  // The same person (name + mobile, or name + village) is never added twice: the server answers citizen_exists.
+  const saveCitizen = (r: Row) => once('cit:' + r.id, async () => {
+    try {
+      await api.post(`${base}/r/citizens`, { name: r.name, phone: r.phone, village_ward: r.village_ward });
+      toast(tr('Added to citizens', 'नागरिकांमध्ये जोडले', 'नागरिकों में जोड़ा'));
+    } catch (err) {
+      if (!(err instanceof ApiError && err.code === 'citizen_exists')) throw err;
+      toast(tr('Already in citizens', 'आधीच नागरिकांमध्ये आहे', 'पहले से नागरिकों में हैं'));
+    }
+    setSaved((s) => new Set(s).add(String(r.id)));
+  });
 
   const by = (s: string) => (rows ?? []).filter((r) => (r.visit_status || 'waiting') === s);
   const waiting = by('waiting'), meeting = by('meeting'), done = [...by('done'), ...by('left')];
@@ -154,8 +171,10 @@ function DarbarQueue() {
         {canWrite && ['waiting', 'meeting', undefined, null, ''].includes(r.visit_status as string) && <button className="btn-ghost btn-sm" onClick={() => setStatus(r, 'left')}><X size={14} /> {tr('Left', 'निघून गेले', 'चले गए')}</button>}
         {r.issue_id
           ? <button className="btn-ghost btn-sm" onClick={() => nav(`${base}/issues/${r.issue_id}`)}><Flag size={14} /> {tr('View issue', 'तक्रार पाहा', 'शिकायत देखें')}</button>
-          : canWrite && mayRes('issues', 'write') && <button className="btn-outline btn-sm" onClick={() => toIssue(r)}><Flag size={14} /> {tr('Make issue', 'तक्रार नोंदवा', 'शिकायत दर्ज करें')}</button>}
-        {r.phone && mayRes('citizens', 'write') ? <button className="btn-ghost btn-sm" onClick={() => saveCitizen(r)} title={tr('Save to citizens', 'नागरिकांमध्ये जतन करा', 'नागरिकों में सहेजें')} aria-label={tr('Save to citizens', 'नागरिकांमध्ये जतन करा', 'नागरिकों में सहेजें')}><UserPlus size={14} /></button> : null}
+          : canWrite && mayRes('issues', 'write') && <button className="btn-outline btn-sm" disabled={working.has('issue:' + r.id)} onClick={() => toIssue(r)}><Flag size={14} /> {tr('Make issue', 'तक्रार नोंदवा', 'शिकायत दर्ज करें')}</button>}
+        {r.phone && mayRes('citizens', 'write') ? saved.has(String(r.id))
+          ? <span className="btn-ghost btn-sm pointer-events-none text-emerald-700" title={tr('In citizens', 'नागरिकांमध्ये आहे', 'नागरिकों में है')}><Check size={14} /></span>
+          : <button className="btn-ghost btn-sm" disabled={working.has('cit:' + r.id)} onClick={() => saveCitizen(r)} title={tr('Save to citizens', 'नागरिकांमध्ये जतन करा', 'नागरिकों में सहेजें')} aria-label={tr('Save to citizens', 'नागरिकांमध्ये जतन करा', 'नागरिकों में सहेजें')}><UserPlus size={14} /></button> : null}
       </div>
     </div>
   );
@@ -217,10 +236,15 @@ export function CitizensPage() {
   const { L: UL, tr } = useTr();
   const leader = lhFor(profile, office, L).name || office.leader_name;
   const nav = useNavigate();
-  const { base } = useOffice();
-  return (
+  const { base, mayRes } = useOffice();
+  const [dups, setDups] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
+  return (<>
+    {dups && <CitizenRepeats onClose={() => setDups(false)} onMerged={() => setReloadKey((k) => k + 1)} />}
     <RecordPage
-      resource="citizens" emptyText={tr('No citizens yet.', 'अजून नागरिक नोंदलेले नाहीत.', 'अभी कोई नागरिक दर्ज नहीं.')} title={t('Citizens')} singular={tr('Citizen', 'नागरिक', 'नागरिक')} icon={<Contact size={22} />}
+      resource="citizens" reloadKey={reloadKey}
+      extraActions={mayRes('citizens', 'remove') ? <button className="btn-ghost btn-sm min-h-10" onClick={() => setDups(true)} title={tr('Find the same person saved twice', 'दोनदा जतन झालेली एकच व्यक्ती शोधा', 'दो बार सहेजा गया एक ही व्यक्ति खोजें')}><Copy size={15} /><span className="hidden sm:inline">{tr('Repeats', 'दुबार नोंदी', 'दोहरी प्रविष्टियाँ')}</span></button> : null}
+      emptyText={tr('No citizens yet.', 'अजून नागरिक नोंदलेले नाहीत.', 'अभी कोई नागरिक दर्ज नहीं.')} title={t('Citizens')} singular={tr('Citizen', 'नागरिक', 'नागरिक')} icon={<Contact size={22} />}
       subtitle={tr('Your own contact book of people in your area. Keep only what people have agreed to share.', 'तुमच्या भागातील लोकांची तुमची स्वतःची संपर्क वही. लोकांनी देण्यास संमती दिलेलीच माहिती ठेवा.', 'आपके क्षेत्र के लोगों की आपकी अपनी संपर्क पुस्तिका. वही जानकारी रखें जो लोगों ने देने की सहमति दी है.')}
       importable
       fields={[
@@ -249,6 +273,59 @@ export function CitizensPage() {
       </>)}
       detail={(r) => <CitizenHistory phone={r.phone as string} />}
     />
+  </>);
+}
+
+/** The same person saved more than once (same name, and same mobile, or no mobile and same village): join them into one. */
+function CitizenRepeats({ onClose, onMerged }: { onClose: () => void; onMerged: () => void }) {
+  const { base } = useOffice();
+  const { L, tr } = useTr();
+  const [groups, setGroups] = useState<Row[][] | null>(null);
+  const [keep, setKeep] = useState<Record<number, string>>({});
+  const [busy, setBusy] = useState<number | null>(null);
+  const load = useCallback(() => {
+    api.get<{ groups: Row[][] }>(`${base}/citizens/duplicates`).then((r) => { setGroups(r.groups); setKeep({}); }).catch((e) => { toast((e as Error).message, 'error'); setGroups([]); });
+  }, [base]);
+  useEffect(load, [load]);
+  // By default keep the entry with the most details filled in.
+  const filled = (r: Row) => ['phone', 'email', 'village_ward', 'address', 'gender', 'occupation', 'dob', 'anniversary', 'tags', 'notes'].filter((k) => r[k]).length;
+  const best = (g: Row[]) => String([...g].sort((a, b) => filled(b) - filled(a))[0].id);
+  async function merge(i: number, g: Row[]) {
+    if (busy !== null) return;
+    const k = keep[i] ?? best(g);
+    setBusy(i);
+    try {
+      await api.post(`${base}/citizens/merge`, { keep: k, remove: g.map((r) => String(r.id)).filter((id) => id !== k) });
+      toast(tr('Joined into one entry', 'एकाच नोंदीत जोडले', 'एक प्रविष्टि में जोड़ा'));
+      onMerged();
+      load();
+    } catch (e) { toast((e as Error).message, 'error'); } finally { setBusy(null); }
+  }
+  return (
+    <Modal title={tr('Same person saved more than once', 'एकच व्यक्ती अनेकदा जतन', 'एक ही व्यक्ति कई बार सहेजा')} onClose={onClose} wide>
+      {!groups ? <Spinner /> : !groups.length ? (
+        <p className="py-6 text-center text-sm text-slate-500">{tr('No repeats found. Every citizen is saved once.', 'दुबार नोंदी नाहीत. प्रत्येक नागरिक एकदाच जतन आहे.', 'कोई दोहरी प्रविष्टि नहीं. हर नागरिक एक बार सहेजा है.')}</p>
+      ) : (
+        <div className="space-y-3">
+          <p className="text-sm text-slate-600">{tr('Choose the entry to keep. Details missing in it are copied from the others, then the others are removed.', 'ठेवायची नोंद निवडा. तिच्यात नसलेली माहिती इतर नोंदींतून घेतली जाईल, मग इतर नोंदी काढल्या जातील.', 'रखने वाली प्रविष्टि चुनें. उसमें न हो वह जानकारी बाकी से ली जाएगी, फिर बाकी हटा दी जाएँगी.')}</p>
+          {groups.map((g, i) => {
+            const k = keep[i] ?? best(g);
+            return (
+              <div key={String(g[0].id)} className="rounded-xl border border-slate-200 p-3">
+                {g.map((r) => (
+                  <label key={String(r.id)} className="flex cursor-pointer items-start gap-2 py-1 text-sm">
+                    <input type="radio" className="mt-1" name={`keep-${i}`} checked={k === r.id} onChange={() => setKeep((x) => ({ ...x, [i]: String(r.id) }))} />
+                    <span><span className="font-medium">{String(r.name)}</span>
+                      <span className="text-slate-500"> · {[r.phone, r.village_ward, r.occupation].filter(Boolean).join(' · ') || '—'} · {dateL(String(r.created_at ?? '').slice(0, 10), L)}</span></span>
+                  </label>
+                ))}
+                <div className="mt-2 flex justify-end"><button className="btn-primary btn-sm" disabled={busy !== null} onClick={() => merge(i, g)}>{busy === i ? <Loader2 size={14} className="animate-spin" /> : <Check size={14} />} {tr(`Join ${g.length} into one`, `${g.length} नोंदी एकत्र करा`, `${g.length} को एक करें`)}</button></div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </Modal>
   );
 }
 
