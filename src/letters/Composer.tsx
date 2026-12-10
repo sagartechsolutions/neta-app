@@ -7,6 +7,7 @@ import {
 import { api, label, type ApiError, type Row } from '../lib/api';
 import { addDays as addDaysIso } from '../../shared/rti';
 import { useOffice, useSession } from '../lib/session';
+import { BASIC_LETTERS } from '../../shared/features';
 import { useBrand } from '../lib/brand';
 import { DATE_STYLES, formatDate, todayIso, type Lang, type DateStyle } from '../lib/format';
 import { Chip, Drawer, Empty, ErrorNote, Menu, MenuItem, Modal, Segmented, Spinner, printContent, toast } from '../components/ui';
@@ -139,6 +140,7 @@ const CX = {
   fromCitizen: T('Fill from a citizen', 'नागरिकाची माहिती भरा', 'नागरिक की जानकारी भरें'),
   useFormatText: T('Use format text', 'नमुन्याचा मजकूर वापरा', 'प्रारूप का मजमून लें'),
   // format gallery
+  formatLocked: T('This format is in the Taluka / Zilla plan and above. Upgrade on the Plan and billing page.', 'हा नमुना तालुका / जिल्हा प्लॅन व त्यावरील प्लॅनमध्ये आहे. प्लॅन आणि बिल पानावर अपग्रेड करा.', 'यह प्रारूप तालुका / जिला प्लान और उससे ऊपर में है. प्लान और बिल पेज पर अपग्रेड करें.'),
   gallery: T('Choose a letter format', 'पत्राचा नमुना निवडा', 'पत्र का प्रारूप चुनें'),
   galleryFind: T('Search formats (English / मराठी / हिंदी)', 'नमुने शोधा (मराठी / हिंदी / English)', 'प्रारूप खोजें (हिंदी / मराठी / English)'),
   noMine: T('No saved formats yet. Open any letter and choose "Save as my format" from the ⋯ menu.', 'अजून जतन केलेले नमुने नाहीत. कोणतेही पत्र उघडा आणि ⋯ मेनूतून "माझा नमुना म्हणून जतन करा" निवडा.', 'अभी कोई सहेजा प्रारूप नहीं. कोई भी पत्र खोलें और ⋯ मेनू से "मेरे प्रारूप के रूप में सहेजें" चुनें.'),
@@ -821,6 +823,9 @@ export function TemplateGallery({ lang, custom, onPick, onClose }: { lang: Lang;
   const ql = q.trim().toLowerCase();
   const match = (t: Template) => !ql || Object.values(t.title).some((x) => x.toLowerCase().includes(ql));
   const list = TEMPLATES.filter((t) => (cat === 'all' || t.cat === cat) && match(t));
+  // Gram plan: the 10 common formats; the rest show a lock (shared/features.ts 'letter_formats').
+  const { office } = useOffice();
+  const shut = (id: string) => !!office?.locked?.includes('letter_formats') && !BASIC_LETTERS.has(id);
   const mine = custom.filter((c) => (cat === 'all' || cat === 'mine') && (!ql || c.name.toLowerCase().includes(ql)));
   return (
     <Modal title={CX.gallery[L]} onClose={onClose} size="xl">
@@ -834,9 +839,9 @@ export function TemplateGallery({ lang, custom, onPick, onClose }: { lang: Lang;
       </div>
       <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
         {cat !== 'mine' && list.map((t) => (
-          <button key={t.id} onClick={() => onPick(t.id)} className="group rounded-xl border border-slate-200 p-3 text-left transition hover:border-brand-400 hover:bg-brand-50/60">
+          <button key={t.id} onClick={() => (shut(t.id) ? toast(CX.formatLocked[L], 'error') : onPick(t.id))} className={`group rounded-xl border border-slate-200 p-3 text-left transition hover:border-brand-400 hover:bg-brand-50/60 ${shut(t.id) ? 'opacity-60' : ''}`}>
             <div className="flex items-start gap-2.5">
-              <FileText size={18} className="mt-0.5 shrink-0 text-brand-600" />
+              {shut(t.id) ? <Lock size={18} className="mt-0.5 shrink-0 text-slate-400" /> : <FileText size={18} className="mt-0.5 shrink-0 text-brand-600" />}
               <div className="min-w-0">
                 <div className="text-sm font-medium text-slate-900">{t.title[lang]}</div>
                 {lang === 'en' && <div className="mt-0.5 truncate text-xs text-slate-500">{t.title.mr}</div>}

@@ -15,6 +15,7 @@
 // - Phone numbers and emails of members go only to people who may manage the team. Activity lines name people, never numbers.
 import { checkSeat } from './billing';
 import type { Hono } from 'hono';
+import { needFeature } from './billing';
 import { type Env, type Role, type User, ROLES, hashPassword, mobileSalt, newId, randomToken, sha256, timingSafeEqual } from './lib';
 import { type C, type Vars, HttpError, bad, body, str, needDo, mayDoC, whoOf, logActivity, istToday, sqlNow, failRows } from './http';
 import { ACCESS_PARTS, STAFF_TYPES, canManage, mayChange, levelOf, readAccess, startAccess, storedAccess, type Access, type StaffType, type Who } from '../shared/access';
@@ -282,6 +283,7 @@ export function registerTeam(app: App, auth: { currentUser: (c: C) => Promise<Us
     // Approving gives the person everything they will have (checked as someone new); a change only what changes.
     const after: Who = x.keepRaw ? { role: x.role, access: null, readOnly: true } : { role: x.role, access: x.access };
     if (!mayChange(editor, approving ? null : before, after)) throw new HttpError(403, 'Your role cannot do this', 'no_access');
+    if (!x.keepRaw && x.access && JSON.stringify(x.access) !== (cur.access ?? '')) await needFeature(c, 'team_roles');
     const designation = b.designation === undefined ? cur.designation : designationOf(b.designation);
     const area = b.area === undefined ? cur.area : str(b.area, 120);
     const stmts = [c.env.DB.prepare('UPDATE office_members SET role = ?, staff_type = ?, designation = ?, area = ?, access = ?, active = ? WHERE office_id = ? AND user_id = ?')
@@ -349,6 +351,7 @@ export function registerTeam(app: App, auth: { currentUser: (c: C) => Promise<Us
     await checkSeat(c.env.DB, officeId); // the plan's team logins
     // The same answer for every number, members of this office included: the Team screen warns about a number already in
     // the team from the list it already has. A link sent to a member anyway only says "already in the team" when opened.
+    if (x.access) await needFeature(c, 'team_roles'); // own access per person: shared/features.ts
     const inv = await makeInvite(c.env.DB, officeId, { userId: c.get('user').id, admin: false }, { ...p, staff_type: x.staffType, role: x.role, access: x.access });
     await logActivity(c, 'member_invite', 'team', inv.id, `${p.full_name}${p.designation ? ` (${p.designation})` : ''}`);
     return c.json({ id: inv.id, token: inv.token });

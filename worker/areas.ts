@@ -12,6 +12,7 @@
 //   DELETE /o/:id/areas/:placeId       the place and every place inside it
 //   DELETE /o/:id/areas?post=<pid>     "Start again": every place of that post
 import type { Hono } from 'hono';
+import { needFeature, standing } from './billing';
 import { type Env, newId } from './lib';
 import { type Vars, type C, HttpError, bad, needRes, needDo, logActivity } from './http';
 import {
@@ -75,8 +76,8 @@ async function addRows(c: C, postId: string, raw: unknown[], replace: boolean) {
   const db = c.env.DB;
   const officeId = c.get('office').id;
   const rows = raw.map((r) => cleanPlaceRow(r));
-  const existing = replace ? [] : (await db.prepare('SELECT code, parent, name FROM area_places WHERE office_id = ? AND position_id = ?')
-    .bind(officeId, postId).all<{ code: string; parent: string | null; name: string }>()).results;
+  const existing = replace ? [] : (await db.prepare('SELECT code, parent, name, kind FROM area_places WHERE office_id = ? AND position_id = ?')
+    .bind(officeId, postId).all<{ code: string; parent: string | null; name: string; kind: string }>()).results;
   const codes = new Set(existing.map((r) => r.code));
   const names = new Set(existing.map((r) => `${r.parent ?? ''}|${sameName(r.name)}`));
   const out: (PlaceRow & { code: string })[] = [];
@@ -94,6 +95,10 @@ async function addRows(c: C, postId: string, raw: unknown[], replace: boolean) {
     names.add(nk);
     out.push(r as PlaceRow & { code: string });
   }
+  // Without "Whole constituency" (shared/features.ts) a post keeps one village, town or ward of its own.
+  const leaf = (k: unknown) => ['village', 'town', 'ward', 'locality'].includes(String(k));
+  if (out.some((r) => leaf(r.kind)) && existing.filter((r) => leaf((r as { kind?: string }).kind)).length + out.filter((r) => leaf(r.kind)).length > 1
+    && (await standing(db, officeId)).locked.includes('constituency')) await needFeature(c, 'constituency');
   if (existing.length + out.length > PLACE_LIMITS.perPost) throw bad(`A post can have at most ${PLACE_LIMITS.perPost} places.`);
   const top = replace ? null : await db.prepare('SELECT MAX(sort) s FROM area_places WHERE office_id = ? AND position_id = ?').bind(officeId, postId).first<{ s: number | null }>();
   const start = (top?.s ?? -1) + 1;

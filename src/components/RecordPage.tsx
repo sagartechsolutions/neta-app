@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { AlertTriangle, Camera, Download, FileUp, ImagePlus, Pencil, Plus, Printer, Search, SlidersHorizontal, Trash2, X } from 'lucide-react';
 import { api, ApiError, CHANGED_EVENT, fileUrl, fmtDate, fmtDateTime, inr, label, uploadFile, type Row } from '../lib/api';
 import { useOffice, useSession } from '../lib/session';
+import { RESOURCE_FEATURE } from '../../shared/features';
 import { useBrand } from '../lib/brand';
 import { downloadText, formatDate, parseCsv, toCsv, todayIso } from '../lib/format';
 import { Chip, Drawer, Empty, ErrorNote, KV, Modal, PageHeader, Spinner, printContent, toast } from './ui';
@@ -96,6 +97,7 @@ const RX = {
   filters: T('Choose what to show', 'काय दाखवायचे ते निवडा', 'क्या दिखाना है चुनें'),
   importBtn: T('From Excel', 'Excel मधून', 'Excel से'),
   importTitle: T('Add many at once from an Excel sheet (CSV)', 'Excel शीटमधून (CSV) एकदम अनेक जोडा', 'Excel शीट (CSV) से एक साथ कई जोड़ें'),
+  excelLocked: T('Excel download is in the City plan and above. Upgrade on the Plan and billing page.', 'Excel डाउनलोड City प्लॅन व त्यावरील प्लॅनमध्ये आहे. प्लॅन आणि बिल पानावर अपग्रेड करा.', 'Excel डाउनलोड City प्लान और उससे ऊपर में है. प्लान और बिल पेज पर अपग्रेड करें.'),
   excelTitle: T('Download for Excel', 'Excel साठी डाउनलोड करा', 'Excel के लिए डाउनलोड करें'),
   print: T('Print', 'प्रिंट', 'प्रिंट'),
   printTitle: T('Print list', 'यादी प्रिंट करा', 'सूची प्रिंट करें'),
@@ -194,7 +196,7 @@ export function fmtValue(f: Field | undefined, v: unknown, L: Lang = 'en'): Reac
 }
 
 export function RecordPage(p: RecordPageProps) {
-  const { base, mayRes } = useOffice();
+  const { base, mayRes, office } = useOffice();
   const { lang } = useSession();
   const L = lx(lang);
   const one = nameIn(p.singular, L);
@@ -282,6 +284,8 @@ export function RecordPage(p: RecordPageProps) {
     return r.items;
   }
   async function exportCsv() {
+    // Excel opens from the City plan; entries of a feature the plan has closed can always be taken out (shared/features.ts).
+    if (office.locked?.includes('excel') && !office.locked.includes(RESOURCE_FEATURE[p.resource] ?? '')) { toast(RX.excelLocked[L], 'error'); return; }
     try {
       const items = await allRows();
       const cols = p.fields.filter((f) => f.type !== 'file' && f.type !== 'photo').map((f) => ({ key: f.key, label: f.label, value: (r: Record<string, unknown>) => f.type === 'select' ? (f.optionLabels?.[String(r[f.key])] ?? r[f.key]) : r[f.key] }));

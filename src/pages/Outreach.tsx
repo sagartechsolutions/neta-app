@@ -142,13 +142,14 @@ type Report = {
 };
 
 export function ReportsPage() {
-  const { base } = useOffice();
+  const { base, office } = useOffice();
   const { office: me, profile } = useBrand();
   const { t, lang: ui } = useSession();
   const L = uiLang(ui);
   const tr = (en: string, mr: string, hi: string) => T(en, mr, hi)[L];
   const y = new Date().getFullYear();
-  const [from, setFrom] = useState(`${y}-01-01`);
+  // Gram plan: a report covers one month at a time (shared/features.ts 'reports_period').
+  const [from, setFrom] = useState(office.locked?.includes('reports_period') ? new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10) : `${y}-01-01`);
   const [to, setTo] = useState(new Date().toISOString().slice(0, 10));
   const [r, setR] = useState<Report | null>(null);
   const [ai, setAi] = useState('');

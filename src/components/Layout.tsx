@@ -1,4 +1,5 @@
 import { startTransition, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { FEATURES, ROUTE_FEATURE } from '../../shared/features';
 import { NavLink, Outlet, useLocation, useNavigate, useParams, Navigate, Link } from 'react-router-dom';
 import {
   BadgeCheck, Ban, Building2, Check, ChevronDown, CornerDownLeft, House, Landmark, Languages, Lock, LogOut, Menu as MenuIcon, Plus, ScanLine, Search, Settings,
@@ -87,6 +88,10 @@ const TX = {
   planLeft: T('Your plan ends in {n} days.', 'तुमचा प्लॅन {n} दिवसांत संपेल.', 'आपका प्लान {n} दिन में खत्म होगा.'),
   graceLeft: T('Your plan has ended. Renew within {n} days to keep adding work.', 'तुमचा प्लॅन संपला आहे. काम जोडत राहण्यासाठी {n} दिवसांत नूतनीकरण करा.', 'आपका प्लान खत्म हो गया है. काम जोड़ते रहने के लिए {n} दिन में नवीनीकरण करें.'),
   expiredBar: T('Your plan has ended. You can read everything, but cannot add or change anything until it is renewed.', 'तुमचा प्लॅन संपला आहे. सर्व पाहता येईल, पण नूतनीकरणापर्यंत काही जोडता किंवा बदलता येणार नाही.', 'आपका प्लान खत्म हो गया है. सब देख सकते हैं, पर नवीनीकरण तक कुछ जोड़ या बदल नहीं सकते.'),
+  lockedTag: T('Not in your plan', 'तुमच्या प्लॅनमध्ये नाही', 'आपके प्लान में नहीं'),
+  lockedBar: T('{f} is not in your plan. You can see what is saved, but cannot add new entries.', '{f} तुमच्या प्लॅनमध्ये नाही. जतन केलेले पाहता येईल, पण नवीन नोंद करता येणार नाही.', '{f} आपके प्लान में नहीं है. सहेजा हुआ देख सकते हैं, पर नई प्रविष्टि नहीं कर सकते.'),
+  askLeader: T('Ask your leader to upgrade.', 'अपग्रेडसाठी नेत्यांना सांगा.', 'अपग्रेड के लिए नेता से कहें.'),
+  upgrade: T('Upgrade', 'अपग्रेड करा', 'अपग्रेड करें'),
   renew: T('Choose plan', 'प्लॅन निवडा', 'प्लान चुनें'),
   switchOffice: T('Change office', 'कार्यालय बदला', 'कार्यालय बदलें'),
   searchHint: T('Name, mobile number, issue no., letter subject…', 'नाव, मोबाईल नंबर, तक्रार क्र., पत्राचा विषय…', 'नाम, मोबाइल नंबर, शिकायत क्र., पत्र का विषय…'),
@@ -260,6 +265,7 @@ export function Layout() {
                   {({ isActive }) => (<>
                     <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition ${isActive ? (dark ? 'bg-brand-600 text-white' : 'bg-white/20 text-white') : (dark ? tone.dark : tone.light)}`}><i.icon size={15} /></span>
                     <span className="min-w-0 break-words leading-snug">{t(i.label)}</span>
+                    {office.locked?.includes(ROUTE_FEATURE[i.to]) && <Lock size={12} className="ml-auto shrink-0 opacity-60" aria-label={TX.lockedTag[L]} />}
                   </>)}
                 </NavLink>
               ))}</div>
@@ -373,6 +379,7 @@ export function Layout() {
             <div className="no-print flex items-start gap-2 bg-red-600 px-4 py-2 text-sm text-white"><Ban size={16} className="mt-0.5 shrink-0" /> {TX.paused[L]}</div>
           )}
           <PlanBar office={office} base={base} L={L} here={loc.pathname.endsWith('/billing')} />
+          <FeatureBar office={office} base={base} L={L} path={loc.pathname.slice(base.length + 1)} />
           <main className="pb-bar flex-1 overflow-y-auto lg:pb-0">
             <div className={wide ? 'p-4 sm:p-6' : 'mx-auto max-w-7xl p-4 sm:p-6'}>
               {/* A screen hidden from this role in the menu shows a kind note when its address is typed (the server refuses it anyway). */}
@@ -493,6 +500,20 @@ function SearchPalette({ base, lang: L, onClose, nav: items, quick, t }: {
           )}
         </div>
       </div>
+    </div>
+  );
+}
+
+/** On a screen the plan keeps closed: what is saved can be read, nothing new added; leader and PA get the upgrade link. */
+function FeatureBar({ office, base, L, path }: { office: { role: Role; locked?: string[] }; base: string; L: Lang; path: string }) {
+  const id = ROUTE_FEATURE[path.replace(/\/+$/, '')];
+  if (!id || !office.locked?.includes(id)) return null;
+  const f = FEATURES.find((x) => x.id === id);
+  const payer = office.role === 'leader' || office.role === 'pa';
+  return (
+    <div className="no-print flex flex-wrap items-center gap-2 bg-amber-100 px-4 py-2 text-sm text-amber-900">
+      <Lock size={16} className="shrink-0" /> <span className="flex-1">{TX.lockedBar[L].replace('{f}', f?.label[L] ?? '')} {payer ? '' : TX.askLeader[L]}</span>
+      {payer && <Link to={`${base}/billing`} className="rounded-lg bg-amber-600 px-3 py-1 font-semibold text-white">{TX.upgrade[L]}</Link>}
     </div>
   );
 }

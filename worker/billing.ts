@@ -13,6 +13,7 @@ import { newId } from './lib';
 import { type Vars, type C, HttpError, bad, body, str, istToday, sqlNow, logActivity } from './http';
 import { DEFAULT_GRACE_DAYS, daysBetween, planForLevel, planState, type PlanState } from '../shared/billing';
 import { DEMO_OFFICE_ID } from './demo/seed';
+import { FEATURES, FEATURE_IDS, PLAN_LIMITS, PLAN_ORDER, featurePlan, readExtras, unlocks, type FeatureId, type PlanExtras, type PlanLimits } from '../shared/features';
 
 type App = Hono<{ Bindings: Env; Variables: Vars }>;
 export type Plan = { id: string; name: string; who: string | null; price_month: number; price_year: number; seats: number; ai_daily: number; sort: number; active: number };
@@ -27,14 +28,16 @@ export type BillingSettings = {
   trial_days: number; grace_days: number; extra_price: number; gst_percent: number; free_ai_daily: number;
   seller_name: string; seller_gstin: string; seller_address: string;
   razorpay_key_id: string; razorpay_key_secret: string; razorpay_webhook_secret: string;
+  /** Admin's changes to shared/features.ts: the plan each feature opens from, and posts and storage of each plan (JSON). */
+  feature_plans: string; plan_limits: string;
 };
 const DEFAULTS: BillingSettings = {
   trial_days: 30, grace_days: DEFAULT_GRACE_DAYS, extra_price: 199, gst_percent: 0, free_ai_daily: 100,
   seller_name: 'Sagar Tech Solutions', seller_gstin: '', seller_address: '',
-  razorpay_key_id: '', razorpay_key_secret: '', razorpay_webhook_secret: '',
+  razorpay_key_id: '', razorpay_key_secret: '', razorpay_webhook_secret: '', feature_plans: '', plan_limits: '',
 };
 const NUM_KEYS = ['trial_days', 'grace_days', 'extra_price', 'gst_percent', 'free_ai_daily'] as const;
-const TEXT_KEYS = ['seller_name', 'seller_gstin', 'seller_address', 'razorpay_key_id', 'razorpay_key_secret', 'razorpay_webhook_secret'] as const;
+const TEXT_KEYS = ['seller_name', 'seller_gstin', 'seller_address', 'razorpay_key_id', 'razorpay_key_secret', 'razorpay_webhook_secret', 'feature_plans', 'plan_limits'] as const;
 const SECRET_KEYS = new Set(['razorpay_key_secret', 'razorpay_webhook_secret']);
 let cache: { at: number; s: BillingSettings } | null = null;
 export async function settings(db: D1Database): Promise<BillingSettings> {
@@ -62,13 +65,23 @@ export async function plans(db: D1Database, all = false): Promise<Plan[]> {
   const r = await db.prepare(`SELECT * FROM billing_plans ${all ? '' : 'WHERE active = 1'} ORDER BY sort, price_month`).all<Plan>();
   return r.results;
 }
-type OfficeBill = { id: string; level: string | null; plan: string | null; plan_until: string | null; extra_seats: number | null };
+type OfficeBill = { id: string; level: string | null; plan: string | null; plan_until: string | null; extra_seats: number | null; plan_extras?: string | null };
 export type Standing = {
   state: PlanState; daysLeft: number | null; planId: string | null; planName: string; until: string | null; extraSeats: number;
   seats: number | null; aiDaily: number; suggested: string;
+  /** Features closed for this office, posts and storage it may use, and what admin gave it (shared/features.ts). */
+  locked: FeatureId[]; limits: PlanLimits; extras: PlanExtras;
 };
+const json = (v: string) => { try { const x = JSON.parse(v || '{}'); return x && typeof x === 'object' && !Array.isArray(x) ? x : {}; } catch { return {}; } };
+export const featurePlansOf = (s: BillingSettings) => json(s.feature_plans) as Record<string, string>;
+export const planLimitsOf = (s: BillingSettings) => json(s.plan_limits) as Record<string, Partial<PlanLimits>>;
+/** Features and limits: the trial, a free plan and the demo office open everything; a paid plan its own. */
+function unlocksFor(s: BillingSettings, state: PlanState, planId: string | null, extras: PlanExtras) {
+  const u = unlocks(state === 'free' || state === 'trial' ? null : planId, featurePlansOf(s), planLimitsOf(s), extras);
+  return { locked: u.locked, limits: u.limits };
+}
 async function officeRow(db: D1Database, officeId: string) {
-  const o = await db.prepare('SELECT id, level, plan, plan_until, extra_seats FROM offices WHERE id = ?').bind(officeId).first<OfficeBill>();
+  const o = await db.prepare('SELECT id, level, plan, plan_until, extra_seats, plan_extras FROM offices WHERE id = ?').bind(officeId).first<OfficeBill>();
   if (!o) throw new HttpError(404, 'Office not found');
   return o;
 }
@@ -76,15 +89,18 @@ export async function standing(db: D1Database, officeId: string, row?: OfficeBil
   const o = row ?? await officeRow(db, officeId);
   const s = await settings(db);
   const suggested = planForLevel(o.level);
-  if (o.id === DEMO_OFFICE_ID) return { state: 'free', daysLeft: null, planId: 'free', planName: 'Demo (free)', until: null, extraSeats: 0, seats: null, aiDaily: s.free_ai_daily, suggested };
+  const extras = o.id === DEMO_OFFICE_ID ? {} : readExtras(o.plan_extras, istToday());
+  if (o.id === DEMO_OFFICE_ID) return { state: 'free', daysLeft: null, planId: 'free', planName: 'Demo (free)', until: null, extraSeats: 0, seats: null, aiDaily: s.free_ai_daily, suggested, extras, ...unlocksFor(s, 'free', null, extras) };
   const { state, daysLeft } = planState(o.plan, o.plan_until, istToday(), s.grace_days);
   const list = await plans(db, true);
   const extra = Math.max(0, o.extra_seats ?? 0);
-  if (state === 'free') return { state, daysLeft, planId: 'free', planName: 'Free', until: null, extraSeats: extra, seats: null, aiDaily: s.free_ai_daily, suggested };
+  if (state === 'free') return { state, daysLeft, planId: 'free', planName: 'Free', until: null, extraSeats: extra, seats: null, aiDaily: extras.ai_daily ?? s.free_ai_daily, suggested, extras, ...unlocksFor(s, state, null, extras) };
   const p = list.find((x) => x.id === (o.plan === 'trial' ? suggested : o.plan)) ?? list.find((x) => x.id === suggested) ?? list[0];
+  const u = unlocksFor(s, state, p?.id ?? null, extras);
   return {
     state, daysLeft, planId: o.plan === 'trial' ? 'trial' : p?.id ?? o.plan, planName: o.plan === 'trial' ? 'Free trial' : p?.name ?? String(o.plan),
-    until: o.plan_until, extraSeats: extra, seats: (p?.seats ?? 5) + extra, aiDaily: state === 'expired' ? 0 : p?.ai_daily ?? 50, suggested,
+    until: o.plan_until, extraSeats: extra, seats: (p?.seats ?? 5) + extra, aiDaily: state === 'expired' ? 0 : Math.max(p?.ai_daily ?? 50, extras.ai_daily ?? 0), suggested,
+    extras, locked: u.locked, limits: u.limits,
   };
 }
 /** AI uses a day for this office's plan (worker/ai.ts). */
@@ -104,11 +120,78 @@ export async function checkSeat(db: D1Database, officeId: string) {
   const used = await seatsUsed(db, officeId);
   if (used >= st.seats) throw new HttpError(402, `All ${st.seats} team logins of your plan are in use. Add extra logins or a bigger plan on the Plan and billing page.`, 'seat_limit');
 }
+// ---------- Features each plan opens (shared/features.ts) ----------
+const rupees = (n: number) => '₹' + n.toLocaleString('en-IN');
+/** The message when a feature is closed: which plan opens it and its price; staff are asked to tell the leader. */
+async function lockedMessage(c: C, what: string, id: string) {
+  const s = await settings(c.env.DB);
+  const planId = featurePlan(id, featurePlansOf(s));
+  const p = (await plans(c.env.DB, true)).find((x) => x.id === planId);
+  const role = c.get('office')?.role;
+  const who = role === 'leader' || role === 'pa' ? 'Upgrade on the Plan and billing page.' : 'Ask your leader to upgrade.';
+  return `${what} is in the ${p?.name ?? planId} plan${p ? ` (${rupees(p.price_month)}/month)` : ''}. ${who} Everything saved so far stays safe.`;
+}
+/** Refuses (402 feature_locked) when the office's plan does not open this feature. */
+export async function needFeature(c: C, id: FeatureId) {
+  const st = await standing(c.env.DB, c.get('office').id);
+  if (!st.locked.includes(id)) return;
+  const f = FEATURES.find((x) => x.id === id)!;
+  throw new HttpError(402, await lockedMessage(c, id === 'letter_formats' ? 'This letter format' : f.label.en, id), 'feature_locked');
+}
+/** Posts an office may keep: refuses a save that adds a post beyond the plan (never one that keeps what is there). */
+export async function checkPosts(c: C, before: number, after: number) {
+  if (after <= before) return;
+  const st = await standing(c.env.DB, c.get('office').id);
+  if (after <= st.limits.posts) return;
+  const s = await settings(c.env.DB), lim = planLimitsOf(s);
+  const next = PLAN_ORDER.find((pid) => ({ ...PLAN_LIMITS[pid], ...(lim[pid] ?? {}) }).posts >= after) ?? 'mla';
+  const p = (await plans(c.env.DB, true)).find((x) => x.id === next);
+  throw new HttpError(402, `Your plan has ${st.limits.posts} post${st.limits.posts === 1 ? '' : 's'}. ${after} posts are in the ${p?.name ?? next} plan${p ? ` (${rupees(p.price_month)}/month)` : ''}. Upgrade on the Plan and billing page.`, 'feature_locked');
+}
+// Storage: the office's files in R2 (key prefix "<office id>/"), counted at most every 10 minutes and added to on upload.
+const used = new Map<string, { at: number; bytes: number }>();
+export async function storageUsed(env: Env, officeId: string): Promise<number> {
+  const k = used.get(officeId);
+  if (k && Date.now() - k.at < 10 * 60e3) return k.bytes;
+  let bytes = 0;
+  if (env.DOCS) {
+    let cursor: string | undefined;
+    for (let i = 0; i < 200; i++) {
+      const r = await env.DOCS.list({ prefix: officeId + '/', cursor, limit: 1000 });
+      for (const o of r.objects) bytes += o.size;
+      if (!r.truncated) break;
+      cursor = r.cursor;
+    }
+  }
+  used.set(officeId, { at: Date.now(), bytes });
+  return bytes;
+}
+/** Before an upload: refuses when the plan's storage is full. */
+export async function checkStorage(c: C, size: number) {
+  const officeId = c.get('office').id;
+  const st = await standing(c.env.DB, officeId);
+  const have = await storageUsed(c.env, officeId), cap = st.limits.storage_gb * 1024 ** 3;
+  if (have + size > cap) {
+    const gb = (n: number) => (n / 1024 ** 3).toFixed(n < 10 * 1024 ** 3 ? 1 : 0);
+    throw new HttpError(402, `You've used ${gb(have)} of ${st.limits.storage_gb} GB of file storage. Upgrade on the Plan and billing page, or delete old files.`, 'storage_full');
+  }
+}
+export function addStorage(officeId: string, size: number) { const k = used.get(officeId); if (k) k.bytes += size; }
+
 /** For the office guard: true when the office may not add or change anything (plan expired after the grace days). */
 export async function isExpired(db: D1Database, officeId: string, plan: string | null, until: string | null): Promise<boolean> {
   if (officeId === DEMO_OFFICE_ID) return false;
   const s = await settings(db);
   return planState(plan, until, istToday(), s.grace_days).state === 'expired';
+}
+
+/** Features with the plan each opens from, and posts and storage of each plan, after admin's changes. */
+function featureTable(s: BillingSettings) {
+  const fp = featurePlansOf(s), lim = planLimitsOf(s);
+  return {
+    features: FEATURES.map((f) => ({ id: f.id, label: f.label, plan: featurePlan(f.id, fp), defaultPlan: f.plan })),
+    limits: Object.fromEntries(PLAN_ORDER.map((pid) => [pid, { ...PLAN_LIMITS[pid], ...(lim[pid] ?? {}) }])),
+  };
 }
 
 // ---------- Prices ----------
@@ -267,6 +350,7 @@ export function registerBilling(app: App) {
       ...st, seatsUsed: await seatsUsed(c.env.DB, officeId), graceDays: s.grace_days,
       plans: (await plans(c.env.DB)).map(({ id, name, who, price_month, price_year, seats, ai_daily }) => ({ id, name, who, price_month, price_year, seats, ai_daily })),
       extraPrice: s.extra_price, gstPercent: s.gst_percent, online: k.ready, canPay: canPay(c), payments: pays.results,
+      storageUsed: await storageUsed(c.env, officeId), features: featureTable(s),
     });
   });
 
@@ -375,7 +459,7 @@ export function registerBilling(app: App) {
       stmts.push(c.env.DB.prepare('INSERT INTO billing_settings (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v').bind(key, String(Math.round(n))));
     }
     for (const key of TEXT_KEYS) {
-      if (b[key] === undefined) continue;
+      if (b[key] === undefined || key === 'feature_plans' || key === 'plan_limits') continue; // PUT /admin/billing/features
       const v = String(b[key] ?? '').trim().slice(0, 400);
       if (SECRET_KEYS.has(key) && v.startsWith('••••')) continue; // the masked value came back unchanged
       if (key === 'razorpay_key_id' && v && !/^rzp_(live|test)_[A-Za-z0-9]+$/.test(v)) throw bad('The Key ID starts with rzp_live_ or rzp_test_');
@@ -467,12 +551,48 @@ export function registerBilling(app: App) {
     return c.json({ paid: await settleOrder(c.env, p) });
   });
 
+  /** The features table: which plan each feature opens from, and posts and storage of each plan. */
+  app.get('/admin/billing/features', async (c) => c.json(featureTable(await settings(c.env.DB))));
+  app.put('/admin/billing/features', async (c) => {
+    const b = await body(c);
+    const fp: Record<string, string> = {}, pl: Record<string, PlanLimits> = {};
+    const fin = (b.feature_plans ?? {}) as Record<string, unknown>, lin = (b.plan_limits ?? {}) as Record<string, Record<string, unknown>>;
+    for (const f of FEATURES) { const v = String(fin[f.id] ?? f.plan); if (!(PLAN_ORDER as readonly string[]).includes(v)) throw bad('Choose a plan for every feature'); if (v !== f.plan) fp[f.id] = v; }
+    for (const pid of PLAN_ORDER) {
+      const x = lin[pid] ?? {}, posts = Math.floor(Number(x.posts ?? PLAN_LIMITS[pid].posts)), gb = Math.floor(Number(x.storage_gb ?? PLAN_LIMITS[pid].storage_gb));
+      if (!(posts >= 1 && posts <= 5) || !(gb >= 1 && gb <= 10000)) throw bad('Posts are 1 to 5; storage 1 to 10000 GB');
+      if (posts !== PLAN_LIMITS[pid].posts || gb !== PLAN_LIMITS[pid].storage_gb) pl[pid] = { posts, storage_gb: gb };
+    }
+    const up = 'INSERT INTO billing_settings (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v';
+    await c.env.DB.batch([c.env.DB.prepare(up).bind('feature_plans', JSON.stringify(fp)), c.env.DB.prepare(up).bind('plan_limits', JSON.stringify(pl))]);
+    cache = null;
+    await adminLog(c, 'billing_features', 'features', `${Object.keys(fp).length} feature(s), ${Object.keys(pl).length} plan limit(s) changed from the defaults`);
+    return c.json({ ok: true });
+  });
+  /** Extras for one office: features, posts, storage and AI uses a day above its plan, till an optional date. */
+  app.put('/admin/offices/:id/extras', async (c) => {
+    const id = c.req.param('id');
+    await officeRow(c.env.DB, id);
+    const b = await body(c);
+    const n = (v: unknown, max: number) => { const x = Math.floor(Number(v)); return Number.isFinite(x) && x > 0 ? Math.min(x, max) : undefined; };
+    const until = str(b.until, 10);
+    if (until && !/^\d{4}-\d{2}-\d{2}$/.test(until)) throw bad('Check the date');
+    const x: PlanExtras = {
+      features: Array.isArray(b.features) ? (b.features as unknown[]).map(String).filter((f) => (FEATURE_IDS as string[]).includes(f)) : [],
+      posts: n(b.posts, 5), storage_gb: n(b.storage_gb, 10000), ai_daily: n(b.ai_daily, 5000), until: until || null, note: str(b.note, 200) ?? undefined,
+    };
+    const empty = !x.features?.length && !x.posts && !x.storage_gb && !x.ai_daily;
+    await c.env.DB.prepare('UPDATE offices SET plan_extras = ? WHERE id = ?').bind(empty ? null : JSON.stringify(x), id).run();
+    await adminLog(c, 'office_extras', id, empty ? 'extras removed' : `features: ${x.features?.join(', ') || '-'}; posts ${x.posts ?? '-'}, storage ${x.storage_gb ?? '-'} GB, AI ${x.ai_daily ?? '-'}/day${x.until ? ' till ' + x.until : ''}`.slice(0, 200));
+    return c.json({ ok: true });
+  });
+
   /** One office's plan, as admin sees and changes it. */
   app.get('/admin/offices/:id/billing', async (c) => {
     const id = c.req.param('id');
     const st = await standing(c.env.DB, id);
     const pays = await c.env.DB.prepare('SELECT * FROM billing_payments WHERE office_id = ? ORDER BY created_at DESC LIMIT 30').bind(id).all();
-    return c.json({ ...st, seatsUsed: await seatsUsed(c.env.DB, id), payments: pays.results, plans: await plans(c.env.DB, true) });
+    return c.json({ ...st, seatsUsed: await seatsUsed(c.env.DB, id), payments: pays.results, plans: await plans(c.env.DB, true), storageUsed: await storageUsed(c.env, id), features: featureTable(await settings(c.env.DB)) });
   });
 
   /**
