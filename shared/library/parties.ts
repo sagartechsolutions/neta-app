@@ -12,6 +12,8 @@
 // - Registered parties holding seats in the Maharashtra Assembly after the 2024 election, or in local bodies after the 2025-26 local polls.
 // - Re-checked 2026-12-05: NCP and NCP (SP) are still two separate parties (news of 26 October 2026: no merger);
 //   Shiv Sena (UBT) and MNS are still two separate parties.
+// - Re-checked 2026-12-16: same six National Parties and five Maharashtra state parties. NCP (now led by Sunetra Pawar) and
+//   NCP (SP) still separate (merger reports denied, Nov 2026). MNS recognition was at risk after 2024 but no ECI order found.
 //   Registered but unrecognised parties have no reserved symbol: a symbol is given to them at each election, so none is shown.
 // Order: national parties A to Z, then Maharashtra state parties A to Z, then others A to Z (by English name). No ranking of any kind.
 import { T, type Lang, type Party } from './types';

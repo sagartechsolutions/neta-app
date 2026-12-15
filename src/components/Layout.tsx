@@ -2,12 +2,13 @@ import { startTransition, useEffect, useMemo, useRef, useState, type ReactNode }
 import { FEATURES, ROUTE_FEATURE } from '../../shared/features';
 import { NavLink, Outlet, useLocation, useNavigate, useParams, Navigate, Link } from 'react-router-dom';
 import {
-  BadgeCheck, Ban, Building2, Check, ChevronDown, CornerDownLeft, House, Landmark, Languages, Lock, LogOut, Menu as MenuIcon, Plus, ScanLine, Search, Settings,
+  BadgeCheck, Ban, Building2, Check, ChevronDown, CornerDownLeft, House, Languages, Lock, LogOut, Menu as MenuIcon, Plus, ScanLine, Search, Settings,
   ShieldCheck, Sparkles, UserRound, X, CreditCard,
 } from 'lucide-react';
 import { api, fileUrl, type Role } from '../lib/api';
 import { OfficeContext, useSession } from '../lib/session';
 import { APP_NAME } from '../config';
+import { BrandMark, MadeBy } from './Brand';
 import { applyTheme } from '../lib/theme';
 import { parseProfile } from '../lib/profile';
 import { FRESH_EVENT, NAV, canOpen, countUse, navGroupOf, navName, navVisible, onOpenCreateSheet, screenIdOf, visibleCreate, type Icon, type NavItem } from '../lib/shortcuts';
@@ -212,10 +213,10 @@ export function Layout() {
     <nav className={`relative flex h-full flex-col overflow-hidden ${dark ? 'sidebar-dark text-white' : 'bg-white'}`}>
       <div className="flex items-center gap-2.5 px-4 pb-3 pt-[max(1rem,var(--safe-t))]">
         {logo ? <img src={logo} alt="" className={`h-9 w-9 rounded-xl bg-white object-contain p-0.5 ${dark ? '' : 'ring-1 ring-slate-200'}`} /> : (
-          <div className={`flex h-9 w-9 items-center justify-center rounded-xl ${dark ? 'bg-white/15 ring-1 ring-white/25' : 'icon-badge'}`}><Landmark size={18} /></div>
+          <BrandMark size={36} ring={dark} className="rounded-xl shadow-sm" />
         )}
         <div className="min-w-0 flex-1">
-          <div className={`truncate text-sm font-semibold ${dark ? 'text-white' : 'text-slate-900'}`}>{APP_NAME}</div>
+          <div className="flex min-w-0 items-center gap-1.5"><span className={`truncate text-sm font-semibold ${dark ? 'text-white' : 'text-slate-900'}`}>{APP_NAME}</span><MadeBy dark={dark} className="shrink-0" /></div>
           <div className={`truncate text-[11px] ${dark ? 'text-white/60' : 'text-slate-500'}`}>{TX.tagline[L]}</div>
         </div>
         <button className={`-mr-1.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-lg lg:hidden ${dark ? 'text-white/80 hover:bg-white/10' : 'text-slate-500 hover:bg-slate-100'}`} onClick={() => setOpen(false)} aria-label={TX.closeMenu[L]} title={TX.closeMenu[L]}><X size={20} /></button>
