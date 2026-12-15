@@ -25,7 +25,7 @@ export const ROLE_INFO: Record<string, string> = {
 
 // Logo symbol: one of the files in src/brand (neta-ji, namaste, topi), drawn on a 512 grid.
 // After changing it, run `node scripts/brand/make-icons.mjs` to redraw the app icons.
-export const BRAND_SYMBOL: 'neta-ji' | 'namaste' | 'topi' = 'neta-ji';
+export const BRAND_SYMBOL: 'neta-ji' | 'namaste' | 'topi' = 'namaste';
 // Small "by STS" credit shown next to the app name.
 export const MAKER_SHORT = 'STS';
 export const MAKER_NAME = 'Sagar Tech Solutions';
