@@ -54,7 +54,8 @@ export function AuthPage() {
   const L = uiLang(lang);
   // Opened from an invitation link: the join page first; "Log in" from there shows this page (the link stays in the address).
   const [joining, setJoining] = useState(() => location.pathname === '/join' && location.hash.length > 1);
-  const [mode, setMode] = useState<'login' | 'signup'>('login');
+  // Links from the website's Neta App page ("Start free trial") add ?signup=1 to open on Create account.
+  const [mode, setMode] = useState<'login' | 'signup'>(() => (new URLSearchParams(location.search).has('signup') ? 'signup' : 'login'));
   const [f, setF] = useState({ email: '', password: '', full_name: '', phone: '' });
   const [code, setCode] = useState('');
   const [sent, setSent] = useState<{ otp_id: string; test_code?: string; channel?: 'whatsapp' | 'sms'; sms_backup?: boolean } | null>(null);
