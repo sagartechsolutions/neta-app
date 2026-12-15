@@ -9,6 +9,7 @@ import { PartyPicker } from '../components/Avatar';
 import { AreaPicker, type AreaPick } from '../components/AreaPicker';
 import { addReadyPlaces as addReadyPlacesTo, placeError } from '../lib/area';
 import { APP_NAME, STATES } from '../config';
+import { BrandMark, MadeBy } from '../components/Brand';
 import { T, type Lang } from '../../shared/library/types';
 import { AREA_KIND, NEEDS_WORDS, POST_KINDS, type PostKind } from '../../shared/positions';
 import { AREA_LABEL, PW, kindName, officeNameFor } from './settings/postWords';
@@ -97,8 +98,9 @@ export function Onboarding() {
     <div className="mx-auto max-w-2xl px-4 pb-[max(2.5rem,var(--safe-b))] pt-[max(1.5rem,var(--safe-t))] sm:py-10">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <img src="/favicon.svg" className="h-8 w-8" alt="" />
+          <BrandMark size={32} className="rounded-lg" />
           <span className="font-semibold">{APP_NAME}</span>
+          <MadeBy />
         </div>
         <div className="flex items-center gap-1">
           {LANG_BTNS.map(([k, l]) => <button key={k} type="button" onClick={() => setLang(k)} className={`min-h-10 rounded-lg px-2.5 text-sm ${L === k ? 'bg-brand-600 font-semibold text-white' : 'text-slate-600 hover:bg-slate-100'}`}>{l}</button>)}

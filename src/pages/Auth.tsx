@@ -10,6 +10,7 @@ import { ErrorNote, Spinner } from '../components/ui';
 import { MobileWithCode } from '../components/Security';
 import { TextSizePicker } from '../components/TextSize';
 import { APP_NAME, APP_TAGLINE } from '../config';
+import { BrandMark, MadeBy } from '../components/Brand';
 import { T } from '../../shared/library/types';
 import { LangSwitch } from './team/LangSwitch';
 import { uiLang } from './team/words';
@@ -84,9 +85,9 @@ export function AuthPage() {
       {/* Brand side */}
       <div className="hero-panel relative overflow-hidden px-6 pb-10 pt-8 text-white lg:flex lg:w-[46%] lg:flex-col lg:justify-between lg:p-12">
         <div className="relative z-10 flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/15 ring-1 ring-white/30 backdrop-blur"><img src="/favicon.svg" alt="" className="h-7 w-7" /></div>
+          <BrandMark size={44} ring className="rounded-xl shadow-md" />
           <div>
-            <div className="text-lg font-semibold tracking-tight">{APP_NAME}</div>
+            <div className="flex items-center gap-2"><span className="text-lg font-semibold tracking-tight">{APP_NAME}</span><MadeBy dark full /></div>
             <div className="text-xs text-white/75">{A.sub[L]}</div>
           </div>
         </div>
