@@ -23,8 +23,8 @@ export const ROLE_INFO: Record<string, string> = {
   accountant: 'Accountant: cash book plus office records',
 };
 
-// Logo symbol: one of the files in src/brand (topi, leader, topi-pin). After changing it, run `node scripts/brand/make-icons.mjs` to redraw the app icons.
-export const BRAND_SYMBOL: 'topi' | 'leader' | 'topi-pin' = 'leader';
+// Logo symbol: one of the files in src/brand (namaste, namaste-solid, topi). After changing it, run `node scripts/brand/make-icons.mjs` to redraw the app icons.
+export const BRAND_SYMBOL: 'namaste' | 'namaste-solid' | 'topi' = 'namaste';
 // Small "by STS" credit shown next to the app name.
 export const MAKER_SHORT = 'STS';
 export const MAKER_NAME = 'Sagar Tech Solutions';

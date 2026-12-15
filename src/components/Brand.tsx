@@ -1,11 +1,11 @@
 // App logo: a rounded tile in the office's theme colour with the symbol chosen in config (BRAND_SYMBOL),
 // plus the small "by STS" credit. The name text always comes from APP_NAME, so renaming needs no new artwork.
+import namaste from '../brand/namaste.svg?raw';
+import namasteSolid from '../brand/namaste-solid.svg?raw';
 import topi from '../brand/topi.svg?raw';
-import leader from '../brand/leader.svg?raw';
-import topiPin from '../brand/topi-pin.svg?raw';
 import { BRAND_SYMBOL, MAKER_NAME, MAKER_SHORT } from '../config';
 
-const SYMBOLS = { topi, leader, 'topi-pin': topiPin };
+const SYMBOLS = { namaste, 'namaste-solid': namasteSolid, topi };
 // Inner markup of the symbol, with its cut-out colour following the office theme.
 const inner = SYMBOLS[BRAND_SYMBOL].replace(/^<svg[^>]*>|<\/svg>\s*$/g, '').replaceAll('#135d57', 'var(--color-brand-700)');
 

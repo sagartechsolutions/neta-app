@@ -8,7 +8,7 @@ const { chromium } = require('playwright');
 const root = new URL('../../', import.meta.url).pathname;
 const cfg = fs.readFileSync(root + 'src/config.ts', 'utf8');
 const pick = (re, d) => (cfg.match(re) || [])[1] || d;
-const key = pick(/BRAND_SYMBOL[^=]*=\s*'([\w-]+)'/, 'leader');
+const key = pick(/BRAND_SYMBOL[^=]*=\s*'([\w-]+)'/, 'namaste');
 const maker = pick(/MAKER_SHORT\s*=\s*'([^']+)'/, 'STS');
 const inner = fs.readFileSync(`${root}src/brand/${key}.svg`, 'utf8').replace(/^<svg[^>]*>|<\/svg>\s*$/g, '');
 const C500 = '#1f8a80', C800 = '#0f4a45';
