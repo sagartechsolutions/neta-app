@@ -1,25 +1,19 @@
 // App logo: a rounded tile in the office's theme colour with the symbol chosen in config (BRAND_SYMBOL),
 // plus the small "by STS" credit. The name text always comes from APP_NAME, so renaming needs no new artwork.
+import netaJi from '../brand/neta-ji.svg?raw';
 import namaste from '../brand/namaste.svg?raw';
-import namasteSolid from '../brand/namaste-solid.svg?raw';
 import topi from '../brand/topi.svg?raw';
 import { BRAND_SYMBOL, MAKER_NAME, MAKER_SHORT } from '../config';
 
-const SYMBOLS = { namaste, 'namaste-solid': namasteSolid, topi };
-// Inner markup of the symbol, with its cut-out colour following the office theme.
-const inner = SYMBOLS[BRAND_SYMBOL].replace(/^<svg[^>]*>|<\/svg>\s*$/g, '').replaceAll('#135d57', 'var(--color-brand-700)');
+const SYMBOLS = { 'neta-ji': netaJi, namaste, topi };
+// Inner markup of the symbol (512 grid); its outline colour follows the office theme so it blends with the tile.
+const inner = SYMBOLS[BRAND_SYMBOL].replace(/^<svg[^>]*>|<\/svg>\s*$/g, '').replace(/#17736B/gi, 'var(--color-brand-600)');
 
 export function BrandMark({ size = 36, ring = false, className = '' }: { size?: number; ring?: boolean; className?: string }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true" className={`shrink-0 ${className}`}>
-      <defs>
-        <linearGradient id="brand-tile" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="var(--color-brand-500)" />
-          <stop offset="1" stopColor="var(--color-brand-800)" />
-        </linearGradient>
-      </defs>
-      <rect width="64" height="64" rx="14" fill="url(#brand-tile)" />
-      {ring && <rect x="1" y="1" width="62" height="62" rx="13" fill="none" stroke="#fff" strokeOpacity=".3" strokeWidth="2" />}
+    <svg width={size} height={size} viewBox="0 0 512 512" aria-hidden="true" className={`shrink-0 ${className}`}>
+      <rect width="512" height="512" rx="112" fill="var(--color-brand-600)" />
+      {ring && <rect x="8" y="8" width="496" height="496" rx="104" fill="none" stroke="#fff" strokeOpacity=".3" strokeWidth="16" />}
       <g dangerouslySetInnerHTML={{ __html: inner }} />
     </svg>
   );
