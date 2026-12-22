@@ -12,6 +12,7 @@ import android.net.Network
 import android.net.Uri
 import android.os.Bundle
 import android.os.SystemClock
+import android.provider.Settings
 import android.view.View
 import android.view.ViewGroup
 import android.webkit.CookieManager
@@ -36,6 +37,7 @@ import androidx.core.view.updateLayoutParams
 import com.razorpay.PaymentData
 import com.razorpay.PaymentResultWithDataListener
 import org.json.JSONObject
+import java.time.LocalDate
 
 /**
  * The one screen of the app: the website in a web view, with the phone's status bar in the office's colour.
@@ -208,11 +210,13 @@ class MainActivity : AppCompatActivity(), PaymentResultWithDataListener {
         }
         if (changed || newLang) { Shortcuts.update(this); TodayWidget.update(this) }
         if (newLang) Notices.channels(this)
-        if (uid.isNotEmpty() && office.isNotEmpty()) { askOnce(); giveShared() }
+        store.stuck = s.optInt("stuck")
+        Uploads.changed(this, if (uid.isEmpty()) 0 else s.optInt("waiting"))
+        if (uid.isNotEmpty() && office.isNotEmpty()) { askOnce(); warnFull(); giveShared() }
     }
 
     fun pageReady() = panels.ready()
-    fun pageFailed() = panels.offline { web.loadUrl(web.url ?: Site.at(null)) }
+    fun pageFailed() = panels.offline(full = filesDir.usableSpace < ROOM / 2) { web.loadUrl(web.url ?: Site.at(null)) }
     fun pageLoaded() = panels.online()
 
     /** The web view's page process was stopped by the phone (low memory): start again on the same page. */
@@ -241,6 +245,17 @@ class MainActivity : AppCompatActivity(), PaymentResultWithDataListener {
             .setPositiveButton(W.askYes.of(l)) { _, _ -> Reminders.turnOn(this) { ok -> if (!ok) { store.brief = false; store.events = false; store.issues = false } } }
             .setNegativeButton(W.askNo.of(l)) { _, _ -> store.brief = false; store.events = false; store.issues = false; Reminders.sync(this) }
             .setCancelable(false).show()
+    }
+
+    /** What is entered without network is kept on this phone. Once a day while it is almost full: say so before it is too late. */
+    private fun warnFull() {
+        val today = LocalDate.now().toString()
+        if (filesDir.usableSpace > ROOM || store.fullSaid == today || lock.closed || isFinishing) return
+        store.fullSaid = today
+        val l = store.lang
+        AlertDialog.Builder(this).setTitle(W.almostFull.of(l)).setMessage(W.almostFullText.of(l))
+            .setPositiveButton(W.makeRoom.of(l)) { _, _ -> runCatching { startActivity(Intent(Settings.ACTION_INTERNAL_STORAGE_SETTINGS)) } }
+            .setNegativeButton(W.askNo.of(l), null).show()
     }
 
     // ---------- Files shared from other apps ----------
@@ -290,6 +305,8 @@ class MainActivity : AppCompatActivity(), PaymentResultWithDataListener {
 
     override fun onStart() {
         super.onStart()
+        inFront = true
+        Uploads.seen(this)
         getSystemService<ConnectivityManager>()?.registerDefaultNetworkCallback(network)
         // Back from updating the web view in the Play Store: open the website now, without having to close the app first.
         if (started) lock.front() else if (SiteWebView.supported(this)) recreate()
@@ -297,9 +314,10 @@ class MainActivity : AppCompatActivity(), PaymentResultWithDataListener {
 
     override fun onStop() {
         super.onStop()
+        inFront = false
         getSystemService<ConnectivityManager>()?.unregisterNetworkCallback(network)
         // Without a usable web view nothing below exists, and asking for its cookies would stop the app.
-        if (started) { lock.behind(); Reminders.sync(this); CookieManager.getInstance().flush() }
+        if (started) { lock.behind(); Reminders.sync(this); CookieManager.getInstance().flush(); Uploads.left(this) }
     }
 
     override fun onDestroy() {
@@ -308,9 +326,14 @@ class MainActivity : AppCompatActivity(), PaymentResultWithDataListener {
     }
 
     companion object {
+        /** The app is on the screen: its own page uploads what waits. */
+        @Volatile var inFront = false
+            private set
+
         /** A place inside the website, starting with "/". */
         const val EXTRA_PATH = "path"
         private const val WEB_VIEW_UPDATE = "https://play.google.com/store/apps/details?id=com.google.android.webview"
+        private const val ROOM = 300L * 1024 * 1024
         private val VAULT = Regex("^/o/[^/]+/tijori")
         fun intent(context: Context, path: String? = null): Intent = Intent(context, MainActivity::class.java)
             .setAction(Intent.ACTION_MAIN).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP).apply { path?.let { putExtra(EXTRA_PATH, it) } }

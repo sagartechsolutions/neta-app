@@ -270,7 +270,7 @@
   const report = () => {
     timer = 0;
     let s;
-    try { s = { path: location.pathname + location.search, lang: localStorage.getItem('lang') || localStorage.getItem('neta:me-lang') || 'en', office: localStorage.getItem('neta:office') || '', uid: localStorage.getItem('neta:uid') || '', color: themeColor() }; } catch { return; }
+    try { s = { path: location.pathname + location.search, lang: localStorage.getItem('lang') || localStorage.getItem('neta:me-lang') || 'en', office: localStorage.getItem('neta:office') || '', uid: localStorage.getItem('neta:uid') || '', color: themeColor(), waiting: Number(localStorage.getItem('neta:waiting')) || 0, stuck: Number(localStorage.getItem('neta:stuck')) || 0 }; } catch { return; }
     const text = JSON.stringify(s);
     if (text !== last) { last = text; tell('state', s); }
   };

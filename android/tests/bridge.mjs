@@ -56,6 +56,9 @@ await page.waitForTimeout(800);
 const st = (await calls('state')).at(-1);
 ok('tells the phone when the page is drawn', (await calls('ready')).length === 1);
 ok('tells the phone the office, language and colour', st?.office === office && !!st.uid && st.lang === 'en' && /^#/.test(st.color), st);
+await page.evaluate(() => localStorage.setItem('neta:waiting', '2')); await page.waitForTimeout(300);
+ok('tells the phone how many entries wait to upload', st?.waiting === 0 && (await calls('state')).at(-1)?.waiting === 2);
+await page.evaluate(() => localStorage.removeItem('neta:waiting'));
 ok('counts as installed', await page.evaluate(() => navigator.standalone === true));
 
 // Saving and opening files

@@ -35,14 +35,22 @@ object SiteWebView {
         return version >= OLDEST && WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER) && WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)
     }
 
+    /** What the website needs to run at all, seen or unseen (Uploads.kt). */
     @SuppressLint("SetJavaScriptEnabled")
+    fun basics(web: WebView) = web.settings.run {
+        javaScriptEnabled = true
+        domStorageEnabled = true
+        allowFileAccess = false
+        mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
+        userAgentString = "$userAgentString NetaAndroid/${BuildConfig.VERSION_NAME}"
+    }
+
     fun setUp(activity: MainActivity, web: WebView, bridge: Bridge) {
         WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG)
         web.setBackgroundColor(Ui.PAGE)
         web.isVerticalScrollBarEnabled = false
+        basics(web)
         web.settings.apply {
-            javaScriptEnabled = true
-            domStorageEnabled = true
             textZoom = 100 // the website has its own text sizes; the phone's would be added on top
             useWideViewPort = true
             loadWithOverviewMode = false
@@ -50,11 +58,8 @@ object SiteWebView {
             javaScriptCanOpenWindowsAutomatically = true
             builtInZoomControls = true // pinch to zoom, as in Chrome
             displayZoomControls = false
-            allowFileAccess = false
             allowContentAccess = true // photos chosen for the page are content addresses
             mediaPlaybackRequiresUserGesture = false
-            mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
-            userAgentString = "$userAgentString NetaAndroid/${BuildConfig.VERSION_NAME}"
         }
         if (WebViewFeature.isFeatureSupported(WebViewFeature.ALGORITHMIC_DARKENING)) WebSettingsCompat.setAlgorithmicDarkeningAllowed(web.settings, false)
         CookieManager.getInstance().setAcceptCookie(true)

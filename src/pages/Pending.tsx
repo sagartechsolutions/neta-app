@@ -17,6 +17,7 @@ import { dateL, daysL, rtiNoteL, stageL } from './screenWords';
 import { STEP_W, newestLetter, nextAfter, type ChainLetter } from '../letters/followUp';
 import { stepOf } from '../letters/model';
 import { ESC_W } from '../projects/stages';
+import { useRefresh } from '../lib/refresh';
 
 export type PendingItem = {
   kind: 'paper' | 'letter' | 'issue' | 'project' | 'rti' | 'reminder';
@@ -109,9 +110,10 @@ export function usePending(department?: string) {
   const [error, setError] = useState<string | null>(null);
   const load = useCallback(() => {
     api.get<{ items: PendingItem[] }>(`${base}/pending${department ? `?department=${encodeURIComponent(department)}` : ''}`)
-      .then((r) => { setItems(r.items); setError(null); }).catch((e) => { setError((e as Error).message); setItems([]); });
+      .then((r) => { setItems(r.items); setError(null); }).catch((e) => { setError((e as Error).message); setItems((x) => x ?? []); });
   }, [base, department]);
   useEffect(() => { load(); }, [load]);
+  useRefresh(load);
   return { items, error, load };
 }
 

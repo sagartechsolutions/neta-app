@@ -33,6 +33,7 @@ import { ESCALATE_TO, ESC_W, INQUIRY_MODE_W, OTHERS_LETTERS, WHOSE_Q, WHOSE_W, e
 import { ChainLine, FollowMenu } from '../letters/Chain';
 import { STEP_W, groupChains, latestOf, newestLetter, nextStep, waitingDays, type ChainLetter } from '../letters/followUp';
 import { stepOf } from '../letters/model';
+import { useRefresh } from '../lib/refresh';
 
 type Full = { project: Row; updates: Row[]; documents: Row[]; letters: Row[]; tasks: Row[]; rti: Row[]; grs: Row[]; fund: Row | null; inquiries?: Row[] | null };
 type DTab = 'timeline' | 'inquiries' | 'papers' | 'letters' | 'rti' | 'grs' | 'photos';
@@ -117,6 +118,7 @@ export function ProjectDetail() {
     nav(window.location.pathname, { replace: true });
   }
   useEffect(() => { load().then((d) => { if (d) firstLoad(d); }); }, [load]); // eslint-disable-line react-hooks/exhaustive-deps
+  useRefresh(load);
   const stepRef = useRef<HTMLOListElement>(null);
   const curStage = data ? String(data.project.status) : '';
   useEffect(() => {
@@ -194,10 +196,10 @@ export function ProjectDetail() {
   const officerWa = T(`Namaskar. Regarding "${p.title}" (${p.ref_no}). `, `नमस्कार. "${p.title}" (${p.ref_no}) याबाबत. `, `नमस्कार. "${p.title}" (${p.ref_no}) के बारे में. `)[L];
 
   async function setFollowup(date: string | null) {
-    try { await api.patch(`${base}/r/works/${p.id}`, { next_followup: date }); toast(date ? `${tr('Next follow-up', 'पुढील पाठपुरावा', 'अगला अनुवर्तन')} ${fmtDate(date)}` : tr('Follow-up date removed', 'पाठपुराव्याची तारीख काढली', 'अनुवर्तन की तारीख हटाई')); load(); } catch (e) { toast((e as Error).message, 'error'); }
+    try { await api.edit(`${base}/r/works/${p.id}`, p, { next_followup: date }); toast(date ? `${tr('Next follow-up', 'पुढील पाठपुरावा', 'अगला अनुवर्तन')} ${fmtDate(date)}` : tr('Follow-up date removed', 'पाठपुराव्याची तारीख काढली', 'अनुवर्तन की तारीख हटाई')); load(); } catch (e) { toast((e as Error).message, 'error'); }
   }
   async function assign(userId: string) {
-    try { await api.patch(`${base}/r/works/${p.id}`, { assigned_to: userId || null }); load(); } catch (e) { toast((e as Error).message, 'error'); }
+    try { await api.edit(`${base}/r/works/${p.id}`, p, { assigned_to: userId || null }); load(); } catch (e) { toast((e as Error).message, 'error'); }
   }
   async function unlinkPaper(id: string, resource: 'documents' | 'letters' | 'rti') {
     if (!confirm(tr('Remove the link to this project? The record itself stays.', 'या प्रकल्पाशी असलेली जोडणी काढायची? मूळ नोंद तशीच राहील.', 'इस परियोजना से जुड़ाव हटाएँ? मूल रिकॉर्ड बना रहेगा.'))) return;
@@ -810,8 +812,9 @@ function StageModal({ project, initial, note: note0, canWrite, onClose, onDone }
       if (stage === 'in_progress' && !v('start_date')) patch.start_date = date;
       const follow = !closed && remind ? addDays(todayIso(), remind) : null;
       patch.next_followup = follow;
-      await api.patch(`${base}/r/works/${project.id}`, patch);
+      // The stage first: it needs the network, and without it nothing of this form may be half saved.
       await moveStage(base, project.id, stage, note.trim() || stageLabel(stage, L, kind), date, escalating ? { escalated_to: escTo.trim() || null } : undefined);
+      await api.edit(`${base}/r/works/${project.id}`, project, patch);
       if (escalating && canWrite) setSavedEsc(escTo.trim());
       else onDone(stage);
     } catch (err) { setError(stageError(err, L)); } finally { setBusy(false); }
@@ -889,7 +892,7 @@ function MoneyModal({ project, onClose, onDone }: { project: Row; onClose: () =>
     e.preventDefault();
     setBusy(true);
     try {
-      await api.patch(`${base}/r/works/${project.id}`, Object.fromEntries(keys.map(([k]) => [k, x[k] === '' ? null : Number(x[k])])));
+      await api.edit(`${base}/r/works/${project.id}`, project, Object.fromEntries(keys.map(([k]) => [k, x[k] === '' ? null : Number(x[k])])));
       const changes = keys.filter(([k]) => String(project[k] ?? '') !== x[k]).map(([k, l]) => `${l.replace(/ \(.*\)/, '')}: ${k === 'progress' ? `${x[k]}%` : inr(x[k])}`);
       if (changes.length || note.trim()) await api.post(`${base}/r/project_updates`, { project_id: project.id, kind: 'update', note: [note.trim(), changes.join(', ')].filter(Boolean).join('\n'), update_date: todayIso() });
       toast(tr('Money updated', 'रक्कम अद्ययावत केली', 'राशि अपडेट की'));

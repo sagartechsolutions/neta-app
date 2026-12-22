@@ -10,6 +10,7 @@ the web and changes there reach the app at once. A new version of the app is nee
 | The one screen: status bar in the office's colour, keyboard, Back, links, "no network" | `MainActivity.kt`, `SiteWebView.kt`, `Links.kt`, `Panels.kt` |
 | Things Chrome has and the web view does not, under their standard browser names: printing, speech, saving and sharing files, copying, contact picker, payment window | `assets/bridge.js` (page side), `Bridge.kt` (phone side) |
 | Reminders: morning summary, one hour before a programme, new complaints from the public link | `Reminders.kt`, `Sync.kt`, `Notices.kt` |
+| Entries made without network upload when the network is back, also when the app is closed or the phone was restarted | `Uploads.kt` (opens the website's `/?sync=1` out of sight; what waits is kept by `src/lib/offline.ts`) |
 | App lock with fingerprint, face or phone lock; the Tijori never shows in screenshots | `AppLock.kt` |
 | Home screen widget and icon shortcuts | `TodayWidget.kt`, `Shortcuts.kt` |
 | Photos and PDFs shared into the app go to Scan or the inward register | `SharedFiles.kt` |

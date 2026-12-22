@@ -15,6 +15,7 @@ import { PendingList, pendingText, printAgenda, usePending } from './Pending';
 import { T, type L3 } from '../../shared/library/types';
 import { DOC_W, ISSUE_STATUS_W, LETTER_W, RTI_W, word } from '../lib/words';
 import { dateL, rtiNoteL } from './screenWords';
+import { useRefresh } from '../lib/refresh';
 
 type Overview = { id: string | null; name: string; short_name?: string; level?: string; head_designation?: string; phone?: string; listed: boolean; projects: number; active: number; issues: number; papers: number; letters: number; rti: number; officers: number };
 
@@ -134,6 +135,7 @@ export function DepartmentsPage() {
     api.get<{ items: Overview[] }>(`${base}/departments/overview`).then((r) => setItems(r.items)).catch((e) => setError((e as Error).message));
   }, [base]);
   useEffect(() => { load(); }, [load]);
+  useRefresh(load);
   const pending = (d: Overview) => d.active + d.issues + d.papers + d.letters + d.rti;
   const shown = useMemo(() => (items ?? [])
     .filter((d) => !q || `${d.name} ${d.short_name ?? ''} ${d.head_designation ?? ''}`.toLowerCase().includes(q.toLowerCase()))
@@ -261,6 +263,7 @@ export function DepartmentView() {
     api.get<View>(`${base}/departments/view?name=${encodeURIComponent(name)}`).then(setV).catch((e) => setError((e as Error).message));
   }, [base, name]);
   useEffect(() => { load(); }, [load]);
+  useRefresh(load);
   const writable = mayRes('departments', 'write');
   const today = todayIso();
   const letterLang = brand.profile.default_lang || 'mr';

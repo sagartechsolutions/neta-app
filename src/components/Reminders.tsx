@@ -8,6 +8,7 @@ import { addDays } from '../../shared/rti';
 import { T } from '../../shared/library/types';
 import { dateIn } from '../projects/dates';
 import { toast } from './ui';
+import { useRefresh } from '../lib/refresh';
 
 // Words of the reminders box in English, Marathi and Hindi.
 const RX = {
@@ -47,9 +48,10 @@ export function Reminders({ resource, recordId, recordTitle, suggest, onChange, 
   const [showDone, setShowDone] = useState(false);
   const load = useCallback(() => {
     if (!canRead) return;
-    api.get<{ items: Row[] }>(`${base}/r/tasks?link_resource=${resource}&link_id=${recordId}&limit=200`).then((r) => setItems(r.items)).catch(() => setItems([]));
+    api.get<{ items: Row[] }>(`${base}/r/tasks?link_resource=${resource}&link_id=${recordId}&limit=200`).then((r) => setItems(r.items)).catch(() => setItems((x) => x ?? []));
   }, [base, resource, recordId, canRead]);
   useEffect(() => { load(); }, [load]);
+  useRefresh(load);
 
   async function add(e?: React.FormEvent, quickDays?: number) {
     e?.preventDefault();

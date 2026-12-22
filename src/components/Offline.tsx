@@ -10,6 +10,7 @@ import {
 import { androidApp } from '../lib/phone';
 import { MenuItem, Modal, toast } from './ui';
 import { uploadError } from '../lib/uploads';
+import { ClashChoice } from './Clash';
 
 const TX = {
   noNet: T('No network', 'नेटवर्क नाही', 'नेटवर्क नहीं'),
@@ -41,6 +42,9 @@ const TX = {
   badData: T('Some details are missing or not right. Discard it and add it again.', 'काही माहिती राहिली आहे किंवा चुकीची आहे. ही नोंद काढून टाका आणि पुन्हा जोडा.', 'कुछ जानकारी छूट गई है या गलत है। इसे हटाएँ और फिर से जोड़ें।'),
   gone: T('This entry is no longer in the office. Someone may have removed it.', 'ही नोंद आता कार्यालयात नाही. कोणीतरी ती काढून टाकली असावी.', 'यह प्रविष्टि अब कार्यालय में नहीं है। शायद किसी ने इसे हटा दिया है।'),
   blocked: T('Waits for the entry it belongs to, which was not accepted.', 'ज्या नोंदीसोबत आहे ती स्वीकारली गेली नाही, म्हणून थांबले आहे.', 'जिस प्रविष्टि के साथ है वह स्वीकार नहीं हुई, इसलिए रुका है।'),
+  changedToo: T('Changed by two people', 'दोघांनी बदलले', 'दो लोगों ने बदला'),
+  choose: T('{n} changed in the office too. Choose which is right.', '{n} कार्यालयातही बदलले आहे. कोणते बरोबर ते निवडा.', '{n} कार्यालय में भी बदला गया। सही कौन सा है, चुनें।'),
+  chooseNow: T('Choose', 'निवडा', 'चुनें'),
   queuedMark: T('Waiting to upload', 'अपलोड बाकी', 'अपलोड बाकी'),
   installApp: T('Install app', 'ॲप इन्स्टॉल करा', 'ऐप इंस्टॉल करें'),
   install: T('Install', 'इन्स्टॉल करा', 'इंस्टॉल करें'),
@@ -57,7 +61,7 @@ const TX = {
   cantInstall: T('If you do not see an Install button: open this site in Chrome on your Android phone, tap the menu (three dots) and choose "Install app" or "Add to Home screen".', 'इन्स्टॉल बटण दिसत नसेल तर: Android फोनवर Chrome मध्ये ही साइट उघडा, मेनू (तीन ठिपके) दाबा आणि "Install app" किंवा "Add to Home screen" निवडा.', 'इंस्टॉल बटन न दिखे तो: Android फ़ोन पर Chrome में यह साइट खोलें, मेनू (तीन बिंदु) दबाएँ और "Install app" या "Add to Home screen" चुनें।'),
   appSettings: T('Reminders, app lock and widget', 'आठवणी, ॲप लॉक व विजेट', 'याद दिलाना, ऐप लॉक और विजेट'),
   worksTitle: T('Without network', 'नेटवर्क नसताना', 'बिना नेटवर्क के'),
-  works1: T('The app opens, and shows the screens you opened before.', 'ॲप उघडते, आणि आधी उघडलेल्या स्क्रीन दिसतात.', 'ऐप खुलता है, और पहले खोली गई स्क्रीन दिखती हैं।'),
+  works1: T('The app opens, and shows the main lists and everything you opened before. Search works in what is on this phone.', 'ॲप उघडते, आणि मुख्य याद्या व आधी उघडलेली माहिती दिसते. या फोनवर असलेल्या माहितीत शोधताही येते.', 'ऐप खुलता है, और मुख्य सूचियाँ व पहले खोली गई जानकारी दिखती है। इस फ़ोन पर मौजूद जानकारी में खोज भी होती है।'),
   works2: T('You can add issues, tasks, citizens and other entries, and photos. They wait on this phone and upload by themselves when the network is back.', 'तक्रारी, कामे, नागरिक व इतर नोंदी आणि फोटो जोडू शकता. त्या या फोनवर थांबतात आणि नेटवर्क आल्यावर आपोआप अपलोड होतात.', 'शिकायतें, कार्य, नागरिक व अन्य प्रविष्टियाँ और फ़ोटो जोड़ सकते हैं। ये इस फ़ोन पर रुकती हैं और नेटवर्क आने पर अपने आप अपलोड हो जाती हैं।'),
   works3: T('These need the network: letter and register numbers, Darbar tokens, cash book, AI, deleting, settings and log in.', 'यासाठी नेटवर्क लागते: पत्र व आवक-जावक क्रमांक, दरबार टोकन, रोख वही, AI, काढून टाकणे, सेटिंग्ज आणि लॉग इन.', 'इनके लिए नेटवर्क चाहिए: पत्र व आवक-जावक क्रमांक, दरबार टोकन, कैश बुक, AI, हटाना, सेटिंग्स और लॉग इन।'),
   waitingNow: T('Waiting to upload: {n}', 'अपलोड बाकी: {n}', 'अपलोड बाकी: {n}'),
@@ -92,6 +96,9 @@ function Strip({ tone, icon, children, action, onClose }: { tone: 'dark' | 'ambe
 // The iPhone steps open from the account menu, which closes on the next tap; so OfflineHost shows them.
 const IOS_EVENT = 'neta:ios-steps';
 const showIosSteps = () => window.dispatchEvent(new Event(IOS_EVENT));
+
+/** Opens the list of waiting entries (the chip in the top bar shows it). */
+const LIST_EVENT = 'neta:waiting-list';
 
 const DISMISS_KEY = 'neta:install-dismissed';
 const DISMISS_DAYS = 14;
@@ -137,6 +144,7 @@ export function OfflineHost() {
 
   // What the strip shows, most important first. Closing one hides it until the situation changes.
   const savedText = s.savedAt ? fill((s.online ? TX.weak : TX.savedFrom)[L], { t: when(s.savedAt) }) : '';
+  const clashes = s.items.filter((i) => i.clash);
   let strip: ReactNode = null;
   if (!s.online) {
     const id = 'offline' + (s.savedAt ?? '');
@@ -148,6 +156,11 @@ export function OfflineHost() {
         </Strip>
       );
     }
+  } else if (clashes.length && hidden !== 'clash' + clashes.length) {
+    strip = (
+      <Strip tone="amber" icon={<TriangleAlert size={16} />} onClose={() => setHidden('clash' + clashes.length)}
+        action={<button className="btn-primary btn-sm shrink-0" onClick={() => window.dispatchEvent(new Event(LIST_EVENT))}>{TX.chooseNow[L]}</button>}>{fill(TX.choose[L], { n: clashes.length })}</Strip>
+    );
   } else if (s.updateReady && hidden !== 'update') {
     strip = (
       <Strip tone="brand" icon={<RefreshCw size={16} className="text-brand-600" />} onClose={() => setHidden('update')}
@@ -168,6 +181,11 @@ export function SyncBadge() {
   const [open, setOpen] = useState(false);
   const n = s.items.length;
   const refused = s.items.some((i) => i.error || i.blocked);
+  useEffect(() => {
+    const h = () => setOpen(true);
+    window.addEventListener(LIST_EVENT, h);
+    return () => window.removeEventListener(LIST_EVENT, h);
+  }, []);
   if (s.online && !n && !s.syncing) return open ? <OutboxSheet onClose={() => setOpen(false)} /> : null;
   const label = !s.online ? TX.noNet[L] : s.syncing ? TX.uploading[L] : fill(TX.waiting[L], { n });
   const tone = refused ? 'bg-red-50 text-red-700 ring-red-200' : !s.online ? 'bg-amber-50 text-amber-800 ring-amber-200' : 'bg-sky-50 text-sky-800 ring-sky-200';
@@ -222,10 +240,10 @@ export function OutboxSheet({ onClose }: { onClose: () => void }) {
                 <div className="min-w-0 flex-1">
                   <div className="text-xs font-medium text-slate-500">{[kind(i), i.kind === 'file' ? '' : resourceName(i.resource, L), when(i.createdAt)].filter(Boolean).join(' · ')}</div>
                   <div className="break-words text-sm font-medium text-slate-900">{what(i)}</div>
-                  {i.error && <div className="mt-1 flex items-start gap-1.5 text-xs text-red-700"><TriangleAlert size={14} className="mt-px shrink-0" /><span><b>{TX.refused[L]}:</b> {why(i)}</span></div>}
+                  {i.clash ? <ClashChoice item={i} L={L} /> : i.error && <div className="mt-1 flex items-start gap-1.5 text-xs text-red-700"><TriangleAlert size={14} className="mt-px shrink-0" /><span><b>{TX.refused[L]}:</b> {why(i)}</span></div>}
                   {!i.error && i.blocked && <div className="mt-1 text-xs text-amber-800">{TX.blocked[L]}</div>}
                 </div>
-                <button className="btn-danger btn-sm shrink-0" onClick={() => { if (confirm(TX.discardAsk[L])) discard(i.id); }}><Trash2 size={14} /> {TX.discard[L]}</button>
+                {!i.clash && <button className="btn-danger btn-sm shrink-0" onClick={() => { if (confirm(TX.discardAsk[L])) discard(i.id); }}><Trash2 size={14} /> {TX.discard[L]}</button>}
               </li>
             ))}
           </ul>
@@ -239,6 +257,7 @@ export function OutboxSheet({ onClose }: { onClose: () => void }) {
 export function QueuedMark({ row }: { row: Row }) {
   const L = useL();
   if (!row._queued) return null;
+  if (row._code === 'changed') return <span className="chip bg-amber-100 text-amber-800" title={TX.changedToo[L]}><TriangleAlert size={12} /> {TX.changedToo[L]}</span>;
   return row._error
     ? <span className="chip bg-red-100 text-red-700" title={String(row._error)}><TriangleAlert size={12} /> {TX.refused[L]}</span>
     : <span className="chip bg-amber-100 text-amber-800"><CloudUpload size={12} /> {TX.queuedMark[L]}</span>;

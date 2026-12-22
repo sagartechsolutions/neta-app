@@ -18,6 +18,12 @@ object W {
         "या फोनवर पहिल्यांदा उघडताना ॲपला नेटवर्क लागते. त्यानंतर ते नेटवर्कशिवायही उघडते.",
         "इस फ़ोन पर पहली बार खुलते समय ऐप को नेटवर्क चाहिए। उसके बाद यह बिना नेटवर्क के भी खुलता है।",
     )
+    val fullTitle = Words("This phone is full", "फोनमधील जागा संपली", "फ़ोन की जगह भर गई")
+    val fullText = Words(
+        "Delete a few videos or unused apps, then try again. What you entered is still on the phone.",
+        "काही व्हिडिओ किंवा न वापरलेले ॲप काढा आणि पुन्हा प्रयत्न करा. तुम्ही केलेल्या नोंदी फोनवर तशाच आहेत.",
+        "कुछ वीडियो या बेकार ऐप हटाएँ और फिर कोशिश करें। आपकी की हुई प्रविष्टियाँ फ़ोन पर सुरक्षित हैं।",
+    )
     val tryAgain = Words("Try again", "पुन्हा प्रयत्न करा", "फिर से कोशिश करें")
     val oldWebTitle = Words("Update needed", "अपडेट हवे", "अपडेट चाहिए")
     val oldWebText = Words(
@@ -89,6 +95,26 @@ object W {
     val chBrief = Words("Morning summary", "सकाळचा आढावा", "सुबह का सारांश")
     val chEvents = Words("Programmes", "कार्यक्रम", "कार्यक्रम")
     val chIssues = Words("New complaints", "नवीन तक्रारी", "नई शिकायतें")
+    val almostFull = Words("This phone is almost full", "फोनमधील जागा संपत आली आहे", "फ़ोन की जगह लगभग भर गई है")
+    val almostFullText = Words(
+        "Entries made without network are kept on this phone until they upload. Make some room, or new ones cannot be kept.",
+        "नेटवर्कशिवाय केलेल्या नोंदी अपलोड होईपर्यंत या फोनवर राहतात. थोडी जागा करा, नाहीतर नवीन नोंदी ठेवता येणार नाहीत.",
+        "बिना नेटवर्क की प्रविष्टियाँ अपलोड होने तक इसी फ़ोन पर रहती हैं। थोड़ी जगह बनाएँ, नहीं तो नई प्रविष्टियाँ रखी नहीं जा सकेंगी।",
+    )
+    val makeRoom = Words("Make room", "जागा करा", "जगह बनाएँ")
+    val chUploads = Words("Entries made without network", "नेटवर्कशिवाय केलेल्या नोंदी", "बिना नेटवर्क की गई प्रविष्टियाँ")
+    val nSentText = Words("They were made without network and are now in the office.", "त्या नेटवर्कशिवाय केल्या होत्या; आता कार्यालयात पोहोचल्या.", "वे बिना नेटवर्क के की गई थीं; अब कार्यालय में पहुँच गईं।")
+    val nStuckText = Words("Open the app to see what is needed.", "काय हवे ते पाहण्यासाठी ॲप उघडा.", "क्या चाहिए यह देखने के लिए ऐप खोलें।")
+    val nLogin = Words("Please log in again", "कृपया पुन्हा लॉग इन करा", "कृपया फिर से लॉग इन करें")
+    private val waitOne = Words("%d entry on this phone waits to upload.", "या फोनवरील %d नोंद अपलोड व्हायची आहे.", "इस फ़ोन पर %d प्रविष्टि अपलोड होनी बाकी है।")
+    private val waitMany = Words("%d entries on this phone wait to upload.", "या फोनवरील %d नोंदी अपलोड व्हायच्या आहेत.", "इस फ़ोन पर %d प्रविष्टियाँ अपलोड होनी बाकी हैं।")
+    fun waiting(n: Int, l: String) = (if (n == 1) waitOne else waitMany).of(l).format(n)
+    private val sentOne = Words("%d entry uploaded", "%d नोंद अपलोड झाली", "%d प्रविष्टि अपलोड हुई")
+    private val sentMany = Words("%d entries uploaded", "%d नोंदी अपलोड झाल्या", "%d प्रविष्टियाँ अपलोड हुईं")
+    private val stuckOne = Words("%d entry needs you", "%d नोंदीसाठी तुमची गरज आहे", "%d प्रविष्टि के लिए आपकी ज़रूरत है")
+    private val stuckMany = Words("%d entries need you", "%d नोंदींसाठी तुमची गरज आहे", "%d प्रविष्टियों के लिए आपकी ज़रूरत है")
+    fun sent(n: Int, l: String) = (if (n == 1) sentOne else sentMany).of(l).format(n)
+    fun stuck(n: Int, l: String) = (if (n == 1) stuckOne else stuckMany).of(l).format(n)
     val nBrief = Words("Today's work", "आजची कामे", "आज का काम")
     val nBriefFree = Words("No programmes or follow-ups today.", "आज कार्यक्रम किंवा पाठपुरावे नाहीत.", "आज कोई कार्यक्रम या अनुवर्तन नहीं।")
     val nPrivate = Words("Open the app to see this", "पाहण्यासाठी ॲप उघडा", "देखने के लिए ऐप खोलें")

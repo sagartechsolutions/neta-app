@@ -4,6 +4,8 @@ import android.Manifest
 import android.app.AlarmManager
 import android.app.Application
 import android.app.NotificationManager
+import android.app.job.JobInfo
+import android.app.job.JobScheduler
 import android.content.Intent
 import androidx.core.content.getSystemService
 import androidx.core.net.toUri
@@ -106,6 +108,33 @@ class PhoneTest {
         Reminders.brief(app)
         assertTrue(shadowOf(notes.single()).contentText.toString().contains("2"))
         assertTrue(shadowOf(notes.single()).contentText.toString().contains("3"))
+    }
+
+    private fun upload() = app.getSystemService<JobScheduler>()?.getPendingJob(Uploads.JOB)
+
+    @Test fun waitingEntriesAreUploadedByThePhoneAsSoonAsThereIsNetwork() {
+        Uploads.left(app)
+        assertEquals(null, upload()) // nothing waits: nothing to do
+        Uploads.changed(app, 2)
+        assertEquals(JobInfo.NETWORK_TYPE_ANY, upload()?.networkType)
+        assertEquals(true, upload()?.isPersisted) // also after the phone was restarted
+        Uploads.left(app)
+        assertTrue(upload() != null)
+        Uploads.changed(app, 0) // the open page has uploaded them
+        assertEquals(null, upload())
+        Uploads.changed(app, 1)
+        Reminders.forget(app) // logged out, or another person
+        assertEquals(null, upload())
+        assertEquals(0, store.waiting)
+    }
+
+    @Test fun anUploadIsToldWithNumbersOnlyAndQuietly() {
+        Uploads.tell(app, sent = 3, stuck = 0)
+        assertEquals("3 entries uploaded", shadowOf(notes.single()).contentTitle)
+        Uploads.tell(app, sent = 2, stuck = 1) // takes the place of the first one
+        assertEquals("1 entry needs you", shadowOf(notes.single()).contentTitle)
+        Uploads.seen(app)
+        assertTrue(notes.isEmpty())
     }
 
     @Test fun onlyTheWebsitesOwnAddressIsOurs() {
