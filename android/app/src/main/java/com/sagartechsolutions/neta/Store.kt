@@ -44,6 +44,9 @@ class Store(context: Context) {
     var waiting: Int get() = prefs.getInt("waiting", 0); set(v) = prefs.edit { putInt("waiting", v) }
     var stuck: Int get() = prefs.getInt("stuck", 0); set(v) = prefs.edit { putInt("stuck", v) }
 
+    /** The day the person was last told that the phone is almost full. */
+    var fullSaid: String get() = text("fullSaid"); set(v) = set("fullSaid", v)
+
     fun forgetPerson() = prefs.edit { for (k in listOf("office", "uid", "plan", "seenIssue", "waiting", "stuck")) remove(k) }
 
     companion object {

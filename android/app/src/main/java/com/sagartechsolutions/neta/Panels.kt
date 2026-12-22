@@ -72,7 +72,11 @@ class Panels(private val content: FrameLayout, private val store: Store) {
         lock?.bringToFront()
     }
 
-    fun offline(again: () -> Unit) { if (message == null) message(W.offlineTitle, W.offlineText, W.tryAgain, again); ready() }
+    /** The website could not open. [full]: the phone has no space left, and then not even the copy on the phone opens. */
+    fun offline(full: Boolean, again: () -> Unit) {
+        if (message == null) message(if (full) W.fullTitle else W.offlineTitle, if (full) W.fullText else W.offlineText, W.tryAgain, again)
+        ready()
+    }
     fun online() { message?.let { content.removeView(it) }; message = null }
 
     // ---------- App lock ----------
