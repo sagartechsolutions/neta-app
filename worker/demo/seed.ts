@@ -24,6 +24,10 @@ function shift(v: unknown, days: number): unknown {
   });
 }
 
+/** Is this one of the demo office's logins? They are shared by everyone who tries the app, so nobody may lock the others out. */
+export const isDemoUser = async (db: D1Database, userId: string) =>
+  !!(await db.prepare('SELECT 1 FROM office_members WHERE office_id = ? AND user_id = ?').bind(DEMO_OFFICE_ID, userId).first());
+
 /** Removes the demo office, everything in it and its accounts. */
 function wipe(db: D1Database): D1PreparedStatement[] {
   const users = S.tables.find((t) => t.name === 'users');

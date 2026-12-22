@@ -10,7 +10,7 @@ import type { Env } from './lib';
 import { hashPassword, newId, randomToken } from './lib';
 import { type C, type Vars, HttpError, bad, body, needStepup, sqlNow } from './http';
 import { placeholderEmail } from './team';
-import { DEMO_OFFICE_ID } from './demo/seed';
+import { isDemoUser } from './demo/seed';
 
 type App = Hono<{ Bindings: Env; Variables: Vars }>;
 export type Closing = { id: string; name: string; others: number };
@@ -31,8 +31,7 @@ const LOOSE = ['ai_requests', 'ai_reports', 'public_submissions', 'counters', 'a
 async function refuse(c: C) {
   const u = c.get('user');
   if (u.is_admin) throw new HttpError(403, 'A platform admin account cannot be deleted here.');
-  const demo = await c.env.DB.prepare('SELECT 1 FROM office_members WHERE office_id = ? AND user_id = ?').bind(DEMO_OFFICE_ID, u.id).first();
-  if (demo) throw new HttpError(403, 'A demo account cannot be deleted.');
+  if (await isDemoUser(c.env.DB, u.id)) throw new HttpError(403, 'A demo account cannot be deleted.');
 }
 
 async function deleteFiles(env: Env, officeId: string) {

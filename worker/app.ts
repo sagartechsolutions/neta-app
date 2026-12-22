@@ -10,7 +10,7 @@ import { newMeter } from './aiConfig';
 import { type C, type Vars, HttpError, bad, body, str, needRes, needDo, mayResC, mayDoC, needStepup, istToday, logActivity, nextNumber, sqlNow, failRows } from './http';
 import { smsMode, otpChannels, sendOtp, checkOtp, phone10, validMobile } from './otp';
 import { registerAdmin, isAdminEmail } from './admin';
-import { ensureDemo, DEMO_OFFICE_ID } from './demo/seed';
+import { ensureDemo, isDemoUser, DEMO_OFFICE_ID } from './demo/seed';
 import { registerProjects, worksAddHook, worksEditHook, worksListFilter, worksListRows, inquiryAddHook, inquiryEditHook, workSummary } from './projects';
 import { registerExtra, issueNumber, letterFollowHook, letterChainAfterStatus, lettersListFilter } from './extra';
 import { registerFinder } from './finder';
@@ -346,6 +346,7 @@ app.post('/me/phone', async (c) => {
   const u = c.get('user');
   const phone = phone10(b.phone);
   if (!validMobile(phone)) throw bad('Enter a valid 10-digit mobile number');
+  if (await isDemoUser(c.env.DB, u.id)) throw new HttpError(403, 'The mobile number of a demo account cannot be changed.');
   const sms = smsMode(c.env, c.req.url);
   // An account made from an office link logs in by the number the link went to (users.added_by, see /auth/login). Without a
   // code that number stays: a number saved without proof would count for mobile log-in and lock its real owner out.
@@ -383,6 +384,7 @@ app.get('/me/stepup', (c) => {
 app.post('/me/password', async (c) => {
   const b = await body(c);
   const u = c.get('user');
+  if (await isDemoUser(c.env.DB, u.id)) throw new HttpError(403, 'The password of a demo account cannot be changed.');
   needStepup(c);
   const next = String(b.new_password ?? '');
   if (next.length < 8) throw bad('New password must be at least 8 characters');
