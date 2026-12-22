@@ -17,8 +17,8 @@ android {
         applicationId = "in.sagartechsolutions.neta"
         minSdk = 26
         targetSdk = 36
-        versionCode = 3
-        versionName = "1.0.2"
+        versionCode = 4
+        versionName = "1.0.3"
         buildConfigField("String", "SITE", "\"$site\"")
         manifestPlaceholders["siteHost"] = uri(site).host
         androidResources { localeFilters += listOf("en", "mr", "hi") }
@@ -34,10 +34,10 @@ android {
     }
 
     // direct: the .apk given to people. play: the same app for the Play Store, but Neta App's own plan is not shown or sold in it
-    // (Google asks for its own billing when an app sells a software subscription).
+    // (Google asks for its own billing when an app sells a software subscription), and Razorpay is not in it.
     flavorDimensions += "channel"
     productFlavors {
-        create("direct") { dimension = "channel"; buildConfigField("boolean", "PLAN_IN_APP", "true") }
+        create("direct") { dimension = "channel"; buildConfigField("boolean", "PLAN_IN_APP", "true"); proguardFile("proguard-razorpay.pro") }
         create("play") { dimension = "channel"; buildConfigField("boolean", "PLAN_IN_APP", "false") }
     }
 
@@ -72,7 +72,7 @@ dependencies {
     implementation("androidx.browser:browser:1.9.0")
     implementation("androidx.biometric:biometric:1.1.0")
     implementation("androidx.work:work-runtime-ktx:2.10.5")
-    implementation("com.razorpay:checkout:1.6.40")
+    "directImplementation"("com.razorpay:checkout:1.6.40")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.16")
     testImplementation("androidx.test:core-ktx:1.7.0")

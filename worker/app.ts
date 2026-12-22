@@ -460,7 +460,7 @@ app.use('/o/:officeId/*', async (c, next) => {
   if (!m) throw new HttpError(403, 'You are not an active member of this office', 'not_member');
   if (m.suspended) throw new HttpError(423, 'This office account is paused. Please contact support.');
   // Plan ended more than the grace days ago: everything can be opened and read, and the plan renewed, but nothing added or changed.
-  if (c.req.method !== 'GET' && !c.req.path.includes('/billing') && await isExpired(c.env.DB, officeId!, m.plan, m.plan_until)) {
+  if (c.req.method !== 'GET' && !c.req.path.includes('/billing') && !c.req.path.endsWith('/ai/report') && await isExpired(c.env.DB, officeId!, m.plan, m.plan_until)) {
     throw new HttpError(402, 'Your plan has ended. Renew it on the Plan and billing page to add or change anything. Everything you saved is safe.', 'plan_expired');
   }
   // Access that cannot be read fails closed: reading only, by role (never back to the role's full rules).
@@ -907,6 +907,20 @@ app.post('/o/:officeId/ai', async (c) => {
   const meter = newMeter();
   const text = await runAi(c.env, task, input, lang, office ?? {}, history, meter);
   return c.json({ text, left: await logAiUse(c, task, used, meter) });
+});
+
+// "Report this answer": goes to the platform team (/admin, AI key and limits).
+app.post('/o/:officeId/ai/report', async (c) => {
+  const b = await body(c);
+  const answer = str(b.answer, 8000);
+  if (!answer) throw bad('Nothing to report');
+  const reason = ['offensive', 'wrong', 'other'].includes(String(b.reason)) ? String(b.reason) : 'other';
+  const u = c.get('user').id;
+  const today = await c.env.DB.prepare("SELECT COUNT(*) n FROM ai_reports WHERE user_id = ? AND created_at > datetime('now', '-1 day')").bind(u).first<{ n: number }>();
+  if ((today?.n ?? 0) >= 30) throw new HttpError(429, 'That is enough reports for today. Thank you.');
+  await c.env.DB.prepare('INSERT INTO ai_reports (id, office_id, user_id, reason, note, answer) VALUES (?, ?, ?, ?, ?, ?)')
+    .bind(newId(), c.get('office').id, u, reason, str(b.note, 500), answer).run();
+  return c.json({ ok: true });
 });
 
 // AI reading of a photo, only when the free on-device reading was not good enough. Counts against the daily limit.

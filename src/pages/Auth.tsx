@@ -10,6 +10,7 @@ import { ErrorNote, Spinner } from '../components/ui';
 import { MobileWithCode } from '../components/Security';
 import { TextSizePicker } from '../components/TextSize';
 import { APP_NAME, APP_TAGLINE } from '../config';
+import { LegalLinks, NotGovernment } from '../components/NotGovernment';
 import { BrandMark, MadeBy } from '../components/Brand';
 import { T } from '../../shared/library/types';
 import { LangSwitch } from './team/LangSwitch';
@@ -153,7 +154,8 @@ export function AuthPage() {
             <li className="flex items-center gap-1.5"><CheckCircle2 size={13} className="shrink-0 text-emerald-500" /> {A.works[L]}</li>
             <li className="flex items-center gap-1.5"><CheckCircle2 size={13} className="shrink-0 text-emerald-500" /> {A.never[L]}</li>
           </ul>
-          <p className="text-center text-xs text-slate-500"><a className="underline" href="/privacy">{T('Privacy policy', 'गोपनीयता धोरण', 'गोपनीयता नीति')[L]}</a> · <a className="underline" href="/delete-account">{T('Delete my account', 'माझे खाते हटवा', 'मेरा खाता हटाएँ')[L]}</a></p>
+          <NotGovernment className="text-center" />
+          <LegalLinks />
         </form>
       </div>
     </div>

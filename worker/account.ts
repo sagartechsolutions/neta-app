@@ -26,7 +26,7 @@ async function closing(db: D1Database, userId: string): Promise<Closing[]> {
 }
 
 /** Tables with an office_id that the database does not clear by itself when the office goes. */
-const LOOSE = ['ai_requests', 'public_submissions', 'counters', 'activity_log', 'letter_revisions', 'idempotency', 'finder_misses', 'ai_office_limits'];
+const LOOSE = ['ai_requests', 'ai_reports', 'public_submissions', 'counters', 'activity_log', 'letter_revisions', 'idempotency', 'finder_misses', 'ai_office_limits'];
 
 async function refuse(c: C) {
   const u = c.get('user');
@@ -83,6 +83,7 @@ export function registerAccount(app: App, signedOut: (c: C) => void) {
       db.prepare('DELETE FROM admin_claims WHERE user_id = ?').bind(u.id),
       db.prepare('DELETE FROM idempotency WHERE user_id = ?').bind(u.id),
       db.prepare('UPDATE ai_requests SET user_id = NULL WHERE user_id = ?').bind(u.id),
+      db.prepare('UPDATE ai_reports SET user_id = NULL WHERE user_id = ?').bind(u.id),
       db.prepare('UPDATE billing_payments SET user_id = NULL WHERE user_id = ?').bind(u.id),
       db.prepare('DELETE FROM sessions WHERE user_id = ?').bind(u.id),
       db.prepare(`UPDATE users SET email = ?, full_name = 'Deleted account', phone = NULL, phone_verified = 0, avatar = NULL, prefs = NULL, added_by = NULL,

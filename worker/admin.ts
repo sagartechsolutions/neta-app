@@ -300,6 +300,14 @@ export function registerAdmin(app: Hono<{ Bindings: Env; Variables: Vars }>) {
     return c.json({ byDay: byDay.results, byKind: byKind.results, byOffice: byOffice.results, usdInr: cfg.usdInr, engine: cfg.apiKey ? AI_MODELS[cfg.model].name : 'Cloudflare Workers AI (free tier)' });
   });
 
+  // Answers people reported from the AI screens: open ones first.
+  app.get('/admin/ai-reports', async (c) => c.json({ rows: (await c.env.DB.prepare(`SELECT r.id, r.reason, r.note, r.answer, r.created_at, r.done_at, o.name office
+    FROM ai_reports r LEFT JOIN offices o ON o.id = r.office_id ORDER BY r.done_at IS NOT NULL, r.created_at DESC LIMIT 50`).all()).results }));
+  app.post('/admin/ai-reports/:id/done', async (c) => {
+    await c.env.DB.prepare("UPDATE ai_reports SET done_at = datetime('now') WHERE id = ?").bind(c.req.param('id')).run();
+    return c.json({ ok: true });
+  });
+
   /** Settings, key status (never the key) and this month's spending, total and per office. */
   app.get('/admin/ai-settings', async (c) => {
     const cfg = await aiConfig(c.env);

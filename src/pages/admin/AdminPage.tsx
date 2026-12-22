@@ -506,11 +506,38 @@ function AiUsage() {
       </div>
       <AiSettingsCard s={s} onChanged={load} />
       <AiOfficeLimits s={s} onChanged={load} />
+      <AiReports />
       <h3 className="pt-2 font-semibold">Usage, last 30 days</h3>
       <div className="grid gap-4 lg:grid-cols-2">
         <div className="card space-y-2 p-4"><h3 className="font-semibold">By task ({total})</h3>{d.byKind.map((k) => <Bar key={k.kind} l={`${label(k.kind)} · ${rupees(inr(k.usd))}`} n={k.n} max={total} />)}{!total && <p className="text-sm text-slate-500">No AI use yet.</p>}</div>
         <div className="card space-y-2 p-4"><h3 className="font-semibold">Top offices</h3>{d.byOffice.map((k) => <Bar key={k.name} l={`${k.name} · ${rupees(inr(k.usd))}`} n={k.n} max={d.byOffice[0]?.n ?? 1} />)}{!d.byOffice.length && <p className="text-sm text-slate-500">No AI use yet.</p>}</div>
       </div>
+    </div>
+  );
+}
+
+type AiReport = { id: string; reason: string; note: string | null; answer: string; created_at: string; done_at: string | null; office: string | null };
+/** Answers people reported with "Report" under an AI answer. */
+function AiReports() {
+  const [rows, setRows] = useState<AiReport[] | null>(null);
+  const load = useCallback(() => { api.get<{ rows: AiReport[] }>('/admin/ai-reports').then((r) => setRows(r.rows)).catch(() => {}); }, []);
+  useEffect(() => { load(); }, [load]);
+  const done = async (id: string) => { try { await api.post(`/admin/ai-reports/${id}/done`, {}); load(); } catch (e) { toast((e as Error).message, 'error'); } };
+  if (!rows) return null;
+  return (
+    <div className="card space-y-3 p-4">
+      <h3 className="font-semibold">Reported answers ({rows.filter((r) => !r.done_at).length} open)</h3>
+      {!rows.length && <p className="text-sm text-slate-500">Nobody has reported an AI answer.</p>}
+      {rows.map((r) => (
+        <div key={r.id} className={`space-y-1 border-t border-slate-100 pt-3 text-sm ${r.done_at ? 'opacity-60' : ''}`}>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span><b>{label(r.reason)}</b> · {r.office ?? 'Deleted office'} · {fmtDateTime(r.created_at)}</span>
+            {r.done_at ? <span className="text-xs text-slate-500">Done</span> : <button type="button" className="btn-outline btn-sm" onClick={() => done(r.id)}>Mark as done</button>}
+          </div>
+          {r.note && <p className="text-slate-700">Note: {r.note}</p>}
+          <p className="line-clamp-4 whitespace-pre-wrap break-words text-slate-600">{r.answer}</p>
+        </div>
+      ))}
     </div>
   );
 }

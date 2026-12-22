@@ -4,6 +4,7 @@ import { useMemo, useState, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { BookOpenText, ChevronDown, ChevronsDownUp, ChevronsUpDown, ExternalLink, Printer, Scale, Search, Send, Users, X } from 'lucide-react';
 import { Empty, Note, PageHeader, Segmented, Tabs, printContent } from '../components/ui';
+import { NotGovernment } from '../components/NotGovernment';
 import { SpeakButton } from '../components/Voice';
 import { useOffice, useSession } from '../lib/session';
 import { useBrand } from '../lib/brand';
@@ -181,6 +182,7 @@ export function RightsPage() {
         </Empty>
       ) : <DocView key={doc.id} doc={doc} L={L} UL={UL} setL={setL} />}
       <div className="mt-4"><Note tone="warn">{W.caution[UL]}</Note></div>
+      <NotGovernment sources />
     </div>
   );
 }

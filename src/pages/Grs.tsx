@@ -6,6 +6,7 @@ import {
 import { RecordPage, type Field } from '../components/RecordPage';
 import { PickModal } from '../components/Pickers';
 import { Empty, Menu, MenuItem, Note, PageHeader, Segmented, Spinner, Tabs, toast } from '../components/ui';
+import { NotGovernment } from '../components/NotGovernment';
 import { api, fileUrl, fmtDate, label, type Row } from '../lib/api';
 import { useOffice, useSession } from '../lib/session';
 import { useBrand } from '../lib/brand';
@@ -308,6 +309,7 @@ export function GrsPage() {
           ) : null}
         />
       )}
+      <NotGovernment sources />
       {busy && <div className="fixed inset-0 z-modal flex items-center justify-center bg-white/60"><div className="flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm shadow-xl ring-1 ring-slate-200"><Loader2 size={16} className="animate-spin" /> {busy}</div></div>}
     </div>
   );
