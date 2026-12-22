@@ -1,5 +1,6 @@
 package com.sagartechsolutions.neta
 
+import android.content.res.ColorStateList
 import android.graphics.Color
 import android.view.Gravity
 import android.view.View
@@ -8,6 +9,7 @@ import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.ProgressBar
 import androidx.core.graphics.toColorInt
 import androidx.core.view.isVisible
 
@@ -26,15 +28,18 @@ class Panels(private val content: FrameLayout, private val store: Store) {
 
     // ---------- Start screen: the app's symbol until the page has drawn something ----------
     fun start() {
+        val ring = ProgressBar(context).apply { isVisible = false; indeterminateTintList = ColorStateList.valueOf(color) }
         val view = FrameLayout(context).apply {
             setBackgroundColor(Ui.PAGE)
             isClickable = true
             addView(ImageView(context).apply { setImageResource(R.drawable.symbol_tile) }, FrameLayout.LayoutParams(dp(96), dp(96), Gravity.CENTER))
+            addView(ring, FrameLayout.LayoutParams(dp(32), dp(32), Gravity.CENTER).apply { topMargin = dp(96) })
         }
         splash?.let { content.removeView(it) }
         splash = view
         content.addView(view, 1, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
-        view.postDelayed({ if (splash === view) ready() }, 12_000) // never in the way of a slow page
+        view.postDelayed({ ring.isVisible = true }, 2_500) // a slow phone: still working
+        view.postDelayed({ if (splash === view) ready() }, 60_000) // the page says when it has drawn; this is only in case it never does
     }
 
     fun ready() {

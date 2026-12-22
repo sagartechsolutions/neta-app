@@ -108,7 +108,7 @@ class Bridge(private val activity: MainActivity, private val web: WebView) {
             "contact" -> pickContact(answer)
             "pay" -> activity.pay(a.getJSONObject("options"), answer)
 
-            "listen.start" -> activity.allow(Manifest.permission.RECORD_AUDIO) { ok -> hearing.start(a.getInt("key"), a.getString("lang"), ok) }
+            "listen.start" -> { hearing.expect(a.getInt("key")); activity.allow(Manifest.permission.RECORD_AUDIO) { ok -> hearing.start(a.getInt("key"), a.getString("lang"), ok) } }
             "listen.stop" -> hearing.stop(a.getInt("key"))
             "listen.cancel" -> hearing.cancel(a.getInt("key"))
             "speak" -> speaking.say(a)
@@ -146,7 +146,9 @@ class Bridge(private val activity: MainActivity, private val web: WebView) {
             activity.runOnUiThread {
                 val send = Outbox.sendIntent(uris, files.map { it.type }, a.optString("text"), a.optString("title"))
                 ShareChoice.chosen = false
-                activity.openForResult(Intent.createChooser(send, null, ShareChoice.sender(activity))) { _, _ ->
+                val chooser = Intent.createChooser(send, null, ShareChoice.sender(activity))
+                    .putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS, arrayOf(activity.componentName)) // this app itself takes shared files too
+                activity.openForResult(chooser) { _, _ ->
                     if (ShareChoice.chosen) answer(null) else refuse(Refused("AbortError", "Share cancelled"))
                 }
             }

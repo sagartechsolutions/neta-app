@@ -181,6 +181,10 @@
     on('listen', (d) => { if (hearing && hearing.key === d.key) hearing.heard(d); });
     put(window, 'SpeechRecognition', SpeechRecognition);
     put(window, 'webkitSpeechRecognition', SpeechRecognition);
+  } else {
+    // A phone without a recogniser: the web view's own one is there but never starts. Hidden, so that the website records a clip instead.
+    put(window, 'SpeechRecognition', undefined);
+    put(window, 'webkitSpeechRecognition', undefined);
   }
 
   // ---------- Text to speech ----------

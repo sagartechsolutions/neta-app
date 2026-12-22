@@ -40,6 +40,7 @@ type Layer = { close: () => void };
 const layers: Layer[] = [];
 let owned = 0;      // history steps of ours that are on top right now
 let selfPops = 0;   // "go back" calls we made ourselves and are waiting for
+let turns = 0;      // counts those calls, so that an old timer does not end the wait for a newer one
 let timer = 0;
 const depthNow = () => Number((history.state as { netaLayer?: number } | null)?.netaLayer ?? 0);
 const plan = () => { if (!timer) timer = window.setTimeout(settle, 0); };
@@ -59,8 +60,10 @@ function goBack(n: number) {
   owned -= n;
   selfPops++;
   history.go(-n);
-  // If the browser never answers (nothing to go back to), stop waiting.
-  window.setTimeout(() => { if (selfPops > 0) { selfPops = 0; plan(); } }, 700);
+  // If the browser never answers (nothing to go back to), stop waiting. A busy, slow phone can take more than a second to
+  // answer, so wait well beyond that, and never go back a second time: that would leave the page the person is on.
+  const turn = ++turns;
+  window.setTimeout(() => { if (selfPops > 0 && turn === turns) { selfPops = 0; if (layers.length > depthNow()) plan(); } }, 5000);
 }
 if (typeof window !== 'undefined') {
   window.addEventListener('popstate', () => {

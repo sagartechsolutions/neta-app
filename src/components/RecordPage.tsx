@@ -267,7 +267,9 @@ export function RecordPage(p: RecordPageProps) {
   // Add, edit and delete buttons follow what the server lets this person do with this record type (shared/access.ts).
   const writable = mayRes(p.resource, 'write');
   const deletable = mayRes(p.resource, 'remove');
-  const reload = () => { load(); if (viewing) api.get<{ item: Row }>(`${base}/r/${p.resource}/${viewing.id}`).then((r) => setViewing(r.item)).catch(() => setViewing(null)); };
+  // The answer may come late on a weak network: it counts only while that record is still open, so a closed or deleted one stays closed.
+  const refreshOpen = (id: string, gone?: () => void) => { api.get<{ item: Row }>(`${base}/r/${p.resource}/${id}`).then((r) => setViewing((v) => (v?.id === id ? r.item : v))).catch(() => gone?.()); };
+  const reload = () => { load(); if (viewing) refreshOpen(viewing.id, () => setViewing((v) => (v?.id === viewing.id ? null : v))); };
   const activeFilters = Object.values(filter).filter(Boolean).length + (range.from || range.to ? 1 : 0);
 
   const textOf = (c: Column, r: Row) => {
@@ -498,7 +500,7 @@ export function RecordPage(p: RecordPageProps) {
             setEditing(null);
             load();
             if (deleted) setViewing(null);
-            else if (viewing) api.get<{ item: Row }>(`${base}/r/${p.resource}/${id}`).then((r) => setViewing(r.item)).catch(() => {});
+            else if (viewing) refreshOpen(id);
             toast(deleted ? RX.deleted[L] : RX.saved[L]);
             p.onChanged?.();
           }}

@@ -1,7 +1,9 @@
 package com.sagartechsolutions.neta
 
+import android.Manifest
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Bundle
 import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
@@ -18,9 +20,18 @@ class Hearing(private val context: Context, private val tell: (JSONObject) -> Un
     private fun end() { say("end"); release() }
     private fun release() { recognizer?.destroy(); recognizer = null; key = 0 }
 
-    fun start(newKey: Int, lang: String, allowed: Boolean) {
+    /**
+     * The page wants to listen, and Android may first have to ask for the microphone. The page gives up when nothing starts
+     * within some seconds, so it hears "start" already while the person is reading that question.
+     */
+    fun expect(newKey: Int) {
         release()
         key = newKey
+        if (context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) say("start")
+    }
+
+    fun start(k: Int, lang: String, allowed: Boolean) {
+        if (k != key) return // stopped by the person while the question was open
         if (!allowed) { fail("not-allowed"); return }
         if (!available(context)) { fail("service-not-allowed"); return }
         listen(lang, again = true)
@@ -68,7 +79,7 @@ class Hearing(private val context: Context, private val tell: (JSONObject) -> Un
             .putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, context.packageName))
     }
 
-    fun stop(k: Int) { if (k == key) recognizer?.stopListening() }
+    fun stop(k: Int) { if (k == key) recognizer?.stopListening() ?: end() }
     fun cancel(k: Int = key) { if (k == key) { recognizer?.cancel(); release() } }
 
     companion object {
