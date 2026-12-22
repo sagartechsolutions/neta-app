@@ -53,7 +53,8 @@ function WorksRedirect() {
 function Home() {
   const { me } = useSession();
   const first = me?.offices?.find((o) => o.active);
-  return first ? <Navigate to={`/o/${first.id}`} replace /> : <Onboarding />;
+  // The spinner stays up while the office's first screen is being prepared: on a slow phone the page was empty for seconds.
+  return first ? <><Spinner /><Navigate to={`/o/${first.id}`} replace /></> : <Onboarding />;
 }
 
 function Routed() {
