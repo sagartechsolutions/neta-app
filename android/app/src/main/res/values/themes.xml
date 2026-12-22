@@ -1,4 +1,4 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Always light, like the website. -->
     <style name="Theme.Neta" parent="Theme.AppCompat.Light.NoActionBar">
         <item name="colorPrimary">@color/brand</item>
@@ -7,5 +7,7 @@
     </style>
     <style name="Theme.Neta.Start">
         <item name="android:windowBackground">@drawable/start</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">true</item>
     </style>
 </resources>

@@ -1,6 +1,7 @@
 package com.sagartechsolutions.neta
 
 import android.app.Activity
+import android.graphics.Color
 import android.os.Bundle
 import android.os.CancellationSignal
 import android.os.ParcelFileDescriptor
@@ -37,14 +38,17 @@ object Printing {
         val paper = PrintAttributes.Builder().setMediaSize(PrintAttributes.MediaSize.ISO_A4).setMinMargins(PrintAttributes.Margins.NO_MARGINS).build()
         val manager = activity.getSystemService<PrintManager>()
         if (manager == null) { done(); return }
-        manager.print(name, Told(web.createPrintDocumentAdapter(name), done), paper)
+        manager.print(name, Told(web, web.createPrintDocumentAdapter(name), done), paper)
     }
 
-    /** The web view's own adapter, which also tells when the print screen has closed. */
-    private class Told(private val inner: PrintDocumentAdapter, private val done: () -> Unit) : PrintDocumentAdapter() {
-        override fun onStart() = inner.onStart()
+    /**
+     * The web view's own adapter, which also tells when the print screen has closed. The web view paints its background colour
+     * into the paper's margins, so that colour is white while the print screen is open.
+     */
+    private class Told(private val web: WebView, private val inner: PrintDocumentAdapter, private val done: () -> Unit) : PrintDocumentAdapter() {
+        override fun onStart() { web.setBackgroundColor(Color.WHITE); inner.onStart() }
         override fun onLayout(old: PrintAttributes?, new: PrintAttributes?, cancel: CancellationSignal?, callback: LayoutResultCallback?, extras: Bundle?) = inner.onLayout(old, new, cancel, callback, extras)
         override fun onWrite(pages: Array<out PageRange>?, to: ParcelFileDescriptor?, cancel: CancellationSignal?, callback: WriteResultCallback?) = inner.onWrite(pages, to, cancel, callback)
-        override fun onFinish() { inner.onFinish(); done() }
+        override fun onFinish() { inner.onFinish(); web.setBackgroundColor(Ui.PAGE); done() }
     }
 }

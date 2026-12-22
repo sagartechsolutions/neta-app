@@ -20,7 +20,6 @@ import android.webkit.WebViewClient
 import android.widget.EditText
 import android.widget.FrameLayout
 import androidx.appcompat.app.AlertDialog
-import androidx.core.graphics.toColorInt
 import androidx.core.net.toUri
 import androidx.webkit.WebSettingsCompat
 import androidx.webkit.WebViewCompat
@@ -39,7 +38,7 @@ object SiteWebView {
     @SuppressLint("SetJavaScriptEnabled")
     fun setUp(activity: MainActivity, web: WebView, bridge: Bridge) {
         WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG)
-        web.setBackgroundColor("#f5f7fb".toColorInt())
+        web.setBackgroundColor(Ui.PAGE)
         web.isVerticalScrollBarEnabled = false
         web.settings.apply {
             javaScriptEnabled = true

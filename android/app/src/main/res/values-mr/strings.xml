@@ -1,3 +1,9 @@
 <resources>
     <string name="widget_about">आजचे कार्यक्रम, पाठपुरावे आणि उशीर झालेल्या तक्रारी</string>
+    <string name="widget_today">आज</string>
+    <string name="widget_programmes">कार्यक्रम</string>
+    <string name="widget_follow">पाठपुरावे</string>
+    <string name="widget_late">उशीर तक्रारी</string>
+    <string name="widget_add">नवीन तक्रार</string>
+    <string name="widget_scan">स्कॅन</string>
 </resources>
