@@ -10,9 +10,9 @@ const NOT_GOVERNMENT = T(
   `नेता ऐप ${MAKER_NAME} का निजी कार्यालयी साधन है. यह सरकारी ऐप नहीं है और किसी सरकार या दल की ओर से नहीं बोलता.`,
 );
 const SOURCES = T(
-  'Schemes, GRs and rules come from public government sources; the official page linked with each is the final word.',
-  'योजना, शासन निर्णय व नियम शासनाच्या सार्वजनिक स्रोतांतून घेतले आहेत; प्रत्येकासोबत दिलेले अधिकृत पान हेच अंतिम.',
-  'योजनाएँ, शासनादेश और नियम सरकार के सार्वजनिक स्रोतों से लिए गए हैं; हर एक के साथ दिया आधिकारिक पृष्ठ ही अंतिम है.',
+  'Schemes, GRs and rules come from public government sources. The official page is always the final word.',
+  'योजना, शासन निर्णय व नियम शासनाच्या सार्वजनिक स्रोतांतून घेतले आहेत. अधिकृत पान हेच नेहमी अंतिम.',
+  'योजनाएँ, शासनादेश और नियम सरकार के सार्वजनिक स्रोतों से लिए गए हैं. आधिकारिक पृष्ठ ही हमेशा अंतिम है.',
 );
 
 /** `sources` adds where the information on the page comes from. */

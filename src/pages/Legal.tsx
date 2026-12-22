@@ -44,7 +44,7 @@ export function PrivacyPage() {
       <p>Lists you opened and entries made without network are kept on your phone, so that the app works offline. The lists go when you log out; the entries stay until they upload. Removing the app removes both.</p>
       <h2>Who else handles data</h2>
       <ul>
-        <li>Cloudflare: hosting, database and files.</li>
+        <li>Cloudflare: hosting, database and files, and counts of page visits and loading times without your name.</li>
         <li>AI helper, only when you tap it: the text, picture or sound you chose goes to Cloudflare's AI service or to Anthropic to make the answer.</li>
         <li>Meta (WhatsApp) and Message Central (SMS): your mobile number, to send sign-in codes.</li>
         <li>Razorpay: plan payments made on the website.</li>
