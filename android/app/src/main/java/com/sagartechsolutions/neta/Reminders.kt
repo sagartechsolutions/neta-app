@@ -50,6 +50,7 @@ object Reminders {
     fun forget(context: Context) {
         WorkManager.getInstance(context).apply { cancelUniqueWork(REGULAR); cancelUniqueWork(NOW) }
         clearAlarms(context)
+        Uploads.forget(context)
         Store(context).forgetPerson()
         NotificationManagerCompat.from(context).cancelAll()
         TodayWidget.update(context)
@@ -156,7 +157,7 @@ class AlarmReceiver : BroadcastReceiver() {
     }
 }
 
-/** Alarms are lost when the phone restarts or its clock changes: set them again. */
+/** Alarms are lost when the phone restarts or its clock changes, and an upload may be when the app is updated: set them again. */
 class RestartReceiver : BroadcastReceiver() {
-    override fun onReceive(context: Context, intent: Intent) { Reminders.schedule(context); TodayWidget.update(context) }
+    override fun onReceive(context: Context, intent: Intent) { Reminders.schedule(context); Uploads.left(context); TodayWidget.update(context) }
 }

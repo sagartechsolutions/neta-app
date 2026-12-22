@@ -208,6 +208,8 @@ class MainActivity : AppCompatActivity(), PaymentResultWithDataListener {
         }
         if (changed || newLang) { Shortcuts.update(this); TodayWidget.update(this) }
         if (newLang) Notices.channels(this)
+        store.stuck = s.optInt("stuck")
+        Uploads.changed(this, if (uid.isEmpty()) 0 else s.optInt("waiting"))
         if (uid.isNotEmpty() && office.isNotEmpty()) { askOnce(); giveShared() }
     }
 
@@ -290,6 +292,8 @@ class MainActivity : AppCompatActivity(), PaymentResultWithDataListener {
 
     override fun onStart() {
         super.onStart()
+        inFront = true
+        Uploads.seen(this)
         getSystemService<ConnectivityManager>()?.registerDefaultNetworkCallback(network)
         // Back from updating the web view in the Play Store: open the website now, without having to close the app first.
         if (started) lock.front() else if (SiteWebView.supported(this)) recreate()
@@ -297,9 +301,10 @@ class MainActivity : AppCompatActivity(), PaymentResultWithDataListener {
 
     override fun onStop() {
         super.onStop()
+        inFront = false
         getSystemService<ConnectivityManager>()?.unregisterNetworkCallback(network)
         // Without a usable web view nothing below exists, and asking for its cookies would stop the app.
-        if (started) { lock.behind(); Reminders.sync(this); CookieManager.getInstance().flush() }
+        if (started) { lock.behind(); Reminders.sync(this); CookieManager.getInstance().flush(); Uploads.left(this) }
     }
 
     override fun onDestroy() {
@@ -308,6 +313,10 @@ class MainActivity : AppCompatActivity(), PaymentResultWithDataListener {
     }
 
     companion object {
+        /** The app is on the screen: its own page uploads what waits. */
+        @Volatile var inFront = false
+            private set
+
         /** A place inside the website, starting with "/". */
         const val EXTRA_PATH = "path"
         private const val WEB_VIEW_UPDATE = "https://play.google.com/store/apps/details?id=com.google.android.webview"

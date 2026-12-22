@@ -18,6 +18,7 @@ object Notices {
     const val BRIEF = "brief"
     const val EVENTS = "events"
     const val ISSUES = "issues"
+    const val UPLOADS = "uploads"
 
     fun channels(context: Context) {
         val l = Store(context).lang
@@ -25,6 +26,7 @@ object Notices {
             NotificationChannel(BRIEF, W.chBrief.of(l), NotificationManager.IMPORTANCE_DEFAULT),
             NotificationChannel(EVENTS, W.chEvents.of(l), NotificationManager.IMPORTANCE_HIGH),
             NotificationChannel(ISSUES, W.chIssues.of(l), NotificationManager.IMPORTANCE_DEFAULT),
+            NotificationChannel(UPLOADS, W.chUploads.of(l), NotificationManager.IMPORTANCE_DEFAULT),
         ))
     }
 
@@ -32,7 +34,7 @@ object Notices {
         (Build.VERSION.SDK_INT < 33 || context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED)
 
     @SuppressLint("MissingPermission") // checked in allowed()
-    fun show(context: Context, channel: String, id: String, title: String, text: String, more: String, path: String) {
+    fun show(context: Context, channel: String, id: String, title: String, text: String, more: String, path: String, silent: Boolean = false) {
         if (!allowed(context)) return
         val store = Store(context)
         val color = store.paint
@@ -42,7 +44,7 @@ object Notices {
             .setContentTitle(context.getString(R.string.app_name)).setContentText(W.nPrivate.of(store.lang)).build()
         val note = NotificationCompat.Builder(context, channel).setSmallIcon(R.drawable.ic_note).setColor(color)
             .setContentTitle(title).setContentText(text).setStyle(NotificationCompat.BigTextStyle().bigText(more.ifEmpty { text }))
-            .setContentIntent(open).setAutoCancel(true).setVisibility(NotificationCompat.VISIBILITY_PRIVATE).setPublicVersion(hidden)
+            .setContentIntent(open).setAutoCancel(true).setSilent(silent).setVisibility(NotificationCompat.VISIBILITY_PRIVATE).setPublicVersion(hidden)
             .setCategory(if (channel == EVENTS) NotificationCompat.CATEGORY_EVENT else NotificationCompat.CATEGORY_REMINDER).build()
         NotificationManagerCompat.from(context).notify(channel, id.hashCode(), note)
     }

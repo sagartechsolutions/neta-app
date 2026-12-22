@@ -79,6 +79,7 @@
             </intent-filter>
         </activity>
 
+        <service android:name=".UploadJob" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE" />
         <receiver android:name=".AlarmReceiver" android:exported="false" />
         <receiver android:name=".ShareChoice" android:exported="false" />
         <receiver android:name=".RestartReceiver" android:exported="false">

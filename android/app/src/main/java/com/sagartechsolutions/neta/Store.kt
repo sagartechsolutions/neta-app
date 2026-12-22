@@ -40,7 +40,11 @@ class Store(context: Context) {
     var seenIssue: String get() = text("seenIssue"); set(v) = set("seenIssue", v)
     var alarms: Set<String> get() = prefs.getStringSet("alarms", emptySet()).orEmpty(); set(v) = prefs.edit { putStringSet("alarms", v) }
 
-    fun forgetPerson() = prefs.edit { for (k in listOf("office", "uid", "plan", "seenIssue")) remove(k) }
+    /** Entries made without network that still have to go up, and those that need the person (told by the page). */
+    var waiting: Int get() = prefs.getInt("waiting", 0); set(v) = prefs.edit { putInt("waiting", v) }
+    var stuck: Int get() = prefs.getInt("stuck", 0); set(v) = prefs.edit { putInt("stuck", v) }
+
+    fun forgetPerson() = prefs.edit { for (k in listOf("office", "uid", "plan", "seenIssue", "waiting", "stuck")) remove(k) }
 
     companion object {
         /** The website's log-in on this phone, or null when nobody is signed in. */
