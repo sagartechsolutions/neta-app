@@ -57,7 +57,7 @@ const spentSoFar = (v: string, L: Lang) => T(`Spent so far ${v}`, `आताप�
 const worksN = (n: number, done: number, L: Lang) => T(`${n} work${n === 1 ? '' : 's'}${done ? `, ${done} completed` : ''}`, `${n} कामे${done ? `, ${done} पूर्ण` : ''}`, `${n} कार्य${done ? `, ${done} पूर्ण` : ''}`)[L];
 
 export function FundsPage() {
-  const { base, mayRes } = useOffice();
+  const { base, mayRes, office } = useOffice();
   const { lang } = useSession();
   const L = uiLang(lang);
   const nav = useNavigate();
@@ -85,7 +85,7 @@ export function FundsPage() {
     const cell = { padding: '4px 6px', borderBottom: '1px solid #ccc' };
     printContent(
       <div className="sheet" style={{ fontFamily: 'var(--font-sans)', fontSize: '10pt' }}>
-        <ReportHead title={`${tr('Fund use', 'निधीचा वापर', 'निधि का उपयोग')} ${fy || `(${FW.allYears[L]})`}`} />
+        <ReportHeader office={office} title={`${tr('Fund use', 'निधीचा वापर', 'निधि का उपयोग')} ${fy || `(${FW.allYears[L]})`}`} />
         <table style={{ width: '100%', borderCollapse: 'collapse' }}>
           <thead><tr>{[FW.fundHead[L], FW.allocation[L], FW.works[L], tr('Recommended (est.)', 'शिफारस (अंदाजे)', 'सिफ़ारिश (अनुमान)'), FW.sanctioned[L], FW.spent[L], FW.balance[L]].map((h) => <th key={h} style={{ ...cell, borderBottom: '1.5px solid #333', textAlign: 'left' }}>{h}</th>)}</tr></thead>
           <tbody>{(data?.funds ?? []).map((f) => (
@@ -181,13 +181,6 @@ export function FundsPage() {
       )}
     </div>
   );
-}
-
-function ReportHead({ title }: { title: string }) {
-  const brand = useBrand();
-  return (<>
-    <ReportHeader office={brand.office} title={title} />
-  </>);
 }
 
 // ---------------------------------------------------------------------------------------------------------------------

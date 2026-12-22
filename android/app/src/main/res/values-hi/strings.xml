@@ -1,0 +1,9 @@
+<resources>
+    <string name="widget_about">आज के कार्यक्रम, अनुवर्तन और देर हुई शिकायतें</string>
+    <string name="widget_today">आज</string>
+    <string name="widget_programmes">कार्यक्रम</string>
+    <string name="widget_follow">अनुवर्तन</string>
+    <string name="widget_late">देर शिकायतें</string>
+    <string name="widget_add">नई शिकायत</string>
+    <string name="widget_scan">स्कैन</string>
+</resources>

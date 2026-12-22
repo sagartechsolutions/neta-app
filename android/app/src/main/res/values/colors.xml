@@ -1,0 +1,8 @@
+<resources>
+    <!-- The website's own colours (src/index.css). The office's chosen colour is applied while the app runs. -->
+    <color name="brand">#17736B</color>
+    <color name="page">#F5F7FB</color>
+    <color name="ink">#0F172A</color>
+    <color name="soft">#64748B</color>
+    <color name="tint">#EEF7F6</color>
+</resources>

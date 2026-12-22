@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "in.sagartechsolutions.neta",
+      "sha256_cert_fingerprints": ["D9:A2:A3:88:5C:67:D2:C0:CA:C7:B8:0E:A6:0C:EA:6A:AA:5A:36:FE:96:17:9C:5D:E2:75:7A:4A:98:10:02:48"]
+    }
+  }
+]

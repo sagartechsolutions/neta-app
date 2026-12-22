@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { Copy, Download, Loader2, Paperclip, Send } from 'lucide-react';
 import { waLink, type Lang } from '../lib/format';
+import { androidApp } from '../lib/phone';
+import { PickContact } from './PickContact';
 import { Modal, Segmented, toast } from './ui';
 import { useSession } from '../lib/session';
 import { T } from '../../shared/library/types';
@@ -64,6 +66,9 @@ export function WhatsAppShare({ title, phone: phone0 = '', messages, file, fileL
       setBusy(true);
       try {
         const f = await file();
+        // The Android app opens this person's chat with the PDF in it; without a number, the share list below is used.
+        const app = androidApp();
+        if (app?.hasWhatsapp && phone.length === 10) { await app.whatsapp({ phone, text, file: f }); onClose(); return; }
         const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean };
         if (nav.canShare?.({ files: [f] })) {
           await nav.share({ files: [f], text });
@@ -102,6 +107,7 @@ export function WhatsAppShare({ title, phone: phone0 = '', messages, file, fileL
           <div className="flex items-center rounded-lg border border-slate-300 bg-white shadow-xs focus-within:border-brand-500 focus-within:ring-3 focus-within:ring-brand-100">
             <span className="border-r border-slate-200 px-2.5 text-sm text-slate-500">+91</span>
             <input className="min-w-0 flex-1 bg-transparent px-3 py-2 text-sm outline-none" inputMode="numeric" value={phone} onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(-10))} placeholder="98XXXXXXXX" />
+            <PickContact L={U} onPick={(c) => setPhone(c.phone)} />
           </div>
         </div>
         {file && (

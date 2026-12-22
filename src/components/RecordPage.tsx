@@ -12,6 +12,7 @@ import { PhotoStrip } from './PhotoStrip';
 import { ReportHeader } from '../letters/Sheet';
 import { WaIcon, WhatsAppShare, type WaMsgs } from './WhatsApp';
 import { lhFor } from '../lib/profile';
+import { PickContact } from './PickContact';
 import { QueuedMark } from './Offline'; // offline feature: "waiting to upload" mark on rows made without network
 import { T, type L3, type Lang } from '../../shared/library/types';
 
@@ -535,6 +536,12 @@ export function RecordForm({ resource, title, fields, row, canDelete, onClose, o
   const oldNoMobile = !!row && mobiles.some((f) => !mobile10(row[f.key]));
 
   const set = (k: string, v: unknown) => setData((d) => ({ ...d, [k]: v }));
+  /** A person chosen from the phone's contacts: the number, and the name where it is still empty ("phone" with "name", "citizen_phone" with "citizen_name"). */
+  const fromContact = (f: Field, c: { name: string; phone: string }) => setData((d) => {
+    const nameKey = f.key.replace(/phone$/, 'name');
+    const fill = nameKey !== f.key && c.name && fields.some((x) => x.key === nameKey) && !d[nameKey];
+    return { ...d, [f.key]: c.phone, ...(fill ? { [nameKey]: c.name } : {}) };
+  });
 
   /** Names of other records with this number (a warning only). Nothing without network. */
   async function sameNumber(f: Field, phone: string) {
@@ -662,9 +669,10 @@ export function RecordForm({ resource, title, fields, row, canDelete, onClose, o
               ) : <>
                 {f.type !== 'checkbox' && <label className="label" htmlFor={`rf-${f.key}`}>{f.label}{(f.required || (f.mobile && oldNoMobile)) && <span className="text-red-500"> *</span>}</label>}
                 {f.mobile ? (
-                  <input id={`rf-${f.key}`} type="tel" inputMode="tel" autoComplete="off" maxLength={16} className={`input ${bad[f.key] ? 'border-red-400 ring-2 ring-red-100' : ''}`} value={String(data[f.key] ?? '')} placeholder={f.placeholder ?? '98XXXXXXXX'}
+                  <div className="flex items-center gap-1"><input id={`rf-${f.key}`} type="tel" inputMode="tel" autoComplete="off" maxLength={16} className={`input ${bad[f.key] ? 'border-red-400 ring-2 ring-red-100' : ''}`} value={String(data[f.key] ?? '')} placeholder={f.placeholder ?? '98XXXXXXXX'}
                     aria-invalid={!!bad[f.key]} onChange={(e) => { set(f.key, e.target.value); if (bad[f.key]) setBad((b) => { const n = { ...b }; delete n[f.key]; return n; }); }} onBlur={() => checkMobile(f)} />
-                ) : <FieldInput f={f} value={data[f.key]} onChange={(v) => set(f.key, v)} onFile={setFile} current={row?.file_name as string | undefined} id={`rf-${f.key}`} />}
+                    <PickContact L={L} onPick={(c) => { fromContact(f, c); setBad((b) => { const n = { ...b }; delete n[f.key]; return n; }); }} /></div>
+                ) : <FieldInput f={f} value={data[f.key]} onChange={(v) => set(f.key, v)} onContact={(c) => fromContact(f, c)} onFile={setFile} current={row?.file_name as string | undefined} id={`rf-${f.key}`} />}
                 {bad[f.key] && <p className="mt-1 text-xs font-medium text-red-600">{bad[f.key]}</p>}
                 {warnDup?.key === f.key && !bad[f.key] && <p className="mt-1 flex items-start gap-1 text-xs text-amber-800"><AlertTriangle size={13} className="mt-px shrink-0" />{dupText(warnDup.names, L)}</p>}
                 {f.hint && <p className="mt-1 text-xs text-slate-500">{f.hint}</p>}
@@ -740,7 +748,7 @@ function toLocalInput(v: unknown) {
   return d.toISOString().slice(0, 16);
 }
 
-export function FieldInput({ f, value, onChange, onFile, current, id }: { f: Field; value: unknown; onChange: (v: unknown) => void; onFile?: (f: File | null) => void; current?: string; id?: string }) {
+export function FieldInput({ f, value, onChange, onFile, onContact, current, id }: { f: Field; value: unknown; onChange: (v: unknown) => void; onFile?: (f: File | null) => void; onContact?: (c: { name: string; phone: string }) => void; current?: string; id?: string }) {
   const { lang } = useSession();
   const L = lx(lang);
   const v = value === null || value === undefined ? '' : value;
@@ -771,6 +779,13 @@ export function FieldInput({ f, value, onChange, onFile, current, id }: { f: Fie
           {current && <p className="mt-1 text-xs text-slate-500">{RX.current[L]} {current}</p>}
         </div>
       );
+    case 'tel':
+      return (
+        <div className="flex items-center gap-1">
+          <input id={id} type="tel" inputMode="tel" className="input" value={String(v)} placeholder={f.placeholder} required={f.required} onChange={(e) => onChange(e.target.value)} />
+          <PickContact L={L} onPick={(c) => (onContact ? onContact(c) : onChange(c.phone))} />
+        </div>
+      );
     case 'photo':
       return null; // drawn by RecordForm (needs the office for the preview)
     default:
@@ -784,7 +799,7 @@ export function FieldInput({ f, value, onChange, onFile, current, id }: { f: Fie
             placeholder={f.placeholder}
             required={f.required}
             list={listId}
-            inputMode={f.type === 'tel' ? 'tel' : f.type === 'number' ? 'decimal' : undefined}
+            inputMode={f.type === 'number' ? 'decimal' : undefined}
             step={f.type === 'number' ? 'any' : undefined}
             min={f.type === 'number' ? 0 : undefined}
             onChange={(e) => onChange(e.target.value)}

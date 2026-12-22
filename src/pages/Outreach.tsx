@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import QRCode from 'qrcode';
 import { ErrorNote, PageHeader, Segmented, Spinner, Stat, printContent } from '../components/ui';
-import { ApiError, api, inr, label, type Row } from '../lib/api';
+import { type OfficeRef, ApiError, api, inr, label, type Row } from '../lib/api';
 import { useOffice, useSession } from '../lib/session';
 import { useBrand } from '../lib/brand';
 import { levelTitle, lhFor, mainPosition } from '../lib/profile';
@@ -181,7 +181,7 @@ export function ReportsPage() {
         actions={<>
           <input type="date" className="input w-auto" value={from} onChange={(e) => setFrom(e.target.value)} aria-label={tr('From', 'पासून', 'से')} />
           <input type="date" className="input w-auto" value={to} onChange={(e) => setTo(e.target.value)} aria-label={tr('To', 'पर्यंत', 'तक')} />
-          <button className="btn-outline" disabled={!r} onClick={() => r && printContent(<ReportSheet r={r} ai={ai} L={L} />)}>{tr('Print', 'छापा', 'छापें')}</button>
+          <button className="btn-outline" disabled={!r} onClick={() => r && printContent(<ReportSheet office={me} r={r} ai={ai} L={L} />)}>{tr('Print', 'छापा', 'छापें')}</button>
         </>} />
       <ErrorNote error={error} />
       {!r ? <Spinner /> : (
@@ -255,8 +255,8 @@ const recvN = (n: number, L: Lang) => T(`${n} received`, `${n} आल्या`,
 const solvedN = (n: number, L: Lang) => T(`${n} solved`, `${n} सुटल्या`, `${n} हल`)[L];
 const periodL = (from: string, to: string, L: Lang) => T(`${dateL(from, L)} to ${dateL(to, L)}`, `${dateL(from, L)} ते ${dateL(to, L)}`, `${dateL(from, L)} से ${dateL(to, L)}`)[L];
 
-function ReportSheet({ r, ai, L }: { r: Report; ai: string; L: Lang }) {
-  const { office } = useBrand();
+/** Drawn by the print host, outside the office screens, so it is given the office and cannot call useBrand(). */
+function ReportSheet({ office, r, ai, L }: { office: OfficeRef; r: Report; ai: string; L: Lang }) {
   const cell = { padding: '4px 8px', borderBottom: '1px solid #ddd' };
   const tr = (en: string, mr: string, hi: string) => T(en, mr, hi)[L];
   const stats: [string, string | number][] = [

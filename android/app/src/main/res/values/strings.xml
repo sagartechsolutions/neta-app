@@ -1,0 +1,12 @@
+<resources>
+    <!-- Seen before the app is opened. All other texts are in Words.kt, in the language chosen in the app. -->
+    <string name="app_name" translatable="false">Neta App</string>
+    <string name="widget_about">Today\'s programmes, follow-ups and late complaints</string>
+    <!-- The widget before it has the office's numbers, and its picture in the list of widgets. -->
+    <string name="widget_today">Today</string>
+    <string name="widget_programmes">Programmes</string>
+    <string name="widget_follow">Follow-ups</string>
+    <string name="widget_late">Late complaints</string>
+    <string name="widget_add">New complaint</string>
+    <string name="widget_scan">Scan</string>
+</resources>

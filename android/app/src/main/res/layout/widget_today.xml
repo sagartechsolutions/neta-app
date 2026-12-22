@@ -1,0 +1,85 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/whole"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_back"
+    android:clipToOutline="true"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:id="@+id/head"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/brand"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="12dp"
+        android:paddingVertical="6dp">
+
+        <TextView
+            android:id="@+id/title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="sans-serif-medium"
+            android:text="@string/widget_today"
+            android:textColor="#FFFFFF"
+            android:textSize="14sp" />
+
+        <TextView
+            android:id="@+id/office"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:gravity="end"
+            android:maxLines="1"
+            android:textColor="#E6FFFFFF"
+            android:textSize="12sp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/numbers"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:baselineAligned="false"
+        android:orientation="horizontal"
+        android:paddingHorizontal="6dp"
+        android:paddingTop="4dp">
+
+        <LinearLayout android:id="@+id/events_box" style="@style/WidgetBox">
+            <TextView android:id="@+id/events" style="@style/WidgetNumber" android:text="0" tools:ignore="HardcodedText" />
+            <TextView android:id="@+id/events_label" style="@style/WidgetLabel" android:text="@string/widget_programmes" />
+        </LinearLayout>
+
+        <LinearLayout android:id="@+id/follow_box" style="@style/WidgetBox">
+            <TextView android:id="@+id/follow" style="@style/WidgetNumber" android:text="0" tools:ignore="HardcodedText" />
+            <TextView android:id="@+id/follow_label" style="@style/WidgetLabel" android:text="@string/widget_follow" />
+        </LinearLayout>
+
+        <LinearLayout android:id="@+id/late_box" style="@style/WidgetBox">
+            <TextView android:id="@+id/late" style="@style/WidgetNumber" android:text="0" tools:ignore="HardcodedText" />
+            <TextView android:id="@+id/late_label" style="@style/WidgetLabel" android:text="@string/widget_late" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/next"
+        style="@style/WidgetLabel"
+        android:layout_width="match_parent"
+        android:paddingHorizontal="12dp"
+        android:textColor="@color/ink"
+        android:textSize="12sp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:padding="8dp">
+
+        <TextView android:id="@+id/add" style="@style/WidgetButton" android:layout_marginEnd="8dp" android:text="@string/widget_add" />
+        <TextView android:id="@+id/scan" style="@style/WidgetButton" android:text="@string/widget_scan" />
+    </LinearLayout>
+</LinearLayout>

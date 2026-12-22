@@ -8,6 +8,7 @@ import { RecordPage, greetMsgs, type Field } from '../components/RecordPage';
 import { WaQuick } from '../components/WhatsApp';
 import { VoiceAddButton } from '../components/Voice';
 import { Chip, Modal, Segmented, Spinner, Stat, Tabs, printContent, toast } from '../components/ui';
+import { PickContact } from '../components/PickContact';
 import { ApiError, CHANGED_EVENT, api, fileUrl, fmtDate, inr, today, type Row } from '../lib/api';
 import { useOffice, useSession } from '../lib/session';
 import { useBrand } from '../lib/brand';
@@ -195,7 +196,10 @@ function DarbarQueue() {
       </div>
       {canWrite && <form onSubmit={add} className="card mb-4 grid gap-2 p-3 sm:grid-cols-2 lg:grid-cols-[1.2fr_1fr_1fr_1fr_2fr_auto]">
         <input id="darbar-name" className="input" placeholder={`${tr('Visitor name', 'भेटायला आलेल्याचे नाव', 'आगंतुक का नाम')} *`} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} required />
-        <input className="input" placeholder={tr('Mobile', 'मोबाईल', 'मोबाइल')} inputMode="tel" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} />
+        <div className="flex items-center gap-1">
+          <input className="input" placeholder={tr('Mobile', 'मोबाईल', 'मोबाइल')} inputMode="tel" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} />
+          <PickContact L={L} onPick={(c) => setF((x) => ({ ...x, phone: c.phone, name: x.name || c.name }))} />
+        </div>
         <input className="input" placeholder={tr('Village / ward', 'गाव / प्रभाग', 'गाँव / वार्ड')} value={f.village_ward} onChange={(e) => setF({ ...f, village_ward: e.target.value })} />
         <select className="input" value={f.category} onChange={(e) => setF({ ...f, category: e.target.value })}>{VISIT_CATS.map((c) => <option key={c} value={c}>{word(VISIT_CAT_W, c, L)}</option>)}</select>
         <input className="input" placeholder={tr('Purpose of visit', 'भेटीचा उद्देश', 'आने का उद्देश्य')} value={f.purpose} onChange={(e) => setF({ ...f, purpose: e.target.value })} />
