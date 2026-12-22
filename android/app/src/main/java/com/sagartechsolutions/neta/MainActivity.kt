@@ -11,6 +11,7 @@ import android.net.ConnectivityManager
 import android.net.Network
 import android.net.Uri
 import android.os.Bundle
+import android.os.SystemClock
 import android.view.View
 import android.view.ViewGroup
 import android.webkit.CookieManager
@@ -113,7 +114,7 @@ class MainActivity : AppCompatActivity(), PaymentResultWithDataListener {
         fitBetweenBars(root)
 
         if (!SiteWebView.supported(this)) {
-            panels.message(W.oldWebTitle, W.oldWebText, W.update) { Links.open(this, "https://play.google.com/store/apps/details?id=com.google.android.webview".toUri()) }
+            panels.message(W.oldWebTitle, W.oldWebText, W.update) { Links.open(this, WEB_VIEW_UPDATE.toUri()) }
             return
         }
         startWeb(savedInstanceState)
@@ -217,10 +218,19 @@ class MainActivity : AppCompatActivity(), PaymentResultWithDataListener {
     /** The web view's page process was stopped by the phone (low memory): start again on the same page. */
     fun pageGone() {
         val url = web.url
+        val now = SystemClock.elapsedRealtime()
+        stops = if (now - lastStop < 60_000) stops + 1 else 1
+        lastStop = now
         content.removeView(web)
         web.destroy()
-        startWeb(Bundle().apply { putString("url", url) })
+        val again = { startWeb(Bundle().apply { putString("url", url) }) }
+        if (stops < 3) { again(); return }
+        // It keeps stopping: do not go round in circles. A newer web view is what helps.
+        started = false
+        panels.message(W.oldWebTitle, W.oldWebText, W.update) { stops = 0; panels.online(); again(); Links.open(this, WEB_VIEW_UPDATE.toUri()) }
     }
+    private var stops = 0
+    private var lastStop = 0L
 
     /** Once, after the first log-in: may the app remind? */
     private fun askOnce() {
@@ -299,6 +309,7 @@ class MainActivity : AppCompatActivity(), PaymentResultWithDataListener {
     companion object {
         /** A place inside the website, starting with "/". */
         const val EXTRA_PATH = "path"
+        private const val WEB_VIEW_UPDATE = "https://play.google.com/store/apps/details?id=com.google.android.webview"
         private val VAULT = Regex("^/o/[^/]+/tijori")
         fun intent(context: Context, path: String? = null): Intent = Intent(context, MainActivity::class.java)
             .setAction(Intent.ACTION_MAIN).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP).apply { path?.let { putExtra(EXTRA_PATH, it) } }
