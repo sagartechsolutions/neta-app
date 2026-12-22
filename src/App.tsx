@@ -14,6 +14,7 @@ import { TeamPage } from './pages/Team';
 import { ModuleRoute } from './pages/ModulePage';
 import { CitizenLinkPage, MessagesPage, PublicPortal, ReportsPage } from './pages/Outreach';
 import { lazy, Suspense, useEffect, type ComponentType } from 'react';
+import { plansShown } from './lib/phone';
 import { MobileGate, StepupHost } from './components/Security';
 import { ViewerHost } from './components/Viewer';
 import { OfflineHost } from './components/Offline';
@@ -42,6 +43,8 @@ const SchemeFinderPage = lazyPage(() => import('./pages/SchemeFinder').then((m) 
 const RightsPage = lazyPage(() => import('./pages/Rights').then((m) => ({ default: m.RightsPage })));
 // Round 5 pages: the area page (side menu item for those who read works) and the invitation link page.
 const AreaPage = lazyPage(() => import('./pages/Area').then((m) => ({ default: m.AreaPage })));
+const PrivacyPage = lazyPage(() => import('./pages/Legal').then((m) => ({ default: m.PrivacyPage })));
+const DeleteAccountPage = lazyPage(() => import('./pages/Legal').then((m) => ({ default: m.DeleteAccountPage })));
 const JoinPage = lazyPage(() => import('./pages/Join').then((m) => ({ default: m.JoinPage })));
 
 // Old links to "Development works" open the new Projects screen.
@@ -65,7 +68,10 @@ function Routed() {
   }, [refresh]);
   const pub = location.pathname.match(/^\/p\/([\w-]+)$/);
   if (pub) return <PublicPortal code={pub[1]} />;
+  // Open to everyone, signed in or not: the Play Store listing links to both.
+  if (/^\/privacy\/?$/.test(location.pathname)) return <PrivacyPage />;
   if (loading) return <Spinner />;
+  if (/^\/delete-account\/?$/.test(location.pathname)) return <DeleteAccountPage />;
   if (!me?.user) return <AuthPage />;
   if (!me.user.phone) return <MobileGate />;
   return (
@@ -106,7 +112,7 @@ function Routed() {
         <Route path="tijori" element={<TijoriPage />} />
         <Route path="team" element={<TeamPage />} />
         <Route path="settings" element={<SettingsPage />} />
-        <Route path="billing" element={<BillingPage />} />
+        <Route path="billing" element={plansShown() ? <BillingPage /> : <Navigate to=".." relative="path" replace />} />
         <Route path="reports" element={<ReportsPage />} />
         <Route path="messages" element={<MessagesPage />} />
         <Route path="citizen-link" element={<CitizenLinkPage />} />

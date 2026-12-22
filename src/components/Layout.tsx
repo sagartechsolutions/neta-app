@@ -6,6 +6,7 @@ import {
   ShieldCheck, Sparkles, UserRound, X, CreditCard,
 } from 'lucide-react';
 import { api, fileUrl, type Role } from '../lib/api';
+import { plansShown } from '../lib/phone';
 import { OfficeContext, useSession } from '../lib/session';
 import { APP_NAME } from '../config';
 import { BrandMark, MadeBy } from './Brand';
@@ -356,7 +357,7 @@ export function Layout() {
                       </div>
                       <MenuItem icon={<UserRound size={16} />} onClick={() => { close(); go(`${base}/settings?tab=me`); }}>{TX.profile[L]}</MenuItem>
                       <MenuItem icon={<Settings size={16} />} onClick={() => { close(); go(`${base}/settings`); }}>{t('Settings')}</MenuItem>
-                      {office.role === 'leader' || office.role === 'pa' ? <MenuItem icon={<CreditCard size={16} />} onClick={() => { close(); go(`${base}/billing`); }}>{TX.billing[L]}</MenuItem> : null}
+                      {plansShown() && (office.role === 'leader' || office.role === 'pa') ? <MenuItem icon={<CreditCard size={16} />} onClick={() => { close(); go(`${base}/billing`); }}>{TX.billing[L]}</MenuItem> : null}
                       <InstallButton variant="menu" onDone={close} />
                       <div className="border-y border-slate-100 px-3.5 py-2.5">
                         <div className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-slate-500"><Languages size={14} /> {TX.language[L]}</div>
@@ -510,10 +511,10 @@ function FeatureBar({ office, base, L, path }: { office: { role: Role; locked?: 
   const id = ROUTE_FEATURE[path.replace(/\/+$/, '')];
   if (!id || !office.locked?.includes(id)) return null;
   const f = FEATURES.find((x) => x.id === id);
-  const payer = office.role === 'leader' || office.role === 'pa';
+  const payer = plansShown() && (office.role === 'leader' || office.role === 'pa');
   return (
     <div className="no-print flex flex-wrap items-center gap-2 bg-amber-100 px-4 py-2 text-sm text-amber-900">
-      <Lock size={16} className="shrink-0" /> <span className="flex-1">{TX.lockedBar[L].replace('{f}', f?.label[L] ?? '')} {payer ? '' : TX.askLeader[L]}</span>
+      <Lock size={16} className="shrink-0" /> <span className="flex-1">{TX.lockedBar[L].replace('{f}', f?.label[L] ?? '')} {payer || !plansShown() ? '' : TX.askLeader[L]}</span>
       {payer && <Link to={`${base}/billing`} className="rounded-lg bg-amber-600 px-3 py-1 font-semibold text-white">{TX.upgrade[L]}</Link>}
     </div>
   );
@@ -527,7 +528,7 @@ function PlanBar({ office, base, L, here }: { office: { role: Role; plan_state?:
   else if (st === 'grace') { text = TX.graceLeft[L].replace('{n}', String(n)); red = true; }
   else if ((st === 'trial' || st === 'active') && n <= 7) text = (st === 'trial' ? TX.trialLeft[L] : TX.planLeft[L]).replace('{n}', String(n));
   if (!text) return null;
-  const payer = office.role === 'leader' || office.role === 'pa';
+  const payer = plansShown() && (office.role === 'leader' || office.role === 'pa');
   return (
     <div className={`no-print flex flex-wrap items-center gap-2 px-4 py-2 text-sm ${red ? 'bg-red-600 text-white' : 'bg-amber-100 text-amber-900'}`}>
       <CreditCard size={16} className="shrink-0" /> <span className="flex-1">{text}</span>

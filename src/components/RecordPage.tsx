@@ -12,6 +12,7 @@ import { PhotoStrip } from './PhotoStrip';
 import { ReportHeader } from '../letters/Sheet';
 import { WaIcon, WhatsAppShare, type WaMsgs } from './WhatsApp';
 import { lhFor } from '../lib/profile';
+import { planLine } from '../lib/phone';
 import { PickContact } from './PickContact';
 import { QueuedMark } from './Offline'; // offline feature: "waiting to upload" mark on rows made without network
 import { T, type L3, type Lang } from '../../shared/library/types';
@@ -286,7 +287,7 @@ export function RecordPage(p: RecordPageProps) {
   }
   async function exportCsv() {
     // Excel opens from the City plan; entries of a feature the plan has closed can always be taken out (shared/features.ts).
-    if (office.locked?.includes('excel') && !office.locked.includes(RESOURCE_FEATURE[p.resource] ?? '')) { toast(RX.excelLocked[L], 'error'); return; }
+    if (office.locked?.includes('excel') && !office.locked.includes(RESOURCE_FEATURE[p.resource] ?? '')) { toast(planLine(RX.excelLocked[L]), 'error'); return; }
     try {
       const items = await allRows();
       const cols = p.fields.filter((f) => f.type !== 'file' && f.type !== 'photo').map((f) => ({ key: f.key, label: f.label, value: (r: Record<string, unknown>) => f.type === 'select' ? (f.optionLabels?.[String(r[f.key])] ?? r[f.key]) : r[f.key] }));

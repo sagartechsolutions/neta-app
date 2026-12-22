@@ -1,3 +1,4 @@
+import { planLine } from '../lib/phone';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import {
@@ -839,7 +840,7 @@ export function TemplateGallery({ lang, custom, onPick, onClose }: { lang: Lang;
       </div>
       <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
         {cat !== 'mine' && list.map((t) => (
-          <button key={t.id} onClick={() => (shut(t.id) ? toast(CX.formatLocked[L], 'error') : onPick(t.id))} className={`group rounded-xl border border-slate-200 p-3 text-left transition hover:border-brand-400 hover:bg-brand-50/60 ${shut(t.id) ? 'opacity-60' : ''}`}>
+          <button key={t.id} onClick={() => (shut(t.id) ? toast(planLine(CX.formatLocked[L]), 'error') : onPick(t.id))} className={`group rounded-xl border border-slate-200 p-3 text-left transition hover:border-brand-400 hover:bg-brand-50/60 ${shut(t.id) ? 'opacity-60' : ''}`}>
             <div className="flex items-start gap-2.5">
               {shut(t.id) ? <Lock size={18} className="mt-0.5 shrink-0 text-slate-400" /> : <FileText size={18} className="mt-0.5 shrink-0 text-brand-600" />}
               <div className="min-w-0">

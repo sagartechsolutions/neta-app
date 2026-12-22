@@ -33,6 +33,14 @@ android {
         }
     }
 
+    // direct: the .apk given to people. play: the same app for the Play Store, but Neta App's own plan is not shown or sold in it
+    // (Google asks for its own billing when an app sells a software subscription).
+    flavorDimensions += "channel"
+    productFlavors {
+        create("direct") { dimension = "channel"; buildConfigField("boolean", "PLAN_IN_APP", "true") }
+        create("play") { dimension = "channel"; buildConfigField("boolean", "PLAN_IN_APP", "false") }
+    }
+
     buildTypes {
         // Can sit next to the real app on one phone, and may open a test copy of the website on this computer (http).
         debug {

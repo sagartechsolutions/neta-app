@@ -26,11 +26,15 @@ Needs JDK 17 or newer, the Android SDK (platform 36) and Gradle 8.14 (`./gradlew
 
 ```bash
 cd android
-./gradlew :app:assembleDebug                                      # test app, installs next to the real one
-./gradlew :app:assembleDebug -PnetaSite=http://127.0.0.1:8788     # test app on a local copy of the website:
+./gradlew :app:assembleDirectDebug                                      # test app, installs next to the real one
+./gradlew :app:assembleDirectDebug -PnetaSite=http://127.0.0.1:8788     # test app on a local copy of the website:
                                                                   # scripts/dev/serve.sh 8788, then adb reverse tcp:8788 tcp:8788
-./gradlew :app:assembleRelease :app:bundleRelease                 # the app for phones (.apk) and for the Play Store (.aab)
+./gradlew :app:assembleDirectRelease                              # the app to send to people (.apk)
+./gradlew :app:bundlePlayRelease                                  # the file for the Play Store (.aab)
 ```
+
+`direct` and `play` are the same app, except that in `play` Neta App's own plan (Plan and billing, prices, Razorpay) is not shown or
+sold: Google Play asks for its own billing when an app sells a software subscription. People sign in to the plan they already have.
 
 For a release, raise `versionCode` and `versionName` in `app/build.gradle.kts` and put `keystore.properties` in this folder:
 
@@ -50,5 +54,5 @@ if the Play Store signs the app with its own key, add that fingerprint there too
 `node android/tests/bridge.mjs http://127.0.0.1:8788 /tmp/neta-state.json` runs `bridge.js` against the real screens with a
 stand-in for the phone (the file's first lines say how to start the test website).
 
-`./gradlew :app:testDebugUnitTest` runs the reminders, their notifications and the address rules on Android's own code, without a
+`./gradlew :app:testDirectDebugUnitTest` runs the reminders, their notifications and the address rules on Android's own code, without a
 phone.

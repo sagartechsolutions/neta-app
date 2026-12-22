@@ -16,6 +16,7 @@ import { registerExtra, issueNumber, letterFollowHook, letterChainAfterStatus, l
 import { registerFinder } from './finder';
 import { registerLibrary } from './library';
 import { registerVoice } from './voice';
+import { registerAccount } from './account';
 import { registerTeam, isPlaceholder, phoneAccounts, PHONE_TRIES, type PhoneAccount } from './team';
 import { accessStamp, storedAccess } from '../shared/access';
 import { registerAreas } from './areas';
@@ -1213,6 +1214,7 @@ registerFinder(app);
 registerLibrary(app);
 registerVoice(app);
 registerTeam(app, { currentUser, startSession, clientIp });
+registerAccount(app, (c) => deleteCookie(c, COOKIE, { path: '/' }));
 registerAreas(app);
 registerCitizens(app);
 

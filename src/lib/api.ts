@@ -5,6 +5,11 @@ import {
   rewriteBody, rewritePath, sawData, sawUser, sendWait, signedIn, signedOut, tempWrite, wantFresh,
 } from './offline';
 import { said } from './codeWords';
+import { plansShown } from './phone';
+import { T } from '../../shared/library/types';
+
+// Said in the Play Store edition instead of the server's words about plans.
+const NOT_IN_PLAN = T('This is not part of your office’s plan. Everything saved so far stays safe.', 'हे तुमच्या कार्यालयाच्या प्लॅनमध्ये नाही. आतापर्यंत जतन केलेले सर्व सुरक्षित आहे.', 'यह आपके कार्यालय के प्लान में नहीं है. अब तक सहेजा सब सुरक्षित है.');
 
 export class ApiError extends Error {
   status: number;
@@ -100,7 +105,8 @@ async function request<T>(method: string, path: string, body?: unknown, retried 
     // Refused although the screen offered it: what this person may do may have changed since the app loaded.
     if (res.status === 403 && d.code === 'no_access') window.dispatchEvent(new Event('neta:refused'));
     // A refusal is said in the person's language on whichever screen shows it (lib/codeWords.ts).
-    const msg = d.code === 'no_access' && d.error ? said(new Error(d.error), offlineLang()) : d.error;
+    // The server's words about plans name prices and the billing page; the Play Store edition may not.
+    const msg = res.status === 402 && !plansShown() ? NOT_IN_PLAN[offlineLang()] : d.code === 'no_access' && d.error ? said(new Error(d.error), offlineLang()) : d.error;
     throw new ApiError(res.status, msg || `Request failed (${res.status})`, d.code, data as Record<string, unknown>);
   }
   if (method === 'GET') {
@@ -111,7 +117,7 @@ async function request<T>(method: string, path: string, body?: unknown, retried 
   }
   changedNow();
   // Log out, or someone signs in: what was saved on this phone for the earlier person is wiped.
-  if (path === '/auth/logout') await signedOut();
+  if (path === '/auth/logout' || path === '/me/delete') await signedOut();
   if (path === '/auth/login' || path === '/auth/signup') await signedIn();
   return data as T;
 }

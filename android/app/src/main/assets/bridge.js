@@ -253,6 +253,9 @@
       close() {}
     }
     Object.defineProperty(window, 'Razorpay', { get: () => Razorpay, set() {}, configurable: false });
+  } else {
+    // Play Store edition: nothing is sold in the app.
+    Object.defineProperty(window, 'Razorpay', { get: () => undefined, set() {}, configurable: false });
   }
 
   // ---------- What the phone needs to know about the page ----------
@@ -306,5 +309,7 @@
     /** Sends a file with a message straight to one WhatsApp chat. */
     whatsapp: async ({ phone, text, file }) => { await ask('whatsapp', { phone, text: text ?? '', token: await giveFile(file, file.name) }); },
     hasWhatsapp: !!caps.whatsapp,
+    /** False in the Play Store edition: the website then shows no plans, prices or payment. */
+    plans: !!caps.pay,
   });
 })();

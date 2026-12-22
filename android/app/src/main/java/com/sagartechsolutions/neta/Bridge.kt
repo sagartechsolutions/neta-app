@@ -43,7 +43,7 @@ class Bridge(private val activity: MainActivity, private val web: WebView) {
             .put("version", BuildConfig.VERSION_NAME)
             .put("mic", activity.packageManager.hasSystemFeature(PackageManager.FEATURE_MICROPHONE))
             .put("listen", Hearing.available(activity))
-            .put("speak", true).put("contacts", true).put("pay", true)
+            .put("speak", true).put("contacts", true).put("pay", BuildConfig.PLAN_IN_APP)
             .put("whatsapp", Outbox.whatsapp(activity) != null)
         val script = activity.assets.open("bridge.js").bufferedReader().use { it.readText() }
         WebViewCompat.addWebMessageListener(web, "NetaNative", rules) { _, message, origin, isMainFrame, reply ->
