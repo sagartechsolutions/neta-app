@@ -24,6 +24,7 @@ import { T } from '../../shared/library/types';
 import { BOOK_W, DOC_W, ISSUE_STATUS_W, DONE_W, EVENT_W, GENDER_W, MODE_W, MONEY_DIR_W, PRIORITY_W, VISIT_CAT_W, VISIT_STATUS_W, word, wordsOf } from '../lib/words';
 import { chipCol } from '../lib/chips';
 import { dateL, dateTimeL, timeL } from './screenWords';
+import { useRefresh } from '../lib/refresh';
 
 const uiL = (lang: string): Lang => (lang === 'mr' || lang === 'hi' ? lang : 'en');
 const useTr = () => { const { lang } = useSession(); const L = uiL(lang); return { L, tr: (en: string, mr: string, hi: string) => T(en, mr, hi)[L] }; };
@@ -97,9 +98,10 @@ function DarbarQueue() {
     try { await fn(); } catch (err) { toast((err as Error).message, 'error'); } finally { inFlight.current.delete(key); setWorking(new Set(inFlight.current)); }
   };
   const load = useCallback(() => {
-    api.get<{ items: Row[] }>(`${base}/r/visitors?visit_date=${date}&limit=500`).then((r) => setRows(r.items)).catch(() => setRows([]));
+    api.get<{ items: Row[] }>(`${base}/r/visitors?visit_date=${date}&limit=500`).then((r) => setRows(r.items)).catch(() => setRows((x) => x ?? []));
   }, [base, date]);
   useEffect(() => { load(); const h = setInterval(load, 30000); return () => clearInterval(h); }, [load]);
+  useRefresh(load);
   useEffect(() => { if (sp.get('new') === '1') { document.getElementById('darbar-name')?.focus(); sp.delete('new'); setSp(sp, { replace: true }); } }, [sp, setSp]);
   useEffect(() => {
     const p = phone10(f.phone);
@@ -572,9 +574,10 @@ function MonthCalendar({ onAdd }: { onAdd: () => void }) {
   const lead = (first.getUTCDay() + 6) % 7; // Monday first
   const load = useCallback(() => {
     const from = `${month}-01`, to = `${month}-${String(days).padStart(2, '0')}`;
-    api.get<{ items: Row[] }>(`${base}/r/events?from=${from}&to=${to}&limit=500`).then((r) => setRows(r.items)).catch(() => setRows([]));
+    api.get<{ items: Row[] }>(`${base}/r/events?from=${from}&to=${to}&limit=500`).then((r) => setRows(r.items)).catch(() => setRows((x) => x ?? []));
   }, [base, month, days]);
   useEffect(() => { load(); }, [load]);
+  useRefresh(load);
   // An event saved elsewhere (voice entry, a form, upload after reconnect) shows here without a reload.
   useEffect(() => {
     const h = (e: Event) => { if ((e as CustomEvent<{ resource?: string }>).detail?.resource === 'events') load(); };

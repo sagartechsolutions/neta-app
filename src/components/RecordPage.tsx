@@ -13,6 +13,7 @@ import { ReportHeader } from '../letters/Sheet';
 import { WaIcon, WhatsAppShare, type WaMsgs } from './WhatsApp';
 import { lhFor } from '../lib/profile';
 import { planLine } from '../lib/phone';
+import { useRefresh } from '../lib/refresh';
 import { PickContact } from './PickContact';
 import { QueuedMark } from './Offline'; // offline feature: "waiting to upload" mark on rows made without network
 import { T, type L3, type Lang } from '../../shared/library/types';
@@ -251,6 +252,13 @@ export function RecordPage(p: RecordPageProps) {
     window.addEventListener(CHANGED_EVENT, h);
     return () => window.removeEventListener(CHANGED_EVENT, h);
   }, [load, p.resource]);
+  // Back in the app: show what others added or changed meanwhile. As many rows as are on screen, so the list does not jump.
+  useRefresh(() => {
+    const n = rowsRef.current?.length ?? 0;
+    if (n <= size) load();
+    else api.get<{ items: Row[]; total: number }>(`${base}/r/${p.resource}?${qs}&limit=${n}&offset=0`).then((r) => { setRows(r.items); setTotal(r.total); }).catch(() => {});
+    if (viewing) refreshOpen(viewing.id);
+  });
 
   // Deep links: ?new=1 opens the add form, ?open=<id> opens a record.
   useEffect(() => {
@@ -611,7 +619,7 @@ export function RecordForm({ resource, title, fields, row, canDelete, onClose, o
         payload.file_name = up.file_name;
       }
       if (row) {
-        await api.patch(`${base}/r/${resource}/${row.id}`, payload);
+        await api.edit(`${base}/r/${resource}/${row.id}`, row, payload);
         onSaved(row.id);
       } else {
         if (same && same.sig === personSig()) payload.allow_duplicate = true;

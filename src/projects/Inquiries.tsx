@@ -166,7 +166,7 @@ export function InquiryForm({ project, row, letters, rti, onClose, onSaved }: { 
       for (const [k, v] of Object.entries(d)) body[k] = v.trim() === '' ? null : v;
       if (body.answer && !body.answer_date) body.answer_date = todayIso();
       let id = row?.id as string | undefined;
-      if (row) await api.patch(`${base}/r/inquiries/${row.id}`, body);
+      if (row) await api.edit(`${base}/r/inquiries/${row.id}`, row, body);
       else id = (await api.post<{ id: string }>(`${base}/r/inquiries`, { ...body, project_id: project.id })).id;
       if (then && id) then(id); else onSaved();
     } catch (e) { setError(stageError(e, L)); } finally { setBusy(false); }

@@ -5,7 +5,7 @@ import { RecordForm, RecordPage, type Field } from '../components/RecordPage';
 import { Chip, ErrorNote, KV, Menu, MenuItem, Spinner, Tabs, printContent, toast } from '../components/ui';
 import { Attachments } from '../components/Attachments';
 import { WaIcon, WhatsAppShare } from '../components/WhatsApp';
-import { api, type Row } from '../lib/api';
+import { ApiError, api, type Row } from '../lib/api';
 import { useOffice, useSession } from '../lib/session';
 import { useBrand } from '../lib/brand';
 import { canTake, useMembers, usePublicLink } from '../lib/members';
@@ -23,6 +23,7 @@ import { ISSUE_CAT_W, ISSUE_STATUS_W, LETTER_W, PRIORITY_W, SOURCE_W, word, word
 import { chipCol } from '../lib/chips';
 import { uiL } from '../lib/uploads';
 import { dateL, dateTimeL } from './screenWords';
+import { useRefresh } from '../lib/refresh';
 
 export const ISSUE_STATUS = ['new', 'in_progress', 'with_department', 'resolved', 'closed', 'rejected'];
 export const PRIORITY = ['low', 'normal', 'high', 'urgent'];
@@ -116,6 +117,7 @@ export function IssueDetail() {
   const [issue, setIssue] = useState<Row | null>(null);
   const [wa, setWa] = useState(false);
   const [updates, setUpdates] = useState<Row[]>([]);
+  const [noNotes, setNoNotes] = useState(false);
   const [letters, setLetters] = useState<Row[]>([]);
   const [history, setHistory] = useState<{ issues: Row[]; visits: Row[] } | null>(null);
   const [note, setNote] = useState('');
@@ -135,15 +137,18 @@ export function IssueDetail() {
     try {
       const [i, u] = await Promise.all([
         api.get<{ item: Row }>(`${base}/r/issues/${issueId}`),
-        api.get<{ items: Row[] }>(`${base}/r/issue_updates?issue_id=${issueId}&limit=500`),
+        // Without network the complaint may be on this phone (from a list) while its notes are not: show what there is.
+        api.get<{ items: Row[] }>(`${base}/r/issue_updates?issue_id=${issueId}&limit=500`).catch((e) => { if (e instanceof ApiError && e.code === 'offline') return null; throw e; }),
       ]);
       setIssue(i.item);
-      setUpdates(u.items);
+      setNoNotes(!u);
+      if (u) setUpdates(u.items);
       if (canLetters) api.get<{ items: Row[] }>(`${base}/r/letters?issue_id=${issueId}`).then((r) => setLetters(r.items)).catch(() => {});
       if (i.item.citizen_phone) api.get<{ issues: Row[]; visits: Row[] }>(`${base}/citizen-history?phone=${encodeURIComponent(String(i.item.citizen_phone))}`).then(setHistory).catch(() => {});
     } catch (e) { setError((e as Error).message); }
   }, [base, issueId, canLetters]);
   useEffect(() => { load(); }, [load]);
+  useRefresh(load);
 
   async function addUpdate(e?: React.FormEvent, quick?: { note: string; status: string }) {
     e?.preventDefault();
@@ -157,7 +162,7 @@ export function IssueDetail() {
     } catch (err) { setError((err as Error).message); }
   }
   async function assign(userId: string) {
-    try { await api.patch(`${base}/r/issues/${issueId}`, { assigned_to: userId || null }); load(); toast(userId ? tr('Assigned', 'सोपवले', 'सौंपा') : tr('Unassigned', 'कोणाकडेही नाही', 'किसी को नहीं सौंपा')); } catch (e) { toast((e as Error).message, 'error'); }
+    try { await api.edit(`${base}/r/issues/${issueId}`, issue ?? {}, { assigned_to: userId || null }); load(); toast(userId ? tr('Assigned', 'सोपवले', 'सौंपा') : tr('Unassigned', 'कोणाकडेही नाही', 'किसी को नहीं सौंपा')); } catch (e) { toast((e as Error).message, 'error'); }
   }
 
   if (!issue) return error ? <ErrorNote error={error} /> : <Spinner />;
@@ -286,6 +291,7 @@ export function IssueDetail() {
               <div className="text-xs text-slate-500">{dateTimeL(String(issue.created_at).replace(' ', 'T') + (String(issue.created_at).includes('Z') ? '' : 'Z'), UL)}</div>
               <p>{tr('Issue registered', 'तक्रार नोंदवली', 'समस्या दर्ज हुई')}{issue.source ? ` (${word(SOURCE_W, issue.source, UL)})` : ''}</p>
             </li>
+            {noNotes && <li className="text-sm text-slate-500">{tr('The notes of this issue are not on this phone. They show when the network is back.', 'या तक्रारीवरील नोंदी या फोनवर नाहीत. नेटवर्क आल्यावर दिसतील.', 'इस शिकायत की टिप्पणियाँ इस फ़ोन पर नहीं हैं। नेटवर्क आने पर दिखेंगी।')}</li>}
             {updates.map((u) => (
               <li key={u.id} className="relative text-sm">
                 <span className={`absolute -left-[27px] top-0.5 h-4 w-4 rounded-full ring-4 ring-white ${u.status === 'resolved' || u.status === 'closed' ? 'bg-emerald-500' : u.status ? 'bg-amber-400' : 'bg-slate-300'}`} />

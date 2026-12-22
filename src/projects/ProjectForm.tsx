@@ -67,7 +67,7 @@ export function ProjectForm({ row, onClose, onSaved, initial }: { row: Row | nul
       if (others) p.fund_id = null;
       else p.whose_name = null;
       if (p.fund_id) p.fund_source = funds.find((f) => f.id === p.fund_id)?.name ?? p.fund_source;
-      if (row) { await api.patch(`${base}/r/works/${row.id}`, p); onSaved(row.id); }
+      if (row) { await api.edit(`${base}/r/works/${row.id}`, row, p); onSaved(row.id); }
       else { const r = await api.post<{ id: string }>(`${base}/r/works`, p); onSaved(r.id); }
     } catch (err) { setError(stageError(err, L)); } finally { setBusy(false); }
   }

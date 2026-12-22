@@ -8,6 +8,7 @@ import { T } from '../../shared/library/types';
 import { Menu, MenuItem, toast } from './ui';
 import { QueuedMark } from './Offline';
 import { openViewer } from './Viewer';
+import { useRefresh } from '../lib/refresh';
 
 type Job = { id: number; name: string; step: 'wait' | 'shrink' | 'send' };
 
@@ -32,6 +33,7 @@ export function Attachments({ resource, recordId, canWrite = true, title }: { re
     }).catch(() => setItems((x) => x ?? []));
   }, [base, resource, recordId]);
   useEffect(() => { load(); }, [load]);
+  useRefresh(load);
   const busy = jobs.length > 0;
   const canRemove = canWrite && (mayRemove ?? mayDo('files.remove'));
 

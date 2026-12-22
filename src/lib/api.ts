@@ -1,8 +1,8 @@
 import { MAX_UPLOAD, prepareUpload, type PrepareOpts } from './compress';
 import type { Access, StaffType } from '../../shared/access';
 import {
-  changedNow, enqueue, hasWaitingId, isKeepError, keptOnPhone, localAnswer, mergeAnswer, newKey, offlineLang, offlineText, queueRule, reach, ready, rememberOffice,
-  rewriteBody, rewritePath, sawData, sawUser, sendWait, signedIn, signedOut, tempWrite, wantFresh,
+  changedNow, changesOf, enqueue, hasWaitingId, isKeepError, keptOnPhone, localAnswer, mergeAnswer, newKey, offlineLang, offlineText, queueRule, reach, ready, rememberOffice,
+  rewriteBody, rewritePath, savedAnswer, sawData, sawUser, sendWait, signedIn, signedOut, tempWrite, wantFresh, type Seen,
 } from './offline';
 import { said } from './codeWords';
 import { plansShown } from './phone';
@@ -32,7 +32,7 @@ export const setStepupHandler = (h: typeof stepupHandler) => { stepupHandler = h
 /** Error for a request that needed the network and had none (code 'offline'). */
 const noNetwork = (what: 'needsNet' | 'notSaved') => new ApiError(0, offlineText(what), 'offline');
 
-async function request<T>(method: string, path: string, body?: unknown, retried = false, key?: string): Promise<T> {
+async function request<T>(method: string, path: string, body?: unknown, retried = false, key?: string, seen?: Seen): Promise<T> {
   // Without network: entries people make in the field wait on this phone (lib/offline.ts) and upload later.
   await ready();
   path = rewritePath(path);
@@ -51,7 +51,7 @@ async function request<T>(method: string, path: string, body?: unknown, retried 
   const rule = method === 'GET' ? null : queueRule(method, path, body);
   if (rule) key ??= newKey();
   const keepHere = async (tried = false) => {
-    try { return (await enqueue(rule!, method, path, body, key!, tried)) as T; } catch (e) { throw isKeepError(e) ? new ApiError(0, (e as Error).message, 'offline') : e; }
+    try { return (await enqueue(rule!, method, path, body, key!, tried, seen)) as T; } catch (e) { throw isKeepError(e) ? new ApiError(0, (e as Error).message, 'offline') : e; }
   };
   if (method !== 'GET') {
     // Uses an entry that is still waiting on this phone: it has to wait for it.
@@ -86,6 +86,9 @@ async function request<T>(method: string, path: string, body?: unknown, retried 
   } catch {
     reach(false);
     if (rule) return keepHere(true);
+    // Never asked exactly like this before (a search, another tab, a record not opened yet): answer from the lists saved on this phone.
+    const kept = method === 'GET' ? await savedAnswer(path) : null;
+    if (kept) { sawData(path, String(kept.at)); return mergeAnswer(path, kept.data) as T; }
     // A screen never opened here before, or one never kept on the phone at all (Tijori, sign-in, admin): it needs the network.
     throw noNetwork(method === 'GET' && keptOnPhone(path) ? 'notSaved' : 'needsNet');
   }
@@ -95,7 +98,7 @@ async function request<T>(method: string, path: string, body?: unknown, retried 
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     const d = data as { error?: string; code?: string };
-    if (res.status === 428 && d.code === 'stepup' && !retried && stepupHandler && await stepupHandler(d.error || '')) return request<T>(method, path, body, true, key);
+    if (res.status === 428 && d.code === 'stepup' && !retried && stepupHandler && await stepupHandler(d.error || '')) return request<T>(method, path, body, true, key, seen);
     if (res.status === 428 && d.code === 'phone') window.dispatchEvent(new Event('neta:phone-required'));
     // Taken out of this office (removed, or charge handed over): the app wipes what it saved for the office (lib/session.tsx).
     if (res.status === 403 && d.code === 'not_member') {
@@ -134,6 +137,11 @@ export const api = {
   get: <T,>(p: string) => request<T>('GET', p),
   post: <T,>(p: string, b?: unknown) => request<T>('POST', p, b),
   patch: <T,>(p: string, b?: unknown) => request<T>('PATCH', p, b),
+  /** Saves a form over a record: only what differs from `row`, as the person saw it, is sent. */
+  edit: <T,>(p: string, row: Record<string, unknown>, form: Record<string, unknown>) => {
+    const { body, seen } = changesOf(row, form);
+    return Object.keys(body).length ? request<T>('PATCH', p, body, false, undefined, seen) : Promise.resolve({ ok: true } as T);
+  },
   put: <T,>(p: string, b?: unknown) => request<T>('PUT', p, b),
   del: <T,>(p: string) => request<T>('DELETE', p),
 };

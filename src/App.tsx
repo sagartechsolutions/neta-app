@@ -71,7 +71,8 @@ function Routed() {
   if (pub) return <PublicPortal code={pub[1]} />;
   // Open to everyone, signed in or not: the Play Store listing links to both.
   if (/^\/privacy\/?$/.test(location.pathname)) return <PrivacyPage />;
-  if (loading) return <Spinner />;
+  // Opened out of sight by the Android app, only to upload what waits on the phone (lib/offline.ts does that).
+  if (loading || location.search === '?sync=1') return <Spinner />;
   if (/^\/delete-account\/?$/.test(location.pathname)) return <DeleteAccountPage />;
   if (!me?.user) return <AuthPage />;
   if (!me.user.phone) return <MobileGate />;

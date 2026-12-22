@@ -13,6 +13,7 @@ import { MemberSheet, type Member } from './team/MemberSheet';
 import { HandoverSheet, RemoveSheet } from './team/Handover';
 import { LinkNote } from './team/Parts';
 import { ROLE_ABOUT, ROLE_W, STAFF_W, W, fmtDay, uiLang } from './team/words';
+import { useRefresh } from '../lib/refresh';
 
 type Invite = {
   id: string; full_name: string; phone: string; designation: string | null; staff_type: StaffType | null; role: Role; area: string | null;
@@ -52,6 +53,7 @@ export function TeamPage() {
     } catch (e) { setError(said(e, L)); }
   }, [base, manage, mayDo, L]);
   useEffect(() => { load(); }, [load]);
+  useRefresh(load);
   const loadFormer = () => { if (!former && manage) api.get<{ items: Former[] }>(`${base}/members?former=1`).then((r) => setFormer(r.items), (e) => setError(said(e, L))); };
   const done = () => { setFormer(null); load(); };
 

@@ -15,6 +15,7 @@ import { dateIn } from './dates';
 import { ProjectForm } from './ProjectForm';
 import { T } from '../../shared/library/types';
 import { PRIORITY_W, wordsOf } from '../lib/words';
+import { useRefresh } from '../lib/refresh';
 
 type Tab = 'active' | 'due' | 'works' | 'subjects' | 'completed' | 'all';
 type Stats = {
@@ -53,6 +54,7 @@ export function ProjectsPage() {
   const [marked, setMarked] = useState<Record<string, string>>({});
   const [statsAt, setStatsAt] = useState(0);
   useEffect(() => { api.get<Stats>(`${base}/projects/stats?side=${side}`).then(setStats).catch(() => {}); }, [base, statsAt, side]);
+  useRefresh(() => setStatsAt((x) => x + 1));
   const writable = mayRes('works', 'write');
   async function markNoReply(r: Row) {
     try {

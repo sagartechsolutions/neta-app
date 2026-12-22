@@ -14,6 +14,7 @@ import { MicButton } from '../components/Voice';
 import { T } from '../../shared/library/types';
 import { FUND_TYPE, FUND_TYPES, fyList, fyOf } from '../projects/stages';
 import { clearFundCache, uiLang } from '../projects/common';
+import { useRefresh } from '../lib/refresh';
 
 type Use = { n: number; est: number; sanc: number; rel: number; spent: number; done: number };
 type Summary = { funds: (Row & { use: Use })[]; unlinked: { k: string; n: number; est: number; sanc: number; rel: number; spent: number }[] };
@@ -69,6 +70,7 @@ export function FundsPage() {
     api.get<Summary>(`${base}/funds/summary${fy ? `?fy=${fy}` : ''}`).then(setData).catch((e) => setError((e as Error).message));
   }, [base, fy]);
   useEffect(() => { load(); }, [load]);
+  useRefresh(load);
   const writable = mayRes('funds', 'write');
   const tr = (en: string, mr: string, hi: string) => T(en, mr, hi)[L];
   const fields: Field[] = [

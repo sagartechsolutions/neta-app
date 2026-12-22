@@ -25,6 +25,8 @@ export type QueuedItem = {
   blocked?: boolean;
   /** When not accepted: the server's answer status and code (for a reason in the person's language). */
   status?: number; code?: string;
+  /** Code 'changed': what the office has now and what was entered on this phone, for each field both changed. */
+  clash?: { key: string; theirs: unknown; mine: unknown }[];
 };
 type Kind = 'create' | 'edit' | 'file' | 'attach';
 
@@ -43,6 +45,10 @@ type Entry = {
   title?: string;
   createdAt: number;
   error?: string; status?: number; code?: string;
+  /** For a change: what the changed fields held when the person saw the record. The office's values are compared with these first. */
+  base?: Record<string, unknown>;
+  /** Code 'changed': the office's values now, for the fields somebody else changed meanwhile. */
+  theirs?: Record<string, unknown>;
   /** Was sent at least once (the answer may have been lost): later changes become their own entry, never merged into it. */
   tried?: boolean;
 };
@@ -171,7 +177,8 @@ async function idb<R>(name: 'outbox' | 'ids', mode: IDBTransactionMode, fn: (s: 
     tx.onabort = () => reject(tx.error);
   });
 }
-const put = (e: Entry) => idb<void>('outbox', 'readwrite', (s) => s.put(e));
+let writes = 0; // how often this window changed what waits
+const put = (e: Entry) => { writes++; return idb<void>('outbox', 'readwrite', (s) => s.put(e)); };
 
 // ---------- State ----------
 let entries: Entry[] = [];
@@ -180,6 +187,7 @@ let uid: string | null = null;
 let syncing = false;
 let reachable = true;
 let savedAt: number | null = null;
+let settled = false; // who is signed in and what waits are both known
 const inFlight = new Set<string>();
 const bySeq = (a: Entry, b: Entry) => a.seq - b.seq;
 
@@ -198,6 +206,24 @@ async function load() {
     }
   } catch { /* no storage on this browser: offline entries are not possible, everything else works */ }
   emit();
+}
+/**
+ * The same person can have the app open twice: two tabs, or the Android app uploading while its screen is put away. Reads again
+ * what waits, so nothing shows as waiting that has gone, and a new change is not put into an entry that was sent already.
+ */
+async function reread() {
+  const at = writes;
+  try {
+    const saved = (await idb<Entry[]>('outbox', 'readonly', (s) => s.getAll())).sort(bySeq);
+    const known = await idb<{ temp: string; real: string }[]>('ids', 'readonly', (s) => s.getAll());
+    if (writes !== at || syncing || inFlight.size) return; // something was saved here meanwhile: what this window knows is newer
+    for (const m of known) ids.set(m.temp, m.real);
+    const gone = new Set(entries.filter((e) => e.resource && !saved.some((x) => x.id === e.id)).map((e) => e.resource));
+    entries = saved;
+    emit();
+    for (const r of gone) notifyChanged(r);
+    if (gone.size) lookAgain(0);
+  } catch { /* as it was */ }
 }
 
 // ---------- Live view for screens ----------
@@ -222,7 +248,19 @@ function makeSnap(): Snap {
     canInstall: !!bip, installed: installedNow || isStandalone(), updateReady: !!waitingSw && !reloading,
   };
 }
-function emit() { snap = makeSnap(); subs.forEach((f) => f()); }
+/**
+ * How many of the person's entries can go up by themselves, and how many need the person (refused, or changed in the office too).
+ * The Android app reads both: it uploads when the app is closed, and tells the person when something is left to do.
+ */
+const WAITING_KEY = 'neta:waiting', STUCK_KEY = 'neta:stuck';
+function noteWaiting() {
+  if (!settled) return;
+  const mine = uid ? entries.filter((e) => e.uid === uid) : [], stuck = mine.filter((e) => e.error).length;
+  try {
+    for (const [k, n] of [[STUCK_KEY, stuck], [WAITING_KEY, mine.length - stuck]] as const) if ((localStorage.getItem(k) ?? '0') !== String(n)) localStorage.setItem(k, String(n));
+  } catch { /* private mode */ }
+}
+function emit() { snap = makeSnap(); subs.forEach((f) => f()); noteWaiting(); }
 const subscribe = (f: () => void) => { subs.add(f); return () => { subs.delete(f); }; };
 export function useOfflineState(): Snap { return useSyncExternalStore(subscribe, () => snap, () => snap); }
 
@@ -231,7 +269,7 @@ function visible(): QueuedItem[] {
   return entries.filter((e) => e.uid === uid).map((e) => {
     const n = needs(e);
     return {
-      id: e.id, method: e.method, path: e.path, createdAt: e.createdAt, error: e.error, status: e.status, code: e.code, kind: e.kind, resource: e.resource, title: e.title, fileName: e.fileName,
+      id: e.id, method: e.method, path: e.path, createdAt: e.createdAt, error: e.error, status: e.status, code: e.code, clash: e.theirs && Object.entries(e.theirs).map(([key, theirs]) => ({ key, theirs, mine: e.body?.[key] })), kind: e.kind, resource: e.resource, title: e.title, fileName: e.fileName,
       label: `${resourceName(e.kind === 'file' ? 'files' : e.kind === 'attach' ? 'attachments' : e.resource, 'en')}${e.title ? ': ' + e.title : ''}`,
       blocked: n.some((t) => { const o = entries.find((x) => x.tempId === t); return !o || !!o.error; }),
     };
@@ -263,6 +301,18 @@ function refreshSaved() {
   savedAt = null;
   for (const r of staleLists) notifyChanged(r);
   staleLists.clear();
+  setTimeout(() => lookAgain(0), 400);
+}
+
+/** "Look again": screens reload what they show (lib/refresh.ts), so what others did on the portal appears by itself. */
+export const REFRESH_EVENT = 'neta:refresh';
+let looked = Date.now();
+function lookAgain(atLeast: number) {
+  if (document.visibilityState !== 'visible' || navigator.onLine === false || Date.now() - looked < atLeast) return;
+  looked = Date.now();
+  window.dispatchEvent(new Event(REFRESH_EVENT));
+  const o = localStorage.getItem(OFFICE_KEY);
+  if (o && uid) warmUp(o);
 }
 let meSaved = false;
 /** Was the last answer of /auth/me the copy saved on this phone (not the server's)? */
@@ -290,6 +340,7 @@ export async function sawUser(id: string | null, userLang?: string | null) {
     if (before && before !== id) { forgetPlaces(); await wipeSaved(); }
     if (before !== id) localStorage.setItem(UID_KEY, id);
   }
+  settled = true;
   if (uid === id) return;
   uid = id;
   emit();
@@ -368,18 +419,37 @@ export function rememberOffice(path: string) {
   if (localStorage.getItem(OFFICE_KEY) !== m[1]) localStorage.setItem(OFFICE_KEY, m[1]);
   warmUp(m[1]);
 }
-// Office details and the team list are used by many screens: once in a while, while there is network, fetch them so a
-// copy is saved even if the person never opened the screens that load them (the service worker saves the answers).
+// The main screens are fetched a few times a day while there is network (the service worker saves the answers), so they open
+// without network even if the person never opened them on this phone. Together about as much data as one photo.
 const warmed = new Set<string>();
+const WARM_HOURS = 6;
 function warmUp(officeId: string) {
   if (warmed.has(officeId) || !navigator.serviceWorker?.controller || navigator.onLine === false) return;
-  warmed.add(officeId);
   const k = 'neta:warm:' + officeId;
-  if (Date.now() - Number(localStorage.getItem(k) || 0) < 6 * 3600e3) return;
-  setTimeout(() => {
-    Promise.all(['info', 'members'].map((p) => fetch(`/api/o/${officeId}/${p}`, { credentials: 'same-origin' }).then((r) => { if (!r.ok) throw new Error(); return r.arrayBuffer(); })))
-      .then(() => localStorage.setItem(k, String(Date.now())), () => {});
-  }, 2500);
+  if (Date.now() - Number(localStorage.getItem(k) || 0) < WARM_HOURS * 3600e3) return;
+  warmed.add(officeId); // one run at a time
+  setTimeout(async () => {
+    const base = `/o/${officeId}`;
+    const get = async (p: string) => {
+      const r = await fetch('/api' + base + p, { credentials: 'same-origin' });
+      if (r.headers.get('X-Neta-Saved')) throw new Error('no network');
+      return (await r.json().catch(() => null)) as { items?: { id: string }[] } | null; // a list this person may not read is left out
+    };
+    try {
+      const me = uid;
+      const slow = navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } };
+      const small = !!slow.connection?.saveData || /2g/.test(slow.connection?.effectiveType ?? '');
+      const { warmPaths, WARM_BASICS } = await import('./warm');
+      for (const p of small ? WARM_BASICS : warmPaths()) {
+        if (uid !== me || document.visibilityState !== 'visible') return; // another person, or the app was put away: next time
+        const d = await get(p);
+        // The open complaints and projects themselves: their notes and stages are not part of the lists.
+        if (p.startsWith('/r/issues?open=1')) for (const i of (d?.items ?? []).slice(0, 25)) await get(`/r/issue_updates?issue_id=${i.id}&limit=500`);
+        if (p.startsWith('/r/works?side=ours')) for (const w of (d?.items ?? []).slice(0, 25)) await get(`/projects/${w.id}/full`);
+      }
+      localStorage.setItem(k, String(Date.now()));
+    } catch { /* no network: next time */ } finally { warmed.delete(officeId); }
+  }, 4000);
 }
 /** Home-screen shortcuts open /?go=<where>; send them to the right screen of the last used office before the app starts. */
 export function openShortcut() {
@@ -391,6 +461,25 @@ export function openShortcut() {
     history.replaceState(null, '', office && to[go] ? `/o/${office}/${to[go]}` : '/');
   } catch { /* stay on the home page */ }
 }
+
+// ---------- What an edit changes ----------
+const plain = (v: unknown) => {
+  if (v === undefined || v === null) return '';
+  const t = typeof v === 'boolean' ? String(Number(v)) : typeof v === 'object' ? JSON.stringify(v) : String(v).trim();
+  return /^\d{4}-\d\d-\d\dT\d\d:\d\d/.test(t) && !isNaN(Date.parse(t)) ? String(Date.parse(t)) : t;
+};
+const alike = (a: unknown, b: unknown) => plain(a) === plain(b);
+/**
+ * The fields of `next` that differ from the record as the person saw it. A form holds every field; sending them all would
+ * put back old values over what somebody else changed in the meantime.
+ */
+export function changesOf(row: Record<string, unknown>, next: Record<string, unknown>) {
+  const body: Record<string, unknown> = {}, base: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(next)) if (!alike(row[k], v)) { body[k] = v; base[k] = row[k] ?? null; }
+  return { body, seen: { base, title: titleOf(row) } };
+}
+/** What a change was made on: the changed fields as they were, and what the record is called. */
+export type Seen = ReturnType<typeof changesOf>['seen'];
 
 // ---------- Putting writes in the outbox ----------
 export const QUEUED_EVENT = 'neta:queued';
@@ -408,14 +497,15 @@ class KeepError extends Error {}
  * Keeps a write on this phone and answers at once, as the server would (with a temporary id and `_queued: true`).
  * `tried`: it was already sent once and the answer did not come back (it may have arrived).
  */
-export async function enqueue(rule: Rule, method: string, path: string, body: unknown, key: string, tried = false): Promise<unknown> {
+export async function enqueue(rule: Rule, method: string, path: string, body: unknown, key: string, tried = false, seen?: Seen): Promise<unknown> {
   await ready();
   if (!uid) throw new KeepError(offlineText('needsNet'));
   const b = body && !(body instanceof FormData) ? { ...(body as Record<string, unknown>) } : undefined;
   if (rule.kind === 'edit' && !tried) {
     // A second change to the same thing while the first still waits (and was never sent): one entry with both changes.
     const same = entries.find((e) => e.kind === 'edit' && e.uid === uid && e.path === path && !e.error && !e.tried && !inFlight.has(e.id));
-    if (same) { same.body = { ...same.body, ...b }; await keep(same, true); return { ok: true, _queued: true }; }
+    // (What the fields held before the first change stays: that is what the office's values are compared with.)
+    if (same) { same.body = { ...same.body, ...b }; if (same.base || seen) same.base = { ...seen?.base, ...same.base }; await keep(same, true); return { ok: true, _queued: true }; }
   }
   const e: Entry = { id: key, seq: nextSeq(), uid, officeId: rule.officeId, method, path, kind: rule.kind, resource: rule.resource, createdAt: Date.now(), tried };
   if (rule.kind === 'file' && body instanceof FormData) {
@@ -432,6 +522,7 @@ export async function enqueue(rule: Rule, method: string, path: string, body: un
   }
   e.body = b ?? {};
   e.title = titleOf(e.body);
+  if (rule.kind === 'edit' && seen) { e.base = seen.base; e.title ??= seen.title; }
   if (rule.kind === 'create' || rule.kind === 'attach') e.tempId = tempId();
   await keep(e);
   if (rule.kind === 'create') return { ...e.body, id: e.tempId, _queued: true };
@@ -487,7 +578,8 @@ function applyEdits(row: Record<string, unknown>, officeId: string, resource: st
   for (const e of entries) {
     if (e.uid !== uid || e.kind !== 'edit') continue;
     if (rewritePath(e.path) !== tail && e.path !== tail) continue;
-    out = { ...out, ...rewriteBody(e.body), _queued: true, ...(e.error ? { _error: e.error } : {}) };
+    // Changed in the office too: the office's value shows until the person has chosen (Waiting to upload).
+    out = { ...out, ...(e.code === 'changed' ? {} : rewriteBody(e.body)), _queued: true, ...(e.error ? { _error: e.error, _code: e.code } : {}) };
   }
   return out;
 }
@@ -571,6 +663,51 @@ export function mergeAnswer(path: string, data: unknown): unknown {
   return data;
 }
 
+// ---------- Answers put together from the lists saved on this phone ----------
+const CACHE = 'neta-api-v1'; // same name as in public/sw.js
+/** Lists that only make sense beside their record: "nothing saved" must not read as "there are none". */
+const PART_OF = new Set(['issue_updates', 'project_updates', 'inquiries', 'letter_templates']);
+const PLAIN = ['limit', 'offset', 'q', 'open', 'overdue', 'closed', 'due', 'linked', 'side'];
+/**
+ * Without network, a list or record that was never asked for in exactly these words (a search, another tab, a complaint not
+ * opened before): found among the rows of all lists of that kind saved on this phone. null: cannot be answered well this way.
+ */
+export async function savedAnswer(path: string): Promise<{ data: unknown; at: number } | null> {
+  const m = path.split('?')[0].match(/^\/o\/([^/]+)\/r\/([\w-]+)(?:\/([^/]+))?$/);
+  if (!m || !('caches' in window) || (PART_OF.has(m[2]) && !m[3])) return null;
+  const [, office, res, id] = m, params = new URLSearchParams(path.split('?')[1] ?? '');
+  const rows = new Map<string, { row: Record<string, unknown>; at: number }>();
+  let oldest = Infinity, lists = 0;
+  try {
+    const cache = await caches.open(CACHE), at = `/api/o/${office}/r/${res}`;
+    for (const req of await cache.keys()) {
+      const p = new URL(req.url).pathname;
+      if (p !== at && !p.startsWith(at + '/')) continue;
+      const kept = await cache.match(req);
+      const d = (await kept?.json().catch(() => null)) as { items?: Record<string, unknown>[]; item?: Record<string, unknown> } | null;
+      if (!kept || !d) continue;
+      const when = Number(kept.headers.get('X-Neta-Saved-At')) || 0;
+      if (d.items) { lists++; oldest = Math.min(oldest, when); }
+      for (const row of d.items ?? (d.item ? [d.item] : [])) if ((rows.get(String(row.id))?.at ?? -1) < when) rows.set(String(row.id), { row, at: when });
+    }
+  } catch { return null; }
+  if (id) { const hit = rows.get(id); return hit ? { data: { item: hit.row }, at: hit.at } : null; }
+  if (!lists) return null;
+  let list = [...rows.values()].map((x) => x.row);
+  const from = params.get('from'), to = params.get('to');
+  if (from || to) {
+    if (res !== 'events') return null;
+    list = list.filter((r) => { const d = String(r.starts_at ?? ''); return (!from || d >= from) && (!to || d <= (to.length === 10 ? to + ' 23:59:59' : to)); })
+      .sort((a, b) => String(a.starts_at).localeCompare(String(b.starts_at)));
+  }
+  for (const k of params.keys()) if (!PLAIN.includes(k) && k !== 'from' && k !== 'to' && (/_id$/.test(k) || !list.some((r) => k in r))) return null;
+  const side = params.get('side');
+  if (side) list = list.filter((r) => (r.whose === 'others' ? 'others' : 'ours') === side);
+  list = list.filter((r) => matches(r, params, res));
+  const off = Number(params.get('offset') || 0);
+  return { data: { items: list.slice(off, off + Number(params.get('limit') || 100)), total: list.length }, at: oldest };
+}
+
 // ---------- Uploading ----------
 let flushing: Promise<number> | null = null;
 let timer = 0;
@@ -578,14 +715,15 @@ function schedule(ms: number) {
   clearTimeout(timer);
   timer = window.setTimeout(() => { flush(); }, ms);
 }
-/** Sends waiting entries in order. Safe to call any time; one run at a time. Returns how many uploaded. */
+/** Sends waiting entries in order. Safe to call any time; one run at a time, also over several windows. Returns how many uploaded. */
 export function flush(): Promise<number> {
-  flushing ??= run().finally(() => { flushing = null; });
+  flushing ??= (navigator.locks ? navigator.locks.request('neta-outbox', { ifAvailable: true }, (free) => (free ? run() : 0)) : run()).finally(() => { flushing = null; });
   return flushing;
 }
 async function run(): Promise<number> {
   await ready();
   if (!uid || (typeof navigator !== 'undefined' && navigator.onLine === false)) return 0;
+  await reread();
   const me = uid;
   const todo = entries.filter((e) => e.uid === me && !e.error).sort(bySeq);
   if (!todo.length) return 0;
@@ -600,6 +738,11 @@ async function run(): Promise<number> {
       if (needs(e).length) continue; // waits for the entry it belongs to
       const target = rewritePath(e.path).split('?')[0];
       if (held.has(target)) continue;
+      if (e.kind === 'edit' && e.base) {
+        const go = await settle(e, target).catch(() => 'later' as const);
+        if (go === 'later') { reachable = false; break; }
+        if (go === 'clash') { changed.add(e.resource); continue; }
+      }
       let res: Response;
       inFlight.add(e.id);
       // Marked as sent before it goes: if the app is closed before the answer comes, the office may have it already, so a
@@ -650,12 +793,56 @@ async function run(): Promise<number> {
     emit();
   }
   for (const r of changed) if (r) notifyChanged(r);
+  if (changed.size) lookAgain(0); // an open record too, not only the lists
   if (sent) {
     window.dispatchEvent(new CustomEvent(UPLOADED_EVENT, { detail: { count: sent } }));
     // Entries added while this run was going: send them too.
     if (entries.some((e) => e.uid === me && !e.error && !needs(e).length)) schedule(300);
   }
   return sent;
+}
+
+/**
+ * Before a change made on this phone goes: did somebody in the office change the same fields meanwhile? Those wait for the
+ * person to choose (code 'changed'), everything else goes. 'clash': nothing is left to send. Throws without network.
+ */
+async function settle(e: Entry, target: string): Promise<'send' | 'clash'> {
+  const ctl = new AbortController();
+  const t = setTimeout(() => ctl.abort(), 30e3);
+  let now: Record<string, unknown>;
+  try {
+    const res = await fetch('/api' + target, { credentials: 'same-origin', cache: 'no-store', signal: ctl.signal });
+    if (res.headers.get('X-Neta-Saved')) throw new Error('no network');
+    if (!res.ok) return 'send'; // gone, or no longer allowed: the change itself gets the office's answer
+    now = ((await res.json()) as { item?: Record<string, unknown> }).item ?? {};
+  } finally { clearTimeout(t); }
+  const mine = rewriteBody(e.body ?? {}), theirs: Record<string, unknown> = {};
+  for (const [k, was] of Object.entries(e.base ?? {})) if (k in mine && k in now && !alike(now[k], was) && !alike(now[k], mine[k])) theirs[k] = now[k];
+  const keys = Object.keys(theirs);
+  if (!keys.length) return 'send';
+  const pick = (o: Record<string, unknown> | undefined, yes: boolean) => Object.fromEntries(Object.entries(o ?? {}).filter(([k]) => (k in theirs) === yes));
+  const rest = pick(e.body, false);
+  const held: Entry = { ...e, body: pick(e.body, true), base: pick(e.base, true), theirs, error: 'Somebody in the office changed this too.', code: 'changed', tried: false };
+  if (!Object.keys(rest).length) { Object.assign(e, held); await put(e).catch(() => {}); return 'clash'; }
+  // The fields only this person changed go now; the others become an entry of their own.
+  const own: Entry = { ...held, id: newKey(), seq: nextSeq() };
+  await put(own).catch(() => {});
+  entries.push(own);
+  e.body = rest;
+  e.base = pick(e.base, false);
+  await put(e).catch(() => {});
+  return 'send';
+}
+/** The person chose their own value over the office's: it goes up, unless the office changes it once more. */
+export async function keepMine(id: string) {
+  const e = entries.find((x) => x.id === id);
+  if (!e?.theirs) return;
+  e.base = { ...e.base, ...e.theirs };
+  e.theirs = undefined; e.error = undefined; e.code = undefined; e.status = undefined;
+  await put(e).catch(() => {});
+  notifyChanged(e.resource);
+  emit();
+  schedule(100);
 }
 
 /**
@@ -696,6 +883,7 @@ async function mapId(temp: string, real: string) {
   await idb('ids', 'readwrite', (s) => s.put({ temp, real, at: Date.now() })).catch(() => {});
 }
 async function drop(id: string) {
+  writes++;
   entries = entries.filter((e) => e.id !== id);
   await idb('outbox', 'readwrite', (s) => s.delete(id)).catch(() => {});
   emit();
@@ -848,7 +1036,14 @@ if (typeof window !== 'undefined') {
   // Network back: entries upload, open lists reload (notifyChanged), and "showing saved data" no longer applies.
   window.addEventListener('online', () => { reachable = true; refreshSaved(); emit(); schedule(800); });
   window.addEventListener('offline', () => emit());
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && waitingCount()) schedule(1000); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible') return;
+    if (waitingCount()) { schedule(1000); if (!syncing) reread(); }
+    lookAgain(15e3); // back in the app: show what changed on the portal meanwhile
+  });
+  window.addEventListener('storage', (e) => { if (e.key === WAITING_KEY && !syncing) reread(); }); // another window uploaded or added something
+  // Left open (a computer on the office desk): every three minutes.
+  setInterval(() => lookAgain(175e3), 60e3);
   // Every 30 seconds: upload what waits; after a failed request, check whether the server can be reached again.
   setInterval(() => {
     if (navigator.onLine === false) return;

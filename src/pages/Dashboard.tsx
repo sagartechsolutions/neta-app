@@ -15,6 +15,7 @@ import { areaName, lhFor } from '../lib/profile';
 import { GREETINGS, fillGreeting } from '../lib/greetings';
 import { MAX_SHORTCUTS, canOpen, useRunShortcut, useShortcuts, visibleCreate, type Shortcut } from '../lib/shortcuts';
 import { T, type L3, type Lang } from '../../shared/library/types';
+import { useRefresh } from '../lib/refresh';
 
 type Num = number | null;
 type EventRow = { id: string; title: string; kind: string; starts_at: string; place: string };
@@ -188,6 +189,7 @@ export function Dashboard() {
   const [error, setError] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
   useEffect(() => { api.get<Summary>(`${base}/summary`).then(setS).catch((e) => setError(e.message)); }, [base]);
+  useRefresh(() => { api.get<Summary>(`${base}/summary`).then(setS).catch(() => {}); });
 
   const L: Lang = lang === 'mr' || lang === 'hi' ? lang : 'en';
   const shortcuts = useShortcuts(office.id, who, office.level);
@@ -446,6 +448,7 @@ function FollowUps() {
   const [f, setF] = useState<Follow | null>(null);
   const load = () => api.get<Follow>(`${base}/followups`).then(setF).catch(() => {});
   useEffect(() => { load(); }, [base]); // eslint-disable-line react-hooks/exhaustive-deps
+  useRefresh(load);
   if (!f) return <Spinner />;
   const may = (to: string) => canOpen(to, who, office.level);
   // A reminder opens what it is about, or the reminder itself when this person may not open that screen.
