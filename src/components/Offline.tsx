@@ -103,7 +103,7 @@ const uploadNow = (L: Lang) => { if (navigator.onLine === false) toast(TX.offlin
 /** Mounted once in App: offline banner, upload-on-reconnect, "new version" prompt. */
 export function OfflineHost() {
   const L = useL();
-  const { me } = useSession();
+  const { me, loading } = useSession();
   const s = useOfflineState();
   const [hidden, setHidden] = useState<string | null>(null);
   const [installAway, setInstallAway] = useState(dismissedRecently);
@@ -140,7 +140,7 @@ export function OfflineHost() {
   let strip: ReactNode = null;
   if (!s.online) {
     const id = 'offline' + (s.savedAt ?? '');
-    if (hidden !== id) {
+    if (hidden !== id && !loading) { // while loading, who is logged in is not known yet
       strip = (
         <Strip tone="dark" icon={<WifiOff size={16} className="text-amber-300" />} onClose={() => setHidden(id)}>
           {me?.user ? TX.keepWorking[L] : TX.noNetSignIn[L]}
