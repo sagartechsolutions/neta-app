@@ -147,7 +147,7 @@ function viaServer(o: ListenOpts): ListenHandle {
   let cancelled = false, stopped = false, rec: MediaRecorder | null = null, stream: MediaStream | null = null, ctx: AudioContext | null = null;
   let timer = 0;
   const chunks: Blob[] = [];
-  const started = Date.now();
+  let started = Date.now();
   let spoke = false, lastLoud = 0;
   const cleanup = () => {
     window.clearInterval(timer);
@@ -173,6 +173,7 @@ function viaServer(o: ListenOpts): ListenHandle {
       return;
     }
     if (cancelled || stopped) { cleanup(); done(); return; }
+    started = Date.now(); // not from the tap: the person may first have read the question whether the microphone may be used
     const mime = ['audio/webm;codecs=opus', 'audio/ogg;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/aac'].find((m) => MediaRecorder.isTypeSupported?.(m));
     try {
       rec = new MediaRecorder(stream, mime ? { mimeType: mime, audioBitsPerSecond: 32000 } : { audioBitsPerSecond: 32000 });

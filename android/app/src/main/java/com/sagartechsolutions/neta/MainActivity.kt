@@ -291,14 +291,15 @@ class MainActivity : AppCompatActivity(), PaymentResultWithDataListener {
     override fun onStart() {
         super.onStart()
         getSystemService<ConnectivityManager>()?.registerDefaultNetworkCallback(network)
-        if (started) lock.front()
+        // Back from updating the web view in the Play Store: open the website now, without having to close the app first.
+        if (started) lock.front() else if (SiteWebView.supported(this)) recreate()
     }
 
     override fun onStop() {
         super.onStop()
         getSystemService<ConnectivityManager>()?.unregisterNetworkCallback(network)
-        if (started) { lock.behind(); Reminders.sync(this) }
-        CookieManager.getInstance().flush()
+        // Without a usable web view nothing below exists, and asking for its cookies would stop the app.
+        if (started) { lock.behind(); Reminders.sync(this); CookieManager.getInstance().flush() }
     }
 
     override fun onDestroy() {

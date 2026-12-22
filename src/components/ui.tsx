@@ -2,9 +2,10 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type 
 import { createPortal } from 'react-dom';
 import { AlertTriangle, CheckCircle2, Inbox, Loader2, X } from 'lucide-react';
 import { useBackClose, useEscape } from '../lib/layers';
+import { offlineLang } from '../lib/offline';
 
-// The app language as last chosen on this phone, for the few words this file shows by itself (screen readers read them).
-const uiLang = (): 'en' | 'mr' | 'hi' => { try { const l = localStorage.getItem('lang'); return l === 'mr' || l === 'hi' ? l : 'en'; } catch { return 'en'; } };
+// The app language as last chosen on this phone, else the one in the person's profile, for the few words this file shows by itself (screen readers read them).
+const uiLang = offlineLang;
 const CLOSE = { en: 'Close', mr: 'बंद करा', hi: 'बंद करें' };
 
 export function Modal({ title, onClose, children, wide, size, footer }: {
@@ -158,6 +159,8 @@ export function Stat({ label, value, hint, icon, tone, onClick }: {
 }) {
   const g = STAT_TONES[tone ?? 'brand'];
   const Comp = onClick ? 'button' : 'div';
+  // An amount of ten crore or more is wider than a card on a phone: smaller, so its last digit never drops to a second line.
+  const size = typeof value === 'string' && value.length > 12 ? 'text-base' : 'text-xl';
   return (
     <Comp onClick={onClick} className={`card relative flex w-full items-start gap-3 overflow-hidden p-3 text-left sm:p-4 ${onClick ? 'transition hover:-translate-y-0.5 hover:shadow-md' : ''}`}>
       {icon && <div className={`hidden h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br text-white shadow-sm sm:flex ${g}`}>{icon}</div>}
@@ -166,7 +169,7 @@ export function Stat({ label, value, hint, icon, tone, onClick }: {
           {icon && <span className={`mt-px flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-gradient-to-br text-white sm:hidden [&>svg]:h-3 [&>svg]:w-3 ${g}`}>{icon}</span>}
           <div className="line-clamp-2 text-xs font-medium leading-snug text-slate-500">{label}</div>
         </div>
-        <div className="mt-0.5 break-words text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">{value}</div>
+        <div className={`mt-0.5 break-words ${size} font-semibold tracking-tight text-slate-900 sm:text-2xl`}>{value}</div>
         {hint && <div className="mt-0.5 line-clamp-2 text-xs text-slate-500">{hint}</div>}
       </div>
       <div className={`pointer-events-none absolute -right-8 -top-8 h-24 w-24 rounded-full bg-gradient-to-br opacity-[0.09] ${g}`} />

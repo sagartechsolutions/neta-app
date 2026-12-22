@@ -31,6 +31,7 @@ object Reminders {
     private const val REGULAR = "sync"
     private const val NOW = "sync-now"
     private const val BEFORE = 60 * 60_000L
+    private const val WINDOW = 10 * 60_000L
 
     private val online = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
 
@@ -54,7 +55,7 @@ object Reminders {
         TodayWidget.update(context)
     }
 
-    /** Sets the phone's alarms from the last answer of the server. They may ring a few minutes late when the phone is asleep. */
+    /** Sets the phone's alarms from the last answer of the server. They may ring a few minutes late. */
     fun schedule(context: Context) {
         clearAlarms(context)
         val store = Store(context)
@@ -75,19 +76,30 @@ object Reminders {
         store.alarms = set
     }
 
-    private fun ring(context: Context, key: String) = PendingIntent.getBroadcast(
-        context, 0, Intent(context, AlarmReceiver::class.java).setData("neta:$key".toUri()), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+    private fun ring(context: Context, key: String, asleep: Boolean) = PendingIntent.getBroadcast(
+        context, 0, Intent(context, AlarmReceiver::class.java).setData("neta:$key".toUri()).setAction(if (asleep) "asleep" else null),
+        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
     )
 
+    /**
+     * Two alarms for one reminder. The first rings within ten minutes, but not while the phone is in deep sleep; the second
+     * rings then too, but Android may hold it back for up to an hour. Whichever comes first cancels the other.
+     */
     private fun alarm(context: Context, key: String, at: Long): String {
-        context.getSystemService<AlarmManager>()?.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, ring(context, key))
+        context.getSystemService<AlarmManager>()?.run {
+            setWindow(AlarmManager.RTC_WAKEUP, at, WINDOW, ring(context, key, asleep = false))
+            setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, ring(context, key, asleep = true))
+        }
         return key
+    }
+
+    fun cancel(context: Context, key: String) {
+        context.getSystemService<AlarmManager>()?.run { cancel(ring(context, key, asleep = false)); cancel(ring(context, key, asleep = true)) }
     }
 
     private fun clearAlarms(context: Context) {
         val store = Store(context)
-        val alarms = context.getSystemService<AlarmManager>()
-        for (k in store.alarms) alarms?.cancel(ring(context, k))
+        for (k in store.alarms) cancel(context, k)
         store.alarms = emptySet()
     }
 
@@ -139,6 +151,7 @@ class SyncWorker(context: Context, params: WorkerParameters) : Worker(context, p
 class AlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val what = intent.data?.schemeSpecificPart ?: return
+        Reminders.cancel(context, what) // the other alarm of this reminder
         if (what == "brief") Reminders.startBrief(context) else if (what.startsWith("event/")) Reminders.event(context, what.removePrefix("event/"))
     }
 }

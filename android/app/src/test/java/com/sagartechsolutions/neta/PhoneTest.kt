@@ -53,7 +53,8 @@ class PhoneTest {
         plan(event("e1", "Meeting", now + 3 * hour), event("e2", "Too close", now + hour / 2))
         Reminders.schedule(app)
         assertEquals(setOf("brief", "event/e1"), store.alarms)
-        val times = alarms.map { it.triggerAtMs }.sorted()
+        assertEquals(4, alarms.size) // each one twice: a punctual alarm, and one that also rings in deep sleep
+        val times = alarms.map { it.triggerAtMs }.distinct()
         assertEquals(2, times.size)
         assertTrue(times.any { it == now + 2 * hour })
         val brief = times.first { it != now + 2 * hour }
@@ -62,7 +63,16 @@ class PhoneTest {
 
         store.events = false
         Reminders.schedule(app)
-        assertEquals(1, alarms.size) // the old alarm is gone
+        assertEquals(2, alarms.size) // the programme's alarms are gone
+    }
+
+    @Test fun aReminderRingsOnlyOnce() {
+        plan(event("e1", "Meeting", System.currentTimeMillis() + 3 * hour))
+        store.brief = false
+        Reminders.schedule(app)
+        assertEquals(2, alarms.size)
+        AlarmReceiver().onReceive(app, Intent().setData("neta:event/e1".toUri()))
+        assertTrue(alarms.isEmpty())
     }
 
     @Test fun nothingRingsWithoutPermissionOrAfterLoggingOut() {

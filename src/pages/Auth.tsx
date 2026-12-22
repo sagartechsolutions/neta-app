@@ -109,7 +109,7 @@ export function AuthPage() {
 
       {/* Form side */}
       <div className="flex flex-1 items-start justify-center bg-mesh px-4 py-8 lg:items-center">
-        <form onSubmit={submit} className="card -mt-14 w-full max-w-md space-y-3.5 p-6 shadow-xl shadow-slate-900/5 lg:mt-0 lg:p-8">
+        <form onSubmit={submit} className="card relative -mt-14 w-full max-w-md space-y-3.5 p-6 shadow-xl shadow-slate-900/5 lg:mt-0 lg:p-8">
           <LangSwitch className="-mt-1 justify-end" />
           <div className="mb-1 flex rounded-xl bg-slate-100 p-1 text-sm font-medium">
             {(['login', 'signup'] as const).map((m) => (
