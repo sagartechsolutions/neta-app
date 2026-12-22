@@ -7,6 +7,8 @@ import {
   BookOpenCheck, Check, ChevronDown, ChevronRight, Copy, ExternalLink, FileText, Lightbulb, Loader2, MapPin, Search, Send, Sparkles, X,
 } from 'lucide-react';
 import { Note, Segmented, Spinner, toast } from '../components/ui';
+import { NotGovernment } from '../components/NotGovernment';
+import { ReportAnswer } from '../components/ReportAnswer';
 import { MicButton } from '../components/Voice';
 import { api, ApiError } from '../lib/api';
 import { useOffice, useSession } from '../lib/session';
@@ -390,6 +392,7 @@ export function SchemeFinderPage() {
                   <p className="text-xs text-violet-700">“{ai.for}”</p>
                   {ai.answer.advice && <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-slate-800">{ai.answer.advice}</p>}
                   {!aiHits.length && <p className="mt-2 text-sm text-slate-600">{W.aiNone[L]}</p>}
+                  <div className="mt-1"><ReportAnswer className="btn-ghost btn-sm -ml-2 text-slate-500" text={[ai.answer.advice, ...aiHits.map((h) => h.fund.name[L])].filter(Boolean).join('\n') || ai.for} /></div>
                   {typeof ai.answer.left === 'number' && <p className="mt-2 text-xs text-slate-500">{W.aiLeft(ai.answer.left)[L]}</p>}
                 </div>
                 {aiHits.map((h) => <FundCard key={'ai-' + h.fund.id} hit={h} L={L} work={workName} ai onLetter={writable ? () => writeLetter(h) : undefined} />)}
@@ -399,7 +402,7 @@ export function SchemeFinderPage() {
         </div>
       )}
 
-      <div className="mt-4 mb-2"><Note tone="warn">{FINDER_CAUTION[L]}</Note></div>
+      <div className="mt-4 mb-2"><Note tone="warn">{FINDER_CAUTION[L]}</Note><NotGovernment sources /></div>
     </div>
   );
 }

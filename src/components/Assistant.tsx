@@ -11,6 +11,7 @@ import { T, type L3 } from '../../shared/library/types';
 import { toast } from './ui';
 import { WaIcon, WhatsAppShare } from './WhatsApp';
 import { MicButton, SpeakButton } from './Voice';
+import { ReportAnswer } from './ReportAnswer';
 
 type Turn = { role: 'user' | 'assistant'; content: string; task?: string; error?: boolean };
 const STARTERS: { task: string; l: L3; i: typeof Sparkles; ph: L3; c: string }[] = [
@@ -180,6 +181,7 @@ export function AssistantPanel({ onClose, task: task0 }: { onClose: () => void; 
                     <SpeakButton text={t.content} lang={lang} auto={readAloud && i === fresh} className="btn-ghost btn-sm text-violet-700" />
                     <button className="btn-ghost btn-sm" onClick={() => { navigator.clipboard?.writeText(t.content).then(() => toast(X3.copied[L]), () => {}); }}><Copy size={13} /> {X3.copy[L]}</button>
                     <button className="btn-ghost btn-sm text-emerald-700" onClick={() => setShare(t.content)}><WaIcon size={14} /> WhatsApp</button>
+                    <ReportAnswer text={t.content} />
                     {mayRes('letters', 'write') && (t.task === 'letter' || /(?:Subject|विषय)\s*[:：-]/.test(t.content)) && <button className="btn-ghost btn-sm text-violet-700" onClick={() => saveLetter(t.content)}><FileText size={13} /> {X3.saveLetter[L]}</button>}
                   </div>
                 )}

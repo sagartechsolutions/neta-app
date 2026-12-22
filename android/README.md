@@ -36,6 +36,7 @@ cd android
 
 `direct` and `play` are the same app, except that in `play` Neta App's own plan (Plan and billing, prices, Razorpay) is not shown or
 sold: Google Play asks for its own billing when an app sells a software subscription. People sign in to the plan they already have.
+Razorpay's code and permissions are only in `direct` (`src/direct`).
 
 For a release, raise `versionCode` and `versionName` in `app/build.gradle.kts` and put `keystore.properties` in this folder:
 

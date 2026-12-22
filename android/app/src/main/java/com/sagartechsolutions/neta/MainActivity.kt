@@ -24,7 +24,6 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
-import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.getSystemService
 import androidx.core.graphics.ColorUtils
 import androidx.core.graphics.Insets
@@ -34,8 +33,6 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
-import com.razorpay.PaymentData
-import com.razorpay.PaymentResultWithDataListener
 import org.json.JSONObject
 import java.time.LocalDate
 
@@ -43,7 +40,7 @@ import java.time.LocalDate
  * The one screen of the app: the website in a web view, with the phone's status bar in the office's colour.
  * Everything the web view cannot do by itself is offered to the page through [Bridge] (assets/bridge.js).
  */
-class MainActivity : AppCompatActivity(), PaymentResultWithDataListener {
+class MainActivity : PaymentScreen() {
     lateinit var store: Store
         private set
     lateinit var web: WebView
@@ -53,7 +50,6 @@ class MainActivity : AppCompatActivity(), PaymentResultWithDataListener {
     private lateinit var lock: AppLock
     private lateinit var content: FrameLayout
     private lateinit var topBar: View
-    private lateinit var payments: Payments
     private var shared: SharedFiles? = null
     private var started = false
 
@@ -102,7 +98,6 @@ class MainActivity : AppCompatActivity(), PaymentResultWithDataListener {
         super.onCreate(savedInstanceState)
         store = Store(this)
         lock = AppLock(this, store)
-        payments = Payments(this)
         volumeControlStream = AudioManager.STREAM_MUSIC
 
         val root = FrameLayout(this).apply { setBackgroundColor(Color.WHITE) }
@@ -282,9 +277,7 @@ class MainActivity : AppCompatActivity(), PaymentResultWithDataListener {
     }
 
     // ---------- Payments ----------
-    fun pay(options: JSONObject, then: (JSONObject) -> Unit) { lock.away(); payments.open(options, then) }
-    override fun onPaymentSuccess(id: String?, data: PaymentData?) = payments.paid(id, data)
-    override fun onPaymentError(code: Int, message: String?, data: PaymentData?) = payments.failed(code, message)
+    fun pay(options: JSONObject, then: (JSONObject) -> Unit) { lock.away(); openPayment(options, then) }
 
     // ---------- Choosing a file for the page ----------
     private var fileAnswer: ValueCallback<Array<Uri>>? = null

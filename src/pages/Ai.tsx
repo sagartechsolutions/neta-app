@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Sparkles } from 'lucide-react';
 import { ErrorNote, PageHeader, toast } from '../components/ui';
 import { MicButton, SpeakButton } from '../components/Voice';
+import { ReportAnswer } from '../components/ReportAnswer';
 import { api, ApiError } from '../lib/api';
 import { useOffice, useSession } from '../lib/session';
 import { stopSpeaking, voicePrefs } from '../lib/speech';
@@ -141,6 +142,7 @@ export function AiPage() {
                 {mayRes('letters', 'write') && (saved
                   ? <button className="btn-ghost text-xs" onClick={() => nav(`${base}/letters`)}>{X.saved[L]}</button>
                   : <button className="btn-outline text-xs" onClick={saveLetter}>{X.save[L]}</button>)}
+                <ReportAnswer text={out} className="btn-ghost text-xs text-slate-500" />
               </div>
             )}
           </div>

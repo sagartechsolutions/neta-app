@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { BookOpenCheck, ChevronDown, ExternalLink, HardHat, IndianRupee, Pencil, Plus, Printer, Search, Send, Wallet, X } from 'lucide-react';
 import { RecordForm, type Field } from '../components/RecordPage';
 import { Empty, ErrorNote, Note, PageHeader, Segmented, Spinner, Stat, printContent, toast } from '../components/ui';
+import { NotGovernment } from '../components/NotGovernment';
 import { api, inr, type Row } from '../lib/api';
 import { useOffice, useSession } from '../lib/session';
 import { useBrand } from '../lib/brand';
@@ -357,6 +358,7 @@ export function SchemeGuidePage() {
       )}
       {list.length > 0 && <p className="mt-3 px-1 text-xs text-slate-500">{SW.count[UL].replace('{n}', String(list.length))}</p>}
       <div className="mt-4"><Note tone="warn">{SW.note[UL]}</Note></div>
+      <NotGovernment sources />
     </div>
   );
 }

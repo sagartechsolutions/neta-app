@@ -20,6 +20,7 @@ import { formatOutwardPreview } from './settingsUtil';
 import { MobileWithCode } from '../components/Security';
 import { said, PHONE_LINK } from '../lib/codeWords';
 import { DeleteAccountCard } from '../components/DeleteAccount';
+import { LegalLinks, NotGovernment } from '../components/NotGovernment';
 import { InstallCard } from '../components/Offline';
 import { UploadQualityCard } from '../components/UploadSettings';
 import { VoiceSettingsCard } from '../components/Voice';
@@ -421,6 +422,7 @@ function MySettings() {
         <button className="btn-primary" disabled={busy === 'pw' || pw.a.length < 8}>{tr('Change password', 'पासवर्ड बदला', 'पासवर्ड बदलें')}</button>
       </form>
       <DeleteAccountCard />
+      <div className="space-y-1 px-1 lg:col-span-2"><NotGovernment className="text-center" /><LegalLinks /></div>
     </div>
   );
 }

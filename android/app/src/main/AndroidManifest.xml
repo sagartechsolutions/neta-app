@@ -12,6 +12,9 @@
     <!-- Saving to Downloads before Android 10 -->
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
 
+    <!-- WorkManager brings this for long work with a fixed notification, which the app does not have. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" tools:node="remove" />
+
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
 
     <!-- Other apps this one looks for on the phone -->
@@ -95,6 +98,7 @@
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_today" />
         </receiver>
 
+        <service android:name="androidx.work.impl.foreground.SystemForegroundService" tools:node="remove" />
         <!-- WorkManager starts when it is needed, with the settings in NetaApp.kt. -->
         <provider android:name="androidx.startup.InitializationProvider" android:authorities="${applicationId}.androidx-startup" android:exported="false" tools:node="merge">
             <meta-data android:name="androidx.work.WorkManagerInitializer" android:value="androidx.startup" tools:node="remove" />
