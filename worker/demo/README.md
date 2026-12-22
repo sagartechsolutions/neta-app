@@ -18,6 +18,9 @@ Password for every login: `Demo@1234`. Team members can also log in with their m
 | accounts@demo.neta | 6000000107 | महेश कुलकर्णी, accountant | finance (role rules) |
 | field@demo.neta | 6000000108 | गणेश वाघ, field associate (Otur) | public and party |
 
+These logins are shared by everyone who tries the app (and by Google's reviewers), so their password and mobile number
+cannot be changed in the app.
+
 The 6000000xxx numbers are made up. Demo accounts' numbers are not verified, so no WhatsApp code is ever sent to them
 (confirming changes asks for the password instead).
 
