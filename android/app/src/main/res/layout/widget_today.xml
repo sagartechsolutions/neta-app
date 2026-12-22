@@ -58,7 +58,7 @@
         </LinearLayout>
 
         <LinearLayout android:id="@+id/late_box" style="@style/WidgetBox">
-            <TextView android:id="@+id/late" style="@style/WidgetNumber" android:textColor="#B91C1C" />
+            <TextView android:id="@+id/late" style="@style/WidgetNumber" />
             <TextView android:id="@+id/late_label" style="@style/WidgetLabel" />
         </LinearLayout>
     </LinearLayout>

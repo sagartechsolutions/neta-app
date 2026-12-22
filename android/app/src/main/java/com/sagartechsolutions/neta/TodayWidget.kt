@@ -14,6 +14,8 @@ class TodayWidget : AppWidgetProvider() {
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) { for (id in ids) manager.updateAppWidget(id, draw(context)) }
 
     companion object {
+        private const val RED = 0xFFB91C1C.toInt()
+
         fun update(context: Context) {
             val manager = AppWidgetManager.getInstance(context) ?: return
             val me = ComponentName(context, TodayWidget::class.java)
@@ -35,6 +37,7 @@ class TodayWidget : AppWidgetProvider() {
                 setTextViewText(R.id.events, "${today.size}")
                 setTextViewText(R.id.follow, "${plan?.follow ?: 0}")
                 setTextViewText(R.id.late, "${plan?.late ?: 0}")
+                setTextColor(R.id.late, if ((plan?.late ?: 0) > 0) RED else Ui.INK)
                 setTextViewText(R.id.events_label, W.wProgrammes.of(l))
                 setTextViewText(R.id.follow_label, W.wFollow.of(l))
                 setTextViewText(R.id.late_label, W.wLate.of(l))

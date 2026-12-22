@@ -49,3 +49,6 @@ if the Play Store signs the app with its own key, add that fingerprint there too
 
 `node android/tests/bridge.mjs http://127.0.0.1:8788 /tmp/neta-state.json` runs `bridge.js` against the real screens with a
 stand-in for the phone (the file's first lines say how to start the test website).
+
+`./gradlew :app:testDebugUnitTest` runs the reminders, their notifications and the address rules on Android's own code, without a
+phone.
