@@ -1,0 +1,10 @@
+<!-- For phones that draw all icons in one colour -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <group android:scaleX="0.1223" android:scaleY="0.1223" android:translateX="22.69" android:translateY="21.96">
+        <path android:fillColor="#FFFFFF" android:pathData="M139 169L155 112C189.667 116.667 223.333 112.667 256 100C288.667 112.667 322.333 116.667 357 112L373 169C295 183.667 217 183.667 139 169Z" />
+        <path android:fillColor="#FFFFFF" android:pathData="M249 202C241 198 234 205 231 216L216 271C212 286 205 297 194 308L151 349L205 392L237 355C248 342 252 326 252 309V215C252 209 251 204.667 249 202Z" />
+        <path android:fillColor="#FFFFFF" android:pathData="M263 202C271 198 278 205 281 216L296 271C300 286 307 297 318 308L361 349L307 392L275 355C264 342 260 326 260 309V215C260 209 261 204.667 263 202Z" />
+        <path android:fillColor="#FFFFFF" android:pathData="M144 356L198 399L182 418C179.333 421.333 176.333 421.667 173 419L125 381C121.667 378.333 121.333 375.333 124 372L144 356Z" />
+        <path android:fillColor="#FFFFFF" android:pathData="M368 356L314 399L330 418C332.667 421.333 335.667 421.667 339 419L387 381C390.333 378.333 390.667 375.333 388 372L368 356Z" />
+    </group>
+</vector>

@@ -1,12 +1,13 @@
 // Offline and install pieces shown in the app shell. (Owned by the offline feature.)
 import { Component, useEffect, useState, type ReactNode } from 'react';
-import { CheckCircle2, CloudUpload, Download, Loader2, RefreshCw, Share, SquarePlus, Trash2, TriangleAlert, WifiOff, X } from 'lucide-react';
+import { CheckCircle2, CloudUpload, Download, Loader2, RefreshCw, Settings2, Share, SquarePlus, Trash2, TriangleAlert, WifiOff, X } from 'lucide-react';
 import { ApiError, type Row } from '../lib/api';
 import { useSession } from '../lib/session';
 import { T, type Lang } from '../../shared/library/types';
 import {
   QUEUED_EVENT, UPLOADED_EVENT, applyUpdate, discard, flush, isIos, offlineLang, promptInstall, resourceName, useOfflineState, type QueuedItem,
 } from '../lib/offline';
+import { androidApp } from '../lib/phone';
 import { MenuItem, Modal, toast } from './ui';
 import { uploadError } from '../lib/uploads';
 
@@ -54,6 +55,7 @@ const TX = {
   installed: T('Installed on this phone', 'या फोनवर इन्स्टॉल केलेले आहे', 'इस फ़ोन पर इंस्टॉल है'),
   installedHint: T('Open it from the home screen icon.', 'होम स्क्रीनवरील चिन्हावरून उघडा.', 'होम स्क्रीन के आइकन से खोलें।'),
   cantInstall: T('If you do not see an Install button: open this site in Chrome on your Android phone, tap the menu (three dots) and choose "Install app" or "Add to Home screen".', 'इन्स्टॉल बटण दिसत नसेल तर: Android फोनवर Chrome मध्ये ही साइट उघडा, मेनू (तीन ठिपके) दाबा आणि "Install app" किंवा "Add to Home screen" निवडा.', 'इंस्टॉल बटन न दिखे तो: Android फ़ोन पर Chrome में यह साइट खोलें, मेनू (तीन बिंदु) दबाएँ और "Install app" या "Add to Home screen" चुनें।'),
+  appSettings: T('Reminders, app lock and widget', 'आठवणी, ॲप लॉक व विजेट', 'याद दिलाना, ऐप लॉक और विजेट'),
   worksTitle: T('Without network', 'नेटवर्क नसताना', 'बिना नेटवर्क के'),
   works1: T('The app opens, and shows the screens you opened before.', 'ॲप उघडते, आणि आधी उघडलेल्या स्क्रीन दिसतात.', 'ऐप खुलता है, और पहले खोली गई स्क्रीन दिखती हैं।'),
   works2: T('You can add issues, tasks, citizens and other entries, and photos. They wait on this phone and upload by themselves when the network is back.', 'तक्रारी, कामे, नागरिक व इतर नोंदी आणि फोटो जोडू शकता. त्या या फोनवर थांबतात आणि नेटवर्क आल्यावर आपोआप अपलोड होतात.', 'शिकायतें, कार्य, नागरिक व अन्य प्रविष्टियाँ और फ़ोटो जोड़ सकते हैं। ये इस फ़ोन पर रुकती हैं और नेटवर्क आने पर अपने आप अपलोड हो जाती हैं।'),
@@ -299,6 +301,7 @@ export function InstallCard() {
       ) : (
         <p className="text-sm text-slate-600">{TX.cantInstall[L]}</p>
       )}
+      {androidApp() && <button className="btn-outline mt-3" onClick={() => androidApp()?.settings()}><Settings2 size={16} /> {TX.appSettings[L]}</button>}
       <div className="mt-4 border-t border-slate-100 pt-4">
         <h4 className="mb-2 flex items-center gap-1.5 text-sm font-semibold text-slate-800"><WifiOff size={15} /> {TX.worksTitle[L]}</h4>
         <ul className="grid list-disc gap-1.5 pl-5 text-sm text-slate-600 marker:text-slate-400">

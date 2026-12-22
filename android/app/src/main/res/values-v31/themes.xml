@@ -1,0 +1,6 @@
+<resources>
+    <style name="Theme.Neta.Start">
+        <item name="android:windowSplashScreenBackground">@color/page</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
+    </style>
+</resources>

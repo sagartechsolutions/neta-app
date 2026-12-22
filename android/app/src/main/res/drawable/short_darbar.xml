@@ -1,0 +1,9 @@
+<!-- The website's own icon (lucide) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="48dp" android:height="48dp" android:viewportWidth="48" android:viewportHeight="48">
+    <path android:fillColor="#EEF7F6" android:pathData="M2,24a22,22 0 1 0 44,0a22,22 0 1 0 -44,0z" />
+    <group android:scaleX="1.0000" android:scaleY="1.0000" android:translateX="12.00" android:translateY="12.00">
+        <path android:strokeColor="#17736B" android:strokeWidth="2" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M18 21a8 8 0 0 0-16 0" />
+        <path android:strokeColor="#17736B" android:strokeWidth="2" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M5 8a5 5 0 1 0 10 0a5 5 0 1 0 -10 0" />
+        <path android:strokeColor="#17736B" android:strokeWidth="2" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3" />
+    </group>
+</vector>
